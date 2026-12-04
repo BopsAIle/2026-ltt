@@ -1,0 +1,25 @@
+q,seen_ans,family,"J_full(FL++,Pop)","J_tc(FL++,Pop)","J_tc(FL++,Text)",triple,hỏi
+1941,False,bio-drug,0.0,0.42857142857142855,0.1111111111111111,Sebelipase alfa | indication | lysosomal acid lipase deficiency,head
+10281,False,bio-drug,0.0,0.0,0.0,Racecadotril | indication | acute diarrhea,head
+13359,True,bio-drug,0.25,0.25,0.0,Chlorhexidine | off-label use | denture stomatitis,head
+14542,False,bio-drug,0.0,0.0,0.0,Nifurtoinol | indication | urinary tract infection (disease),head
+16096,False,bio-drug,0.3333333333333333,0.3333333333333333,0.0,"Almitrine | indication | COPD, severe early onset",head
+19475,True,bio-drug,0.17647058823529413,0.17647058823529413,0.0,Quinidine | contraindication | obsolete left bundle branch block,head
+24430,False,bio-drug,0.05263157894736842,0.05263157894736842,0.05263157894736842,Tetramethrin | indication | Pthirus pubis infestation,head
+25237,False,bio-drug,0.1111111111111111,0.1111111111111111,0.0,Clobutinol | contraindication | long QT syndrome,head
+28548,False,bio-drug,0.6666666666666666,0.6666666666666666,0.0,Sebelipase alfa | indication | Wolman disease,head
+29626,False,bio-drug,0.05263157894736842,0.05263157894736842,0.0,Acetarsol | indication | amoebiasis due to Entamoeba histolytica,head
+40211,False,bio-drug,0.05263157894736842,0.05263157894736842,0.0,Colestilan chloride | indication | hyperlipidemia,head
+47625,False,bio-drug,0.0,0.05263157894736842,0.1111111111111111,Sebelipase alfa | indication | lysosomal lipid storage disorder,head
+55522,True,bio-drug,0.0,0.0,0.05263157894736842,Sebelipase alfa | indication | lysosomal acid lipase deficiency,tail
+63862,True,bio-drug,0.0,0.0,0.05263157894736842,Racecadotril | indication | acute diarrhea,tail
+66940,False,bio-drug,0.05263157894736842,0.05263157894736842,0.05263157894736842,Chlorhexidine | off-label use | denture stomatitis,tail
+68123,True,bio-drug,0.0,0.0,0.0,Nifurtoinol | indication | urinary tract infection (disease),tail
+69677,True,bio-drug,0.25,0.25,0.05263157894736842,"Almitrine | indication | COPD, severe early onset",tail
+73056,False,bio-drug,0.25,0.25,0.0,Quinidine | contraindication | obsolete left bundle branch block,tail
+78011,True,bio-drug,0.05263157894736842,0.05263157894736842,0.0,Tetramethrin | indication | Pthirus pubis infestation,tail
+78818,True,bio-drug,0.25,0.25,0.0,Clobutinol | contraindication | long QT syndrome,tail
+82129,True,bio-drug,0.0,0.0,0.05263157894736842,Sebelipase alfa | indication | Wolman disease,tail
+83207,True,bio-drug,0.05263157894736842,0.05263157894736842,0.0,Acetarsol | indication | amoebiasis due to Entamoeba histolytica,tail
+93792,True,bio-drug,0.1111111111111111,0.1111111111111111,0.0,Colestilan chloride | indication | hyperlipidemia,tail
+101206,True,bio-drug,0.0,0.0,0.05263157894736842,Sebelipase alfa | indication | lysosomal lipid storage disorder,tail

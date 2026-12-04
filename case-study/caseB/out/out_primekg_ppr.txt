@@ -1,0 +1,8 @@
+drug_protein tail? ALL n=318 | FL++ 0.212 FL++slot 0.218 KLaR 0.038 Pop 0.105 PC 0.131 PPR 0.154 PPRrw 0.129 | best=ppr: FL++slot-best +0.063 [+0.029, +0.095] W/L 189/103
+drug_protein tail? LEX-CLEAN n=306 | FL++ 0.205 FL++slot 0.207 KLaR 0.039 Pop 0.101 PC 0.120 PPR 0.141 PPRrw 0.119 | best=ppr: FL++slot-best +0.066 [+0.033, +0.101] W/L 185/98
+drug_protein head? ALL n=318 | FL++ 0.094 FL++slot 0.095 KLaR 0.011 Pop 0.029 PC 0.079 PPR 0.090 PPRrw 0.072 | best=ppr: FL++slot-best +0.005 [-0.027, +0.035] W/L 166/147
+drug_protein head? LEX-CLEAN n=306 | FL++ 0.092 FL++slot 0.092 KLaR 0.011 Pop 0.029 PC 0.073 PPR 0.089 PPRrw 0.068 | best=ppr: FL++slot-best +0.003 [-0.030, +0.037] W/L 161/140
+indication tail? ALL n=124 | FL++ 0.167 FL++slot 0.167 KLaR 0.018 Pop 0.031 PC 0.021 PPR 0.061 PPRrw 0.055 | best=ppr: FL++slot-best +0.107 [+0.051, +0.166] W/L 85/38
+indication tail? LEX-CLEAN n=105 | FL++ 0.168 FL++slot 0.168 KLaR 0.018 Pop 0.028 PC 0.022 PPR 0.068 PPRrw 0.062 | best=ppr: FL++slot-best +0.100 [+0.034, +0.167] W/L 70/34
+indication head? ALL n=124 | FL++ 0.189 FL++slot 0.192 KLaR 0.024 Pop 0.124 PC 0.047 PPR 0.122 PPRrw 0.124 | best=pop: FL++slot-best +0.067 [+0.012, +0.123] W/L 91/26
+indication head? LEX-CLEAN n=105 | FL++ 0.204 FL++slot 0.207 KLaR 0.027 Pop 0.145 PC 0.053 PPR 0.132 PPRrw 0.132 | best=pop: FL++slot-best +0.062 [+0.005, +0.121] W/L 74/24

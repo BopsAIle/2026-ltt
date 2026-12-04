@@ -1,0 +1,151 @@
+drug,relation,model,rank,candidate,type,train_deg(candidate),flag,score
+Sebelipase alfa,indication,FL++,1,familial chylomicronemia syndrome,Disease,21,MỚI,18.405641555786133
+Sebelipase alfa,indication,FL++,2,hyperlipoproteinemia,Disease,65,MỚI,17.953166961669922
+Sebelipase alfa,indication,FL++,3,familial lipoprotein lipase deficiency,Disease,20,MỚI,17.728328704833984
+Sebelipase alfa,indication,FL++,4,chylomicron retention disease,Disease,46,MỚI,17.621978759765625
+Sebelipase alfa,indication,FL++,5,hypoalphalipoproteinemia,Disease,13,MỚI,17.528423309326172
+Sebelipase alfa,indication,FL++,6,"hyperlipidemia, familial combined, LPL related",Disease,23,MỚI,17.509111404418945
+Sebelipase alfa,indication,FL++,7,primary biliary cholangitis,Disease,59,MỚI,17.29903793334961
+Sebelipase alfa,indication,FL++,8,lysosomal lipid storage disorder,Disease,24,held-out test,17.261913299560547
+Sebelipase alfa,indication,FL++,9,lipodystrophy (disease),Disease,15,MỚI,17.17859649658203
+Sebelipase alfa,indication,FL++,10,low phospholipid associated cholelithiasis,Disease,16,MỚI,16.992603302001953
+Sebelipase alfa,indication,KLaR,1,epidermolysis bullosa simplex with circinate migratory erythema,Disease,21,MỚI,20.24656867980957
+Sebelipase alfa,indication,KLaR,2,punctate palmoplantar keratoderma,Disease,28,MỚI,19.51879119873047
+Sebelipase alfa,indication,KLaR,3,trichothiodystrophy photosensitive,Disease,43,MỚI,19.108491897583008
+Sebelipase alfa,indication,KLaR,4,Wiskott-Aldrich syndrome,Disease,57,MỚI,17.30715560913086
+Sebelipase alfa,indication,KLaR,5,hereditary hypophosphatemic rickets,Disease,56,MỚI,17.199024200439453
+Sebelipase alfa,indication,KLaR,6,"onychogryposis, pedal, with keratosis plantaris and coarse hair",Disease,6,MỚI,16.339122772216797
+Sebelipase alfa,indication,KLaR,7,acral peeling skin syndrome,Disease,11,MỚI,16.324026107788086
+Sebelipase alfa,indication,KLaR,8,erythrokeratodermia variabilis et progressiva,Disease,39,MỚI,16.228836059570312
+Sebelipase alfa,indication,KLaR,9,dystrophic epidermolysis bullosa,Disease,98,MỚI,16.222593307495117
+Sebelipase alfa,indication,KLaR,10,acrokeratosis verruciformis,Disease,17,MỚI,16.16631317138672
+Sebelipase alfa,indication,KLaR + NN-text,1,carbamoyl phosphate synthetase I deficiency disease,Disease,29,MỚI,30.683778762817383
+Sebelipase alfa,indication,KLaR + NN-text,2,citrullinemia,Disease,68,MỚI,30.639209747314453
+Sebelipase alfa,indication,KLaR + NN-text,3,primary hyperoxaluria,Disease,72,MỚI,30.121631622314453
+Sebelipase alfa,indication,KLaR + NN-text,4,galactosemia,Disease,101,MỚI,29.907001495361328
+Sebelipase alfa,indication,KLaR + NN-text,5,peripheral neuropathy,Disease,64,MỚI,29.80124855041504
+Sebelipase alfa,indication,KLaR + NN-text,6,hemophilia,Disease,117,MỚI,29.680938720703125
+Sebelipase alfa,indication,KLaR + NN-text,7,Sjogren syndrome,Disease,80,MỚI,29.641599655151367
+Sebelipase alfa,indication,KLaR + NN-text,8,thrombocytopenic purpura,Disease,62,MỚI,29.50244140625
+Sebelipase alfa,indication,KLaR + NN-text,9,glycogen storage disease,Disease,226,MỚI,29.500930786132812
+Sebelipase alfa,indication,KLaR + NN-text,10,sickle cell anemia,Disease,67,MỚI,28.993234634399414
+Sebelipase alfa,indication,Popularity,1,hypertensive disorder,Disease,346,MỚI,86.0
+Sebelipase alfa,indication,Popularity,2,hypertension,Disease,369,MỚI,85.0
+Sebelipase alfa,indication,Popularity,3,vasomotor rhinitis,Disease,79,MỚI,72.0
+Sebelipase alfa,indication,Popularity,4,pharyngitis,Disease,74,MỚI,62.0
+Sebelipase alfa,indication,Popularity,5,allergic rhinitis,Disease,75,MỚI,60.0
+Sebelipase alfa,indication,Popularity,6,rheumatoid arthritis,Disease,229,MỚI,52.0
+Sebelipase alfa,indication,Popularity,7,papillary conjunctivitis,Disease,54,MỚI,50.0
+Sebelipase alfa,indication,Popularity,8,common cold,Disease,51,MỚI,49.0
+Sebelipase alfa,indication,Popularity,9,atopic conjunctivitis,Disease,53,MỚI,49.0
+Sebelipase alfa,indication,Popularity,10,arthropathy,Disease,153,MỚI,49.0
+Sebelipase alfa,indication,FuseLinker gốc (B0),1,diastolic heart failure,Disease,45,MỚI,-2.276613712310791
+Sebelipase alfa,indication,FuseLinker gốc (B0),2,"glycogen storage disease due to acid maltase deficiency, late-onset",Disease,2,MỚI,-2.4062933921813965
+Sebelipase alfa,indication,FuseLinker gốc (B0),3,ATTRV122I amyloidosis,Disease,3,MỚI,-2.410446882247925
+Sebelipase alfa,indication,FuseLinker gốc (B0),4,"glycogen storage disease due to glycogen branching enzyme deficiency, fatal perinatal neuromuscular form",Disease,2,MỚI,-2.4400622844696045
+Sebelipase alfa,indication,FuseLinker gốc (B0),5,thrombocytopenia due to immune destruction,Disease,3,MỚI,-2.458350896835327
+Sebelipase alfa,indication,FuseLinker gốc (B0),6,"radial hemimelia, bilateral",Disease,3,MỚI,-2.461681365966797
+Sebelipase alfa,indication,FuseLinker gốc (B0),7,coronary aneurysm,Disease,5,MỚI,-2.479015350341797
+Sebelipase alfa,indication,FuseLinker gốc (B0),8,tardive dyskinesia (disease),Disease,42,MỚI,-2.50356388092041
+Sebelipase alfa,indication,FuseLinker gốc (B0),9,odontoleukodystrophy,Disease,2,MỚI,-2.513948917388916
+Sebelipase alfa,indication,FuseLinker gốc (B0),10,"porokeratosis 9, multiple types",Disease,2,MỚI,-2.5282297134399414
+Racecadotril,indication,FL++,1,constipation disorder,Disease,79,MỚI,16.64330291748047
+Racecadotril,indication,FL++,2,dyspepsia,Disease,14,MỚI,16.082063674926758
+Racecadotril,indication,FL++,3,peptic ulcer disease,Disease,160,MỚI,15.778743743896484
+Racecadotril,indication,FL++,4,gastrin secretion abnormality,Disease,14,MỚI,15.682645797729492
+Racecadotril,indication,FL++,5,irritable bowel syndrome,Disease,22,MỚI,15.525673866271973
+Racecadotril,indication,FL++,6,peptic esophagitis,Disease,83,MỚI,15.287788391113281
+Racecadotril,indication,FL++,7,diarrheal disease,Disease,92,MỚI,15.227128028869629
+Racecadotril,indication,FL++,8,hypercalcemia disease,Disease,182,MỚI,15.221512794494629
+Racecadotril,indication,FL++,9,gastric ulcer (disease),Disease,75,MỚI,15.161821365356445
+Racecadotril,indication,FL++,10,hyperinsulinism (disease),Disease,41,MỚI,15.098104476928711
+Racecadotril,indication,KLaR,1,epidermolysis bullosa simplex with circinate migratory erythema,Disease,21,MỚI,12.251985549926758
+Racecadotril,indication,KLaR,2,pediatric systemic lupus erythematosus,Disease,171,MỚI,11.534799575805664
+Racecadotril,indication,KLaR,3,punctate palmoplantar keratoderma,Disease,28,MỚI,10.457254409790039
+Racecadotril,indication,KLaR,4,Wiskott-Aldrich syndrome,Disease,57,MỚI,10.25306510925293
+Racecadotril,indication,KLaR,5,dystrophic epidermolysis bullosa,Disease,98,MỚI,10.18555736541748
+Racecadotril,indication,KLaR,6,hereditary hypophosphatemic rickets,Disease,56,MỚI,10.167823791503906
+Racecadotril,indication,KLaR,7,trichothiodystrophy photosensitive,Disease,43,MỚI,9.837848663330078
+Racecadotril,indication,KLaR,8,erythrokeratodermia variabilis et progressiva,Disease,39,MỚI,9.726344108581543
+Racecadotril,indication,KLaR,9,peeling skin-leukonuchia-acral punctate keratoses-cheilitis-knuckle pads syndrome,Disease,9,MỚI,9.152769088745117
+Racecadotril,indication,KLaR,10,epidermolysis bullosa simplex,Disease,106,MỚI,8.954299926757812
+Racecadotril,indication,KLaR + NN-text,1,arthropathy,Disease,153,MỚI,32.02991485595703
+Racecadotril,indication,KLaR + NN-text,2,lymphoplasmacytic lymphoma,Disease,5,MỚI,31.092708587646484
+Racecadotril,indication,KLaR + NN-text,3,spondyloarthropathy,Disease,140,MỚI,30.4184627532959
+Racecadotril,indication,KLaR + NN-text,4,atopic eczema,Disease,86,MỚI,29.938583374023438
+Racecadotril,indication,KLaR + NN-text,5,dermatitis,Disease,103,MỚI,29.596994400024414
+Racecadotril,indication,KLaR + NN-text,6,skin disease,Disease,84,MỚI,29.08019256591797
+Racecadotril,indication,KLaR + NN-text,7,gout,Disease,106,MỚI,29.043088912963867
+Racecadotril,indication,KLaR + NN-text,8,contact dermatitis,Disease,91,MỚI,28.838584899902344
+Racecadotril,indication,KLaR + NN-text,9,rheumatoid arthritis,Disease,229,MỚI,28.168611526489258
+Racecadotril,indication,KLaR + NN-text,10,urticaria (disease),Disease,61,MỚI,28.084407806396484
+Racecadotril,indication,Popularity,1,hypertensive disorder,Disease,346,MỚI,86.0
+Racecadotril,indication,Popularity,2,hypertension,Disease,369,MỚI,85.0
+Racecadotril,indication,Popularity,3,vasomotor rhinitis,Disease,79,MỚI,72.0
+Racecadotril,indication,Popularity,4,pharyngitis,Disease,74,MỚI,62.0
+Racecadotril,indication,Popularity,5,allergic rhinitis,Disease,75,MỚI,60.0
+Racecadotril,indication,Popularity,6,rheumatoid arthritis,Disease,229,MỚI,52.0
+Racecadotril,indication,Popularity,7,papillary conjunctivitis,Disease,54,MỚI,50.0
+Racecadotril,indication,Popularity,8,common cold,Disease,51,MỚI,49.0
+Racecadotril,indication,Popularity,9,atopic conjunctivitis,Disease,53,MỚI,49.0
+Racecadotril,indication,Popularity,10,arthropathy,Disease,153,MỚI,49.0
+Racecadotril,indication,FuseLinker gốc (B0),1,diastolic heart failure,Disease,45,MỚI,-2.292126178741455
+Racecadotril,indication,FuseLinker gốc (B0),2,"glycogen storage disease due to acid maltase deficiency, late-onset",Disease,2,MỚI,-2.434051990509033
+Racecadotril,indication,FuseLinker gốc (B0),3,ATTRV122I amyloidosis,Disease,3,MỚI,-2.4373865127563477
+Racecadotril,indication,FuseLinker gốc (B0),4,"glycogen storage disease due to glycogen branching enzyme deficiency, fatal perinatal neuromuscular form",Disease,2,MỚI,-2.4697794914245605
+Racecadotril,indication,FuseLinker gốc (B0),5,thrombocytopenia due to immune destruction,Disease,3,MỚI,-2.489854574203491
+Racecadotril,indication,FuseLinker gốc (B0),6,"radial hemimelia, bilateral",Disease,3,MỚI,-2.497814416885376
+Racecadotril,indication,FuseLinker gốc (B0),7,coronary aneurysm,Disease,5,MỚI,-2.5149765014648438
+Racecadotril,indication,FuseLinker gốc (B0),8,tardive dyskinesia (disease),Disease,42,MỚI,-2.518167018890381
+Racecadotril,indication,FuseLinker gốc (B0),9,odontoleukodystrophy,Disease,2,MỚI,-2.542468309402466
+Racecadotril,indication,FuseLinker gốc (B0),10,"porokeratosis 9, multiple types",Disease,2,MỚI,-2.562922477722168
+Clobutinol,contraindication,FL++,1,hypotensive disorder,Disease,203,MỚI,12.551440238952637
+Clobutinol,contraindication,FL++,2,liver disease,Disease,553,MỚI,12.496604919433594
+Clobutinol,contraindication,FL++,3,paralytic ileus (disease),Disease,59,MỚI,12.21904182434082
+Clobutinol,contraindication,FL++,4,pyoureter,Disease,470,MỚI,12.185266494750977
+Clobutinol,contraindication,FL++,5,gallbladder disease,Disease,534,MỚI,12.128416061401367
+Clobutinol,contraindication,FL++,6,intestinal obstruction,Disease,75,MỚI,12.001280784606934
+Clobutinol,contraindication,FL++,7,peptic ulcer disease,Disease,160,MỚI,11.97630500793457
+Clobutinol,contraindication,FL++,8,gastroesophageal reflux disease,Disease,95,MỚI,11.928945541381836
+Clobutinol,contraindication,FL++,9,sudden cardiac arrest,Disease,179,MỚI,11.863266944885254
+Clobutinol,contraindication,FL++,10,diabetic ketoacidosis,Disease,318,MỚI,11.826042175292969
+Clobutinol,contraindication,KLaR,1,glycogen storage disease,Disease,226,MỚI,13.18957805633545
+Clobutinol,contraindication,KLaR,2,immune dysregulation-polyendocrinopathy-enteropathy-X-linked syndrome,Disease,60,MỚI,11.054452896118164
+Clobutinol,contraindication,KLaR,3,primary hyperoxaluria,Disease,72,MỚI,10.948877334594727
+Clobutinol,contraindication,KLaR,4,progressive external ophthalmoplegia with mitochondrial DNA deletions,Disease,94,MỚI,10.741508483886719
+Clobutinol,contraindication,KLaR,5,methylmalonic aciduria/acidemia and homocystinuria,Disease,106,MỚI,10.671950340270996
+Clobutinol,contraindication,KLaR,6,limb-girdle muscular dystrophy,Disease,283,MỚI,10.563892364501953
+Clobutinol,contraindication,KLaR,7,autosomal recessive congenital ichthyosis,Disease,76,MỚI,10.523481369018555
+Clobutinol,contraindication,KLaR,8,glycogen storage disease due to glucose-6-phosphatase deficiency,Disease,64,MỚI,10.487991333007812
+Clobutinol,contraindication,KLaR,9,phenylketonuria,Disease,83,MỚI,10.376022338867188
+Clobutinol,contraindication,KLaR,10,acrodysostosis with or without hormone resistance,Disease,62,MỚI,10.3472900390625
+Clobutinol,contraindication,KLaR + NN-text,1,"oculocerebral hypopigmentation syndrome, Cross type",Disease,33,MỚI,24.27931022644043
+Clobutinol,contraindication,KLaR + NN-text,2,X-linked intellectual disability-retinitis pigmentosa syndrome,Disease,9,MỚI,24.232547760009766
+Clobutinol,contraindication,KLaR + NN-text,3,autosomal dominant Alport syndrome,Disease,20,MỚI,23.943035125732422
+Clobutinol,contraindication,KLaR + NN-text,4,adult-onset foveomacular vitelliform dystrophy,Disease,13,MỚI,23.872591018676758
+Clobutinol,contraindication,KLaR + NN-text,5,familial hypocalciuric hypercalcemia,Disease,32,MỚI,23.841367721557617
+Clobutinol,contraindication,KLaR + NN-text,6,ciliary dyskinesia with defective radial spokes,Disease,9,MỚI,23.706632614135742
+Clobutinol,contraindication,KLaR + NN-text,7,hypohidrotic ectodermal dysplasia-hypothyroidism-ciliary dyskinesia syndrome,Disease,23,MỚI,23.680553436279297
+Clobutinol,contraindication,KLaR + NN-text,8,autosomal recessive inherited pseudoxanthoma elasticum,Disease,66,MỚI,23.349340438842773
+Clobutinol,contraindication,KLaR + NN-text,9,intellectual developmental disorder and retinitis pigmentosa; IDDRP,Disease,6,MỚI,23.295053482055664
+Clobutinol,contraindication,KLaR + NN-text,10,autosomal recessive infantile hypercalcemia,Disease,24,MỚI,23.16427993774414
+Clobutinol,contraindication,Popularity,1,gallbladder disease,Disease,534,MỚI,525.0
+Clobutinol,contraindication,Popularity,2,liver disease,Disease,553,MỚI,525.0
+Clobutinol,contraindication,Popularity,3,pyoureter,Disease,470,MỚI,467.0
+Clobutinol,contraindication,Popularity,4,kidney disease,Disease,512,MỚI,451.0
+Clobutinol,contraindication,Popularity,5,diabetes mellitus (disease),Disease,596,MỚI,281.0
+Clobutinol,contraindication,Popularity,6,diabetic ketoacidosis,Disease,318,MỚI,274.0
+Clobutinol,contraindication,Popularity,7,hypertension,Disease,369,MỚI,251.0
+Clobutinol,contraindication,Popularity,8,epilepsy,Disease,468,MỚI,250.0
+Clobutinol,contraindication,Popularity,9,hypertensive disorder,Disease,346,MỚI,231.0
+Clobutinol,contraindication,Popularity,10,liver failure,Disease,226,MỚI,218.0
+Clobutinol,contraindication,FuseLinker gốc (B0),1,diastolic heart failure,Disease,45,MỚI,-2.899104356765747
+Clobutinol,contraindication,FuseLinker gốc (B0),2,"glycogen storage disease due to acid maltase deficiency, late-onset",Disease,2,MỚI,-3.046811580657959
+Clobutinol,contraindication,FuseLinker gốc (B0),3,thrombocytopenia due to immune destruction,Disease,3,MỚI,-3.1478846073150635
+Clobutinol,contraindication,FuseLinker gốc (B0),4,sinoatrial block,Disease,3,MỚI,-3.197003126144409
+Clobutinol,contraindication,FuseLinker gốc (B0),5,ATTRV122I amyloidosis,Disease,3,MỚI,-3.2008094787597656
+Clobutinol,contraindication,FuseLinker gốc (B0),6,tardive dyskinesia (disease),Disease,42,MỚI,-3.208411693572998
+Clobutinol,contraindication,FuseLinker gốc (B0),7,coronary aneurysm,Disease,5,MỚI,-3.2200427055358887
+Clobutinol,contraindication,FuseLinker gốc (B0),8,"glycogen storage disease due to glycogen branching enzyme deficiency, fatal perinatal neuromuscular form",Disease,2,MỚI,-3.253596067428589
+Clobutinol,contraindication,FuseLinker gốc (B0),9,odontoleukodystrophy,Disease,2,MỚI,-3.261871337890625
+Clobutinol,contraindication,FuseLinker gốc (B0),10,"radial hemimelia, bilateral",Disease,3,MỚI,-3.293710708618164

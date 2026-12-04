@@ -1,0 +1,28 @@
+new drugs (absent from PrimeKG) with a stem definition: 172
+  stem definition more specific than a generic class: 114
+  stem definition contains an answer gene symbol verbatim: 4
+    venglustat | enzyme inhibitors: glucosyltransferase inhibitors
+    neladalkib | anaplastic lymphoma kinase (ALK) inhibitors
+    giredestrant | estrogens; estrogen antagonists
+    tavapadon | dopamine D1-like receptors (e.g., D1 and D5 subtypes) agonists/partial agonists and potentiators
+    lirafugratinib | tyrosine kinase inhibitors: fibroblast growth factor receptor (FGFR) inhibitors
+    camizestrant | estrogens; estrogen antagonists
+    zilganersen | antisense oligonucleotides: neurologic indications
+    brepocitinib | tyrosine kinase inhibitors: tyrosine kinase inhibitors; janus kinase inhibitors
+    iberdomide | thalidomide derivatives
+    centanafadine | monoamine transport inhibitors
+    gedatolisib | phosphatidylinositol 3-kinase (PI3K) inhibitors
+    atacicept | receptor molecules or membrane ligands, natural, modified or modified
+    tebipenem pivoxil | antibacterial antibiotics, carbapenem derivatives
+    gadoquatrane | gadolinium derivatives (principally for diagnostic use)
+    ensitrelvir | antivirals: inhibitor of COVID 3CL protease
+    bulevirtide | peptides: antiviral peptides; antivirals
+    baxdrostat | enzyme inhibitors: inhibitors of aldosterone synthase
+    sonrotoclax | bcl-2 (B-cell lymphoma 2) inhibitors
+    vepdegestrant | estrogens; estrogen antagonists; progestins
+    orforglipron | glucagon-like peptide receptor agonists
+    relacorilant | glucocorticoid receptor antagonists (not glucocorticoids)
+    tividenofusp alfa | fusion proteins
+    icotrokinra | interleukin receptor antagonists
+    linerixibat | ileal bile acid transporter (IBAT) inhibitors
+    navepegritide | PEGylated compounds, covalent attachment of macrogol (polyethylene glycol) polymer; peptides: atrial natriuretic type substances

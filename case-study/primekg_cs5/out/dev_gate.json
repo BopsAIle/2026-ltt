@@ -1,0 +1,11 @@
+{
+ "bestF": "flpp_BT1",
+ "best_baseline_mrr": "ppr",
+ "best_baseline_h100": "ppr",
+ "ensemble": [
+  "ppr",
+  "metapath",
+  "nncopy"
+ ],
+ "go": false
+}

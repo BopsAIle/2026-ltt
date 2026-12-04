@@ -1,0 +1,23 @@
+A: supplement(DC) TREATS/PREVENTS disease 500 | >=2 sentences 27 | query(DC) train deg<=5: 12 | ..and answer deg>=50: 9 | answer deg median 140
+    root -> lung inflammation TREATS nsent 4 qdeg 321 adeg 206
+    b. animalis -> ca - cancer TREATS nsent 3 qdeg 777 adeg 607
+    acidophilus -> chronic ulcerative colitis TREATS nsent 3 qdeg 852 adeg 220
+    minor bupleurum decoction -> gastroduodenal ulcer TREATS nsent 3 qdeg 133 adeg 86
+    additional omega-3 essential fatty acids -> myopia TREATS nsent 3 qdeg 333 adeg 21
+    bill henderson protocol -> disease of nervous system TREATS nsent 2 qdeg 2104 adeg 195
+    ajipure pharmaceutical grade l-methionine -> disease of immune system, nos TREATS nsent 2 qdeg 671 adeg 80
+    aiguilles de notre-dame -> diffuse large b-cell lymphoma TREATS nsent 2 qdeg 388 adeg 13
+    aiguilles de notre-dame -> adenocarcinoma of pancreas TREATS nsent 2 qdeg 388 adeg 24
+    potassium -> syndrome PREVENTS nsent 2 qdeg 210 adeg 716
+B: supplement(DC) INTERACTS_WITH drug(CUI phsu/orch) 272 | >=2 sentences 18 | query(DC) train deg<=5: 8 | ..and answer deg>=50: 4 | answer deg median 57
+    fibersol-2 -> morph INTERACTS_WITH nsent 3 qdeg 738 adeg 492
+    fiber -> d-fructose, 4-o-beta-d-galactopyranosyl- INTERACTS_WITH nsent 3 qdeg 679 adeg 26
+    b. animalis -> anti-bacterial agents INTERACTS_WITH nsent 3 qdeg 777 adeg 91
+    nicotine -> aldehyde INTERACTS_WITH nsent 3 qdeg 5 adeg 122
+    root -> 17-beta-hydroxy-4-androsten-3-one INTERACTS_WITH nsent 2 qdeg 321 adeg 184
+    arginine creatine peptide -> morph INTERACTS_WITH nsent 2 qdeg 807 adeg 492
+    bacillus coli -> anti-bacterial agents INTERACTS_WITH nsent 2 qdeg 744 adeg 91
+    acide gras essentiel -> morph INTERACTS_WITH nsent 2 qdeg 505 adeg 492
+    blis k12 -> anti-hypertensive agents INTERACTS_WITH nsent 2 qdeg 1189 adeg 39
+    d-glucarate monopotassique -> marsh gas INTERACTS_WITH nsent 2 qdeg 101 adeg 175
+v2 nodes absent from v1 with >=1 edge to a local train node: 1120 | DC among them 9 | with >=5 such edges 125

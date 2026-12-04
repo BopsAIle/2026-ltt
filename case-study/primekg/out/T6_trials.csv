@@ -1,0 +1,12 @@
+drug,candidate,nct,title,phase,status,has_results,interventions,conditions
+Racecadotril,diarrheal disease,NCT03463512,"Controlled Study to Evaluate the Efficacy and Safety of Racecadotril in Infants, Children and Adolescents With Acute Diarrhea",PHASE3,COMPLETED,True,Racecadotril plus ORS; ORS,Diarrhea
+Racecadotril,diarrheal disease,NCT07392931,Safety and Efficacy of Racecadotril in Children With Acute Watery Diarrhea,NA,COMPLETED,False,Racecadotril; Placebo,Acute Watery Diarrhea
+Racecadotril,diarrheal disease,NCT05216822,Anti-Secretory Drug in Treatment of Acute Watery Diarrhea,PHASE1,COMPLETED,False,Racecadotril,Acute Watery Diarrhea
+Racecadotril,diarrheal disease,NCT04885049,Comparing the Efficacy of Anti-secretory Versus Oral Immunoglobulins for Reducing the Episodes of Diarrhea in Children,NA,UNKNOWN,False,Racecadotril; DiaResQ Children's Powder for Suspension,Diarrhea
+Racecadotril,diarrheal disease,NCT01577043,Efficacy of Racecadotril in Acute Watery Diarrhea in Children,PHASE4,COMPLETED,False,Racecadotril; Placebo,Acute Diarrhea; Acute Gastroenteritis
+Racecadotril,diarrheal disease,NCT06529497,Racecadotril Versus Standard Treatment in Decreasing the Duration of Acute Diarrhoea in Children,"PHASE1,PHASE2",COMPLETED,False,Racecadotril,Diarrhoea
+Racecadotril,diarrheal disease,NCT01302093,Bioequivalence Between a Racecadotril Capsule and Film-Coated Tablet (FCT) to Treat Diarrhea in Adults,PHASE1,COMPLETED,False,Racecadotril Film-Coated Tablet (FCT); Racecadotril Capsule,Antidiarrheals
+Racecadotril,diarrheal disease,NCT01476683,Study to Compare the Pharmacokinetics Profiles of Four Racecadotril Products,PHASE1,COMPLETED,False,Racecadotril; Racecadotril; Racecadotril; Racecadotril,Diarrhea
+Racecadotril,diarrheal disease,NCT03473561,Study to Evaluate the Efficacy and Safety of Racecadotril in Children Aged 3 to 60 Months Suffering From Acute Diarrhea,PHASE3,COMPLETED,True,Racecadotril plus ORS,"Diarrhea, Infantile"
+Racecadotril,diarrheal disease,NCT03005821,Chinese Pediatric Massage on Children With Acute Diarrhea: a Randomized Sham Massage Controlled Trial,NA,COMPLETED,False,Chinese pediatric massage therapy + usual care; Sham massage therapy + usual care,Diarrhea
+Racecadotril,diarrheal disease,NCT01153854,"Safety, Efficacy and Cost-effectiveness of Racecadotril in Children With Acute Diarrhea in Mexico",PHASE3,COMPLETED,False,Racecadotril; Placebo groups,Diarrhea

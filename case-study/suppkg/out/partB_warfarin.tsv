@@ -1,0 +1,13 @@
+herb	model	target	filtered_rank	already_known_pair
+st_johns_wort	FL++	warfarin	203.0	False
+st_johns_wort	FL++	warfarin_sodium	8927.0	False
+ginkgo_leaf	FL++	warfarin	7.0	False
+ginkgo_leaf	FL++	warfarin_sodium	429.0	False
+st_johns_wort	KLaR	warfarin	1848.0	False
+st_johns_wort	KLaR	warfarin_sodium	9924.0	False
+ginkgo_leaf	KLaR	warfarin	1283.0	False
+ginkgo_leaf	KLaR	warfarin_sodium	22759.0	False
+st_johns_wort	Popularity	warfarin	1199.0	False
+st_johns_wort	Popularity	warfarin_sodium	23023.5	False
+ginkgo_leaf	Popularity	warfarin	1201.5	False
+ginkgo_leaf	Popularity	warfarin_sodium	23025.0	False

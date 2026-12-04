@@ -1,0 +1,14 @@
+variant=cur mode=fitsave kg=/home/anhlq/Documents/2026-ltt/FuseLinker2026/fuselinker/kegg50k train=57080
+[ded] heads 4670 tails 1873; metapath nnz%: dtg_dg 0.1, dtp_dp 1.0, ded_ded_ded 0.2, dtg_dtg_ded 0.3, dtp_dtp_ded 2.5, ded_dg_dg 0.2, ded_dp_dp 0.2, dtg_pg_dp 2.3, dtg_ng_dn 0.0
+
+[ded drug->?disease] DWPC on Kegg50k valid+test: ded_ded_ded 0.471, dtg_dtg_ded 0.386, dtp_dtp_ded 0.308, ded_dg_dg 0.132, dtg_ng_dn 0.121, dtp_dp 0.120, dtg_dg 0.103, ded_dp_dp 0.091, dtg_pg_dp 0.081  -> best dwpc_ded_ded_ded
+
+[ded disease->?drug] DWPC on Kegg50k valid+test: ded_ded_ded 0.376, dtp_dp 0.128, dtp_dtp_ded 0.111, dtg_dtg_ded 0.106, dtg_ng_dn 0.100, ded_dp_dp 0.093, dtg_pg_dp 0.078, ded_dg_dg 0.072, dtg_dg 0.053  -> best dwpc_ded_ded_ded
+[dg] heads 1873 tails 8881; metapath nnz%: dp_pg 0.9, dn_ng 0.0, ded_dtg 0.0, dg_pg_pg 5.4, dg_ng_ng 0.1, dg_dg_dg 0.2, dg_dtg_dtg 0.0, ded_dtp_pg 0.7, dp_dp_dg 0.4
+
+[dg disease->?gene] DWPC on Kegg50k valid+test: dg_dg_dg 0.169, dp_pg 0.091, dg_pg_pg 0.089, dp_dp_dg 0.072, dn_ng 0.038, ded_dtg 0.030, dg_dtg_dtg 0.027, ded_dtp_pg 0.025, dg_ng_ng 0.025  -> best dwpc_dg_dg_dg
+
+[dg gene->?disease] DWPC on Kegg50k valid+test: dg_dg_dg 0.232, dg_pg_pg 0.214, dp_pg 0.183, dp_dp_dg 0.113, dn_ng 0.072, dg_ng_ng 0.065, ded_dtp_pg 0.058, dg_dtg_dtg 0.050, ded_dtg 0.042  -> best dwpc_dg_dg_dg
+saved stack weights -> /home/anhlq/Documents/2026-ltt/case-study/kegg50k/out_all_A4/stack_weights_from_cur.pt
+
+done in 5s

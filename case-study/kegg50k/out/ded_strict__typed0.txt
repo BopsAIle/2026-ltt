@@ -1,0 +1,40 @@
+ded_strict: 1644 edges, 0 dropped (node not in Kegg50k)
+scored in 5s on cuda
+
+== ded_strict predict TAIL  n_edges=1644 n_query_entities=583 typed=0
+  aa    MRR 0.0105  H@10 0.012
+  cn    MRR 0.0014  H@10 0.003
+  flpp  MRR 0.2430  H@10 0.448
+  klar  MRR 0.1150  H@10 0.302
+  nncopy MRR 0.1492  H@10 0.263
+  pc    MRR 0.0113  H@10 0.015
+  pop   MRR 0.0554  H@10 0.131
+  ppr   MRR 0.0130  H@10 0.023
+  pprrw MRR 0.0193  H@10 0.043
+  FL++ - aa    = +0.2326  CI95 [+0.2122, +0.2571]  W/L 1586/57
+  FL++ - cn    = +0.2416  CI95 [+0.2204, +0.2656]  W/L 1636/8
+  FL++ - klar  = +0.1281  CI95 [+0.1080, +0.1509]  W/L 1119/519
+  FL++ - nncopy = +0.0938  CI95 [+0.0650, +0.1233]  W/L 1114/478
+  FL++ - pc    = +0.2318  CI95 [+0.2107, +0.2542]  W/L 1588/55
+  FL++ - pop   = +0.1876  CI95 [+0.1683, +0.2101]  W/L 1315/309
+  FL++ - ppr   = +0.2301  CI95 [+0.2089, +0.2541]  W/L 1601/43
+  FL++ - pprrw = +0.2237  CI95 [+0.2042, +0.2465]  W/L 1614/30
+
+== ded_strict predict HEAD  n_edges=1644 n_query_entities=298 typed=0
+  aa    MRR 0.0085  H@10 0.019
+  cn    MRR 0.0012  H@10 0.002
+  flpp  MRR 0.0729  H@10 0.173
+  klar  MRR 0.0432  H@10 0.110
+  nncopy MRR 0.0471  H@10 0.123
+  pc    MRR 0.0092  H@10 0.021
+  pop   MRR 0.0360  H@10 0.114
+  ppr   MRR 0.0112  H@10 0.019
+  pprrw MRR 0.0089  H@10 0.018
+  FL++ - aa    = +0.0645  CI95 [+0.0521, +0.0774]  W/L 1480/164
+  FL++ - cn    = +0.0717  CI95 [+0.0600, +0.0860]  W/L 1604/40
+  FL++ - klar  = +0.0297  CI95 [+0.0213, +0.0391]  W/L 987/656
+  FL++ - nncopy = +0.0259  CI95 [+0.0155, +0.0363]  W/L 1276/362
+  FL++ - pc    = +0.0637  CI95 [+0.0518, +0.0768]  W/L 1475/169
+  FL++ - pop   = +0.0369  CI95 [+0.0247, +0.0509]  W/L 1372/270
+  FL++ - ppr   = +0.0617  CI95 [+0.0504, +0.0741]  W/L 1347/297
+  FL++ - pprrw = +0.0640  CI95 [+0.0532, +0.0761]  W/L 1501/143

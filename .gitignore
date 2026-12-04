@@ -1,0 +1,82 @@
+# ---------- Secrets & local key tooling ----------
+# DeepSeek Harness: key API chi duoc nap khi chay `dsh` tu thu muc nay.
+# Khong commit file nay.
+.env
+.env.*
+!.env.example
+.key-scope/
+
+# ---------- Python & virtual environments ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+.venv*/
+venv/
+env/
+ENV/
+
+# ---------- Logs, IDE & OS ----------
+*.log
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Nested standalone git repositories ----------
+FuseLinker2026/
+klar/
+
+# ---------- Model checkpoints, weights, embeddings & binary caches ----------
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.npy
+*.npz
+*.pkl
+*.parquet
+*.h5
+*.hdf5
+
+# ---------- Archives & large external ontology/knowledge dumps ----------
+*.gz
+*.bz2
+*.zip
+*.tar
+*.xz
+*.obo
+*.hpoa
+*.owl
+*.jsonl
+
+# ---------- Large data, caches, training runs & external downloads ----------
+output/
+fuselinker_plus/raw/
+fuselinker_plus/cache/
+fuselinker_plus/runs/
+case-study/**/external/
+case-study/**/cache/
+case-study/**/runs/
+case-study/**/runs_*/
+case-study/**/ranks/
+case-study/**/ranks_*/
+case-study/**/emb/
+case-study/**/emb_*/
+case-study/kegg50k/data_all/
+case-study/kegg50k/klar_all/pro_data/
+case-study/kegg50k/klar_all/raw_data/
+research_notes/**/dl_*/

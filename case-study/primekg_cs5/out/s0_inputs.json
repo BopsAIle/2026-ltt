@@ -1,0 +1,47 @@
+{
+ "mondo.obo": {
+  "path": "/home/anhlq/Documents/2026-ltt/case-study/primekg_cs5/external/mondo.obo",
+  "md5": "79ff6d681bc6fd9953fcf94474ef260c",
+  "version": "data-version: releases/2026-12-01"
+ },
+ "phenotype.hpoa": {
+  "path": "/home/anhlq/Documents/2026-ltt/case-study/primekg_cs5/external/phenotype.hpoa",
+  "md5": "b4125a21c9ba916d10ce7551e55ead53",
+  "version": "#version: 2026-09-02"
+ },
+ "gencc-submissions.tsv": {
+  "path": "/home/anhlq/Documents/2026-ltt/case-study/primekg_cs5/external/gencc-submissions.tsv",
+  "md5": "f3fa01956b75e926f20f5dc33ffa2620",
+  "version": null
+ },
+ "hp.obo": {
+  "path": "/home/anhlq/Documents/2026-ltt/case-study/primekg_cs5/external/dl_hpo_obo/hp.obo",
+  "md5": "97620d1eae29ff3665ee644a7315b0f1",
+  "version": "data-version: hp/releases/2026-09-01"
+ },
+ "primekg_nodes.tab": {
+  "path": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/raw/primekg/nodes.tab",
+  "md5": "4924de04fb3deefa1e0a8dada424538e",
+  "version": null
+ },
+ "primekg_train.tsv": {
+  "path": "/home/anhlq/Documents/2026-ltt/FuseLinker2026/fuselinker/primekg/train.tsv",
+  "md5": "559fa89b850628afa10a96aafa4530b3",
+  "version": null
+ },
+ "hgnc_complete_set.txt": {
+  "path": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/raw/hgnc/hgnc_complete_set.txt",
+  "md5": "7c69fba9cf96520ccbeead1ada4ca1bd",
+  "version": null
+ },
+ "Homo_sapiens.gene_info.gz": {
+  "path": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/raw/ncbi/Homo_sapiens.gene_info.gz",
+  "md5": "af9b67425d8f1ad60e1c58173e9fd3af",
+  "version": null
+ },
+ "flpp_best.pt": {
+  "path": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/runs/primekg/best_pubmedbert_rich/seed42_iter1b600/best.pt",
+  "md5": "ecd6553fae089a90713b7782322dbc0b",
+  "version": null
+ }
+}

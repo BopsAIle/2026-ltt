@@ -1,0 +1,16 @@
+drug,nn_rank,neighbour,cos,train_deg,train indication (≤6),n_indication,train contraindication (≤6),n_contraindication
+Sebelipase alfa,1,Vestronidase alfa,0.9944149255752563,1,mucopolysaccharidosis,1.0,,
+Sebelipase alfa,2,Migalastat,0.9943141937255859,614,chylomicron retention disease; lysosomal lipid storage disorder; Fabry disease,3.0,,
+Sebelipase alfa,3,Taliglucerase alfa,0.994143545627594,1,Gaucher disease,1.0,,
+Sebelipase alfa,4,Alglucosidase alfa,0.9939115643501282,2,glycogen storage disease,1.0,,
+Sebelipase alfa,5,Elosulfase alfa,0.9935409426689148,1,mucopolysaccharidosis,1.0,,
+Racecadotril,1,Rebamipide,0.9928132891654968,2,gastritis; peptic ulcer disease,2.0,,
+Racecadotril,2,Camylofin,0.9925232529640198,793,,0.0,,
+Racecadotril,3,Tiratricol,0.9923173785209656,374,,0.0,,
+Racecadotril,4,Itopride,0.9922415614128113,3,gastritis,1.0,,
+Racecadotril,5,Magaldrate,0.9922372102737427,309,,0.0,,
+Clobutinol,1,Prenylamine,0.995327353477478,749,,,,0.0
+Clobutinol,2,Clofedanol,0.9951700568199158,44,,,atherosclerosis; hypertension; peptic ulcer disease; catecholaminergic polymorphic ventricular tachycardia; ocular hypertension; hyperthyroidism,20.0
+Clobutinol,3,Normethadone,0.9949459433555603,727,,,,0.0
+Clobutinol,4,Benfluorex,0.9947198033332825,459,,,,0.0
+Clobutinol,5,Nomifensine,0.9946881532669067,603,,,,0.0

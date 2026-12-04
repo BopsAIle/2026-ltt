@@ -1,0 +1,140 @@
+rank files ['flplus_seed42', 'flplus_seed43', 'flplus_seed44', 'klar_seed42', 'klar_seed43', 'klar_seed44', 'pop']
+test triples with provenance: 1.0
+SuppKG v1 test: 33612 triples; label prevalence: L_single=0.819, L_single_pmid=0.857, L_lowconf<0.7=0.160, L_org(TREATS/PREVENTS->organism)=0.018
+
+## L_single | all test: n=33612 pos=27530 (0.819)
+scorer     AUROC   AP     P@100
+flplus         0.714  0.907  0.93
+klar           0.722  0.908  0.95
+pop            0.701  0.901  0.97
+degprod        0.675  0.891  0.91
+mindeg         0.661  0.888  0.94
+ppr            0.702  0.901  0.94
+textcos        0.529  0.827  0.76
+flplus_seed42  0.705  0.904  0.93
+flplus_seed43  0.702  0.903  0.92
+flplus_seed44  0.706  0.905  0.96
+
+## L_single | seen nodes: n=32058 pos=26079 (0.813)
+scorer     AUROC   AP     P@100
+flplus         0.713  0.904  0.91
+klar           0.718  0.904  0.94
+pop            0.697  0.896  0.97
+degprod        0.669  0.884  0.96
+mindeg         0.653  0.882  0.96
+ppr            0.698  0.896  0.98
+textcos        0.527  0.821  0.76
+flplus_seed42  0.703  0.901  0.91
+flplus_seed43  0.700  0.899  0.91
+flplus_seed44  0.704  0.901  0.96
+
+## L_single | seen & directed: n=21513 pos=17544 (0.816)
+scorer     AUROC   AP     P@100
+flplus         0.723  0.909  0.94
+klar           0.724  0.908  0.94
+pop            0.710  0.904  0.97
+degprod        0.665  0.884  0.94
+mindeg         0.649  0.882  0.94
+ppr            0.694  0.897  0.95
+textcos        0.524  0.821  0.75
+flplus_seed42  0.713  0.907  0.94
+flplus_seed43  0.710  0.905  0.95
+flplus_seed44  0.714  0.907  0.97
+
+## L_single_pmid | all test: n=33612 pos=28811 (0.857)
+scorer     AUROC   AP     P@100
+flplus         0.764  0.946  0.99
+klar           0.776  0.948  0.99
+pop            0.748  0.939  0.99
+degprod        0.723  0.932  0.97
+mindeg         0.704  0.928  0.96
+ppr            0.756  0.942  0.96
+textcos        0.539  0.867  0.81
+flplus_seed42  0.753  0.943  0.97
+flplus_seed43  0.749  0.942  0.99
+flplus_seed44  0.753  0.943  0.99
+
+## L_single_pmid | seen nodes: n=32058 pos=27300 (0.852)
+scorer     AUROC   AP     P@100
+flplus         0.761  0.943  0.98
+klar           0.770  0.944  0.99
+pop            0.741  0.934  0.99
+degprod        0.715  0.926  0.99
+mindeg         0.694  0.922  0.99
+ppr            0.750  0.938  0.99
+textcos        0.538  0.861  0.81
+flplus_seed42  0.750  0.940  0.96
+flplus_seed43  0.746  0.939  0.98
+flplus_seed44  0.750  0.940  0.99
+
+## L_single_pmid | seen & directed: n=21513 pos=18321 (0.852)
+scorer     AUROC   AP     P@100
+flplus         0.770  0.945  0.99
+klar           0.772  0.945  0.97
+pop            0.752  0.938  0.99
+degprod        0.706  0.924  0.99
+mindeg         0.685  0.920  0.97
+ppr            0.741  0.937  0.99
+textcos        0.533  0.859  0.80
+flplus_seed42  0.758  0.943  0.98
+flplus_seed43  0.754  0.941  0.98
+flplus_seed44  0.758  0.943  0.99
+
+## L_lowconf<0.7 | all test: n=33612 pos=5378 (0.160)
+scorer     AUROC   AP     P@100
+flplus         0.556  0.183  0.22
+klar           0.546  0.181  0.23
+pop            0.552  0.184  0.17
+degprod        0.519  0.168  0.21
+mindeg         0.514  0.167  0.26
+ppr            0.518  0.168  0.26
+textcos        0.483  0.157  0.24
+flplus_seed42  0.554  0.183  0.17
+flplus_seed43  0.552  0.182  0.24
+flplus_seed44  0.553  0.182  0.20
+
+## L_lowconf<0.7 | seen nodes: n=32058 pos=5120 (0.160)
+scorer     AUROC   AP     P@100
+flplus         0.556  0.183  0.21
+klar           0.549  0.183  0.26
+pop            0.552  0.185  0.21
+degprod        0.519  0.167  0.19
+mindeg         0.515  0.167  0.14
+ppr            0.518  0.168  0.20
+textcos        0.484  0.157  0.23
+flplus_seed42  0.554  0.182  0.15
+flplus_seed43  0.552  0.181  0.21
+flplus_seed44  0.553  0.182  0.17
+
+## L_lowconf<0.7 | seen & directed: n=21513 pos=3488 (0.162)
+scorer     AUROC   AP     P@100
+flplus         0.557  0.186  0.23
+klar           0.551  0.185  0.19
+pop            0.559  0.191  0.25
+degprod        0.510  0.165  0.16
+mindeg         0.507  0.168  0.12
+ppr            0.514  0.168  0.14
+textcos        0.480  0.160  0.26
+flplus_seed42  0.555  0.185  0.16
+flplus_seed43  0.553  0.184  0.21
+flplus_seed44  0.554  0.184  0.22
+
+## L_org(TREATS/PREVENTS->organism) | seen nodes: n=32058 pos=570 (0.018)
+scorer     AUROC   AP     P@100
+flplus         0.421  0.014  0.02
+klar           0.398  0.014  0.01
+pop            0.328  0.012  0.00
+degprod        0.498  0.017  0.01
+mindeg         0.557  0.021  0.01
+ppr            0.546  0.019  0.00
+textcos        0.712  0.049  0.25
+flplus_seed42  0.425  0.014  0.01
+flplus_seed43  0.424  0.014  0.00
+flplus_seed44  0.426  0.014  0.00
+
+## L_single, seen&directed, AUROC within deciles of degprod (controls for node popularity)
+flplus     mean within-decile AUROC 0.675  (deciles 10)
+klar       mean within-decile AUROC 0.665  (deciles 10)
+pop        mean within-decile AUROC 0.644  (deciles 10)
+ppr        mean within-decile AUROC 0.619  (deciles 10)
+textcos    mean within-decile AUROC 0.518  (deciles 10)

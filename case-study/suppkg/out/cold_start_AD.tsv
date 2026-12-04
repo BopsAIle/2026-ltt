@@ -1,0 +1,3 @@
+query	head_cui	head_name	train_deg	split_of_AD_edge	flplus_tail_s42	flplus_tail_med	flplus_tail_dis_s42	flplus_head_s42	klar_tail_s42	klar_tail_med	klar_tail_dis_s42	klar_head_s42	pop_tail_s42	pop_tail_med	pop_tail_dis_s42	pop_head_s42
+colostrinin	C0538802	colostrinine	0	test	163.0	96.0	64.0	13109.0	23.0	29.0	2.0	28183.0	19.0	19.0	7.0	22388.5
+galanthus	DC0331658	Galanthus nivalis	0	valid	20.0	20.0	9.0	6716.0	26.0	33.0	12.0	17425.0	20.0	20.0	7.0	22388.5

@@ -1,0 +1,643 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>FuseLinker++: Graph-text embedding cho dự đoán liên kết KG y sinh</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root {
+  --dark: #14213D;
+  --light: #F7F6F1;
+  --alt: #E9EDF2;
+  --ink: #14213D;
+  --soft: #44506A;
+  --accent: #B04A17;
+  --accent-soft: #FBE7DA;
+  --teal: #1B6B73;
+  --teal-soft: #DCECEC;
+  --on-dark: #F7F6F1;
+  --on-dark-soft: #C3CBDA;
+  --on-dark-accent: #F2A774;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+
+section {
+  counter-increment: page;
+  background: var(--light);
+  color: var(--ink);
+  padding: 112px 128px 160px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', Arial, sans-serif;
+}
+section::after {
+  content: counter(page);
+  position: absolute;
+  right: 128px;
+  bottom: 64px;
+  width: 200px;
+  text-align: right;
+  font-size: 24px;
+  color: var(--soft);
+}
+section.cover::after, section.dark::after { color: var(--on-dark-soft); }
+section.cover::after { content: ""; }
+
+section.dark { background: var(--dark); color: var(--on-dark); }
+section.alt { background: var(--alt); }
+
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 16px;
+}
+.dark .eyebrow, .cover .eyebrow { color: var(--on-dark-accent); }
+
+h1, h2, h3 { font-family: 'Space Grotesk', Georgia, sans-serif; margin: 0; }
+h2 { font-size: 56px; font-weight: 600; line-height: 1.12; color: var(--ink); margin: 0 0 40px; }
+.dark h2 { color: var(--on-dark); }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; color: var(--ink); margin: 0 0 14px; }
+.dark h3 { color: var(--on-dark); }
+
+.lead { font-size: 32px; line-height: 1.4; color: var(--soft); margin: 0 0 32px; }
+.dark .lead { color: var(--on-dark-soft); }
+.body { font-size: 28px; line-height: 1.45; color: var(--soft); margin: 0; }
+.small { font-size: 24px; line-height: 1.4; color: var(--soft); margin: 0; }
+.dark .body, .dark .small { color: var(--on-dark-soft); }
+
+/* Cover */
+section.cover { background: var(--dark); color: var(--on-dark); justify-content: center; padding: 128px 160px; }
+.cover h1 { font-size: 120px; font-weight: 700; line-height: 1; color: var(--on-dark); margin: 0 0 32px; }
+.cover .subtitle { font-size: 40px; line-height: 1.3; color: var(--on-dark); margin: 0 0 56px; width: 1400px; }
+.cover .meta { font-size: 28px; color: var(--on-dark-soft); margin: 0; }
+.cover .rule { width: 160px; height: 8px; background: var(--on-dark-accent); margin: 0 0 48px; }
+
+/* Lists */
+.list { font-size: 28px; line-height: 1.45; color: var(--soft); margin: 0; padding-left: 36px; }
+.list li { margin: 0 0 14px; }
+.dark .list { color: var(--on-dark-soft); }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.cards.two { grid-template-columns: repeat(2, 1fr); }
+.cards.four { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.card { background: var(--alt); border-radius: 16px; padding: 36px 36px 32px; }
+.alt .card { background: var(--light); }
+.card.hl { background: var(--accent-soft); }
+.card.teal { background: var(--teal-soft); }
+.dark .card { background: #22304F; }
+.card .num { font-family: 'Space Grotesk', Georgia, sans-serif; font-size: 72px; font-weight: 600; line-height: 1; color: var(--accent); margin: 0 0 12px; }
+.card .tag { font-size: 24px; font-weight: 600; color: var(--teal); margin: 0 0 10px; letter-spacing: 1px; text-transform: uppercase; }
+.card.hl .tag { color: var(--accent); }
+.dark .card .tag { color: var(--on-dark-accent); }
+
+/* Tables */
+.tbl { width: 100%; font-size: 26px; color: var(--ink); font-family: 'Inter', Arial, sans-serif; }
+.tbl.sm { font-size: 24px; }
+.tbl tr.hl { background: var(--accent-soft); }
+.tbl tr.base { background: var(--alt); }
+.alt .tbl tr.base { background: var(--light); }
+
+/* Mono sample text */
+.sample {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  line-height: 1.5;
+  background: var(--dark);
+  color: #E3E8F1;
+  padding: 24px 32px;
+  border-radius: 12px;
+  margin: 0;
+}
+.sample .k { color: var(--on-dark-accent); }
+.label { font-size: 24px; font-weight: 600; color: var(--teal); margin: 0 0 10px; }
+
+/* Callout */
+.note { font-size: 26px; line-height: 1.45; color: var(--ink); background: var(--accent-soft); border-left: 8px solid var(--accent); padding: 20px 28px; margin: 0; }
+.note.teal { background: var(--teal-soft); border-left: 8px solid var(--teal); }
+
+/* Bars */
+.bars { display: flex; flex-direction: column; gap: 18px; }
+.bar-row { display: flex; align-items: center; gap: 24px; }
+.bar-label { width: 520px; font-size: 26px; color: var(--ink); margin: 0; }
+.bar-track { flex: 1; display: flex; align-items: center; gap: 16px; }
+.bar { height: 40px; background: var(--teal); border-radius: 6px; }
+.bar.hl { background: var(--accent); }
+.bar.mute { background: #9AA6BA; }
+.bar-val { font-size: 26px; font-weight: 600; color: var(--ink); margin: 0; width: 120px; }
+
+/* Layout helpers */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+.grow { flex: 1; }
+.spacer { flex: 1; }
+.source { font-size: 24px; color: var(--soft); margin: 24px 0 0; }
+
+/* Architecture flow */
+.flow { display: flex; align-items: stretch; gap: 0; }
+.stage { display: flex; flex-direction: column; gap: 16px; width: 270px; }
+.box { background: var(--alt); border-radius: 12px; padding: 18px 20px; }
+.box.in { background: var(--teal-soft); }
+.box.core { background: var(--accent-soft); }
+.box.out { background: var(--dark); }
+.box h3 { font-size: 26px; margin: 0 0 6px; }
+.box p { font-size: 24px; line-height: 1.35; color: var(--soft); margin: 0; }
+.box.out h3 { color: var(--on-dark); }
+.box.out p { color: var(--on-dark-soft); }
+.arrow { width: 64px; display: flex; align-items: center; justify-content: center; }
+.arrow x-shape { width: 40px; height: 24px; background: #9AA6BA; }
+
+/* Statement */
+.statement { font-family: 'Space Grotesk', Georgia, sans-serif; font-size: 56px; line-height: 1.2; font-weight: 600; color: var(--on-dark); margin: 0 0 40px; width: 1500px; }
+
+/* Motion */
+.rise { animation: rise 600ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Diverging bars (ablation) */
+.dv { display: flex; flex-direction: column; gap: 8px; }
+.dv-row { display: flex; align-items: center; gap: 0; }
+.dv-label { width: 520px; font-size: 24px; color: var(--ink); margin: 0; }
+.dv-neg { width: 600px; height: 30px; display: flex; justify-content: flex-end; }
+.dv-pos { width: 200px; height: 30px; display: flex; border-left: 2px solid var(--soft); }
+.dv-bar { height: 30px; background: var(--accent); }
+.dv-bar.up { background: var(--teal); }
+.dv-val { font-size: 24px; font-weight: 600; color: var(--ink); margin: 0 0 0 16px; width: 140px; }
+
+html,body{margin:0;background:#2a2f3a}
+section{position:relative;width:1920px;height:1080px;overflow:hidden;margin:0 auto 40px;transform-origin:top left}
+aside{display:none}
+x-shape{display:block;clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+.wrap{width:1920px;margin:0 auto}
+</style>
+<script>function fit(){var s=Math.min(1,(window.innerWidth-20)/1920);document.querySelectorAll('section').forEach(function(e){e.style.transform='scale('+s+')';e.style.marginBottom=(40-1080*(1-s))+'px';e.style.marginLeft=Math.max(0,(window.innerWidth-1920*s)/2)+'px'})}window.addEventListener('resize',fit);window.addEventListener('load',fit);</script>
+</head><body><section id="cover" class="cover" data-transition="fade">
+<p class="eyebrow">Báo cáo nghiên cứu · 12/2026</p>
+<div class="rule"></div>
+<h1>FuseLinker++</h1>
+<p class="subtitle">Ghép hồ sơ văn bản và ngữ cảnh đồ thị “nói bằng lời” để dự đoán liên kết trên đồ thị tri thức y sinh</p>
+<p class="meta">Dữ liệu · Text embedding · Graph-text embedding · Mô hình · Bảng cải tiến · Case study</p>
+<p class="meta">[Tên tác giả] · [Đơn vị]</p>
+<aside>Giới thiệu toàn bộ nghiên cứu: từ việc làm sạch dữ liệu, tạo hai loại embedding văn bản, đến mô hình FuseLinker++, các bảng cải tiến và case study.</aside>
+</section>
+<section id="agenda">
+<p class="eyebrow">Lộ trình</p>
+<h2>Sáu phần của nghiên cứu</h2>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="num">01</p><h3>Dữ liệu</h3><p class="body">Ba bộ KG, kiểm toán rò rỉ, dựng lại SuppKG.</p></div>
+<div class="card rise" style="--i:1"><p class="num">02</p><h3>Text embedding</h3><p class="body">Hồ sơ nội tại của node, không chứa cạnh.</p></div>
+<div class="card rise" style="--i:2"><p class="num">03</p><h3>Graph-text embedding</h3><p class="body">Ngữ cảnh đồ thị viết thành câu, có out-of-fold.</p></div>
+<div class="card rise" style="--i:3"><p class="num">04</p><h3>Mô hình</h3><p class="body">FuseLinker++: cổng theo bậc, PPR ∥ R-GCN, 3 giai đoạn.</p></div>
+<div class="card rise" style="--i:4"><p class="num">05</p><h3>Bảng cải tiến</h3><p class="body">Tiến trình, kết quả chính, ablation, lát cắt quy nạp.</p></div>
+<div class="card hl rise" style="--i:5"><p class="num">06</p><h3>Case study</h3><p class="body">Sáu lần thử; tái phát hiện cạnh KEGG mới là kết quả chính.</p></div>
+</div>
+<aside>Trình bày theo đúng thứ tự dòng chảy dữ liệu: dữ liệu → hai loại embedding → mô hình → kết quả → case study.</aside>
+</section>
+<section id="problem">
+<p class="eyebrow">Bài toán</p>
+<h2>Dự đoán cạnh còn thiếu trong đồ thị tri thức y sinh</h2>
+<div class="row">
+<div class="col grow">
+<p class="lead">Đồ thị gồm node (gen, thuốc, bệnh, pathway…) và cạnh có kiểu quan hệ. Mỗi câu hỏi có dạng <b>(đầu, quan hệ, ?)</b>: xếp hạng mọi node ứng viên, đáp án đúng càng gần hạng 1 càng tốt.</p>
+<p class="sample">(Imatinib, DRUG_TARGET_GENE, <span class="k">?</span>)<br>(Hypertension, DISEASE_GENE, <span class="k">?</span>)<br>(<span class="k">?</span>, TREATS, Alzheimer disease)</p>
+<p class="body">Thước đo chính: <b>MRR</b> (trung bình 1/hạng) và Hits@K, xếp hạng trên toàn bộ node, có lọc các đáp án đúng khác.</p>
+</div>
+<div class="col" style="width:720px">
+<p class="label">FuseLinker gốc (điểm xuất phát)</p>
+<div class="card teal"><h3>Hai đầu vào mỗi node</h3><p class="body">Embedding “miền” Poincaré + embedding PubMedBERT của tên node.</p></div>
+<div class="card teal"><h3>Bộ mã hoá</h3><p class="body">Autoencoder / MLP → cổng ghép → R-GCN trên đồ thị con 250 cạnh.</p></div>
+<div class="card teal"><h3>Chấm điểm</h3><p class="body">DistMult, đánh giá với 20 ứng viên âm ngẫu nhiên.</p></div>
+</div>
+</div>
+<aside>FuseLinker gốc dùng hai bảng embedding có sẵn. Khi kiểm tra kỹ, cả dữ liệu đầu vào lẫn giao thức đánh giá đều có vấn đề, nên FuseLinker++ phải làm lại từ dữ liệu.</aside>
+</section>
+<section id="audit" class="alt">
+<p class="eyebrow">Kiểm toán FuseLinker gốc</p>
+<h2>Bốn con số buộc phải làm lại từ đầu</h2>
+<div class="cards four">
+<div class="card rise" style="--i:0"><p class="num">0.997</p><h3>Rò rỉ đồ thị test</h3><p class="small">MRR của baseline “hai node kề nhau trong đồ thị test”: mô hình gốc mã hoá trên chính đồ thị chứa cạnh cần đoán (Kegg50k).</p></div>
+<div class="card rise" style="--i:1"><p class="num">73.8%</p><h3>Ứng viên âm sai kiểu</h3><p class="small">Trong 20 ứng viên âm, đa số sai loại node; chỉ cần kiểu + bậc đã đạt MRR 0.598.</p></div>
+<div class="card rise" style="--i:2"><p class="num">41</p><h3>Vector Poincaré</h3><p class="small">Chỉ 41 vector khác nhau cho 16,201 node Kegg50k: embedding “miền” thực chất là nhãn semantic type.</p></div>
+<div class="card rise" style="--i:3"><p class="num">39.3%</p><h3>Rò rỉ ngược SuppKG</h3><p class="small">Triple test có cạnh ngược (t, r, h) nằm sẵn trong train, chủ yếu ở hai quan hệ đối xứng.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="note">Thêm vào đó: các file .npy của Hetionet lệch hàng so với thứ tự node (đã khôi phục hoán vị bằng cách mã hoá lại tên bằng BERT, cos = 1.0). Quyết định: <b>bỏ hẳn Poincaré</b>, đánh giá bằng xếp hạng toàn bộ có lọc, chỉ truyền tin trên đồ thị train.</p>
+<aside>Các con số này đo bằng baseline không học. Chúng cho thấy MRR công bố của FuseLinker gốc không đo đúng năng lực dự đoán.</aside>
+</section>
+<section id="datasets">
+<p class="eyebrow">01 · Dữ liệu</p>
+<h2>Ba bộ đồ thị chính và hai bộ dùng thêm</h2>
+<table class="tbl">
+<tr><th style="width:20%">Bộ dữ liệu</th><th style="width:11%">Node</th><th style="width:10%">Quan hệ</th><th style="width:24%">Train / Valid / Test</th><th style="width:35%">Ghi chú</th></tr>
+<tr><td>Kegg50k</td><td>16,201</td><td>9</td><td>57,080 / 3,000 / 3,000</td><td>5 loại node; split sạch, mọi node có trong train</td></tr>
+<tr><td>Hetionet (aligned)</td><td>19,930</td><td>13</td><td>562,106 cạnh, test ≈ 56k</td><td>Gen, hợp chất, bệnh; đã căn lại hàng embedding</td></tr>
+<tr class="hl"><td>SuppKG v1</td><td>38,915</td><td>15</td><td>268,692 / 33,579 / 33,612</td><td>Dựng lại từ SuppKG gốc (slide sau)</td></tr>
+<tr class="base"><td>PrimeKG</td><td>—</td><td>—</td><td>—</td><td>Case study #1, #5; benchmark phụ 1 seed</td></tr>
+<tr class="base"><td>ADInt</td><td>162,212</td><td>—</td><td>—</td><td>Hoãn: 34.3% triple test trùng y hệt train</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="note teal">Mỗi bộ được kiểm tra: trùng lặp chính xác, cạnh ngược, cùng cặp node khác quan hệ, node chỉ có ở test. Trên Kegg50k cả bốn loại đều bằng 0.</p>
+<aside>Ba bộ chính chạy đủ 3 encoder × 3 seed. PrimeKG chỉ dùng cho case study và một lần chạy benchmark. ADInt tạm gác vì rò rỉ trùng lặp quá lớn.</aside>
+</section>
+<section id="suppkg" class="alt">
+<p class="eyebrow">01 · Dữ liệu</p>
+<h2>Dựng lại SuppKG để baseline “chép ngược” hết tác dụng</h2>
+<div class="row">
+<div class="col" style="width:640px">
+<div class="card"><p class="tag">SuppKG cũ (bản FuseLinker)</p><p class="num">0.414</p><p class="body">MRR của baseline không học “chép cạnh ngược + độ phổ biến”.</p></div>
+<div class="card hl"><p class="tag">SuppKG v1 (dựng lại)</p><p class="num">0.061</p><p class="body">MRR của baseline độ phổ biến tốt nhất; rò rỉ chính xác / ngược / cùng cặp = 0.</p></div>
+</div>
+<div class="col grow">
+<h3>Cách dựng</h3>
+<ol class="list">
+<li>Lấy từ SuppKG v1 gốc (supp_kg.json), giữ 15 quan hệ như bản cũ.</li>
+<li>Một node cho mỗi CUI, không tách theo semantic type.</li>
+<li>Quan hệ đối xứng chỉ giữ một triple, không nhân đôi.</li>
+<li>Chia 80/10/10 theo cặp node không thứ tự.</li>
+<li>Giữ triple valid/test có node chưa từng thấy (1,554 ở test), báo cáo thành lát cắt riêng.</li>
+</ol>
+</div>
+</div>
+<aside>Bản SuppKG của FuseLinker nhân đôi các quan hệ đối xứng và tách mỗi CUI thành nhiều node, nên mô hình được điểm “miễn phí”. Bản v1 loại bỏ các lối tắt đó.</aside>
+</section>
+<section id="twoviews">
+<p class="eyebrow">02 · Text embedding</p>
+<h2>Thay Poincaré bằng hai góc nhìn văn bản cho mỗi node</h2>
+<div class="cards two">
+<div class="card teal rise" style="--i:0">
+<p class="tag">Bên 1 · Text embedding</p>
+<h3>Hồ sơ nội tại</h3>
+<p class="body">Tên, đồng nghĩa, họ gen, phân loại bệnh… lấy từ nguồn ngoài. <b>Không chứa cạnh nào</b>, nên không rò rỉ nhãn và phủ 100% node, kể cả node mới.</p>
+</div>
+<div class="card hl rise" style="--i:1">
+<p class="tag">Bên 2 · Graph-text embedding</p>
+<h3>Ngữ cảnh đồ thị bằng lời</h3>
+<p class="body">Các cạnh train của node viết thành câu: một câu “mỏ neo” cùng các đoạn theo quan hệ. Có 3 bản out-of-fold để chống rò rỉ khi huấn luyện.</p>
+</div>
+</div>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card"><h3>3 encoder</h3><p class="small">PubMedBERT, BERT base, Flan-T5 base</p></div>
+<div class="card"><h3>768 chiều</h3><p class="small">Masked mean-pooling, chuẩn hoá L2</p></div>
+<div class="card"><h3>max_len 256</h3><p class="small">Không đoạn nào bị cắt ở 256 token</p></div>
+</div>
+<aside>Ý tưởng: mọi thông tin đưa vào mô hình đều đi qua cùng một encoder ngôn ngữ. Bên 1 nói node là gì; Bên 2 nói node nối với ai trong đồ thị train.</aside>
+</section>
+<section id="profile">
+<p class="eyebrow">02 · Text embedding</p>
+<h2>Mỗi loại node có một mẫu câu hồ sơ riêng</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px 40px">
+<div class="col" style="gap:10px"><p class="label">Gen · Kegg50k / Hetionet (NCBI, HGNC, UniProt)</p><p class="sample">Gene: PLCE1 (phospholipase C epsilon 1). Synonyms: NPHS3, PLCE, PPLC. Gene family: Phospholipases; C2 domain containing phospholipases.</p></div>
+<div class="col" style="gap:10px"><p class="label">Thuốc · Kegg50k (bỏ tên thương mại, cắt thẻ dược điển)</p><p class="sample">Drug: Imatinib mesylate. Other names: Imatinib mesilate.</p></div>
+<div class="col" style="gap:10px"><p class="label">Bệnh · Hetionet (Disease Ontology)</p><p class="sample">Disease: hypertension. Synonyms: HTN; hyperpiesia; vascular hypertensive disorder. Definition: An artery disease characterized by chronic elevated blood pressure in the arteries.</p></div>
+<div class="col" style="gap:10px"><p class="label">Thực thể SuppKG (tên UMLS + đồng nghĩa NCIt)</p><p class="sample">Entity: Curcumin. Also called: C.I. Natural Yellow 3; Diferuloylmethane; Turmeric Yellow.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="small">Trường nào trống thì bỏ cả cụm. Pathway/network và hợp chất Hetionet chỉ có tên. 47 node Kegg50k đã bị KEGG gỡ được ghi là “an unnamed …”, không bịa tên.</p>
+<aside>Các ví dụ lấy nguyên văn từ dữ liệu đã dựng. Ví dụ thuốc: hai tên biệt dược Gleevec, Glivec bị bỏ vì tên thương mại làm giảm AUC.</aside>
+</section>
+<section id="textleak" class="alt">
+<p class="eyebrow">02 · Text embedding</p>
+<h2>Chọn trường hồ sơ: cấm trường rò rỉ, giữ trường có ích</h2>
+<div class="row">
+<div class="col" style="width:820px">
+<div class="card hl"><p class="tag">Cấm</p><p class="small">Trường GENE / TARGET / PATHWAY của KEGG (25–71% liệt kê thẳng tên hàng xóm), DrugBank TARGET (40% cạnh valid/test), EFFICACY của thuốc (chính là quan hệ cần đoán).</p></div>
+<div class="card"><p class="tag">Tránh</p><p class="small">Định nghĩa NCIt cho hoá chất (là lớp cơ chế), các câu giống hệt nhau trong cùng loại node.</p></div>
+<div class="card teal"><p class="tag">Dùng</p><p class="small">Đồng nghĩa, nhóm gen HGNC, họ protein UniProt, SUPERGRP/SUBGROUP và ICD-11 của bệnh KEGG, định nghĩa DO, đồng nghĩa NCIt.</p></div>
+</div>
+<div class="col grow">
+<h3>Probe AUC (âm cùng kiểu, cùng bậc)</h3>
+<table class="tbl">
+<tr><th style="width:34%">Bộ</th><th>Chỉ tên</th><th>Mọi trường</th><th>Rút gọn</th></tr>
+<tr><td>Kegg50k</td><td>0.936</td><td>0.938</td><td>0.942</td></tr>
+<tr><td>Hetionet</td><td>0.766</td><td>0.774</td><td>0.770</td></tr>
+<tr><td>SuppKG v1</td><td>0.670</td><td>0.661</td><td>0.672</td></tr>
+</table>
+<p class="small">Nhiễu giữa các seed ±0.008. Câu hằng theo loại làm giảm AUC (định nghĩa semtype trên SuppKG: −0.025).</p>
+</div>
+</div>
+<aside>Mỗi nguồn được đo hai thứ: độ phủ và tỷ lệ chứa nguyên văn tên hàng xóm. Bộ trường rút gọn ngang hoặc hơn “mọi trường” mà ít rủi ro rò rỉ hơn. Lưu ý: chọn trường dùng valid+test nên con số hơi lạc quan.</aside>
+</section>
+<section id="gtbuild">
+<p class="eyebrow">03 · Graph-text embedding</p>
+<h2>Viết ngữ cảnh đồ thị thành câu: mỏ neo + một đoạn mỗi quan hệ</h2>
+<div class="row">
+<div class="col" style="width:1000px;gap:12px">
+<p class="label">Ví dụ thật · gen PLCE1 trong Kegg50k (bậc 9)</p>
+<p class="sample"><span class="k">[Mỏ neo]</span> Graph Context: Node 'PLCE1 (phospholipase C epsilon 1)' (Gene) has 9 connections (in: 9, out: 0, role: moderate-degree bridge).</p>
+<p class="sample"><span class="k">[Pathway]</span> is part of pathways (8 connections): Inositol phosphate metabolism; AGE-RAGE signaling pathway in diabetic complications; Phosphatidylinositol signaling system; general hubs: Calcium signaling pathway; cAMP signaling pathway.</p>
+<p class="sample"><span class="k">[Bệnh]</span> is associated with diseases (1 connection): Nephrotic syndrome.</p>
+</div>
+<div class="col grow">
+<h3>Quy tắc</h3>
+<ul class="list">
+<li>Mỏ neo có tên, loại, bậc và vai trò (leaf, sparse, bridge, hub).</li>
+<li>Quá 5 hàng xóm: lấy 3 node bậc thấp nhất (đặc thù) và 2 hub.</li>
+<li>Ngăn cách bằng “; ” vì nhiều tên có dấu phẩy.</li>
+<li>Không thêm 2-hop.</li>
+</ul>
+</div>
+</div>
+<aside>Mỏ neo chứa tên riêng nên hai node khác nhau không bao giờ ra cùng một câu. Bản đầu không có mỏ neo: 51% node Kegg50k trùng text. Chiến lược lai 2 hub + 3 đặc thù thay cho top-5 theo bậc, vì top-5 bị hub chung chung chiếm 36–49% số ô.</aside>
+</section>
+<section id="gtpool" class="alt">
+<p class="eyebrow">03 · Graph-text embedding</p>
+<h2>Gộp đoạn có trọng số, và dựng 3 bản out-of-fold</h2>
+<div class="row">
+<div class="col" style="width:700px">
+<h3>Gộp các đoạn thành một vector</h3>
+<p class="body">Mỗi đoạn mã hoá riêng thành v<sub>i</sub> (768 chiều), rồi lấy trung bình có trọng số và chuẩn hoá L2.</p>
+<p class="sample">g = Σ w<sub>i</sub>·v<sub>i</sub> / Σ w<sub>i</sub><br>w<sub>0</sub> = log(1 + max(1, d))   mỏ neo<br>w<sub>r</sub> = log(1 + n<sub>r</sub>)        quan hệ r</p>
+<p class="small">Quan hệ có nhiều hàng xóm nặng hơn, nhưng tăng theo log nên hub không lấn át.</p>
+</div>
+<div class="col grow">
+<h3>Vì sao cần out-of-fold</h3>
+<p class="body">Nếu cạnh cần đoán khi train đã nằm sẵn trong text, mô hình học lối tắt “tên có trong text thì có cạnh”.</p>
+<table class="tbl sm">
+<tr><th style="width:30%">Bảng</th><th>Dựng từ</th><th>Dùng khi</th></tr>
+<tr><td>fold k (k = 0, 1, 2)</td><td>train trừ fold k</td><td>Stage 1: cạnh đích lấy từ fold k</td></tr>
+<tr class="hl"><td>full</td><td>toàn bộ train</td><td>Stage 2 và khi đánh giá</td></tr>
+</table>
+<p class="note">Bằng chứng (bản đầu): trên cạnh của fold, text full thổi phồng AUC ở node bậc 1–2, ví dụ Kegg50k 0.752 so với 0.648 của text out-of-fold.</p>
+</div>
+</div>
+<aside>Train được chia 3 phần theo cặp node. Bảng fold k không biết các cạnh của fold k, nên dự đoán chúng là bài toán thật. Giới hạn: số bậc trong text fold thấp hơn khoảng 1/3 so với bản full.</aside>
+</section>
+<section id="gtdesign">
+<p class="eyebrow">03 · Graph-text embedding</p>
+<h2>Các lựa chọn thiết kế đã sửa qua từng vòng</h2>
+<table class="tbl sm">
+<tr><th style="width:22%">Điểm</th><th style="width:26%">Bản cũ</th><th style="width:52%">Vấn đề đo được → bản chuẩn</th></tr>
+<tr><td>Tên node</td><td>Giấu tên, chỉ ghi loại</td><td>51% node Kegg50k trùng text → thêm mỏ neo có tên</td></tr>
+<tr><td>Chọn hàng xóm</td><td>Top-5 bậc cao nhất</td><td>Hub chung chung chiếm 36–49% số ô → 2 hub + 3 đặc thù</td></tr>
+<tr><td>Ngữ cảnh 2-hop</td><td>Đề xuất cho node bậc 1</td><td>83% node bậc 1 Kegg50k dùng chung hàng xóm → không làm</td></tr>
+<tr><td>Tiền tố loại</td><td>“Gene. ” ở mỗi đoạn</td><td>Câu lặp làm loãng trung bình → bỏ</td></tr>
+<tr><td>Dấu phân cách</td><td>“, ”</td><td>1,031 / 740 / 2,493 tên có dấu phẩy → “; ”</td></tr>
+<tr><td>Cờ node bậc 0</td><td>Lấy từ train đầy đủ</td><td>Lộ cạnh fold k → tính trên chính đồ thị của bản đó</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="note teal">Kiểm toán tự động cho cả 3 bộ × 3 encoder: rò rỉ = 0 ở bản full và từng fold, dựng lại cho ra đúng file cũ, 0 đoạn bị cắt ở 256 token, 86 unit test đều qua.</p>
+<aside>Mỗi thay đổi đều có số đo đi kèm. Cờ node bậc 0 là lỗi rò rỉ nghiêm trọng tìm ra trong vòng review cuối và đã sửa trước khi huấn luyện.</aside>
+</section>
+<section id="arch">
+<p class="eyebrow">04 · Mô hình</p>
+<h2>Kiến trúc FuseLinker++</h2>
+<div class="flow">
+<div class="stage" style="width:280px">
+<div class="box in"><h3>Text</h3><p>Hồ sơ nội tại, 768d, đóng băng</p></div>
+<div class="box in"><h3>Graph-text</h3><p>Bản OOF hoặc full, 768d, đóng băng</p></div>
+</div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stage" style="width:280px">
+<div class="box"><h3>Funnel projector</h3><p>768 → 512 → 384, BatchNorm, ReLU, dropout 0.2, chuẩn hoá L2</p></div>
+</div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stage" style="width:280px">
+<div class="box core"><h3>Cổng theo bậc</h3><p>γ = σ(W[g; t]); γ = 0 khi node chưa có cạnh train</p></div>
+<div class="box"><h3>struct_emb</h3><p>Vector riêng cho node đã thấy, cộng phần dư</p></div>
+</div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stage" style="width:280px">
+<div class="box"><h3>PPR / APPNP</h3><p>Toàn cục, K = 10, α = 0.15</p></div>
+<div class="box"><h3>R-GCN</h3><p>Đa quan hệ, toàn bộ đồ thị train</p></div>
+</div>
+<div class="arrow"><x-shape kind="arrow-right"></x-shape></div>
+<div class="stage" style="width:280px">
+<div class="box core"><h3>Cổng nhánh β</h3><p>Ghép hai nhánh, cộng phần dư, LayerNorm</p></div>
+<div class="box out"><h3>DistMult</h3><p>Chấm điểm mọi node ứng viên</p></div>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="note">Nhánh cold-start chạy song song: chỉ dùng text, đi qua self-loop thay cho truyền tin, giả lập một node mới chưa có cạnh nào.</p>
+<aside>Cổng γ cho phép mỗi chiều đặc trưng tự chọn tỷ lệ giữa graph-text và text. Node bậc 0 bị ép dùng 100% text vì graph-text của nó gần như rỗng. Hai nhánh: PPR lan truyền xa, R-GCN phân biệt kiểu quan hệ.</aside>
+</section>
+<section id="training" class="alt">
+<p class="eyebrow">04 · Mô hình</p>
+<h2>Huấn luyện ba giai đoạn</h2>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="tag">Stage 1A</p><h3>Căn hai góc nhìn</h3><p class="body">InfoNCE đối xứng giữa graph-text và text của cùng node (τ = 0.1), dùng bảng out-of-fold.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">Stage 1B</p><h3>Giữ căn chỉnh</h3><p class="body">Che một phần cạnh và tiếp tục giữ hai góc nhìn khớp nhau trước khi học xếp hạng.</p></div>
+<div class="card hl rise" style="--i:2"><p class="tag">Stage 2</p><h3>Học xếp hạng</h3><p class="body">Softmax 1-vs-All trên mọi node, hai chiều đầu và đuôi, label smoothing 0.05, bảng graph-text full.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="sample">L<sub>Stage2</sub> = L<sub>main</sub> (1-vs-All CE) + 0.35 · L<sub>cold</sub> (nhánh chỉ có text) + 0.5 · L<sub>align</sub> (MSE giữa nhánh cold và nhánh đầy đủ)</p>
+<p class="source">Checkpoint chọn theo MRR trên valid. Toàn bộ chạy 3 encoder × 3 seed (42, 43, 44).</p>
+<aside>Ablation cho thấy gộp cả ba hàm mất mát vào một vòng (joint) làm MRR Kegg50k giảm 0.043, nên phải tách giai đoạn. L_cold dạy mô hình dự đoán khi chỉ có text, chuẩn bị cho node mới.</aside>
+</section>
+<section id="protocol">
+<p class="eyebrow">04 · Đánh giá</p>
+<h2>Giao thức đánh giá mới: khó hơn, nhưng đo đúng</h2>
+<div class="row">
+<div class="col" style="width:760px">
+<ul class="list">
+<li>Xếp hạng đáp án trên <b>toàn bộ node</b>, lọc các đáp án đúng khác, hai chiều đầu và đuôi.</li>
+<li>Truyền tin chỉ trên đồ thị train, không bao giờ trên cạnh test.</li>
+<li>Mỗi bảng luôn có baseline không học (độ phổ biến theo quan hệ).</li>
+<li>Case study thêm nncopy, PPR, DWPC và đối chứng cùng bậc.</li>
+</ul>
+</div>
+<div class="col grow">
+<h3>Lát cắt theo node đã thấy trong train</h3>
+<table class="tbl">
+<tr><th style="width:34%">Test</th><th>c1 · cả hai</th><th>c2 · một</th><th>c3 · không</th></tr>
+<tr><td>Kegg50k</td><td>3,000</td><td>0</td><td>0</td></tr>
+<tr><td>Hetionet</td><td>56,192</td><td>185</td><td>1</td></tr>
+<tr><td>SuppKG v1</td><td>32,058</td><td>1,520</td><td>34</td></tr>
+</table>
+<p class="small">c4 = toàn bộ. Lát c2 phải tách theo chiều: đáp án là node đã thấy hay node mới.</p>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="note">Vì vậy MRR ở đây thấp hơn nhiều so với số trong bài FuseLinker gốc (vd. SuppKG 0.73 cũ), nhưng không còn lối tắt.</p>
+<aside>Xếp hạng toàn bộ trên hàng chục nghìn node khó hơn rất nhiều so với chọn 1 trong 21 ứng viên. Con số thấp là bình thường; quan trọng là so với baseline trên cùng giao thức.</aside>
+</section>
+<section id="progression" class="alt">
+<p class="eyebrow">05 · Bảng cải tiến</p>
+<h2>Tiến trình trên Kegg50k: MRR từ 0.271 lên 0.491</h2>
+<div class="bars">
+<div class="bar-row"><p class="bar-label">B0 · FuseLinker gốc, đánh giá sạch</p><div class="bar-track"><div class="bar mute" style="width:54.2%"></div><p class="bar-val">0.271</p></div></div>
+<div class="bar-row"><p class="bar-label">KLaR · đối thủ chính</p><div class="bar-track"><div class="bar mute" style="width:63.8%"></div><p class="bar-val">0.319</p></div></div>
+<div class="bar-row"><p class="bar-label">B1 · text rich, 384d, funnel</p><div class="bar-track"><div class="bar" style="width:67.4%"></div><p class="bar-val">0.337</p></div></div>
+<div class="bar-row"><p class="bar-label">alt-gate · 3 giai đoạn + cổng nhánh</p><div class="bar-track"><div class="bar" style="width:69.0%"></div><p class="bar-val">0.345</p></div></div>
+<div class="bar-row"><p class="bar-label">alt-gate_oof · + out-of-fold</p><div class="bar-track"><div class="bar" style="width:71.0%"></div><p class="bar-val">0.355</p></div></div>
+<div class="bar-row"><p class="bar-label">alt-gate_hybrid · OOF → full</p><div class="bar-track"><div class="bar" style="width:72.4%"></div><p class="bar-val">0.362</p></div></div>
+<div class="bar-row"><p class="bar-label"><b>FuseLinker++ · full 1-vs-All</b></p><div class="bar-track"><div class="bar hl" style="width:98.2%"></div><p class="bar-val">0.491</p></div></div>
+</div>
+<div class="spacer"></div>
+<p class="source">PubMedBERT, trung bình 3 seed, xếp hạng toàn bộ có lọc. Bước nhảy cuối: R-GCN trên toàn đồ thị, softmax 1-vs-All, nhánh cold-start. Không phải bước nào cũng tăng: thêm cổng γ đơn lẻ −0.016, joint 1 vòng chỉ 0.180.</p>
+<aside>Các bước trung gian dùng đồ thị con 250 cạnh. Bước lớn nhất đến từ việc truyền tin trên toàn bộ đồ thị train và tối ưu thẳng thứ hạng trên mọi node.</aside>
+</section>
+<section id="mainres">
+<p class="eyebrow">05 · Bảng cải tiến</p>
+<h2>Kết quả chính: thắng KLaR trên cả ba bộ, nhưng chênh lệch rất khác nhau</h2>
+<table class="tbl">
+<tr><th style="width:20%">MRR toàn bộ (c4)</th><th>Độ phổ biến</th><th>B0</th><th>KLaR</th><th>FuseLinker++</th><th>So với KLaR</th></tr>
+<tr><td>Kegg50k</td><td>0.071</td><td>0.271</td><td>0.319 ± 0.012</td><td><b>0.491 ± 0.003</b></td><td>+54%</td></tr>
+<tr><td>Hetionet</td><td>0.037</td><td>0.026</td><td>0.049 ± 0.002</td><td><b>0.053 ± 0.001</b></td><td>+8%</td></tr>
+<tr><td>SuppKG v1</td><td>0.061</td><td>0.003</td><td>0.050 ± 0.012</td><td><b>0.063 ± 0.001</b></td><td>+26%</td></tr>
+<tr class="base"><td>PrimeKG*</td><td>0.212</td><td>0.067</td><td>—</td><td>0.196</td><td>—</td></tr>
+</table>
+<p class="source">PubMedBERT, 3 seed (mean ± std). *PrimeKG: tập con 50k, 1 seed.</p>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card teal"><h3>Kegg50k</h3><p class="small">Thắng rõ mọi đối thủ và baseline.</p></div>
+<div class="card hl"><h3>Hetionet</h3><p class="small">nncopy (chép cạnh của node có tên gần nhất) đạt 0.060, cao hơn FL++.</p></div>
+<div class="card hl"><h3>SuppKG v1 · PrimeKG</h3><p class="small">FL++ ngang hoặc thua baseline độ phổ biến.</p></div>
+</div>
+<aside>Cần nói thẳng: lợi thế so với KLaR chỉ chắc chắn trên Kegg50k. Trên Hetionet và SuppKG, một baseline không học đã đạt gần bằng hoặc hơn, nên phải luôn đặt hàng baseline trong bảng.</aside>
+</section>
+<section id="ablation" class="alt">
+<p class="eyebrow">05 · Bảng cải tiến</p>
+<h2>Ablation Kegg50k: bỏ từng module, MRR thay đổi bao nhiêu</h2>
+<div class="dv">
+<div class="dv-row"><p class="dv-label">Bỏ cổng nhánh β và phần dư</p><div class="dv-neg"><div class="dv-bar" style="width:576px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.048</p></div>
+<div class="dv-row"><p class="dv-label">Gộp 3 giai đoạn thành 1 (joint)</p><div class="dv-neg"><div class="dv-bar" style="width:516px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.043</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ Stage 1A và cold-start</p><div class="dv-neg"><div class="dv-bar" style="width:396px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.033</p></div>
+<div class="dv-row"><p class="dv-label">Chỉ chạy Stage 2</p><div class="dv-neg"><div class="dv-bar" style="width:336px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.028</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ Stage 1A (InfoNCE)</p><div class="dv-neg"><div class="dv-bar" style="width:312px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.026</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ nhánh PPR</p><div class="dv-neg"><div class="dv-bar" style="width:204px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.017</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ nhánh R-GCN</p><div class="dv-neg"><div class="dv-bar" style="width:180px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.015</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ struct_emb</p><div class="dv-neg"><div class="dv-bar" style="width:96px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.008</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ L_cold và L_align</p><div class="dv-neg"><div class="dv-bar" style="width:60px"></div></div><div class="dv-pos"></div><p class="dv-val">−0.005</p></div>
+<div class="dv-row"><p class="dv-label">Bỏ cổng theo bậc γ</p><div class="dv-neg"></div><div class="dv-pos"><div class="dv-bar up" style="width:12px"></div></div><p class="dv-val">+0.001</p></div>
+<div class="dv-row"><p class="dv-label">Không đóng băng bảng embedding</p><div class="dv-neg"></div><div class="dv-pos"><div class="dv-bar up" style="width:132px"></div></div><p class="dv-val">+0.011</p></div>
+</div>
+<div class="spacer"></div>
+<p class="note">Tham chiếu 0.491 (PubMedBERT, 3 seed). Trên Hetionet chiều ngược lại: bỏ đóng băng hay cổng β tăng c4 nhưng giảm c2 (0.095 → 0.084–0.086); bỏ L_cold làm c2 rơi xuống 0.066.</p>
+<aside>Trên Kegg50k, cổng nhánh, việc tách giai đoạn và hai nhánh đồ thị đóng góp nhiều nhất. Đóng băng embedding làm giảm c4 một chút nhưng được giữ vì nó bảo vệ node mới; bảng ablation đầy đủ có 252 lượt chạy (2 bộ × 3 encoder × 3 seed × 14 cấu hình).</aside>
+</section>
+<section id="c2slice">
+<p class="eyebrow">05 · Bảng cải tiến</p>
+<h2>Lát c2 (một đầu là node mới): lợi thế rõ nhất, nhưng phải tách theo chiều</h2>
+<div class="row">
+<div class="col" style="width:620px">
+<div class="card hl"><p class="tag">Hetionet · c2</p><p class="num">2.3×</p><p class="body">FL++ 0.094 so với KLaR 0.041.</p></div>
+<div class="card hl"><p class="tag">SuppKG v1 · c2</p><p class="num">2.6×</p><p class="body">FL++ 0.062 so với KLaR 0.024.</p></div>
+</div>
+<div class="col grow">
+<h3>Tách theo chiều câu hỏi (SuppKG v1, 1,520 câu)</h3>
+<table class="tbl">
+<tr><th style="width:44%">Đáp án là…</th><th>FL++</th><th>Phổ biến</th><th>KLaR</th></tr>
+<tr class="hl"><td>Node đã thấy</td><td><b>0.124</b></td><td>0.092</td><td>0.049</td></tr>
+<tr><td>Node mới</td><td>—</td><td>0.000</td><td>—</td></tr>
+</table>
+<p class="body">Theo cặp từng câu: FL++ thắng độ phổ biến 919 / 527 câu (p ≈ 3e-23), thắng KLaR 1,155 / 321.</p>
+<p class="note teal">Lợi thế đến từ việc node mới vẫn có hồ sơ text, cổng γ chuyển hẳn sang text, và nhánh cold-start đã được luyện cho đúng tình huống này.</p>
+</div>
+</div>
+<aside>Lát c2 trộn hai loại câu hỏi: hỏi từ node mới tới node đã thấy, và ngược lại. Baseline độ phổ biến đạt 0 khi đáp án là node mới, nên phải báo cáo tách. Ô “—” là chưa có số tách riêng cho chiều này.</aside>
+</section>
+<section id="csoverview">
+<p class="eyebrow">06 · Case study</p>
+<h2>Sáu case study, mỗi cái đều có baseline mạnh đi kèm</h2>
+<table class="tbl sm">
+<tr><th style="width:5%">#</th><th style="width:30%">Câu hỏi</th><th style="width:43%">Kết quả chính</th><th style="width:22%">Kết luận</th></tr>
+<tr><td>1</td><td>PrimeKG: thuốc mới làm câu hỏi</td><td>FL++ 0.271 hơn Pop 0.074, nhưng nncopy đạt 0.411</td><td>Bác bỏ</td></tr>
+<tr><td>2</td><td>SuppKG: colostrinin → Alzheimer</td><td>FL++ xếp Alzheimer hạng 163, Pop hạng 19</td><td>Bác bỏ ví dụ; còn bằng chứng c2</td></tr>
+<tr class="hl"><td>3A</td><td>Kegg50k: cạnh KEGG thêm sau 2020</td><td>Thắng KLaR mọi ô; bộ lai có FL++ tăng 14–16%</td><td>Kết quả chính</td></tr>
+<tr><td>4</td><td>Hetionet: gen → hợp chất</td><td>DWPC 3 bước 0.30–0.35 hơn FL++ 0.23–0.27</td><td>Không đạt</td></tr>
+<tr><td>5</td><td>PrimeKG: bệnh hiếm mới → gen</td><td>PPR 0.011 hơn FL++ 0.0026</td><td>Dừng ở cổng DEV</td></tr>
+<tr><td>6</td><td>IPF: tái định vị thuốc</td><td>Adamic–Adar 0.154 hơn FL++ 0.136 (Hetionet)</td><td>Dừng ở bước 0</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="note">Bài học: so với KLaR thì FL++ thường thắng, nhưng các baseline không học (chép theo tên, PPR, metapath) thường ngang hoặc hơn. Chỉ case study 3A giữ được kết luận sau khi đối chứng đủ.</p>
+<aside>Mọi case study đều đăng ký trước tiêu chí và có điều kiện dừng. Các case thất bại được giữ lại vì chúng cho biết giới hạn thật của mô hình.</aside>
+</section>
+<section id="cs3setup" class="alt">
+<p class="eyebrow">06 · Case study 3A</p>
+<h2>Học từ KEGG năm 2018, có đoán ra cạnh KEGG thêm về sau không?</h2>
+<div class="flow" style="align-items:center">
+<div class="card" style="width:460px"><p class="tag">≈ 2018</p><h3>Kegg50k</h3><p class="small">Bản chụp dựng giữa 12/2017 và 08/2020. Mô hình chỉ học phần train.</p></div>
+<div class="arrow" style="width:80px"><x-shape kind="arrow-right"></x-shape></div>
+<div class="card" style="width:460px"><p class="tag">04/08/2020</p><h3>Snapshot đối chiếu</h3><p class="small">Cạnh có ở đây bị loại, để chắc chắn là cạnh thêm sau.</p></div>
+<div class="arrow" style="width:80px"><x-shape kind="arrow-right"></x-shape></div>
+<div class="card hl" style="width:460px"><p class="tag">02/12/2026</p><h3>KEGG hiện tại</h3><p class="small">Cạnh mới giữa hai node đều đã có trong Kegg50k.</p></div>
+</div>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card"><p class="num">1,103</p><h3>Thuốc → bệnh</h3><p class="small">Tập sạch: bỏ 541 cạnh có lối tắt (thuốc cùng đích hoặc dạng muối đã có chỉ định).</p></div>
+<div class="card"><p class="num">1,016</p><h3>Bệnh → gen</h3><p class="small">Toàn bộ cạnh mới; 275 cạnh có bài báo từ 2019 trở đi.</p></div>
+<div class="card"><p class="num">9</p><h3>Đối thủ</h3><p class="small">KLaR và 8 baseline không học: Pop, CN, PC, AA, PPR, PPR-rw, nncopy, DWPC.</p></div>
+</div>
+<aside>Kegg50k chứa 99.7% cạnh bệnh–gen và 98.9% cạnh thuốc–bệnh có ở cả hai snapshot, nên một cạnh vắng trong Kegg50k mà có trong KEGG hôm nay gần như chắc chắn là cạnh được thêm sau, không phải cạnh bị bỏ sót.</aside>
+</section>
+<section id="cs3res">
+<p class="eyebrow">06 · Case study 3A</p>
+<h2>FL++ đơn lẻ: thắng KLaR rõ ràng, ngang các baseline mạnh nhất</h2>
+<table class="tbl sm">
+<tr><th style="width:24%">Tập · chiều</th><th>FL++</th><th>KLaR</th><th>Pop</th><th>nncopy</th><th>PPR</th><th>PPR-rw</th><th style="width:20%">FL++ − tốt nhất [CI95]</th></tr>
+<tr><td>Thuốc → ?bệnh</td><td><b>0.150</b></td><td>0.099</td><td>0.030</td><td>0.076</td><td>0.115</td><td>0.147</td><td>+0.003 [−0.012, +0.017]</td></tr>
+<tr class="hl"><td>Bệnh → ?thuốc</td><td><b>0.067</b></td><td>0.038</td><td>0.036</td><td>0.051</td><td>0.045</td><td>0.055</td><td>+0.012 [+0.001, +0.024]</td></tr>
+<tr class="hl"><td>Bệnh → ?gen</td><td><b>0.070</b></td><td>0.026</td><td>0.004</td><td>0.043</td><td>0.053</td><td>0.046</td><td>+0.018 [+0.005, +0.030]</td></tr>
+<tr><td>Gen → ?bệnh</td><td><b>0.201</b></td><td>0.074</td><td>0.060</td><td>0.174</td><td>0.150</td><td>0.184</td><td>+0.017 [−0.002, +0.034]</td></tr>
+</table>
+<p class="source">MRR trung bình 3 seed, ứng viên đúng kiểu node. Hàng tô màu: khoảng tin cậy không chứa 0. Thuốc–bệnh dùng tập sạch 1,103 cạnh.</p>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card teal"><h3>So với KLaR</h3><p class="small">Thắng ở mọi tập, mọi chiều, mọi seed; CI95 đều trên 0.</p></div>
+<div class="card teal"><h3>So với DWPC</h3><p class="small">Thắng cả 4 ô chính (+0.014 đến +0.091), khác với Hetionet.</p></div>
+<div class="card hl"><h3>So với PPR-rw, nncopy</h3><p class="small">Chỉ thắng vững 2/4 ô; hai ô còn lại hoà.</p></div>
+</div>
+<aside>Không nên viết “FL++ thắng mọi baseline trên cạnh tương lai”. Câu đúng: FL++ thắng KLaR và DWPC rõ ràng, và đứng ngang PPR random-walk cùng nncopy.</aside>
+</section>
+<section id="cs3hybrid" class="alt">
+<p class="eyebrow">06 · Case study 3A</p>
+<h2>Thêm FL++ vào bộ xếp hạng lai thì tăng; thêm KLaR thì không</h2>
+<div class="row">
+<div class="col grow">
+<table class="tbl sm">
+<tr><th style="width:24%">Chiều</th><th>FL++</th><th>S1</th><th>S1 + KLaR</th><th>S2</th><th>S2 − S1</th><th>S2 − (S1 + KLaR)</th></tr>
+<tr class="hl"><td>Thuốc → ?bệnh</td><td>0.150</td><td>0.156</td><td>0.158</td><td><b>0.170</b></td><td>+0.014</td><td>+0.013</td></tr>
+<tr><td>Bệnh → ?thuốc</td><td>0.067</td><td>0.064</td><td>0.064</td><td><b>0.067</b></td><td>+0.003 (hoà)</td><td>+0.003 (hoà)</td></tr>
+<tr class="hl"><td>Bệnh → ?gen</td><td>0.070</td><td>0.067</td><td>0.067</td><td><b>0.081</b></td><td>+0.014</td><td>+0.013</td></tr>
+<tr class="hl"><td>Gen → ?bệnh</td><td>0.201</td><td>0.206</td><td>0.210</td><td><b>0.233</b></td><td>+0.027</td><td>+0.023</td></tr>
+</table>
+<p class="source">Hàng tô màu: CI95 bootstrap theo node câu hỏi không chứa 0.</p>
+</div>
+<div class="col" style="width:520px">
+<div class="card"><p class="tag">S1 · không có FL++</p><p class="small">Pop, bậc, PPR, PPR-rw, 9 metapath DWPC, nncopy.</p></div>
+<div class="card hl"><p class="tag">S2 = S1 + FL++</p><p class="small">Hồi quy logit có điều kiện, khớp trên valid+test Kegg50k, không bao giờ trên cạnh KEGG mới.</p></div>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="note teal">S2 tốt nhất ở 7/8 ô (gồm cả các tập phụ), tăng MRR khoảng 14–16% so với FL++ đơn lẻ. Tiêu chí đăng ký trước: C1 đạt 3/4 ô, C3 đạt, C2 chưa đạt chặt (2 rõ + 1 sát biên).</p>
+<aside>Phép đối chứng quan trọng: thay FL++ bằng KLaR (S1 + KLaR) gần như không thêm gì, còn S2 hơn S1 + KLaR ở 6/8 ô. Nghĩa là phần tăng là tín hiệu riêng của FL++, không phải chỉ vì có thêm một mô hình học.</aside>
+</section>
+<section id="cs3example" class="dark">
+<p class="eyebrow">06 · Case study 3A · ví dụ</p>
+<h2>Hai cạnh thật KEGG thêm sau 2020 mà chỉ FL++ đưa lên đầu</h2>
+<div class="cards two">
+<div class="card rise" style="--i:0"><p class="tag">Thuốc → bệnh</p><h3>Gatifloxacin → viêm bờ mi</h3><p class="num" style="color:var(--on-dark-accent)">Hạng 1–2</p><p class="small">trong 1,873 bệnh. PPR, DWPC, nncopy: hạng 250–312; KLaR: hạng 8. Năm 2018 thuốc nhỏ mắt này chỉ có chỉ định viêm kết mạc.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">Bệnh → thuốc</p><h3>Viêm kết mạc do vi khuẩn → levofloxacin</h3><p class="num" style="color:var(--on-dark-accent)">Hạng 1–2</p><p class="small">trong 4,670 thuốc. Baseline không học: hạng 114–124. Gợi ý đến từ gatifloxacin, cùng họ fluoroquinolone.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="body"><b style="color:var(--on-dark-accent)">Cảnh báo rò rỉ theo thời gian:</b> đồng nghĩa gen NCBI 2026 chứa mã bệnh thêm sau khi phát hiện (vd. CD151 “EBS7”), gắn cờ 45% cạnh bệnh → gen. Trên 563 cạnh sạch, bộ lai vẫn hơn S1 ở cả hai chiều, và FL++ hơn PPR 0.029 ở chiều bệnh → ?gen.</p>
+<aside>Đây là tái phát hiện, không phải phát hiện sinh học mới. Hai ví dụ thuộc phần thuốc–bệnh, nơi đã kiểm tra không có rò rỉ từ vựng trong hồ sơ.</aside>
+</section>
+<section id="conclusion">
+<p class="eyebrow">Kết luận</p>
+<h2>Điều đã đứng vững và điều cần nói rõ</h2>
+<div class="cards two">
+<div class="card teal">
+<h3>Đứng vững</h3>
+<ul class="list">
+<li>Dữ liệu và hai loại embedding không rò rỉ, có kiểm toán tự động.</li>
+<li>FL++ thắng KLaR trên cả 3 bộ; rõ nhất Kegg50k: 0.491 so với 0.319.</li>
+<li>Node mới chỉ có text: FL++ gấp 2.3–2.6 lần KLaR ở lát c2.</li>
+<li>Case study 3A: FL++ mang tín hiệu mà đồ thị, tên và KLaR không có.</li>
+</ul>
+</div>
+<div class="card hl">
+<h3>Giới hạn</h3>
+<ul class="list">
+<li>Hetionet, SuppKG, PrimeKG: baseline không học ngang hoặc hơn.</li>
+<li>Case study #1, #2, #4, #5, #6 không đạt tiêu chí.</li>
+<li>Rò rỉ thời gian qua đồng nghĩa gen ở 45% cạnh bệnh → gen.</li>
+<li>Code đã sửa sau khi lưu checkpoint benchmark: cần chốt phiên bản dùng cho bài báo.</li>
+</ul>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="small">Việc tiếp theo có thể làm: sửa 1,398 ID gen bị cắt cụt trong Kegg50k và huấn luyện lại; bỏ trường chỉ định khỏi hồ sơ thuốc PrimeKG; chạy TEST một lần cho case study #5 để ghi nhận.</p>
+<aside>Câu nên dùng trong bài: FL++ bổ sung tín hiệu mà các phương pháp lan truyền đồ thị, so khớp tên và KLaR không có. Không nên viết rằng FL++ thắng mọi baseline hay phát hiện sinh học mới.</aside>
+</section>
+</body></html>

@@ -1,0 +1,14 @@
+ALL clean no-2hop h10: FL 0.557 best ens3 0.487 d +0.069 [+0.052,+0.086]
+ALL clean no-2hop h50: FL 0.755 best ppr 0.709 d +0.046 [+0.032,+0.061]
+PATHWAY_GENE head? clean&no2hop                         n=  1007 FL 0.470 (min seed 0.467) | best nncopy     0.648 | d -0.178 [-0.207,-0.149] LOSS worst -0.181 W/L 247/539 | H10 0.72/0.81 H50 0.94/0.90 med 3/1
+PATHWAY_GENE tail? clean&no2hop                         n=  1007 FL 0.181 (min seed 0.172) | best ens3       0.115 | d +0.066 [+0.044,+0.092] WIN worst +0.057 W/L 739/256 | H10 0.32/0.19 H50 0.57/0.36 med 35/124
+DRUG_TARGET_GENE head? clean&no2hop                     n=   114 FL 0.641 (min seed 0.625) | best ppr        0.802 | d -0.161 [-0.258,-0.071] LOSS worst -0.177 W/L 15/43 | H10 0.75/0.87 H50 0.91/0.92 med 1/1
+DRUG_TARGET_GENE tail? clean&no2hop                     n=   114 FL 0.772 (min seed 0.757) | best ppr        0.829 | d -0.057 [-0.117,-0.003] LOSS worst -0.072 W/L 15/27 | H10 0.89/0.90 H50 0.94/0.94 med 1/1
+NETWORK_GENE head? clean&no2hop                         n=    42 FL 0.800 (min seed 0.797) | best ens3       0.770 | d +0.030 [-0.065,+0.125] n.s. worst +0.027 W/L 10/9 | H10 0.95/0.86 H50 1.00/0.95 med 1/1
+NETWORK_GENE tail? clean&no2hop                         n=    42 FL 0.749 (min seed 0.714) | best ppr        0.589 | d +0.160 [+0.030,+0.295] WIN worst +0.125 W/L 17/9 | H10 0.95/0.79 H50 1.00/0.98 med 1/2
+DISEASE_GENE head? clean&no2hop                         n=   110 FL 0.293 (min seed 0.291) | best ens3       0.249 | d +0.044 [-0.017,+0.108] n.s. worst +0.042 W/L 62/42 | H10 0.51/0.40 H50 0.66/0.55 med 10/32
+DISEASE_GENE tail? clean&no2hop                         n=   110 FL 0.159 (min seed 0.155) | best ens3       0.171 | d -0.012 [-0.066,+0.045] n.s. worst -0.015 W/L 63/43 | H10 0.28/0.30 H50 0.52/0.42 med 49/183
+DRUG_EFFICACY_DISEASE head? clean&no2hop                n=    58 FL 0.359 (min seed 0.344) | best pprrw      0.323 | d +0.036 [-0.034,+0.109] n.s. worst +0.021 W/L 30/21 | H10 0.53/0.43 H50 0.66/0.60 med 6/18
+DRUG_EFFICACY_DISEASE tail? clean&no2hop                n=    58 FL 0.543 (min seed 0.519) | best ens3       0.469 | d +0.074 [-0.037,+0.179] n.s. worst +0.050 W/L 27/17 | H10 0.83/0.67 H50 0.98/0.97 med 2/3
+DRUG_TARGET_PATHWAY head? clean&no2hop                  n=    35 FL 0.179 (min seed 0.140) | best pprrw      0.142 | d +0.037 [-0.121,+0.178] n.s. worst -0.002 W/L 25/8 | H10 0.31/0.20 H50 0.49/0.34 med 52/130
+DRUG_TARGET_PATHWAY tail? clean&no2hop                  n=    35 FL 0.639 (min seed 0.621) | best ppr        0.659 | d -0.019 [-0.172,+0.150] n.s. worst -0.037 W/L 14/12 | H10 0.94/0.89 H50 0.94/0.94 med 2/1

@@ -1,0 +1,11 @@
+space	rank	cui	name	type	train_deg	cosine	has_TREATS_AD_in_train
+pubmedbert_name	1	DC0917964	Colforsin	Body Part, Organ, or Organ Component	65	0.987	False
+pubmedbert_name	2	C0649949	casuarictin	Organic Chemical	3	0.9856	False
+pubmedbert_name	3	C0054864	catharinine	Organic Chemical; Pharmacologic Substance	1	0.9854	False
+pubmedbert_name	4	C0963817	sanguinine	Organic Chemical	0	0.985	False
+pubmedbert_name	5	C0056243	coniferin	Organic Chemical	4	0.9849	False
+flplus_final_emb_seed42	1	C0052916	baeocystin	Biologically Active Substance; Organic Chemical	0	0.8569	False
+flplus_final_emb_seed42	2	C0527775	salivaricin A	Amino Acid, Peptide, or Protein; Gene or Genome; Pharmacologic Substance	0	0.8431	False
+flplus_final_emb_seed42	3	C1175230	casuarinin	Organic Chemical	0	0.8391	False
+flplus_final_emb_seed42	4	C0077955	University of Wisconsin-lactobionate solution	Chemical Viewed Structurally; Indicator, Reagent, or Diagnostic Aid	0	0.833	False
+flplus_final_emb_seed42	5	DC0022912	lactalbumin	Amino Acid, Peptide, or Protein; Gene or Genome; Biologically Active Substance; Pharmacologic Substance; Dietary Supplement Product	0	0.8308	False

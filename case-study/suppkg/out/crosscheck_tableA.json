@@ -1,0 +1,30 @@
+{
+ "flplus_seed42": {
+  "n_checked": 38,
+  "mismatches": []
+ },
+ "flplus_seed43": {
+  "n_checked": 38,
+  "mismatches": []
+ },
+ "flplus_seed44": {
+  "n_checked": 38,
+  "mismatches": []
+ },
+ "klar_seed42": {
+  "n_checked": 38,
+  "mismatches": []
+ },
+ "klar_seed43": {
+  "n_checked": 38,
+  "mismatches": []
+ },
+ "klar_seed44": {
+  "n_checked": 38,
+  "mismatches": []
+ },
+ "pop_seed42": {
+  "n_checked": 38,
+  "mismatches": []
+ }
+}

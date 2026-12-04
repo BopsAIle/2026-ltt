@@ -1,0 +1,16 @@
+
+== DrugCentral first-FDA>=2021-07 absent from PrimeKG: n=151 | ChEMBL found 143 | with usan_stem 132 | with research code 138 | indication_class set 0 | with >=1 PrimeKG target 124 (487 pairs) | with >=1 PrimeKG indication 109 (123 pairs)
+   molecule_type {'Small molecule': 84, 'Protein': 16, None: 8, 'Enzyme': 6, 'Antibody drug conjugate': 2, 'Antibody': 26, 'Oligonucleotide': 9}
+   usan_year [(2009, 2), (2011, 1), (2013, 2), (2014, 3), (2015, 8), (2016, 8), (2017, 6), (2018, 12), (2019, 15), (2020, 25), (2021, 22), (2022, 15), (2023, 5), (2024, 4)]
+   top stems [('-mab', 25), ('-tinib', 18), ('-ase', 4), ('-tide', 4), ('-stat', 4), ('-rsen', 4), ('-copan', 3), ('-olone', 3), ('-tant', 3), ('-camten', 2), ('deu-; -tinib', 2), ('-sidenib', 2)]
+  DrugCentral first-FDA>=2021-07 absent from PrimeKG targets: queries=124 pairs=487 answer-in-stem-siblings=235 | Pop MRR=0.005 H@10=0.006 | StemCopy MRR=0.044 H@10=0.086
+  DrugCentral first-FDA>=2021-07 absent from PrimeKG indications: queries=109 pairs=123 answer-in-stem-siblings=27 | Pop MRR=0.014 H@10=0.008 | StemCopy MRR=0.060 H@10=0.098
+
+== FDA 2026 novel approvals absent from PrimeKG: n=54 | ChEMBL found 47 | with usan_stem 40 | with research code 43 | indication_class set 0 | with >=1 PrimeKG target 18 (52 pairs) | with >=1 PrimeKG indication 19 (24 pairs)
+   molecule_type {'Small molecule': 28, 'Oligonucleotide': 3, 'Oligosaccharide': 1, 'Antibody': 4, None: 7, 'Protein': 8, 'Antibody drug conjugate': 1, 'Enzyme': 1, 'Unknown': 1}
+   usan_year [(2007, 1), (2013, 1), (2014, 1), (2016, 1), (2017, 2), (2018, 4), (2019, 4), (2020, 2), (2021, 7), (2022, 4), (2023, 7), (2024, 5)]
+   top stems [('-tinib', 5), ('-mab', 4), ('-stat', 2), ('-estr-; -estrant', 2), ('-tide', 2), ('-alkib', 1), ('-rsen; -vir-', 1), ('-sertib', 1), ('-padon', 1), ('ef-', 1), ('-rsen', 1), ('-domide', 1)]
+  FDA 2026 novel approvals absent from PrimeKG targets: queries=18 pairs=52 answer-in-stem-siblings=14 | Pop MRR=0.011 H@10=0.000 | StemCopy MRR=0.085 H@10=0.192
+  FDA 2026 novel approvals absent from PrimeKG indications: queries=19 pairs=24 answer-in-stem-siblings=2 | Pop MRR=0.009 H@10=0.000 | StemCopy MRR=0.019 H@10=0.042
+
+FDA2026 stem definitions: [('bezuclastinib', '-tinib', 'tyrosine kinase inhibitors'), ('venglustat', '-stat', 'enzyme inhibitors: glucosyltransferase inhibitors'), ('neladalkib', '-alkib', 'anaplastic lymphoma kinase (ALK) inhibitors'), ('giredestrant', '-estr-; -estrant', 'estrogens; estrogen antagonists'), ('gefurulimab', '-mab', 'monoclonal antibodies'), ('pimicotinib', '-tinib', 'tyrosine kinase inhibitors'), ('bepirovirsen', '-rsen; -vir-', 'antisense oligonucleotides: antivirals; antivirals'), ('zilurgisertib', '-sertib', 'serine/threonine kinase inhibitors'), ('tavapadon', '-padon', 'dopamine D1-like receptors (e.g., D1 and D5 subtypes) agonists/partial agonists and potentiators'), ('lirafugratinib', '-tinib', 'tyrosine kinase inhibitors: fibroblast growth factor receptor (FGFR) inhibitors'), ('insulin efsitora alfa', 'ef-', 'Fc fusion protein'), ('apitegromab', '-mab', 'monoclonal antibodies'), ('camizestrant', '-estr-; -estrant', 'estrogens; estrogen antagonists'), ('zilganersen', '-rsen', 'antisense oligonucleotides: neurologic indications'), ('rusfertide', '-tide', 'peptides')]

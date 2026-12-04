@@ -1,0 +1,61 @@
+herb	model	rank	cui	name	type	train_deg	score
+st_johns_wort	FL++	1	C0003289	Antidepressive Agents	Pharmacologic Substance	90	12.0126
+st_johns_wort	FL++	2	C0057223	Cytochrome P-450 CYP2D6	Amino Acid, Peptide, or Protein; Gene or Genome; Enzyme	47	10.8616
+st_johns_wort	FL++	3	DC0023779	Lipids	Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	513	10.7879
+st_johns_wort	FL++	4	C0030883	Mebubarbital	Organic Chemical; Pharmacologic Substance	33	10.4874
+st_johns_wort	FL++	5	C0034828	Neurotransmitter Receptor	Amino Acid, Peptide, or Protein; Gene or Genome; Receptor	5	10.3548
+st_johns_wort	FL++	6	C0597357	receptor	Amino Acid, Peptide, or Protein; Gene or Genome; Receptor	533	10.3484
+st_johns_wort	FL++	7	DC0007004	artificial sugar	Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	923	10.2511
+st_johns_wort	FL++	8	C0036751	Serotonin	Organic Chemical	321	10.1778
+st_johns_wort	FL++	9	DC0015684	acides gras cetylated	Biologically Active Substance; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	836	10.1427
+st_johns_wort	FL++	10	C0244760	huang-lien-chieh-tu-tang	Biologically Active Substance; Pharmacologic Substance	21	10.1194
+ginkgo_leaf	FL++	1	C0013227	drug	Pharmacologic Substance	2317	10.2717
+ginkgo_leaf	FL++	2	DC0020268	Hydrocortisone	Hormone; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	209	10.1827
+ginkgo_leaf	FL++	3	DC0087040	extract	Pharmacologic Substance; Plant	3611	8.9162
+ginkgo_leaf	FL++	4	C0126174	Losartan	Organic Chemical; Pharmacologic Substance	25	8.8397
+ginkgo_leaf	FL++	5	DC0014563	Epinephrine	Hormone; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	185	8.7573
+ginkgo_leaf	FL++	6	C0028351	Norepinephrine	Organic Chemical; Pharmacologic Substance	216	8.7047
+ginkgo_leaf	FL++	7	C0043031	warfarin	Hazardous or Poisonous Substance; Organic Chemical; Pharmacologic Substance	72	8.5298
+ginkgo_leaf	FL++	8	C0003779	Argipressin	Amino Acid, Peptide, or Protein; Gene or Genome; Hormone; Pharmacologic Substance	239	8.3832
+ginkgo_leaf	FL++	9	C0002771	Analgesics	Pharmacologic Substance	91	8.3453
+ginkgo_leaf	FL++	10	C0917903	Conclude	Biomedical or Dental Material; Organic Chemical	290	8.2628
+st_johns_wort	KLaR	1	DC0087040	extract	Pharmacologic Substance; Plant	3611	21.0531
+st_johns_wort	KLaR	2	DC0330090	Flowers	Pharmacologic Substance; Plant	534	20.9448
+st_johns_wort	KLaR	3	DC0596577	Flavonoids	Organic Chemical; Pharmacologic Substance	445	20.8725
+st_johns_wort	KLaR	4	DC0525033	blis k12	Bacterium; Pharmacologic Substance	1189	20.7194
+st_johns_wort	KLaR	5	DC1087816	Chinese Foxglove	Body Part, Organ, or Organ Component	281	20.5557
+st_johns_wort	KLaR	6	DC1384640	Green tea (dietary)	Pharmacologic Substance	231	20.5111
+st_johns_wort	KLaR	7	DC0302950	Phosphate salt	Inorganic Chemical; Pharmacologic Substance	420	20.3964
+st_johns_wort	KLaR	8	DC0041249	Tryptophan	Amino Acid, Peptide, or Protein; Gene or Genome; Biologically Active Substance; Pharmacologic Substance; Dietary Supplement Product	240	20.254
+st_johns_wort	KLaR	9	DC0031621	Phosphatidylinositols	Biologically Active Substance; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	179	20.2223
+st_johns_wort	KLaR	10	DC0596019	Berberine hydrochloride	Element, Ion, or Isotope; Pharmacologic Substance	100	20.1042
+ginkgo_leaf	KLaR	1	DC0087040	extract	Pharmacologic Substance; Plant	3611	21.3631
+ginkgo_leaf	KLaR	2	DC0525033	blis k12	Bacterium; Pharmacologic Substance	1189	21.3417
+ginkgo_leaf	KLaR	3	DC0042839	Vitamin A	Organic Chemical; Pharmacologic Substance; Vitamin; Dietary Supplement Product	513	20.7865
+ginkgo_leaf	KLaR	4	DC0884217	Aged tangerine	Pharmacologic Substance; Plant	53	20.74
+ginkgo_leaf	KLaR	5	DC0023779	Lipids	Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	513	20.4883
+ginkgo_leaf	KLaR	6	DC0023753	Actiflax	Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	212	20.478
+ginkgo_leaf	KLaR	7	DC0996996	Alazor	Pharmacologic Substance; Plant	76	20.3861
+ginkgo_leaf	KLaR	8	DC0028910	Oils, Volatile	Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	692	20.3673
+ginkgo_leaf	KLaR	9	DC0043047	water	Inorganic Chemical; Dietary Supplement Product	1763	20.3427
+ginkgo_leaf	KLaR	10	DC1027030	Amur Cork Bark	Pharmacologic Substance; Plant	134	20.3373
+st_johns_wort	Popularity	1	DC0087040	extract	Pharmacologic Substance; Plant	3611	399.0
+st_johns_wort	Popularity	2	DC0012854	adn	Biologically Active Substance; Nucleic Acid, Nucleoside, or Nucleotide; Pharmacologic Substance; Dietary Supplement Product	1063	303.0
+st_johns_wort	Popularity	3	DC0033684	beef protein isolate	Amino Acid, Peptide, or Protein; Gene or Genome; Biologically Active Substance; Pharmacologic Substance; Dietary Supplement Product	1063	284.0
+st_johns_wort	Popularity	4	DC0014442	enzyme	Amino Acid, Peptide, or Protein; Gene or Genome; Enzyme; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	918	239.0
+st_johns_wort	Popularity	5	DC0043047	water	Inorganic Chemical; Dietary Supplement Product	1763	186.0
+st_johns_wort	Popularity	6	C0597357	receptor	Amino Acid, Peptide, or Protein; Gene or Genome; Receptor	533	181.0
+st_johns_wort	Popularity	7	DC0030956	arginine creatine peptide	Amino Acid, Peptide, or Protein; Gene or Genome; Pharmacologic Substance; Dietary Supplement Product	807	170.0
+st_johns_wort	Popularity	8	DC0017725	2-acetamido-2-deoxy-d-glucose	Biologically Active Substance; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	1157	165.0
+st_johns_wort	Popularity	9	DC0001443	atp	Gene or Genome; Amino Acid, Peptide, or Protein; Dietary Supplement Product	884	156.0
+st_johns_wort	Popularity	10	DC0012155	bill henderson protocol	Food; Pharmacologic Substance; Dietary Supplement Product	2104	156.0
+ginkgo_leaf	Popularity	1	DC0087040	extract	Pharmacologic Substance; Plant	3611	399.0
+ginkgo_leaf	Popularity	2	DC0012854	adn	Biologically Active Substance; Nucleic Acid, Nucleoside, or Nucleotide; Pharmacologic Substance; Dietary Supplement Product	1063	303.0
+ginkgo_leaf	Popularity	3	DC0033684	beef protein isolate	Amino Acid, Peptide, or Protein; Gene or Genome; Biologically Active Substance; Pharmacologic Substance; Dietary Supplement Product	1063	284.0
+ginkgo_leaf	Popularity	4	DC0014442	enzyme	Amino Acid, Peptide, or Protein; Gene or Genome; Enzyme; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	918	239.0
+ginkgo_leaf	Popularity	5	DC0043047	water	Inorganic Chemical; Dietary Supplement Product	1763	186.0
+ginkgo_leaf	Popularity	6	C0597357	receptor	Amino Acid, Peptide, or Protein; Gene or Genome; Receptor	533	181.0
+ginkgo_leaf	Popularity	7	DC0030956	arginine creatine peptide	Amino Acid, Peptide, or Protein; Gene or Genome; Pharmacologic Substance; Dietary Supplement Product	807	170.0
+ginkgo_leaf	Popularity	8	DC0017725	2-acetamido-2-deoxy-d-glucose	Biologically Active Substance; Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	1157	165.0
+ginkgo_leaf	Popularity	9	DC0001443	atp	Gene or Genome; Amino Acid, Peptide, or Protein; Dietary Supplement Product	884	156.0
+ginkgo_leaf	Popularity	10	DC0007004	artificial sugar	Organic Chemical; Pharmacologic Substance; Dietary Supplement Product	923	152.0

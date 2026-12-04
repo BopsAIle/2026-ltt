@@ -1,0 +1,91 @@
+sample	row	group	triple	verdict	note
+k3	0	flpp_flag_top30	Homeostatic mechanism AFFECTS hypothalamus-pituitary axis	correct	
+k3	1	flpp_flag_top30	Haemorrhagic lung AFFECTS Lupus Vulgaris	wrong	discoid lupus mapped to Lupus Vulgaris
+k3	2	flpp_flag_top30	Mouse Cell Line AFFECTS Male reproductive function	wrong	subject is Leydig cells, not the mouse cell line
+k3	3	flpp_flag_top30	epothilone B INHIBITS Instability	borderline	generic object 'Instability'
+k3	4	flpp_flag_top30	Amomum tsao-ko AFFECTS Bone Growth	wrong	A. villosum mapped to A. tsao-ko
+k3	5	flpp_flag_top30	Tranquilizing Agents TREATS Ventricular Premature Complexes	wrong	TCM 'tranquilization' principle, not tranquilizing agents
+k3	6	flpp_flag_top30	spirogermanium AFFECTS Physical shape	wrong	SPG=schizophyllan mapped to spirogermanium
+k3	7	flpp_flag_top30	fluorescein AUGMENTS Surgical Flaps	wrong	no augmentation stated
+k3	8	flpp_flag_top30	Prophylactic drug therapy NOS TREATS Traveler's diarrhea	correct	
+k3	9	flpp_flag_top30	Dystrophy CAUSES pneumothorax	correct	
+k3	10	flpp_flag_top30	dominant allele CAUSES filamentous growth	borderline	generic subject 'dominant allele'
+k3	11	flpp_flag_top30	Thoracotomy TREATS Stage III Lung Non-Small Cell Cancer AJCC v7	correct	
+k3	12	flpp_flag_top30	ALIPHATIC ALCOHOLS INHIBITS Clostridium botulinum	correct	
+k3	13	flpp_flag_top30	Extracellular Protein AFFECTS lipoprotein metabolism	borderline	generic subject
+k3	14	flpp_flag_top30	Tryptophan Synthase PRODUCES Psilocybin	correct	
+k3	15	flpp_flag_top30	Nerve Agents PREDISPOSES Persian Gulf Syndrome	correct	
+k3	16	flpp_flag_top30	Alprostadil AFFECTS Acute nephropathy	correct	
+k3	17	flpp_flag_top30	Agneau du Moine DISRUPTS lipoprotein oxidation	wrong	Vitex rotundifolia endophyte compound mapped to Vitex agnus-castus
+k3	18	flpp_flag_top30	Physiologic Intraocular Pressure AFFECTS Axonal Transport	correct	
+k3	19	flpp_flag_top30	Ability ASSOCIATED_WITH Dysthroid orbitopathy	wrong	'diagnostic abilities'
+k3	20	flpp_flag_top30	dacarbazine INHIBITS Cafeine	wrong	purine antagonist mapped to caffeine
+k3	21	flpp_flag_top30	ethinyl estradiol AFFECTS cell development	correct	
+k3	22	flpp_flag_top30	Focused Ultrasound Therapy TREATS Body temperature above normal	wrong	ultrasound induces hyperthermia (not treats fever)
+k3	23	flpp_flag_top30	CATHEPSIN D DISRUPTS Rod Outer Segments	correct	
+k3	24	flpp_flag_top30	bixin AUGMENTS hair	wrong	bixin suppresses hair graying
+k3	25	flpp_flag_top30	Poloxamers AFFECTS Energy Transfer	correct	
+k3	26	flpp_flag_top30	triphenylphosphine oxide INHIBITS TRPM5 protein, human	correct	
+k3	27	flpp_flag_top30	Phosphatidyl Glycerol STIMULATES Bone Morphogenetic Proteins	wrong	BMP = bis(monoacylglycero)phosphate, not bone morphogenetic proteins
+k3	28	flpp_flag_top30	Autoantibodies INHIBITS Factor XIIIa	correct	
+k3	29	flpp_flag_top30	MALIGNANT LYMPHOMA NON HODGKINS TYPE AFFECTS Nose	correct	
+k3	30	random30	ANA - Anti-nuclear antibody ASSOCIATED_WITH Disease Progression	borderline	loose
+k3	31	random30	Heart Transplantation PREDISPOSES Heart Diseases	wrong	risk due to immunosuppressants
+k3	32	random30	Grapes (Dietary) AUGMENTS growth	correct	
+k3	33	random30	atractylenolide I AFFECTS tumor growth	correct	
+k3	34	random30	phytohormone DISRUPTS nodulation	correct	
+k3	35	random30	sulforafan STIMULATES enzyme	correct	
+k3	36	random30	Oligosaccharides TREATS Arthritis, Experimental	correct	
+k3	37	random30	Cleistocalyx operculatus AFFECTS Lipid Peroxidation	correct	
+k3	38	random30	Disease Progression AFFECTS Woman	wrong	uninformative
+k3	39	random30	Recombinant Proteins CAUSES Histamine Release	wrong	negation: recombinant protein did NOT trigger
+k3	40	random30	Acide Glycyrrhizinique AFFECTS Endothelial tissue	wrong	sentence is about isoflavone
+k3	41	random30	stem cell therapy TREATS Cardiac ischaemia	correct	
+k3	42	random30	Environmental Pollution CAUSES Parkinson Disease	correct	
+k3	43	random30	Red meat PREDISPOSES Lesion	correct	
+k3	44	random30	Aralia quinquefolia var. notoginseng INHIBITS reverse transcriptase	correct	
+k3	45	random30	agonist CAUSES Extravasation	correct	
+k3	46	random30	Dietary Supplementation AFFECTS Breast Feeding	borderline	loose
+k3	47	random30	Microbicides PREVENTS HIV Infections	correct	
+k3	48	random30	sodium glutamate CAUSES Neurotoxicity Syndromes	correct	
+k3	49	random30	Dinoprostone AFFECTS Neoplasm Metastasis	correct	
+k3	50	random30	daphnetin CAUSES Apoptosis	correct	
+k3	51	random30	Sunscreening Agents AFFECTS Chloasma	correct	
+k3	52	random30	YAG Lasers CAUSES abnormal fragmented structure	correct	
+k3	53	random30	Epidermal Growth Factor STIMULATES ral Guanine Nucleotide Exchange Factor	correct	
+k3	54	random30	Metabolic Detoxication, Phase II AFFECTS Tumor Promotion	wrong	no such assertion
+k3	55	random30	resveratrol AFFECTS insulin secretion	correct	
+k3	56	random30	bill henderson protocol TREATS Symptom aggravating factors	wrong	'regimens' mapped to Bill Henderson Protocol
+k3	57	random30	Brain-Derived Neurotrophic Factor INHIBITS phosphoric diester hydrolase	wrong	flavonoid reduces PDE, not BDNF
+k3	58	random30	Arrow Bamboo INHIBITS Stat3 protein	wrong	Daphne mucronata mapped to arrow bamboo
+k3	59	random30	organic acid INHIBITS bacillus coli	correct	
+k3b	0	pop_flag_top30_notin_flpp	Mitotic arrest AFFECTS Cell Cycle Proteins	wrong	both are effects of the treatment
+k3b	1	pop_flag_top30_notin_flpp	orexin AFFECTS Vagus nerve structure	wrong	hedged ('is unknown')
+k3b	2	pop_flag_top30_notin_flpp	Biopterin AFFECTS Depressive disorder	correct	
+k3b	3	pop_flag_top30_notin_flpp	Terfenadine AFFECTS Welts	correct	
+k3b	4	pop_flag_top30_notin_flpp	Codeine AFFECTS Cough suppression	correct	
+k3b	5	pop_flag_top30_notin_flpp	Beta-2 AFFECTS Thrombocytopenia due to sequestration	borderline	generic 'Beta-2'
+k3b	6	pop_flag_top30_notin_flpp	prokinetic agent AFFECTS Postoperative ileus	correct	
+k3b	7	pop_flag_top30_notin_flpp	VM-26 AFFECTS DNA topoisomerase (ATP-hydrolyzing) activity	correct	
+k3b	8	pop_flag_top30_notin_flpp	Enzyme Gene AFFECTS Mammary Carcinoma, Human	borderline	generic subject
+k3b	9	pop_flag_top30_notin_flpp	Alcoholic Intoxication AFFECTS Amanita muscaria	wrong	direction/semantics wrong
+k3b	10	pop_flag_top30_notin_flpp	Mexiletine AFFECTS Asthenia	correct	
+k3b	11	pop_flag_top30_notin_flpp	Lanolin AFFECTS Nipple painful	correct	
+k3b	12	pop_flag_top30_notin_flpp	Phosphorous acid AFFECTS BONE LESION	wrong	Sm-EDTMP mapped to phosphorous acid
+k3b	13	pop_flag_top30_notin_flpp	Phosphate Buffer AFFECTS Microbial Inactivation	correct	
+k3b	14	pop_flag_top30_notin_flpp	hydroxychloroquine AFFECTS Antiphospholipid Syndrome	correct	
+k3b	15	pop_flag_top30_notin_flpp	coagulant AFFECTS Atypical lymphocyte	wrong	anti-coagulants
+k3b	16	pop_flag_top30_notin_flpp	Autoimmune Response AFFECTS acute disease	wrong	no such assertion
+k3b	17	pop_flag_top30_notin_flpp	Acute alcoholism AFFECTS Volunteer, Human	wrong	uninformative
+k3b	18	pop_flag_top30_notin_flpp	protein activity AFFECTS Hydrolase	wrong	NMR context, not hydrolase
+k3b	19	pop_flag_top30_notin_flpp	SH Protease AFFECTS Receptor-Mediated Signal Transduction	correct	
+k3b	20	pop_flag_top30_notin_flpp	Berro Hortelano AFFECTS Bronchodilation	correct	
+k3b	21	pop_flag_top30_notin_flpp	Aminomethyltransferase AFFECTS indoleacetic acid biosynthetic process	wrong	OsFMO mapped to aminomethyltransferase
+k3b	22	pop_flag_top30_notin_flpp	Natural immunosuppression AFFECTS VITILIGO	borderline	loose
+k3b	23	pop_flag_top30_notin_flpp	enzyme mechanism AFFECTS Calcium-Activated Potassium Channel	correct	
+k3b	24	pop_flag_top30_notin_flpp	protein activity AFFECTS homocysteine	borderline	loose
+k3b	25	pop_flag_top30_notin_flpp	Hemoperfusion AFFECTS Interstitial Pneumonia	correct	
+k3b	26	pop_flag_top30_notin_flpp	Asiatic moonseed AFFECTS Cerebrovascular Disorders	wrong	Atractylodes mapped to Asiatic moonseed
+k3b	27	pop_flag_top30_notin_flpp	Osteoporosis CAUSES Fractures, Compression	correct	
+k3b	28	pop_flag_top30_notin_flpp	Allopurinol Sodium CAUSES Combined deficiency of sialidase AND beta galactosidase	wrong	HPP mapped to allopurinol
+k3b	29	pop_flag_top30_notin_flpp	autoimmune foreign transplant disease CAUSES Corneal lesion	correct	

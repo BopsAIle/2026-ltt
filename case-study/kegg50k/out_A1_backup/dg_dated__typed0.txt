@@ -1,0 +1,20 @@
+dg_dated: 546 edges, 0 dropped (node not in Kegg50k)
+scored in 9s on cpu
+
+== dg_dated predict TAIL  n_edges=546 n_query_entities=196 typed=0
+  cn    MRR 0.0023  H@10 0.002
+  flpp  MRR 0.0377  H@10 0.092
+  klar  MRR 0.0154  H@10 0.037
+  pop   MRR 0.0019  H@10 0.004
+  FL++ - cn    = +0.0354  CI95 [+0.0256, +0.0477]  W/L 470/76
+  FL++ - klar  = +0.0223  CI95 [+0.0134, +0.0328]  W/L 327/219
+  FL++ - pop   = +0.0359  CI95 [+0.0259, +0.0483]  W/L 437/109
+
+== dg_dated predict HEAD  n_edges=546 n_query_entities=512 typed=0
+  cn    MRR 0.0023  H@10 0.002
+  flpp  MRR 0.1547  H@10 0.278
+  klar  MRR 0.0472  H@10 0.117
+  pop   MRR 0.0789  H@10 0.174
+  FL++ - cn    = +0.1524  CI95 [+0.1288, +0.1756]  W/L 538/8
+  FL++ - klar  = +0.1075  CI95 [+0.0878, +0.1287]  W/L 408/137
+  FL++ - pop   = +0.0758  CI95 [+0.0498, +0.1036]  W/L 273/272

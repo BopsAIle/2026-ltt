@@ -1,0 +1,330 @@
+{
+ "pop": {
+  "model": "pop",
+  "seed": 42,
+  "reference": "evalview/popbase.py suppkg_v1.json (rounded)",
+  "all_ok": true,
+  "compare": {
+   "c4_overall": {
+    "logged": 0.061,
+    "reproduced": 0.061041518673672,
+    "delta": 4.15186736720044e-05,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.0461,
+    "reproduced": 0.04614107177805087,
+    "delta": 4.107177805087042e-05,
+    "ok": true
+   },
+   "c1_train_seen": {
+    "logged": 0.0618,
+    "reproduced": 0.061812701907394865,
+    "delta": 1.2701907394864487e-05,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.061812701907394865,
+   "c2_one_seen": 0.04614107177805087,
+   "c3_both_unseen": 4.408263417670401e-05,
+   "c4_overall": 0.061041518673672
+  },
+  "ckpt": null,
+  "seconds": 3.1
+ },
+ "flplus_seed42": {
+  "model": "flplus",
+  "seed": 42,
+  "reference": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/runs/suppkg_v1/alt-gate_hybrid_pubmedbert_rich/seed42_iter1b600/test_results.json",
+  "all_ok": true,
+  "compare": {
+   "c1_train_seen": {
+    "logged": 0.06362527115896549,
+    "reproduced": 0.0636252656882855,
+    "delta": -5.470679992347627e-09,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.060917107495366656,
+    "reproduced": 0.06091710749880925,
+    "delta": 3.4425934325454932e-12,
+    "ok": true
+   },
+   "c3_both_unseen": {
+    "logged": 0.0009445238992171282,
+    "reproduced": 0.0009445238992171282,
+    "delta": 0.0,
+    "ok": true
+   },
+   "c4_overall": {
+    "logged": 0.06343939842971695,
+    "reproduced": 0.06343939321212126,
+    "delta": -5.2175956888333985e-09,
+    "ok": true
+   },
+   "gamma_all": {
+    "logged": 0.8408914804458618,
+    "reproduced": 0.8408914804458618,
+    "delta": 0.0,
+    "ok": true
+   },
+   "gamma_deg_le2": {
+    "logged": 0.7898681163787842,
+    "reproduced": 0.7898681163787842,
+    "delta": 0.0,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.0636252656882855,
+   "c2_one_seen": 0.06091710749880925,
+   "c3_both_unseen": 0.0009445238992171282,
+   "c4_overall": 0.06343939321212126,
+   "gamma_all": 0.8408914804458618,
+   "gamma_deg_le2": 0.7898681163787842
+  },
+  "ckpt": {
+   "stage": "stage2",
+   "iteration": 792,
+   "valid_mrr": 0.06444039443380653
+  },
+  "seconds": 5.9
+ },
+ "flplus_seed43": {
+  "model": "flplus",
+  "seed": 43,
+  "reference": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/runs/suppkg_v1/alt-gate_hybrid_pubmedbert_rich/seed43_iter1b600/test_results.json",
+  "all_ok": true,
+  "compare": {
+   "c1_train_seen": {
+    "logged": 0.0637913429395335,
+    "reproduced": 0.06379135678989196,
+    "delta": 1.3850358471234614e-08,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.06255673242092367,
+    "reproduced": 0.06255665548005855,
+    "delta": -7.694086512355369e-08,
+    "ok": true
+   },
+   "c3_both_unseen": {
+    "logged": 0.0010309087631085933,
+    "reproduced": 0.0010309087631085933,
+    "delta": 0.0,
+    "ok": true
+   },
+   "c4_overall": {
+    "logged": 0.06367202654210743,
+    "reproduced": 0.06367203627269996,
+    "delta": 9.73059252618036e-09,
+    "ok": true
+   },
+   "gamma_all": {
+    "logged": 0.8648473620414734,
+    "reproduced": 0.8648473620414734,
+    "delta": 0.0,
+    "ok": true
+   },
+   "gamma_deg_le2": {
+    "logged": 0.8141364455223083,
+    "reproduced": 0.8141364455223083,
+    "delta": 0.0,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.06379135678989196,
+   "c2_one_seen": 0.06255665548005855,
+   "c3_both_unseen": 0.0010309087631085933,
+   "c4_overall": 0.06367203627269996,
+   "gamma_all": 0.8648473620414734,
+   "gamma_deg_le2": 0.8141364455223083
+  },
+  "ckpt": {
+   "stage": "stage2",
+   "iteration": 792,
+   "valid_mrr": 0.06495070233039976
+  },
+  "seconds": 5.7
+ },
+ "flplus_seed44": {
+  "model": "flplus",
+  "seed": 44,
+  "reference": "/home/anhlq/Documents/2026-ltt/fuselinker_plus/runs/suppkg_v1/alt-gate_hybrid_pubmedbert_rich/seed44_iter1b600/test_results.json",
+  "all_ok": true,
+  "compare": {
+   "c1_train_seen": {
+    "logged": 0.06260647100826872,
+    "reproduced": 0.06260649335362914,
+    "delta": 2.2345360423114968e-08,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.06380992713249471,
+    "reproduced": 0.06380992717239391,
+    "delta": 3.9899195058978876e-11,
+    "ok": true
+   },
+   "c3_both_unseen": {
+    "logged": 0.0007720734431293296,
+    "reproduced": 0.0007720734431293296,
+    "delta": 0.0,
+    "ok": true
+   },
+   "c4_overall": {
+    "logged": 0.06259834545167016,
+    "reproduced": 0.06259836676573093,
+    "delta": 2.131406076633091e-08,
+    "ok": true
+   },
+   "gamma_all": {
+    "logged": 0.8451990485191345,
+    "reproduced": 0.8451990485191345,
+    "delta": 0.0,
+    "ok": true
+   },
+   "gamma_deg_le2": {
+    "logged": 0.7957521080970764,
+    "reproduced": 0.7957521080970764,
+    "delta": 0.0,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.06260649335362914,
+   "c2_one_seen": 0.06380992717239391,
+   "c3_both_unseen": 0.0007720734431293296,
+   "c4_overall": 0.06259836676573093,
+   "gamma_all": 0.8451990485191345,
+   "gamma_deg_le2": 0.7957521080970764
+  },
+  "ckpt": {
+   "stage": "stage2",
+   "iteration": 792,
+   "valid_mrr": 0.06435771047726963
+  },
+  "seconds": 5.7
+ },
+ "klar_seed42": {
+  "model": "klar",
+  "seed": 42,
+  "reference": "/home/anhlq/Documents/2026-ltt/klar/output/suppkg_v1/results_suppkg_v1_slices.json",
+  "all_ok": true,
+  "compare": {
+   "c1_train_seen": {
+    "logged": 0.061459003587424746,
+    "reproduced": 0.061459003084235145,
+    "delta": -5.031896010976311e-10,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.02522021059217589,
+    "reproduced": 0.02522020911619339,
+    "delta": -1.4759825028853868e-09,
+    "ok": true
+   },
+   "c3_both_unseen": {
+    "logged": 0.000342836693384959,
+    "reproduced": 0.000342836693384959,
+    "delta": 0.0,
+    "ok": true
+   },
+   "c4_overall": {
+    "logged": 0.05975839323912129,
+    "reproduced": 0.059758392692449085,
+    "delta": -5.466722075020414e-10,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.061459003084235145,
+   "c2_one_seen": 0.02522020911619339,
+   "c3_both_unseen": 0.000342836693384959,
+   "c4_overall": 0.059758392692449085
+  },
+  "ckpt": null,
+  "seconds": 6.8
+ },
+ "klar_seed43": {
+  "model": "klar",
+  "seed": 43,
+  "reference": "/home/anhlq/Documents/2026-ltt/klar/output/suppkg_v1/results_suppkg_v1_slices.json",
+  "all_ok": true,
+  "compare": {
+   "c1_train_seen": {
+    "logged": 0.05846372397757783,
+    "reproduced": 0.05846237162136424,
+    "delta": -1.3523562135964173e-06,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.02070605208977578,
+    "reproduced": 0.020706053722340644,
+    "delta": 1.6325648645454383e-09,
+    "ok": true
+   },
+   "c3_both_unseen": {
+    "logged": 0.0001014363628198482,
+    "reproduced": 0.00010143463973931823,
+    "delta": -1.7230805299700861e-09,
+    "ok": true
+   },
+   "c4_overall": {
+    "logged": 0.05669721264090163,
+    "reproduced": 0.05669592288091763,
+    "delta": -1.2897599839939433e-06,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.05846237162136424,
+   "c2_one_seen": 0.020706053722340644,
+   "c3_both_unseen": 0.00010143463973931823,
+   "c4_overall": 0.05669592288091763
+  },
+  "ckpt": null,
+  "seconds": 6.8
+ },
+ "klar_seed44": {
+  "model": "klar",
+  "seed": 44,
+  "reference": "/home/anhlq/Documents/2026-ltt/klar/output/suppkg_v1/results_suppkg_v1_slices.json",
+  "all_ok": true,
+  "compare": {
+   "c1_train_seen": {
+    "logged": 0.03441246802912748,
+    "reproduced": 0.03441259480727882,
+    "delta": 1.2677815133810277e-07,
+    "ok": true
+   },
+   "c2_one_seen": {
+    "logged": 0.027109216969522724,
+    "reproduced": 0.027109056751986427,
+    "delta": -1.602175362970526e-07,
+    "ok": true
+   },
+   "c3_both_unseen": {
+    "logged": 9.83127519643374e-05,
+    "reproduced": 9.831261012240833e-05,
+    "delta": -1.4184192907132527e-10,
+    "ok": true
+   },
+   "c4_overall": {
+    "logged": 0.034047490554117876,
+    "reproduced": 0.03404760422538104,
+    "delta": 1.1367126316608189e-07,
+    "ok": true
+   }
+  },
+  "reproduced": {
+   "c1_train_seen": 0.03441259480727882,
+   "c2_one_seen": 0.027109056751986427,
+   "c3_both_unseen": 9.831261012240833e-05,
+   "c4_overall": 0.03404760422538104
+  },
+  "ckpt": null,
+  "seconds": 6.6
+ }
+}

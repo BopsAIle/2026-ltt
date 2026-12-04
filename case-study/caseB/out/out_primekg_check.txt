@@ -1,0 +1,56 @@
+pathway_protein|tail?: n=517 lexleak=0.031 | ALL FL++ 0.385 KLaR 0.051 Pop 0.027 PC 0.335 | LEX-CLEAN n=501 FL++ 0.379 Pop 0.027 PC 0.336 W/L vs PC 251/172
+   - DAO (D-amino acid oxidase) -> Glyoxylate metabolism and glycine degradation | FL++ 3 KLaR 1540 Pop 452 PC 474
+   - KCNJ14 (potassium inwardly rectifying channel subfamily J member 14) -> Phase 4 - resting membrane potential | FL++ 2 KLaR 72 Pop 731 PC 731
+   - AMY1A (amylase alpha 1A) -> Digestion of dietary carbohydrate | FL++ 1 KLaR 70 Pop 1026 PC 1028
+   - CD14 (CD14 molecule) -> Regulation of TLR by endogenous ligand | FL++ 1 KLaR 173 Pop 644 PC 102
+   - HPGD (15-hydroxyprostaglandin dehydrogenase) -> Synthesis of Lipoxins (LX) | FL++ 5 KLaR 298 Pop 1480 PC 1482
+   - GLYAT (glycine-N-acyltransferase) -> Conjugation of benzoate with glycine | FL++ 2 KLaR 395 Pop 1280 PC 1280
+pathway_protein|head?: n=517 lexleak=0.031 | ALL FL++ 0.215 KLaR 0.018 Pop 0.024 PC 0.116 | LEX-CLEAN n=501 FL++ 0.216 Pop 0.024 PC 0.114 W/L vs PC 318/167
+   - Acyl chain remodelling of PC -> PLA2G2D (phospholipase A2 group IID) | FL++ 1 KLaR 255 Pop 1495 PC 1596
+   - Digestion of dietary carbohydrate -> AMY1A (amylase alpha 1A) | FL++ 3 KLaR 791 Pop 69551 PC 9737
+   - Transcriptional regulation by small RNAs -> H3-3A (H3.3 histone A) | FL++ 1 KLaR 58 Pop 148 PC 1214
+   - Conjugation of benzoate with glycine -> GLYAT (glycine-N-acyltransferase) | FL++ 1 KLaR 527 Pop 7372 PC 7374
+   - DNA Damage/Telomere Stress Induced Senescence -> H2AC14 (H2A clustered histone 14) | FL++ 5 KLaR 356 Pop 83 PC 322
+   - RNA Polymerase I Promoter Opening -> H2BC9 (H2B clustered histone 9) | FL++ 4 KLaR 833 Pop 83 PC 171
+drug_protein|tail?: n=318 lexleak=0.038 | ALL FL++ 0.212 KLaR 0.038 Pop 0.105 PC 0.131 | LEX-CLEAN n=306 FL++ 0.205 Pop 0.101 PC 0.120 W/L vs PC 185/103
+   - (5E,7S)-2-amino-7-(4-fluoro-2-pyridin-3-ylphenyl)-4-methyl-7,8-dihydroquinazolin-5(6H)-one oxime -> HSP90AA1 (heat shock protein 90 alpha family class A member 1) | FL++ 3 KLaR 11874 Pop 104 PC 104
+   - 5-Hydroxymethyl-Chonduritol -> AMY1C (amylase alpha 1C) | FL++ 4 KLaR 1835 Pop 1075 PC 1076
+   - Reteplase -> FGA (fibrinogen alpha chain) | FL++ 5 KLaR 191 Pop 256 PC 112
+   - 4-[(3R)-3-{[2-(4-FLUOROPHENYL)-2-OXOETHYL]AMINO}BUTYL]BENZAMIDE -> DPP4 (dipeptidyl peptidase 4) | FL++ 1 KLaR 831 Pop 83 PC 83
+   - Aclidinium -> CHRM5 (cholinergic receptor muscarinic 5) | FL++ 1 KLaR 372 Pop 104 PC 62
+   - Emricasan -> CASP3 (caspase 3) | FL++ 1 KLaR 400 Pop 332 PC 346
+indication|tail?: n=124 lexleak=0.153 | ALL FL++ 0.167 KLaR 0.018 Pop 0.031 PC 0.021 | LEX-CLEAN n=105 FL++ 0.168 Pop 0.028 PC 0.022 W/L vs PC 82/23
+   - Desoximetasone -> chronic cutaneous lupus erythematosus | FL++ 3 KLaR 95 Pop 88 PC 157
+   - Dexamethasone -> discoid lupus erythematosus | FL++ 1 KLaR 574 Pop 101 PC 226
+   - Estradiol -> postmenopausal atrophic vaginitis | FL++ 5 KLaR 1919 Pop 386 PC 875
+   - Halofantrine -> Plasmodium falciparum malaria | FL++ 5 KLaR 2096 Pop 258 PC 436
+   - Calcium glycerophosphate -> hypercalcemia disease | FL++ 1 KLaR 109 Pop 154 PC 162
+   - Tetracycline -> chancroid | FL++ 1 KLaR 541 Pop 166 PC 238
+indication|head?: n=124 lexleak=0.153 | ALL FL++ 0.189 KLaR 0.024 Pop 0.124 PC 0.047 | LEX-CLEAN n=105 FL++ 0.204 Pop 0.145 PC 0.053 W/L vs PC 83/19
+   - chronic cutaneous lupus erythematosus -> Desoximetasone | FL++ 5 KLaR 246 Pop 87 PC 66
+   - acute myeloblastic leukemia without maturation -> Tioguanine | FL++ 2 KLaR 393 Pop 68 PC 385
+   - obstructive jaundice -> Cholic Acid | FL++ 3 KLaR 215 Pop 383 PC 165
+   - X-linked parkinsonism-spasticity syndrome -> Pramipexole | FL++ 1 KLaR 144 Pop 288 PC 244
+   - postmenopausal atrophic vaginitis -> Estradiol | FL++ 3 KLaR 137 Pop 650 PC 778
+   - bacterial pneumonia -> Ceftazidime | FL++ 4 KLaR 648 Pop 88 PC 77
+molfunc_molfunc|head?: n=158 lexleak=0.139 | ALL FL++ 0.339 KLaR 0.042 Pop 0.076 PC 0.108 | LEX-CLEAN n=136 FL++ 0.347 Pop 0.086 PC 0.107 W/L vs PC 110/23
+   - L-lysine oxidase activity -> L-amino-acid oxidase activity | FL++ 1 KLaR 225 Pop 520 PC 520
+   - glutamate formimidoyltransferase activity -> hydroxymethyl-, formyl- and related transferase activity | FL++ 3 KLaR 325 Pop 236 PC 237
+   - cholate 7-alpha-dehydrogenase activity -> steroid dehydrogenase activity, acting on the CH-OH group of donors, NAD or NADP as acceptor | FL++ 1 KLaR 362 Pop 110 PC 114
+   - arginyltransferase activity -> aminoacyltransferase activity | FL++ 2 KLaR 1385 Pop 151 PC 151
+   - heptaldehyde:oxygen oxidoreductase activity -> oxidoreductase activity, acting on the aldehyde or oxo group of donors, oxygen as acceptor | FL++ 1 KLaR 105 Pop 151 PC 154
+   - 2-hydroxy-6-oxonona-2,4,7-trienedioate hydrolase activity -> hydrolase activity, acting on acid carbon-carbon bonds, in ketonic substances | FL++ 5 KLaR 121 Pop 58 PC 58
+cellcomp_protein|tail?: n=1019 lexleak=0.016 | ALL FL++ 0.408 KLaR 0.167 Pop 0.217 PC 0.282 | LEX-CLEAN n=1003 FL++ 0.411 Pop 0.220 PC 0.283 W/L vs PC 571/275
+   - KCNE2 (potassium voltage-gated channel subfamily E regulatory subunit 2) -> voltage-gated potassium channel complex | FL++ 1 KLaR 125 Pop 154 PC 164
+   - SNAP91 (synaptosome associated protein 91) -> synaptic vesicle | FL++ 2 KLaR 116 Pop 90 PC 131
+   - NDC80 (NDC80 kinetochore complex component) -> outer kinetochore | FL++ 3 KLaR 118 Pop 510 PC 62
+   - CACNA1G (calcium voltage-gated channel subunit alpha1 G) -> voltage-gated sodium channel complex | FL++ 4 KLaR 357 Pop 354 PC 372
+   - PIKFYVE (phosphoinositide kinase, FYVE-type zinc finger containing) -> phagocytic vesicle membrane | FL++ 3 KLaR 62 Pop 136 PC 164
+   - ATP2B3 (ATPase plasma membrane Ca2+ transporting 3) -> integral component of presynaptic membrane | FL++ 5 KLaR 150 Pop 179 PC 198
+disease_protein|tail?: n=1000 lexleak=0.013 | ALL FL++ 0.152 KLaR 0.049 Pop 0.098 PC 0.134 | LEX-CLEAN n=987 FL++ 0.154 Pop 0.099 PC 0.135 W/L vs PC 527/419
+   - CEP120 (centrosomal protein 120) -> short rib-polydactyly syndrome, Majewski type | FL++ 5 KLaR 185 Pop 1052 PC 52
+   - MASP2 (MBL associated serine protease 2) -> ulcerative colitis (disease) | FL++ 3 KLaR 259 Pop 279 PC 316
+   - SH3GL1 (SH3 domain containing GRB2 like 1, endophilin A2) -> acute myeloblastic leukemia with maturation | FL++ 1 KLaR 55 Pop 56 PC 216
+   - NDUFV2 (NADH:ubiquinone oxidoreductase core subunit V2) -> mitochondrial encephalomyopathy | FL++ 3 KLaR 310 Pop 1360 PC 163
+   - BCL2 (BCL2 apoptosis regulator) -> T-cell/histiocyte rich large B cell lymphoma | FL++ 1 KLaR 349 Pop 196 PC 183
+   - PDE6G (phosphodiesterase 6G) -> retinitis pigmentosa | FL++ 4 KLaR 1342 Pop 156 PC 206

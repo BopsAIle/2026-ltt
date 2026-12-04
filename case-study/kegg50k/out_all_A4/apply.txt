@@ -1,0 +1,277 @@
+variant=all mode=apply kg=/home/anhlq/Documents/2026-ltt/case-study/kegg50k/data_all/kegg50k_all train=63080
+[ded] heads 4670 tails 1873; metapath nnz%: dtg_dg 0.1, dtp_dp 1.3, ded_ded_ded 0.2, dtg_dtg_ded 0.4, dtp_dtp_ded 3.0, ded_dg_dg 0.2, ded_dp_dp 0.2, dtg_pg_dp 2.9, dtg_ng_dn 0.0
+
+[ded drug->?disease] weights + DWPC-best (dwpc_ded_ded_ded) loaded from /home/anhlq/Documents/2026-ltt/case-study/kegg50k/out_all_A4/stack_weights_from_cur.pt
+
+== FINAL ded_clean drug->?disease typed=1  n=1103 queries=418
+  S2               MRR 0.1717  H@10 0.305
+  SK               MRR 0.1680  H@10 0.301
+  S0               MRR 0.1666  H@10 0.293
+  S1               MRR 0.1648  H@10 0.301
+  Fp               MRR 0.1629  H@10 0.302
+  pprrw            MRR 0.1492  H@10 0.296
+  flpp             MRR 0.1313  H@10 0.268
+  ppr              MRR 0.1193  H@10 0.239
+  dwpc_ded_ded_ded MRR 0.1037  H@10 0.190
+  klar             MRR 0.0932  H@10 0.227
+  nncopy           MRR 0.0806  H@10 0.155
+  dwpc_ded_dg_dg   MRR 0.0626  H@10 0.135
+  dwpc_dtg_dtg_ded MRR 0.0611  H@10 0.108
+  dwpc_dtp_dtp_ded MRR 0.0608  H@10 0.120
+  dwpc_ded_dp_dp   MRR 0.0432  H@10 0.086
+  dwpc_dtg_dg      MRR 0.0425  H@10 0.076
+  dwpc_dtg_ng_dn   MRR 0.0349  H@10 0.066
+  dwpc_dtp_dp      MRR 0.0340  H@10 0.054
+  pop              MRR 0.0300  H@10 0.058
+  dwpc_dtg_pg_dp   MRR 0.0291  H@10 0.050
+  S2   - S1               = +0.0068 [+0.0026, +0.0112]  W/L 618/357
+  S2   - flpp             = +0.0404 [+0.0283, +0.0539]  W/L 655/419
+  S2   - pprrw            = +0.0225 [+0.0104, +0.0357]  W/L 678/353
+  flpp - pprrw            = -0.0179 [-0.0312, -0.0051]  W/L 526/551
+  S1   - flpp             = +0.0336 [+0.0208, +0.0477]  W/L 589/484
+  Fp   - flpp             = +0.0316 [+0.0232, +0.0414]  W/L 727/329
+  S2   - SK               = +0.0037 [+0.0005, +0.0072]  W/L 578/395
+  SK   - S1               = +0.0031 [+0.0011, +0.0054]  W/L 572/293
+  flpp - dwpc_ded_ded_ded = +0.0275 [+0.0125, +0.0443]  W/L 656/433
+  S2 - S1 per seed: +0.0095 +0.0061 +0.0049
+  deg-matched AUROC: pop 0.756, ppr_raw 0.866, pprrw_raw 0.868, nncopy 0.563, dwpc_ded_ded_ded 0.646, flpp_s42 0.856, flpp_s43 0.844, flpp_s44 0.857, S1 0.879, S2_s42 0.893, S2_s43 0.891, S2_s44 0.884
+
+== FINAL ded_strict drug->?disease typed=1  n=1644 queries=583
+  S2               MRR 0.3015  H@10 0.487
+  S1               MRR 0.2981  H@10 0.484
+  SK               MRR 0.2978  H@10 0.481
+  S0               MRR 0.2921  H@10 0.471
+  Fp               MRR 0.2806  H@10 0.471
+  pprrw            MRR 0.2472  H@10 0.443
+  flpp             MRR 0.2402  H@10 0.437
+  dwpc_dtg_dtg_ded MRR 0.2197  H@10 0.366
+  ppr              MRR 0.2049  H@10 0.426
+  dwpc_dtp_dtp_ded MRR 0.1596  H@10 0.249
+  nncopy           MRR 0.1531  H@10 0.271
+  klar             MRR 0.1347  H@10 0.330
+  dwpc_ded_ded_ded MRR 0.1312  H@10 0.262
+  dwpc_ded_dg_dg   MRR 0.0776  H@10 0.183
+  dwpc_ded_dp_dp   MRR 0.0664  H@10 0.153
+  dwpc_dtg_dg      MRR 0.0574  H@10 0.139
+  dwpc_dtg_ng_dn   MRR 0.0563  H@10 0.137
+  pop              MRR 0.0554  H@10 0.133
+  dwpc_dtp_dp      MRR 0.0481  H@10 0.075
+  dwpc_dtg_pg_dp   MRR 0.0341  H@10 0.061
+  S2   - S1               = +0.0034 [-0.0014, +0.0084]  W/L 763/491
+  S2   - flpp             = +0.0613 [+0.0488, +0.0745]  W/L 1005/514
+  S2   - pprrw            = +0.0543 [+0.0411, +0.0686]  W/L 982/429
+  flpp - pprrw            = -0.0070 [-0.0205, +0.0062]  W/L 748/795
+  S1   - flpp             = +0.0579 [+0.0442, +0.0714]  W/L 921/600
+  Fp   - flpp             = +0.0404 [+0.0330, +0.0482]  W/L 1049/421
+  S2   - SK               = +0.0037 [-0.0002, +0.0076]  W/L 725/524
+  SK   - S1               = -0.0003 [-0.0031, +0.0025]  W/L 681/381
+  flpp - dwpc_ded_ded_ded = +0.1090 [+0.0896, +0.1309]  W/L 1103/504
+  S2 - S1 per seed: +0.0054 +0.0033 +0.0015
+  deg-matched AUROC: pop 0.786, ppr_raw 0.907, pprrw_raw 0.904, nncopy 0.604, dwpc_ded_ded_ded 0.638, flpp_s42 0.895, flpp_s43 0.876, flpp_s44 0.892, S1 0.909, S2_s42 0.918, S2_s43 0.912, S2_s44 0.914
+
+[ded disease->?drug] weights + DWPC-best (dwpc_ded_ded_ded) loaded from /home/anhlq/Documents/2026-ltt/case-study/kegg50k/out_all_A4/stack_weights_from_cur.pt
+
+== FINAL ded_clean disease->?drug typed=1  n=1103 queries=269
+  S2               MRR 0.0663  H@10 0.153
+  Fp               MRR 0.0662  H@10 0.157
+  SK               MRR 0.0661  H@10 0.152
+  S1               MRR 0.0653  H@10 0.158
+  S0               MRR 0.0624  H@10 0.150
+  pprrw            MRR 0.0592  H@10 0.130
+  flpp             MRR 0.0581  H@10 0.135
+  nncopy           MRR 0.0550  H@10 0.134
+  dwpc_ded_ded_ded MRR 0.0543  H@10 0.144
+  ppr              MRR 0.0490  H@10 0.098
+  dwpc_ded_dg_dg   MRR 0.0441  H@10 0.124
+  klar             MRR 0.0376  H@10 0.090
+  dwpc_dtp_dp      MRR 0.0366  H@10 0.112
+  dwpc_dtg_dg      MRR 0.0343  H@10 0.092
+  dwpc_ded_dp_dp   MRR 0.0337  H@10 0.103
+  pop              MRR 0.0311  H@10 0.111
+  dwpc_dtg_ng_dn   MRR 0.0253  H@10 0.083
+  dwpc_dtg_pg_dp   MRR 0.0242  H@10 0.078
+  dwpc_dtp_dtp_ded MRR 0.0188  H@10 0.053
+  dwpc_dtg_dtg_ded MRR 0.0186  H@10 0.049
+  S2   - S1               = +0.0009 [-0.0020, +0.0037]  W/L 621/440
+  S2   - flpp             = +0.0082 [+0.0002, +0.0165]  W/L 681/414
+  S2   - pprrw            = +0.0071 [-0.0016, +0.0163]  W/L 746/340
+  flpp - pprrw            = -0.0011 [-0.0105, +0.0085]  W/L 591/504
+  S1   - flpp             = +0.0073 [-0.0009, +0.0160]  W/L 616/482
+  Fp   - flpp             = +0.0081 [+0.0030, +0.0137]  W/L 620/425
+  S2   - SK               = +0.0002 [-0.0028, +0.0029]  W/L 564/497
+  SK   - S1               = +0.0007 [-0.0014, +0.0030]  W/L 613/423
+  flpp - dwpc_ded_ded_ded = +0.0038 [-0.0059, +0.0132]  W/L 681/418
+  S2 - S1 per seed: -0.0017 +0.0025 +0.0021
+  deg-matched AUROC: pop 0.738, ppr_raw 0.850, pprrw_raw 0.856, nncopy 0.596, dwpc_ded_ded_ded 0.647, flpp_s42 0.865, flpp_s43 0.861, flpp_s44 0.846, S1 0.877, S2_s42 0.880, S2_s43 0.885, S2_s44 0.884
+
+== FINAL ded_strict disease->?drug typed=1  n=1644 queries=298
+  S2               MRR 0.0863  H@10 0.180
+  SK               MRR 0.0845  H@10 0.179
+  S1               MRR 0.0841  H@10 0.182
+  S0               MRR 0.0821  H@10 0.175
+  Fp               MRR 0.0814  H@10 0.180
+  flpp             MRR 0.0740  H@10 0.158
+  pprrw            MRR 0.0713  H@10 0.154
+  dwpc_ded_ded_ded MRR 0.0623  H@10 0.147
+  ppr              MRR 0.0597  H@10 0.125
+  nncopy           MRR 0.0499  H@10 0.122
+  klar             MRR 0.0446  H@10 0.105
+  dwpc_dtg_dtg_ded MRR 0.0436  H@10 0.103
+  dwpc_ded_dg_dg   MRR 0.0400  H@10 0.119
+  dwpc_dtp_dtp_ded MRR 0.0388  H@10 0.092
+  dwpc_dtp_dp      MRR 0.0363  H@10 0.111
+  dwpc_ded_dp_dp   MRR 0.0336  H@10 0.105
+  dwpc_dtg_dg      MRR 0.0329  H@10 0.095
+  pop              MRR 0.0301  H@10 0.106
+  dwpc_dtg_ng_dn   MRR 0.0262  H@10 0.087
+  dwpc_dtg_pg_dp   MRR 0.0256  H@10 0.084
+  S2   - S1               = +0.0022 [-0.0006, +0.0050]  W/L 942/612
+  S2   - flpp             = +0.0123 [+0.0055, +0.0196]  W/L 1086/531
+  S2   - pprrw            = +0.0150 [+0.0071, +0.0239]  W/L 1119/484
+  flpp - pprrw            = +0.0027 [-0.0059, +0.0112]  W/L 806/820
+  S1   - flpp             = +0.0100 [+0.0029, +0.0180]  W/L 976/649
+  Fp   - flpp             = +0.0074 [+0.0027, +0.0123]  W/L 1030/532
+  S2   - SK               = +0.0018 [-0.0015, +0.0050]  W/L 828/735
+  SK   - S1               = +0.0005 [-0.0024, +0.0033]  W/L 923/601
+  flpp - dwpc_ded_ded_ded = +0.0117 [+0.0036, +0.0201]  W/L 1160/471
+  S2 - S1 per seed: +0.0009 +0.0037 +0.0021
+  deg-matched AUROC: pop 0.682, ppr_raw 0.872, pprrw_raw 0.876, nncopy 0.582, dwpc_ded_ded_ded 0.636, flpp_s42 0.863, flpp_s43 0.875, flpp_s44 0.858, S1 0.891, S2_s42 0.899, S2_s43 0.895, S2_s44 0.892
+[dg] heads 1873 tails 8881; metapath nnz%: dp_pg 1.1, dn_ng 0.0, ded_dtg 0.0, dg_pg_pg 6.4, dg_ng_ng 0.2, dg_dg_dg 0.3, dg_dtg_dtg 0.0, ded_dtp_pg 0.8, dp_dp_dg 0.5
+
+[dg disease->?gene] weights + DWPC-best (dwpc_dg_dg_dg) loaded from /home/anhlq/Documents/2026-ltt/case-study/kegg50k/out_all_A4/stack_weights_from_cur.pt
+
+== FINAL dg_strict disease->?gene typed=1  n=1016 queries=336
+  S2               MRR 0.0759  H@10 0.144
+  SK               MRR 0.0747  H@10 0.142
+  S1               MRR 0.0731  H@10 0.136
+  S0               MRR 0.0688  H@10 0.131
+  Fp               MRR 0.0666  H@10 0.141
+  flpp             MRR 0.0599  H@10 0.121
+  ppr              MRR 0.0533  H@10 0.112
+  pprrw            MRR 0.0489  H@10 0.107
+  dwpc_dg_pg_pg    MRR 0.0472  H@10 0.099
+  dwpc_dg_dg_dg    MRR 0.0453  H@10 0.094
+  nncopy           MRR 0.0421  H@10 0.080
+  dwpc_dp_pg       MRR 0.0279  H@10 0.057
+  klar             MRR 0.0258  H@10 0.064
+  dwpc_dp_dp_dg    MRR 0.0193  H@10 0.041
+  dwpc_dg_ng_ng    MRR 0.0151  H@10 0.025
+  dwpc_dg_dtg_dtg  MRR 0.0111  H@10 0.021
+  dwpc_ded_dtp_pg  MRR 0.0056  H@10 0.010
+  dwpc_ded_dtg     MRR 0.0054  H@10 0.011
+  dwpc_dn_ng       MRR 0.0046  H@10 0.010
+  pop              MRR 0.0040  H@10 0.008
+  S2   - S1               = +0.0027 [-0.0029, +0.0093]  W/L 599/374
+  S2   - flpp             = +0.0160 [+0.0068, +0.0259]  W/L 613/391
+  S2   - ppr              = +0.0226 [+0.0108, +0.0340]  W/L 557/442
+  flpp - ppr              = +0.0066 [-0.0045, +0.0192]  W/L 521/490
+  S1   - flpp             = +0.0132 [+0.0002, +0.0263]  W/L 522/486
+  Fp   - flpp             = +0.0067 [+0.0026, +0.0109]  W/L 577/400
+  S2   - SK               = +0.0012 [-0.0033, +0.0055]  W/L 533/444
+  SK   - S1               = +0.0015 [-0.0040, +0.0075]  W/L 621/350
+  flpp - dwpc_dg_dg_dg    = +0.0146 [+0.0015, +0.0289]  W/L 727/284
+  S2 - S1 per seed: +0.0049 +0.0024 +0.0009
+  deg-matched AUROC: pop 0.593, ppr_raw 0.784, pprrw_raw 0.782, nncopy 0.562, dwpc_dg_dg_dg 0.591, flpp_s42 0.773, flpp_s43 0.774, flpp_s44 0.778, S1 0.798, S2_s42 0.798, S2_s43 0.800, S2_s44 0.804
+
+== FINAL dg_dated>=2019 disease->?gene typed=1  n=275 queries=126
+  dwpc_dg_pg_pg    MRR 0.0262  H@10 0.062
+  Fp               MRR 0.0241  H@10 0.051
+  flpp             MRR 0.0239  H@10 0.055
+  S1               MRR 0.0237  H@10 0.040
+  S2               MRR 0.0236  H@10 0.047
+  SK               MRR 0.0227  H@10 0.036
+  S0               MRR 0.0219  H@10 0.040
+  dwpc_dg_ng_ng    MRR 0.0214  H@10 0.029
+  pprrw            MRR 0.0196  H@10 0.036
+  ppr              MRR 0.0144  H@10 0.047
+  dwpc_dp_pg       MRR 0.0117  H@10 0.015
+  dwpc_dg_dtg_dtg  MRR 0.0088  H@10 0.011
+  dwpc_dg_dg_dg    MRR 0.0073  H@10 0.011
+  klar             MRR 0.0065  H@10 0.011
+  dwpc_dp_dp_dg    MRR 0.0020  H@10 0.000
+  nncopy           MRR 0.0017  H@10 0.004
+  pop              MRR 0.0008  H@10 0.000
+  dwpc_dn_ng       MRR 0.0008  H@10 0.000
+  dwpc_ded_dtg     MRR 0.0008  H@10 0.000
+  dwpc_ded_dtp_pg  MRR 0.0007  H@10 0.000
+  S2   - S1               = -0.0001 [-0.0087, +0.0061]  W/L 176/96
+  S2   - flpp             = -0.0003 [-0.0075, +0.0063]  W/L 143/130
+  S2   - dwpc_dg_pg_pg    = -0.0026 [-0.0132, +0.0079]  W/L 179/93
+  flpp - dwpc_dg_pg_pg    = -0.0023 [-0.0134, +0.0092]  W/L 177/96
+  S1   - flpp             = -0.0002 [-0.0104, +0.0111]  W/L 124/149
+  Fp   - flpp             = +0.0002 [-0.0026, +0.0030]  W/L 140/132
+  S2   - SK               = +0.0009 [-0.0033, +0.0043]  W/L 161/112
+  SK   - S1               = -0.0010 [-0.0066, +0.0049]  W/L 163/110
+  flpp - dwpc_dg_dg_dg    = +0.0166 [+0.0064, +0.0295]  W/L 212/63
+  S2 - S1 per seed: -0.0016 +0.0010 +0.0003
+  deg-matched AUROC: pop 0.465, ppr_raw 0.684, pprrw_raw 0.673, nncopy 0.504, dwpc_dg_dg_dg 0.527, flpp_s42 0.665, flpp_s43 0.644, flpp_s44 0.673, S1 0.682, S2_s42 0.709, S2_s43 0.680, S2_s44 0.691
+
+[dg gene->?disease] weights + DWPC-best (dwpc_dg_dg_dg) loaded from /home/anhlq/Documents/2026-ltt/case-study/kegg50k/out_all_A4/stack_weights_from_cur.pt
+
+== FINAL dg_strict gene->?disease typed=1  n=1016 queries=888
+  S2               MRR 0.2238  H@10 0.358
+  SK               MRR 0.2218  H@10 0.351
+  S1               MRR 0.2165  H@10 0.347
+  Fp               MRR 0.2083  H@10 0.354
+  S0               MRR 0.1962  H@10 0.324
+  pprrw            MRR 0.1951  H@10 0.331
+  nncopy           MRR 0.1791  H@10 0.294
+  flpp             MRR 0.1764  H@10 0.323
+  ppr              MRR 0.1542  H@10 0.281
+  dwpc_dg_pg_pg    MRR 0.1362  H@10 0.248
+  dwpc_dg_dg_dg    MRR 0.1162  H@10 0.231
+  dwpc_dp_pg       MRR 0.1049  H@10 0.193
+  klar             MRR 0.0875  H@10 0.209
+  dwpc_dp_dp_dg    MRR 0.0780  H@10 0.174
+  dwpc_dn_ng       MRR 0.0702  H@10 0.149
+  dwpc_dg_ng_ng    MRR 0.0698  H@10 0.161
+  dwpc_ded_dtp_pg  MRR 0.0671  H@10 0.138
+  dwpc_dg_dtg_dtg  MRR 0.0670  H@10 0.142
+  dwpc_ded_dtg     MRR 0.0615  H@10 0.141
+  pop              MRR 0.0594  H@10 0.135
+  S2   - S1               = +0.0074 [+0.0019, +0.0131]  W/L 504/353
+  S2   - flpp             = +0.0474 [+0.0368, +0.0577]  W/L 611/336
+  S2   - pprrw            = +0.0287 [+0.0147, +0.0423]  W/L 566/349
+  flpp - pprrw            = -0.0188 [-0.0340, -0.0041]  W/L 444/515
+  S1   - flpp             = +0.0401 [+0.0276, +0.0527]  W/L 541/410
+  Fp   - flpp             = +0.0319 [+0.0247, +0.0402]  W/L 643/277
+  S2   - SK               = +0.0020 [-0.0034, +0.0074]  W/L 443/416
+  SK   - S1               = +0.0053 [+0.0014, +0.0094]  W/L 512/325
+  flpp - dwpc_dg_dg_dg    = +0.0602 [+0.0425, +0.0775]  W/L 566/425
+  S2 - S1 per seed: +0.0090 +0.0045 +0.0085
+  deg-matched AUROC: pop 0.668, ppr_raw 0.780, pprrw_raw 0.797, nncopy 0.621, dwpc_dg_dg_dg 0.586, flpp_s42 0.810, flpp_s43 0.792, flpp_s44 0.799, S1 0.807, S2_s42 0.803, S2_s43 0.812, S2_s44 0.815
+
+== FINAL dg_dated>=2019 gene->?disease typed=1  n=275 queries=266
+  S2               MRR 0.1396  H@10 0.258
+  nncopy           MRR 0.1395  H@10 0.284
+  SK               MRR 0.1371  H@10 0.240
+  S1               MRR 0.1339  H@10 0.244
+  Fp               MRR 0.1130  H@10 0.215
+  flpp             MRR 0.1107  H@10 0.222
+  S0               MRR 0.1012  H@10 0.218
+  pprrw            MRR 0.0876  H@10 0.178
+  dwpc_dg_dtg_dtg  MRR 0.0862  H@10 0.185
+  dwpc_dg_ng_ng    MRR 0.0862  H@10 0.196
+  dwpc_dg_pg_pg    MRR 0.0811  H@10 0.160
+  pop              MRR 0.0759  H@10 0.175
+  dwpc_dn_ng       MRR 0.0758  H@10 0.175
+  dwpc_ded_dtg     MRR 0.0739  H@10 0.175
+  dwpc_dg_dg_dg    MRR 0.0716  H@10 0.167
+  dwpc_dp_pg       MRR 0.0706  H@10 0.138
+  dwpc_dp_dp_dg    MRR 0.0678  H@10 0.175
+  dwpc_ded_dtp_pg  MRR 0.0535  H@10 0.116
+  ppr              MRR 0.0527  H@10 0.138
+  klar             MRR 0.0454  H@10 0.105
+  S2   - S1               = +0.0057 [-0.0061, +0.0176]  W/L 169/90
+  S2   - flpp             = +0.0289 [+0.0140, +0.0448]  W/L 174/91
+  S2   - nncopy           = +0.0001 [-0.0238, +0.0230]  W/L 113/148
+  flpp - nncopy           = -0.0288 [-0.0544, -0.0042]  W/L 108/159
+  S1   - flpp             = +0.0232 [+0.0024, +0.0449]  W/L 143/123
+  Fp   - flpp             = +0.0023 [-0.0090, +0.0146]  W/L 150/114
+  S2   - SK               = +0.0025 [-0.0088, +0.0134]  W/L 143/116
+  SK   - S1               = +0.0032 [-0.0043, +0.0111]  W/L 148/101
+  flpp - dwpc_dg_dg_dg    = +0.0390 [+0.0117, +0.0671]  W/L 134/140
+  S2 - S1 per seed: +0.0126 +0.0000 +0.0045
+  deg-matched AUROC: pop 0.802, ppr_raw 0.636, pprrw_raw 0.658, nncopy 0.602, dwpc_dg_dg_dg 0.527, flpp_s42 0.815, flpp_s43 0.789, flpp_s44 0.782, S1 0.740, S2_s42 0.833, S2_s43 0.815, S2_s44 0.815
+
+done in 31s

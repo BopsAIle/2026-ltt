@@ -1,0 +1,4 @@
+held-out corrupt: 147  of which wrong gene also has train truncation edges: 139
+median #train truncation edges on that gene: 41.0
+systematic (gene has train errors) n_corrupt 139 flpp_ens__score=0.689 flpp_ens__rank=0.596 pop__score=0.443 ppr__score=0.516 nncopy__score=0.570 rule_gene_no_nonDTG_edge=0.636
+isolated (gene has none) n_corrupt 8 flpp_ens__score=0.983 flpp_ens__rank=0.994 pop__score=0.987 ppr__score=0.877 nncopy__score=0.867 rule_gene_no_nonDTG_edge=0.548

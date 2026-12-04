@@ -1,0 +1,21 @@
+drug_protein new-drug queries 332 unique drugs 318 1-NN carries answer 0.29819277108433734
+
+-- nncopy wins most (FL rank / nncopy rank)
+  2-Hexyloxy-6-Hydroxymethyl-Tetrahydro-Pyran-3,5-Diol -> ABO (ABO, alpha 1-3-N-acetylgalactosaminyltransferase and alpha 1-3-galactosyltransferase): FL 2625 nncopy 1 | NN: 4-AMINO-2-HEXYLOXY-6-HYDROXYMETHYL-TETRAHYDRO-PYRAN-3,5-DIOL(0.998); 4-AMINO-2-OCTYLOXY-6-HYDROXYMETHYL-TETRAHYDRO-PYRAN-3,5-DIOL(0.998); 2-Hexyloxy-6-Hydroxymethyl-Tetrahydro-Pyran-3,4,5-Triol(0.998)
+  CRA_11092 -> PRSS1 (serine protease 1): FL 2196 nncopy 1 | NN: CRA_10762(0.997); CRA_10991(0.997); CRA_10655(0.997)
+  CRA_9076 -> PRSS1 (serine protease 1): FL 1831 nncopy 1 | NN: CRA_9678(0.998); CRA_8696(0.997); CRA_10656(0.996)
+  Heparin Disaccharide I-S -> CCL5 (C-C motif chemokine ligand 5): FL 1159 nncopy 1 | NN: Heparin Disaccharide Iii-S(0.994); H TYPE II TRISACCHARIDE(0.982); Heptyl glucoside(0.974)
+  WRR-112 -> CTSF (cathepsin F): FL 1214 nncopy 2 | NN: WRR-99(0.993); PP-121(0.991); Sri-9439(0.988)
+  5-{[1-(2-fluorobenzyl)piperidin-4-yl]methoxy}quinazoline-2,4-diamine -> DCPS (decapping enzyme, scavenger): FL 601 nncopy 1 | NN: 5-{[1-(2,3-dichlorobenzyl)piperidin-4-yl]methoxy}quinazoline-2,4-diamine(0.999); 5-[(1S)-1-(3-chlorophenyl)ethoxy]quinazoline-2,4-diamine(0.996); 4-[3-(4-chlorophenyl)-2,1-benzisoxazol-5-yl]pyrimidin-2-amine(0.996)
+  (1S,2S,3R,6R)-4-(hydroxymethyl)-6-(octylamino)cyclohex-4-ene-1,2,3-triol -> MAN2A1 (mannosidase alpha class 2A member 1): FL 1791 nncopy 3 | NN: (1R,2R,3R,4S,5R)-4-(BENZYLAMINO)-5-(METHYLTHIO)CYCLOPENTANE-1,2,3-TRIOL(0.997); (3S,5R,7R,8S,9S,10R)-7-(hydroxymethyl)-3-(4-methylphenyl)-1,6-dioxa-2-azaspiro[4.5]decane-8,9,10-triol(0.994); (5R,7R,8S,9S,10R)-7-(hydroxymethyl)-3-phenyl-1,6-dioxa-2-azaspiro[4.5]dec-2-ene-8,9,10-triol(0.993)
+  9-HYDROXY-4-PHENYL-6H-PYRROLO[3,4-C]CARBAZOLE-1,3-DIONE -> WEE1 (WEE1 G2 checkpoint kinase): FL 547 nncopy 1 | NN: 5-ETHYL-3-METHYL-1,5-DIHYDRO-4H-PYRAZOLO[4,3-C]QUINOLIN-4-ONE(0.995); 9-Hydroxy-8-Methoxy-6-Nitro-Phenanthrol[3,4-D][1,3]Dioxole-5-Carboxylic Acid(0.994); 6-(3-AMINOPROPYL)-4,9-DIMETHYLPYRROLO[3,4-C]CARBAZOLE-1,3(2H,6H)-DIONE(0.994)
+
+-- FL++ wins most
+  GSK-923295 -> CENPE (centromere protein E): FL 47 nncopy 15246 | NN: AT-7519(0.993); AZD-9684(0.993); AT9283(0.993)
+  AM103 -> ALOX5AP (arachidonate 5-lipoxygenase activating protein): FL 11 nncopy 2273 | NN: AMG-131(0.995); Rilapladib(0.995); Cilomilast(0.995)
+  S-(4-BROMOBENZYL)CYSTEINE -> GSTP1 (glutathione S-transferase pi 1): FL 1 nncopy 150 | NN: S-2-(Boronoethyl)-L-Cysteine(0.983); gamma-Glutamyl[S-(2-iodobenzyl)cysteinyl]glycine(0.983); S-(N-hydroxy-N-iodophenylcarbamoyl)glutathione(0.983)
+  Thymidine 5'-triphosphate -> TK1 (thymidine kinase 1): FL 8 nncopy 1078 | NN: Stavudine triphosphate(0.996); Deoxyuridine monophosphate(0.996); Cyclic 3',5'-thymidine monophosphate(0.995)
+  TBC-3711 -> EDN1 (endothelin 1): FL 117 nncopy 15246 | NN: Actelion-1(0.997); APD791(0.996); Sitaxentan(0.996)
+  ISOTHIAZOLIDINONE ANALOG -> PTPN1 (protein tyrosine phosphatase non-receptor type 1): FL 1 nncopy 110 | NN: TRIAZOLOPYRIMIDINE(0.987); Naphthyridine Inhibitor(0.982); Brequinar Analog(0.981)
+  (2s)-Pyrrolidin-2-Ylmethylamine -> DPP4 (dipeptidyl peptidase 4): FL 1 nncopy 91 | NN: N-benzyl-4-[(2R)-pyrrolidin-2-ylmethoxy]aniline(0.988); Ethyl Oxo(Piperidin-1-Yl)Acetate(0.987); 4-PIPERIDIN-4-YLBUTANAL(0.987)
+  AR-AO-14418 -> GSK3B (glycogen synthase kinase 3 beta): FL 3 nncopy 220 | NN: R-1487(0.992); CAN-508(0.992); LGD-2226(0.991)

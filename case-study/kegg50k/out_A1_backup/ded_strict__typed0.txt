@@ -1,0 +1,20 @@
+ded_strict: 1644 edges, 0 dropped (node not in Kegg50k)
+scored in 17s on cpu
+
+== ded_strict predict TAIL  n_edges=1644 n_query_entities=583 typed=0
+  cn    MRR 0.0013  H@10 0.003
+  flpp  MRR 0.2430  H@10 0.448
+  klar  MRR 0.1150  H@10 0.302
+  pop   MRR 0.0554  H@10 0.131
+  FL++ - cn    = +0.2417  CI95 [+0.2207, +0.2665]  W/L 1636/8
+  FL++ - klar  = +0.1281  CI95 [+0.1071, +0.1514]  W/L 1119/519
+  FL++ - pop   = +0.1876  CI95 [+0.1675, +0.2110]  W/L 1315/309
+
+== ded_strict predict HEAD  n_edges=1644 n_query_entities=298 typed=0
+  cn    MRR 0.0012  H@10 0.001
+  flpp  MRR 0.0729  H@10 0.173
+  klar  MRR 0.0432  H@10 0.110
+  pop   MRR 0.0360  H@10 0.114
+  FL++ - cn    = +0.0717  CI95 [+0.0597, +0.0850]  W/L 1605/39
+  FL++ - klar  = +0.0297  CI95 [+0.0209, +0.0396]  W/L 987/656
+  FL++ - pop   = +0.0369  CI95 [+0.0243, +0.0498]  W/L 1372/270

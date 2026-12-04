@@ -1,0 +1,20 @@
+dtg_strict: 75 edges, 0 dropped (node not in Kegg50k)
+scored in 4s on cpu
+
+== dtg_strict predict TAIL  n_edges=75 n_query_entities=25 typed=1
+  cn    MRR 0.0309  H@10 0.080
+  flpp  MRR 0.1497  H@10 0.360
+  klar  MRR 0.0949  H@10 0.200
+  pop   MRR 0.0229  H@10 0.040
+  FL++ - cn    = +0.1189  CI95 [+0.0621, +0.2088]  W/L 69/5
+  FL++ - klar  = +0.0548  CI95 [+0.0013, +0.1211]  W/L 42/33
+  FL++ - pop   = +0.1268  CI95 [+0.0584, +0.2398]  W/L 47/28
+
+== dtg_strict predict HEAD  n_edges=75 n_query_entities=40 typed=1
+  cn    MRR 0.0044  H@10 0.000
+  flpp  MRR 0.0209  H@10 0.027
+  klar  MRR 0.0133  H@10 0.027
+  pop   MRR 0.0007  H@10 0.000
+  FL++ - cn    = +0.0165  CI95 [+0.0038, +0.0382]  W/L 63/12
+  FL++ - klar  = +0.0076  CI95 [-0.0063, +0.0274]  W/L 35/40
+  FL++ - pop   = +0.0202  CI95 [+0.0065, +0.0424]  W/L 73/2

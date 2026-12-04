@@ -1,0 +1,9 @@
+herb	partner_cui	partner	split
+st_johns_wort	C0013227	drug	train
+st_johns_wort	C0004057	Aspirin	valid
+st_johns_wort	DC0021641	Insulin	train
+st_johns_wort	DC1180347	Protein complex	train
+st_johns_wort	C0162758	Serotonin Uptake Inhibitors	train
+ginkgo_leaf	DC0012155	bill henderson protocol	train
+ginkgo_leaf	C0028066	nifedipine	train
+ginkgo_leaf	C0006684	Calcium Channel Blockers	test

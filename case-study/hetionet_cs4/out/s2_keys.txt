@@ -1,0 +1,18 @@
+
+=== CdG ===
+Key A (LINCS test edges): 2110 pairs, 1030 distinct genes
+CTD human pairs 65831; already in Hetionet 948 (1.4% overlap -> external key is largely disjoint); gene has train edges 65438
+Key B-novel: 64490 pairs over 15531 genes (median answers/gene 3)
+Genes in BOTH keys: 1023
+Candidates per gene (median) 1524; blind hit rate on key B 0.27%
+GO/NO-GO (>=300 genes with a key-B answer): GO
+
+=== CuG ===
+Key A (LINCS test edges): 1874 pairs, 1064 distinct genes
+CTD human pairs 59904; already in Hetionet 817 (1.4% overlap -> external key is largely disjoint); gene has train edges 59560
+Key B-novel: 58743 pairs over 14879 genes (median answers/gene 3)
+Genes in BOTH keys: 1034
+Candidates per gene (median) 1524; blind hit rate on key B 0.26%
+GO/NO-GO (>=300 genes with a key-B answer): GO
+
+wrote /home/anhlq/Documents/2026-ltt/case-study/hetionet_cs4/out/keys.npz

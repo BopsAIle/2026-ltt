@@ -1,0 +1,28 @@
+DrugCentral: structs with FDA approval 2172 ; with indication/off-label 2858 ; with human target 2632
+
+== HETIONET: compounds 1552 diseases 137 CtD+CpD 1145 CbG 11571
+Het compounds matched to DrugCentral via DrugBank id: 1523
+DrugCentral ind/off-label pairs among Het nodes: 947 | already CtD/CpD: 537 | absent (candidate new): 410 (off-label 142 )
+FDA first approvals >= 2017-01-01: 445 | DrugBank id already a Het compound: 8 | new compounds: 437
+  new compounds with >=1 indication mapped to a Het disease: 132; (compound,disease) pairs: 162
+  new compounds with >=1 human target in Het genes: 353; pairs: 2515
+  top answer diseases: [('hematologic cancer', 27, 899), ('lung cancer', 15, 525), ('migraine', 8, 59), ('type 2 diabetes mellitus', 6, 243), ('lymphatic system cancer', 6, 16), ('multiple sclerosis', 6, 166), ('atopic dermatitis', 5, 77), ('obesity', 4, 402)]
+  answer-disease train degree median: 402
+  examples: [('dordaviprone', '2025-08-06'), ('zongertinib', '2025-08-08'), ('berahyaluronidase alfa', '2025-09-19'), ('imlunestrant', '2025-09-25'), ('nerandomilast', '2025-10-07'), ('sevabertinib', '2025-11-01'), ('ziftomenib', '2025-11-13'), ('insulin icodec', '2026-03-26')]
+DrugCentral human DTI pairs among Het nodes: 11098 | already CbG: 4892 | absent: 6206 | absent AND earliest DrugCentral reference year>=2017: 1
+
+== PRIMEKG: drugs 7957 disease MONDO ids 22205 rels with indication: ['contraindication', 'indication', 'off-label use']
+FDA first approvals >= 2021-07-01: 199 | DrugBank id already a PrimeKG drug: 48 | absent from PrimeKG: 151
+  absent drugs with >=1 indication/off-label mapped to PrimeKG disease: 109; pairs 123
+  absent drugs with >=1 human target in PrimeKG genes: 124; pairs 487
+  answer-disease train degree median: 53 ; gene median: 181
+  drugs IN PrimeKG but first FDA-approved after cutoff: 48; their DrugCentral ind pairs mapped 50; absent from PrimeKG indication/off-label edges 42
+  examples absent: [('imlunestrant', '2025-09-25'), ('paltusotine', '2025-09-25'), ('remibrutinib', '2025-09-30'), ('sevabertinib', '2025-11-01'), ('ziftomenib', '2025-11-13'), ('sibeprenlimab-szsi', '2025-11-25'), ('zoliflodacin', '2025-12-12'), ('aficamten', '2025-12-19'), ('tradipitant', '2025-12-30'), ('insulin icodec', '2026-03-26')]
+    lecanemab 2023-01-06 DB {'DB14580'} inPrimeKG True inHet False ind [("Alzheimer's disease", ['Alzheimer disease'])] tgt ['APP']
+    tirzepatide 2022-05-13 DB {'DB15171'} inPrimeKG True inHet False ind [('Diabetes mellitus type 2', ['type 2 diabetes mellitus']), ('Chronic weight management', ['obesity disorder'])] tgt ['GIPR', 'GLP1R']
+    aducanumab 2021-06-07 DB {'DB12274'} inPrimeKG True inHet False ind [("Alzheimer's disease", ['Alzheimer disease'])] tgt ['APP']
+    semaglutide 2017-12-05 DB {'DB13928'} inPrimeKG True inHet False ind [('Diabetes mellitus type 2', ['type 2 diabetes mellitus']), ('Weight loss', []), ('Obesity', ['obesity disorder'])] tgt ['GLP1R']
+    sotorasib 2021-05-28 DB {'DB15569'} inPrimeKG True inHet False ind [('KRAS G12C-mutated locally advanced or metastatic non-small cell lung cancer', ['non-small cell lung carcinoma (disease)'])] tgt ['KRAS']
+    resmetirom 2024-03-14 DB {'DB12914'} inPrimeKG False inHet False ind [('Nonalcoholic steatohepatitis with liver fibrosis', ['non-alcoholic steatohepatitis'])] tgt ['THRA', 'THRB']
+    zuranolone 2023-08-04 DB {'DB15490'} inPrimeKG False inHet False ind [('Postpartum depression', ['postpartum depression'])] tgt ['GABRA1', 'GABRA4', 'GABRB2', 'GABRB3', 'GABRD']
+All DrugCentral ind/off-label pairs among PrimeKG nodes: 6886 | present as PrimeKG indication/off-label: 5851 | absent: 1035

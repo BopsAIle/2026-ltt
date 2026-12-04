@@ -1,0 +1,35 @@
+local triples 335883 nodes 38915 train nodes 36038 rels 15
+v1 triples (canon) 589013
+v2 unique canon triples 625926 nodes 57944
+v2 triples not in v1 (any pred) 36913
+ ... of local 15 preds 21996
+ ... both endpoints local train nodes 17010
+ ... and pair unlinked in v1 & local (new pair) 13494
+ ... with all sentences absent from v1 13325
+ by rel [('AFFECTS', 2980), ('TREATS', 2065), ('INTERACTS_WITH', 1437), ('COEXISTS_WITH', 1376), ('STIMULATES', 959), ('CAUSES', 895), ('INHIBITS', 873), ('AUGMENTS', 683), ('ASSOCIATED_WITH', 643), ('DISRUPTS', 533), ('PREVENTS', 478), ('PREDISPOSES', 311), ('PRODUCES', 217), ('MANIFESTATION_OF', 32), ('COMPLICATES', 12)]
+ ... with >=2 distinct sentences 602 [('TREATS', 163), ('AFFECTS', 115), ('INTERACTS_WITH', 64), ('COEXISTS_WITH', 60), ('CAUSES', 45), ('STIMULATES', 37)]
+ ... low-deg (<=5) node + hub (>=50) answer 1621 [('TREATS', 304), ('AFFECTS', 300), ('COEXISTS_WITH', 169), ('INTERACTS_WITH', 157), ('CAUSES', 143), ('STIMULATES', 109)]
+ ... touching a DC (iDISK supplement) node 5683 [('TREATS', 901), ('AFFECTS', 891), ('INTERACTS_WITH', 847), ('COEXISTS_WITH', 711), ('STIMULATES', 563), ('INHIBITS', 538)]
+   DC TREATS/PREVENTS 1099
+   DC INTERACTS_WITH 847
+   ex objective AFFECTS perf 26
+   ex bovine superoxide dismutase INHIBITS malonaldehyde 16
+   ex supplementation TREATS h&p.px 8
+   ex supplementation TREATS general population 7
+   ex bovine superoxide dismutase TREATS control group 7
+   ex interleukin 1, beta STIMULATES csif-10 6
+   ex bill henderson protocol COEXISTS_WITH bovine superoxide dismutase 5
+   ex bill henderson protocol STIMULATES bovine superoxide dismutase 5
+   ex b cell differentiation factor STIMULATES csif-10 5
+   ex d vitamin TREATS general population 5
+   ex expression, nos TREATS control group 5
+   ex expression, nos AFFECTS fat metabolism 5
+v2 nodes not in v1 1309
+supp.ai agents 4910 Counter({'drug': 2866, 'supplement': 2044})
+supp.ai CUIs in local suppkg_v1 nodes 1667 in train nodes 1616
+supp.ai interactions 59096 both in local train nodes 5747 already linked any rel 149 of which INTERACTS_WITH 55 unlinked 5598
+ unlinked by earliest year: <2010 3903 2010-2020 1577 2021+ 118 none 0
+ unlinked with >=2 sentences 2522
+ unlinked low-deg + hub 882
+ unlinked with a supplement-typed agent 5598
+ supp.ai sentence years by 5y bin [(1825, 1), (1830, 1), (1840, 1), (1855, 1), (1865, 7), (1870, 7), (1875, 2), (1880, 8), (1885, 6), (1890, 6), (1895, 4), (1900, 8), (1905, 20), (1910, 13), (1915, 9), (1920, 26), (1925, 22), (1930, 45), (1935, 27), (1940, 53), (1945, 357), (1950, 763), (1955, 1149), (1960, 1864), (1965, 3696), (1970, 6000), (1975, 10910), (1980, 15233), (1985, 19317), (1990, 21899), (1995, 23662), (2000, 28308), (2005, 28011), (2010, 28516), (2015, 32954), (2020, 13258), (None, 3)]

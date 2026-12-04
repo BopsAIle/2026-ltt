@@ -1,0 +1,172 @@
+# Part 1 detection (suspicion score: higher = flagged first)
+
+
+## test: n=650 corrupt=69 base rate=0.106
+
+scorer                             AUROC  AUPRC  P@20  P@50  P@69
+flpp_s42|score                     0.674  0.219  0.30  0.18  0.14
+flpp_s42|rank                      0.626  0.261  0.30  0.28  0.29
+flpp_s43|score                     0.708  0.238  0.25  0.14  0.14
+flpp_s43|rank                      0.643  0.270  0.30  0.32  0.25
+flpp_s44|score                     0.698  0.223  0.25  0.20  0.16
+flpp_s44|rank                      0.616  0.256  0.40  0.26  0.25
+pop|score                          0.546  0.164  0.35  0.20  0.16
+pop|rank                           0.546  0.166  0.30  0.20  0.16
+ppr|score                          0.498  0.168  0.25  0.12  0.09
+ppr|rank                           0.504  0.186  0.30  0.12  0.10
+textcos|score                      0.429  0.086  0.00  0.00  0.00
+textcos|rank                       0.346  0.076  0.00  0.00  0.00
+nncopy|score                       0.587  0.146  0.25  0.20  0.16
+nncopy|rank                        0.560  0.136  0.15  0.14  0.13
+flpp_ens|score                     0.703  0.232  0.30  0.18  0.14
+flpp_ens|rank                      0.633  0.263  0.30  0.30  0.28
+rule:prefix_exists                 0.867  0.442  0.65  0.44  0.42
+rule:prefix_adjacent               0.841  0.771  1.00  0.94  0.68
+rule:gene_no_nonDTG_edge           0.621  0.318  0.50  0.40  0.33
+rule:no_nonDTG + flpp_rank         0.749  0.361  0.55  0.50  0.39
+
+## valid: n=585 corrupt=78 base rate=0.133
+
+scorer                             AUROC  AUPRC  P@20  P@50  P@78
+flpp_s42|score                     0.682  0.211  0.15  0.08  0.14
+flpp_s42|rank                      0.576  0.200  0.20  0.22  0.23
+flpp_s43|score                     0.713  0.239  0.20  0.12  0.19
+flpp_s43|rank                      0.595  0.221  0.25  0.30  0.26
+flpp_s44|score                     0.682  0.215  0.20  0.14  0.17
+flpp_s44|rank                      0.591  0.220  0.20  0.28  0.27
+pop|score                          0.411  0.114  0.05  0.12  0.10
+pop|rank                           0.411  0.114  0.05  0.10  0.10
+ppr|score                          0.567  0.152  0.10  0.04  0.03
+ppr|rank                           0.464  0.135  0.10  0.08  0.10
+textcos|score                      0.346  0.096  0.00  0.06  0.05
+textcos|rank                       0.291  0.089  0.00  0.04  0.03
+nncopy|score                       0.584  0.174  0.20  0.14  0.21
+nncopy|rank                        0.597  0.235  0.40  0.30  0.24
+flpp_ens|score                     0.704  0.224  0.15  0.12  0.18
+flpp_ens|rank                      0.602  0.217  0.20  0.28  0.24
+rule:prefix_exists                 0.851  0.372  0.35  0.36  0.36
+rule:prefix_adjacent               0.897  0.863  1.00  1.00  0.79
+rule:gene_no_nonDTG_edge           0.641  0.356  0.70  0.50  0.36
+rule:no_nonDTG + flpp_rank         0.717  0.428  0.70  0.52  0.44
+
+## test+valid: n=1235 corrupt=147 base rate=0.119
+
+scorer                             AUROC  AUPRC  P@20  P@50  P@147
+flpp_s42|score                     0.680  0.212  0.30  0.18  0.14
+flpp_s42|rank                      0.600  0.228  0.40  0.24  0.26
+flpp_s43|score                     0.712  0.233  0.35  0.18  0.18
+flpp_s43|rank                      0.619  0.241  0.40  0.24  0.25
+flpp_s44|score                     0.690  0.216  0.35  0.18  0.16
+flpp_s44|rank                      0.603  0.232  0.40  0.26  0.26
+pop|score                          0.473  0.124  0.25  0.18  0.12
+pop|rank                           0.473  0.126  0.25  0.18  0.12
+ppr|score                          0.536  0.155  0.35  0.14  0.05
+ppr|rank                           0.484  0.155  0.35  0.16  0.10
+textcos|score                      0.385  0.089  0.00  0.02  0.02
+textcos|rank                       0.317  0.081  0.00  0.00  0.01
+nncopy|score                       0.587  0.161  0.20  0.14  0.20
+nncopy|rank                        0.580  0.176  0.20  0.24  0.19
+flpp_ens|score                     0.705  0.225  0.30  0.20  0.14
+flpp_ens|rank                      0.617  0.237  0.40  0.26  0.27
+rule:prefix_exists                 0.860  0.363  0.35  0.36  0.37
+rule:prefix_adjacent               0.871  0.812  1.00  1.00  0.76
+rule:gene_no_nonDTG_edge           0.632  0.330  0.70  0.62  0.33
+rule:no_nonDTG + flpp_rank         0.732  0.395  0.65  0.64  0.40
+
+## train(in-sample): n=10769 corrupt=1251 base rate=0.116
+
+scorer                             AUROC  AUPRC  P@20  P@50  P@1251
+flpp_s42|score                     0.464  0.108  0.25  0.20  0.08
+flpp_s42|rank                      0.506  0.124  0.35  0.20  0.12
+flpp_s43|score                     0.450  0.107  0.20  0.18  0.09
+flpp_s43|rank                      0.504  0.127  0.50  0.28  0.12
+flpp_s44|score                     0.464  0.105  0.25  0.18  0.08
+flpp_s44|rank                      0.505  0.125  0.30  0.26  0.12
+pop|score                          0.499  0.118  0.00  0.08  0.12
+pop|rank                           0.498  0.117  0.00  0.00  0.12
+ppr|score                          0.518  0.146  0.20  0.26  0.23
+ppr|rank                           0.501  0.119  0.15  0.16  0.11
+textcos|score                      0.381  0.086  0.05  0.02  0.02
+textcos|rank                       0.315  0.079  0.10  0.08  0.01
+nncopy|score                       0.526  0.123  0.10  0.10  0.12
+nncopy|rank                        0.521  0.126  0.05  0.08  0.13
+flpp_ens|score                     0.459  0.107  0.25  0.22  0.08
+flpp_ens|rank                      0.507  0.127  0.30  0.28  0.13
+rule:prefix_exists                 0.858  0.318  0.20  0.24  0.32
+rule:prefix_adjacent               0.870  0.804  1.00  1.00  0.75
+rule:gene_no_nonDTG_edge           0.658  0.321  0.50  0.52  0.38
+rule:no_nonDTG + flpp_rank         0.664  0.340  0.85  0.68  0.40
+
+## ID-rule precision over all 12,004 DTG triples
+rule:prefix_exists: flags 4329, precision 0.321, recall 0.994
+rule:prefix_adjacent: flags 1036, precision 0.998, recall 0.740
+rule:gene_no_nonDTG_edge: flags 827, precision 0.580, recall 0.343
+
+# Part 2 repair: rank the true gene for flagged corrupt triples
+
+corrupt triples 1398; true gene is a Kegg50k node: 1336
+(d, true gene) already an edge in Kegg50k: 443  (excluded below: nothing to repair)
+repairable corrupt triples: 893; mean #ID-completion candidates 6.52 (random top-1 = 0.247)
+
+## repair test+valid: n=103
+scorer     local_top1 local_MRR | global_MRR global_H@10 global_median
+flpp_s42   0.437  0.581 | 0.238  0.456  13
+flpp_s43   0.447  0.572 | 0.234  0.408  13
+flpp_s44   0.456  0.575 | 0.249  0.398  17
+pop        0.155  0.387 | 0.001  0.000  4900
+ppr        0.447  0.571 | 0.173  0.369  19
+textcos    0.233  0.450 | 0.001  0.000  5600
+nncopy     0.049  0.321 | 0.015  0.019  4446
+idadj      0.214  0.474 | -
+family     0.369  0.602 | -
+
+## repair train: n=790
+scorer     local_top1 local_MRR | global_MRR global_H@10 global_median
+flpp_s42   0.481  0.615 | 0.206  0.441  13
+flpp_s43   0.494  0.624 | 0.228  0.394  14
+flpp_s44   0.490  0.611 | 0.216  0.382  19
+pop        0.165  0.421 | 0.001  0.000  4897
+ppr        0.487  0.602 | 0.131  0.410  16
+textcos    0.259  0.484 | 0.002  0.003  5088
+nncopy     0.056  0.350 | 0.004  0.010  4445
+idadj      0.224  0.501 | -
+family     0.410  0.631 | -
+
+## repair all: n=893
+scorer     local_top1 local_MRR | global_MRR global_H@10 global_median
+flpp_s42   0.476  0.611 | 0.210  0.442  13
+flpp_s43   0.488  0.618 | 0.229  0.395  14
+flpp_s44   0.486  0.607 | 0.220  0.384  19
+pop        0.163  0.417 | 0.001  0.000  4898
+ppr        0.483  0.599 | 0.136  0.405  16
+textcos    0.256  0.480 | 0.002  0.002  5158
+nncopy     0.055  0.347 | 0.005  0.011  4445
+idadj      0.223  0.498 | -
+family     0.405  0.627 | -
+
+# Top-25 flagged TEST DTG triples by flpp_ens|rank (C = known truncation)
+C D02755 Acivicin                                 -> HSA:268 AMH (anti-Mullerian hormone)                  rank42=7007 nonDTGdeg=4
+C D10739 Verubecestat                             -> HSA:2582 GALE (UDP-galactose-4-epimerase)              rank42=2198 nonDTGdeg=4
+C D00131 Disulfiram                               -> HSA:22 ABCB7 (ATP binding cassette subfamily B membe rank42=5865 nonDTGdeg=2
+C D00123 Cyanamide                                -> HSA:22 ABCB7 (ATP binding cassette subfamily B membe rank42=4317 nonDTGdeg=2
+. D00155 Pentostatin                              -> HSA:100 ADA (adenosine deaminase)                     rank42=344 nonDTGdeg=2
+. D01583 Pirfenidone                              -> HSA:6347 CCL2 (C-C motif chemokine ligand 2)           rank42=323 nonDTGdeg=15
+C D10993 Tucidinostat                             -> HSA:92 ACVR2A (activin A receptor type 2A)           rank42=291 nonDTGdeg=4
+. D10225 Sacubitril                               -> HSA:4311 MME (membrane metalloendopeptidase)           rank42=61 nonDTGdeg=6
+. D06388 Zucapsaicin                              -> HSA:7442 TRPV1 (transient receptor potential cation ch rank42=459 nonDTGdeg=2
+C D03547 Clofilium phosphate                      -> HSA:375 ARF1 (ARF GTPase 1)                           rank42=141 nonDTGdeg=2
+. D04262 Fostriecin sodium                        -> HSA:7153 TOP2A (DNA topoisomerase II alpha)            rank42=88 nonDTGdeg=0
+. D09190 Anti-human thymocyte immunoglobulin, rab -> HSA:924 CD7 (CD7 molecule)                            rank42=154 nonDTGdeg=1
+. D03003 Atiprimod dihydrochloride                -> HSA:3718 JAK3 (Janus kinase 3)                         rank42=47 nonDTGdeg=14
+. D08956 Omacetaxine mepesuccinate                -> HSA:4609 MYC (MYC proto-oncogene, bHLH transcription f rank42=55 nonDTGdeg=59
+. D09674 Tafamidis meglumine                      -> HSA:7276 TTR (transthyretin)                           rank42=165 nonDTGdeg=1
+. D10022 Pexacerfont                              -> HSA:1394 CRHR1 (corticotropin releasing hormone recept rank42=57 nonDTGdeg=5
+. D02849 Ritolukast                               -> HSA:10800 CYSLTR1 (cysteinyl leukotriene receptor 1)    rank42=68 nonDTGdeg=2
+. D10893 Acalabrutinib                            -> HSA:695 BTK (Bruton tyrosine kinase)                  rank42=13 nonDTGdeg=7
+. D10845 Conestat alfa                            -> HSA:715 C1R (complement C1r)                          rank42=35 nonDTGdeg=6
+. D08244 Naftidrofuryl                            -> HSA:3356 HTR2A (5-hydroxytryptamine receptor 2A)       rank42=10 nonDTGdeg=9
+. D03003 Atiprimod dihydrochloride                -> HSA:3717 JAK2 (Janus kinase 2)                         rank42=13 nonDTGdeg=26
+. D06623 Olanzapine pamoate                       -> HSA:3269 HRH1 (histamine receptor H1)                  rank42=23 nonDTGdeg=3
+C D10640 Indoximod                                -> HSA:16935 an unnamed gene                               rank42=25 nonDTGdeg=0
+C D06281 Vapreotide                               -> HSA:675 BRCA2 (BRCA2 DNA repair associated)           rank42=16 nonDTGdeg=8
+C D00537 Topiramate                               -> HSA:290 ANPEP (alanyl aminopeptidase, membrane)       rank42=26 nonDTGdeg=3

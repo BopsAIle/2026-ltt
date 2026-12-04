@@ -1,0 +1,3438 @@
+[
+ {
+  "src": "FDA2026",
+  "name": "bezuclastinib",
+  "date": "2026-11-24",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Advanced GIST, with sunitinib, after imatinib",
+  "kegg_D": [
+   "D12600"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "ribitol",
+  "date": "2026-11-23",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Limb-girdle muscular dystrophy type 2I/R9",
+  "kegg_D": [
+   "D12847"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "cemdisiran",
+  "date": "2026-11-18",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Anti-AChR antibody-positive generalized myasthenia gravis",
+  "kegg_D": []
+ },
+ {
+  "src": "FDA2026",
+  "name": "venglustat",
+  "date": "2026-11-18",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Neurological symptoms of type 3 Gaucher disease",
+  "kegg_D": [
+   "D11633"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "adrabetadex",
+  "date": "2026-11-17",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Severe form of Niemann-Pick disease type C",
+  "kegg_D": []
+ },
+ {
+  "src": "FDA2026",
+  "name": "neladalkib",
+  "date": "2026-11-17",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "ALK-positive NSCLC after certain prior therapies",
+  "kegg_D": [
+   "D13079"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "giredestrant",
+  "date": "2026-11-16",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "ER-positive, HER2-negative, ESR1-mutated breast cancer after endocrine therapy",
+  "kegg_D": [
+   "D11961"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "gefurulimab",
+  "date": "2026-11-13",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Anti-AChR antibody-positive generalized myasthenia gravis",
+  "kegg_D": [
+   "D12208"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "pimicotinib",
+  "date": "2026-11-13",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Symptomatic tenosynovial giant cell tumors",
+  "kegg_D": [
+   "D12938"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "asundexian",
+  "date": "2026-11-09",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Lowering stroke risk after non-cardioembolic ischemic stroke or high-risk TIA",
+  "kegg_D": [
+   "D12838"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "bepirovirsen",
+  "date": "2026-10-20",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Chronic hepatitis B",
+  "kegg_D": [
+   "D12615"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "pritelivir",
+  "date": "2026-10-09",
+  "drugbank": [],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Herpes simplex mucocutaneous lesions in immunocompromised adults",
+  "kegg_D": [
+   "D12811"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "tiratricol",
+  "date": "2026-09-28",
+  "drugbank": [
+   "DB03604"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "use": "Peripheral thyrotoxicosis in MCT8 deficiency",
+  "kegg_D": [
+   "D07214"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "zilurgisertib",
+  "date": "2026-09-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Heterotopic ossification in FOP",
+  "kegg_D": [
+   "D12547"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "tavapadon",
+  "date": "2026-09-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Parkinson's disease",
+  "kegg_D": [
+   "D11431"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "lirafugratinib",
+  "date": "2026-09-23",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Cholangiocarcinoma with FGFR2 fusion or rearrangement",
+  "kegg_D": [
+   "D12455"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "insulin efsitora alfa",
+  "date": "2026-09-23",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Type 2 diabetes glycemic control",
+  "kegg_D": [
+   "D13028"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "floretyrosine F 18",
+  "date": "2026-09-11",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "PET imaging recurrent glioma vs treatment change",
+  "kegg_D": []
+ },
+ {
+  "src": "FDA2026",
+  "name": "apitegromab",
+  "date": "2026-09-11",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Spinal muscular atrophy (with SMN2-targeted treatment)",
+  "kegg_D": [
+   "D11797"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "camizestrant",
+  "date": "2026-09-04",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "ER+/HER2- ESR1-mutated breast cancer",
+  "kegg_D": [
+   "D12049"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "zilganersen",
+  "date": "2026-09-03",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Alexander disease",
+  "kegg_D": []
+ },
+ {
+  "src": "FDA2026",
+  "name": "rusfertide",
+  "date": "2026-08-28",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Erythrocytosis in polycythemia vera",
+  "kegg_D": [
+   "D12064"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "brepocitinib",
+  "date": "2026-08-27",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Dermatomyositis",
+  "kegg_D": [
+   "D11537"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "daraxonrasib",
+  "date": "2026-08-26",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Metastatic pancreatic cancer",
+  "kegg_D": [
+   "D13265"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "garetosmab",
+  "date": "2026-08-19",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Heterotopic ossification in FOP",
+  "kegg_D": [
+   "D11443"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "iberdomide",
+  "date": "2026-08-13",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Multiple myeloma",
+  "kegg_D": [
+   "D11134"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "florquinitau F 18",
+  "date": "2026-08-13",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "PET tau imaging, Alzheimer disease evaluation",
+  "kegg_D": []
+ },
+ {
+  "src": "FDA2026",
+  "name": "oveporexton",
+  "date": "2026-08-05",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Narcolepsy type 1",
+  "kegg_D": [
+   "D13223"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "centanafadine",
+  "date": "2026-07-24",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "use": "ADHD",
+  "kegg_D": [
+   "D10697"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "bevacizumab-vikg",
+  "date": "2026-07-24",
+  "drugbank": [
+   "DB00112"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "use": "Wet age-related macular degeneration",
+  "kegg_D": [
+   "D06409"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "zidesamtinib",
+  "date": "2026-07-22",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "ROS1-positive NSCLC",
+  "kegg_D": [
+   "D12899"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "enlicitide decanoate",
+  "date": "2026-07-15",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Lowering LDL cholesterol",
+  "kegg_D": [
+   "D13186"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "gedatolisib",
+  "date": "2026-07-14",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "use": "HR+/HER2- breast cancer without PIK3CA mutation",
+  "kegg_D": [
+   "D10635"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "atacicept",
+  "date": "2026-07-07",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "use": "IgA nephropathy proteinuria",
+  "kegg_D": [
+   "D09704"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "veligrotug",
+  "date": "2026-06-26",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Thyroid eye disease",
+  "kegg_D": [
+   "D12952"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "tebipenem pivoxil",
+  "date": "2026-06-17",
+  "drugbank": [
+   "DB16840"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Complicated UTI incl. pyelonephritis",
+  "kegg_D": [
+   "D09598"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "gadoquatrane",
+  "date": "2026-06-12",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "MRI contrast",
+  "kegg_D": [
+   "D12905"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "cipepofol",
+  "date": "2026-05-29",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "General anesthesia induction",
+  "kegg_D": [
+   "D12449"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "ensitrelvir",
+  "date": "2026-05-29",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "COVID-19 post-exposure prophylaxis",
+  "kegg_D": [
+   "D12619"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "cefepime and zidebactam",
+  "date": "2026-05-29",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Complicated UTI",
+  "kegg_D": [
+   "D13313"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "pivekimab sunirine",
+  "date": "2026-05-27",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Blastic plasmacytoid dendritic cell neoplasm",
+  "kegg_D": [
+   "D12308"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "bulevirtide",
+  "date": "2026-05-22",
+  "drugbank": [
+   "DB14853",
+   "DB15248"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Chronic hepatitis delta",
+  "kegg_D": [
+   "D11877"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "baxdrostat",
+  "date": "2026-05-15",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Hypertension",
+  "kegg_D": [
+   "D12789"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "sonrotoclax",
+  "date": "2026-05-13",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Relapsed/refractory mantle cell lymphoma",
+  "kegg_D": [
+   "D12883"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "vepdegestrant",
+  "date": "2026-05-01",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "ESR1-mutated ER+/HER2- breast cancer",
+  "kegg_D": [
+   "D12628"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "doravirine and islatravir",
+  "date": "2026-04-20",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "HIV-1",
+  "kegg_D": [
+   "D13246"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "orforglipron",
+  "date": "2026-04-01",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Obesity / overweight weight management",
+  "kegg_D": [
+   "D12536"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "insulin icodec",
+  "date": "2026-03-26",
+  "drugbank": [
+   "DB16693"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Type 2 diabetes glycemic control",
+  "kegg_D": [
+   "D12358"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "relacorilant",
+  "date": "2026-03-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Platinum-resistant ovarian/fallopian/peritoneal cancer",
+  "kegg_D": [
+   "D11336"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "tividenofusp alfa",
+  "date": "2026-03-24",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Hunter syndrome (MPS II)",
+  "kegg_D": [
+   "D12806"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "icotrokinra",
+  "date": "2026-03-17",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Plaque psoriasis",
+  "kegg_D": [
+   "D13108"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "linerixibat",
+  "date": "2026-03-17",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Cholestatic pruritus in primary biliary cholangitis",
+  "kegg_D": [
+   "D11539"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "navepegritide",
+  "date": "2026-02-27",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Achondroplasia linear growth",
+  "kegg_D": [
+   "D13294"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "pegzilarginase",
+  "date": "2026-02-23",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Arginase 1 deficiency hyperarginemia",
+  "kegg_D": [
+   "D11695"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "milsaperidone",
+  "date": "2026-02-20",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Schizophrenia; bipolar I manic/mixed",
+  "kegg_D": [
+   "D13099"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "difamilast",
+  "date": "2026-02-12",
+  "drugbank": [
+   "DB14987"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Atopic dermatitis",
+  "kegg_D": [
+   "D11314"
+  ]
+ },
+ {
+  "src": "FDA2026",
+  "name": "copper histidinate",
+  "date": "2026-01-12",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "use": "Menkes disease",
+  "kegg_D": [
+   "D13117"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "finerenone",
+  "date": "2021-07-09",
+  "drugbank": [
+   "DB16165"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10633"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "fexinidazole",
+  "date": "2021-07-16",
+  "drugbank": [
+   "DB12265"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11252"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "belumosudil",
+  "date": "2021-07-16",
+  "drugbank": [
+   "DB16703"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11815"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "odevixibat",
+  "date": "2021-07-20",
+  "drugbank": [
+   "DB16261"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11716"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "belzutifan",
+  "date": "2021-08-13",
+  "drugbank": [
+   "DB15463"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11954"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "difelikefalin",
+  "date": "2021-08-23",
+  "drugbank": [
+   "DB11938"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11111"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mobocertinib",
+  "date": "2021-09-15",
+  "drugbank": [
+   "DB16390"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12001"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "atogepant",
+  "date": "2021-09-28",
+  "drugbank": [
+   "DB16098"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11313"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "maralixibat hydrochloride",
+  "date": "2021-09-29",
+  "drugbank": [
+   "DB16226"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": []
+ },
+ {
+  "src": "DrugCentral",
+  "name": "anifrolumab",
+  "date": "2021-07-30",
+  "drugbank": [
+   "DB11976"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D11082"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "avalglucosidase alfa",
+  "date": "2021-08-06",
+  "drugbank": [
+   "DB16099"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11744"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "lonapegsomatropin",
+  "date": "2021-08-25",
+  "drugbank": [
+   "DB16220"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11486"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tisotumab vedotin",
+  "date": "2021-09-20",
+  "drugbank": [
+   "DB16732"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11814"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "indigo carmine",
+  "date": "2022-07-08",
+  "drugbank": [
+   "DB11577"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": []
+ },
+ {
+  "src": "DrugCentral",
+  "name": "daridorexant",
+  "date": "2022-01-01",
+  "drugbank": [
+   "DB15031"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11886"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "avacopan",
+  "date": "2021-10-07",
+  "drugbank": [
+   "DB15011"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D11093"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "asciminib",
+  "date": "2021-10-29",
+  "drugbank": [
+   "DB12597"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11403"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vosoritide",
+  "date": "2021-11-19",
+  "drugbank": [
+   "DB11928"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11190"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "maribavir",
+  "date": "2021-11-23",
+  "drugbank": [
+   "DB06234"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D04859"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "pafolacianine",
+  "date": "2021-11-29",
+  "drugbank": [
+   "DB15413"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12249"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "inclisiran",
+  "date": "2021-12-22",
+  "drugbank": [
+   "DB14901"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11931"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "efgartigimod alfa",
+  "date": "2021-12-12",
+  "drugbank": [
+   "DB15270"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11876"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tezepelumab",
+  "date": "2021-12-17",
+  "drugbank": [
+   "DB15090"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11771"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ropeginterferon alfa-2b",
+  "date": "2021-11-12",
+  "drugbank": [
+   "DB15119"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D11027"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tralokinumab",
+  "date": "2021-12-27",
+  "drugbank": [
+   "DB12169"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D09979"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "abrocitinib",
+  "date": "2022-01-14",
+  "drugbank": [
+   "DB14973"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11400"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mitapivat",
+  "date": "2022-02-17",
+  "drugbank": [
+   "DB16236"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11408"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "pacritinib",
+  "date": "2022-03-18",
+  "drugbank": [
+   "DB11697"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11768"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ganaxolone",
+  "date": "2022-03-18",
+  "drugbank": [
+   "DB05087"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D04300"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "lutetium (177Lu) vipivotide tetraxetan",
+  "date": "2022-03-23",
+  "drugbank": [
+   "DB16778"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": []
+ },
+ {
+  "src": "DrugCentral",
+  "name": "oteseconazole",
+  "date": "2022-04-26",
+  "drugbank": [
+   "DB13055"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11785"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mavacamten",
+  "date": "2022-04-28",
+  "drugbank": [
+   "DB14921"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12265"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sutimlimab",
+  "date": "2022-02-04",
+  "drugbank": [
+   "DB14996"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11530"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tebentafusp",
+  "date": "2022-01-25",
+  "drugbank": [
+   "DB15283"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12296"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "relatlimab",
+  "date": "2022-03-18",
+  "drugbank": [
+   "DB14851"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11350"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "faricimab",
+  "date": "2022-01-28",
+  "drugbank": [
+   "DB15303"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11516"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tirzepatide",
+  "date": "2022-05-13",
+  "drugbank": [
+   "DB15171"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11360"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nirmatrelvir",
+  "date": "2023-05-25",
+  "drugbank": [
+   "DB16691"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12244"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tapinarof",
+  "date": "2022-05-23",
+  "drugbank": [
+   "DB06083"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11365"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "spesolimab",
+  "date": "2022-09-01",
+  "drugbank": [
+   "DB15626"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12066"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "deucravacitinib",
+  "date": "2022-09-09",
+  "drugbank": [
+   "DB16650"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11817"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "terlipressin",
+  "date": "2022-09-14",
+  "drugbank": [
+   "DB02638"
+  ],
+  "in_primekg": true,
+  "in_het": true,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D06672"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "eflapegrastim",
+  "date": "2022-09-09",
+  "drugbank": [
+   "DB15001"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11188"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "omidenepag isopropyl",
+  "date": "2022-09-22",
+  "drugbank": [
+   "DB15071"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10966"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "taurursodiol",
+  "date": "2022-09-29",
+  "drugbank": [
+   "DB08834"
+  ],
+  "in_primekg": true,
+  "in_het": true,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11836"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "futibatinib",
+  "date": "2022-09-30",
+  "drugbank": [
+   "DB15149"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11725"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "gadopiclenol",
+  "date": "2022-09-21",
+  "drugbank": [
+   "DB17084"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12435"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tremelimumab",
+  "date": "2022-10-21",
+  "drugbank": [
+   "DB11771"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D06657"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mirvetuximab soravtansine",
+  "date": "2022-11-14",
+  "drugbank": [
+   "DB12489"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10954"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "teplizumab",
+  "date": "2022-11-17",
+  "drugbank": [
+   "DB06606"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D09013"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "olutasidenib",
+  "date": "2022-12-01",
+  "drugbank": [
+   "DB16267"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12483"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "adagrasib",
+  "date": "2022-12-12",
+  "drugbank": [
+   "DB15568"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12301"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "xenon (129Xe) hyperpolarized",
+  "date": "2022-12-23",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": []
+ },
+ {
+  "src": "DrugCentral",
+  "name": "anacaulase",
+  "date": "2022-12-28",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12495"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ublituximab",
+  "date": "2022-12-28",
+  "drugbank": [
+   "DB11850"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11243"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vutrisiran",
+  "date": "2022-06-13",
+  "drugbank": [
+   "DB16699"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11917"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mosunetuzumab",
+  "date": "2022-12-22",
+  "drugbank": [
+   "DB15434"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11463"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "olipudase alfa",
+  "date": "2022-08-31",
+  "drugbank": [
+   "DB12835"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10820"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "teclistamab",
+  "date": "2022-10-25",
+  "drugbank": [
+   "DB16655"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12177"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "bexagliflozin",
+  "date": "2023-01-20",
+  "drugbank": [
+   "DB12236"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10865"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "pirtobrutinib",
+  "date": "2023-01-27",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12050"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "elacestrant",
+  "date": "2023-01-27",
+  "drugbank": [
+   "DB06374"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11671"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sparsentan",
+  "date": "2023-02-17",
+  "drugbank": [
+   "DB12548"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11776"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "omaveloxolone",
+  "date": "2023-02-28",
+  "drugbank": [
+   "DB12513"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10964"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zavegepant",
+  "date": "2023-03-09",
+  "drugbank": [
+   "DB15688"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11898"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "trofinetide",
+  "date": "2023-03-10",
+  "drugbank": [
+   "DB06045"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12400"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "leniolisib",
+  "date": "2023-03-24",
+  "drugbank": [
+   "DB16217"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11158"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "rezafungin",
+  "date": "2023-03-22",
+  "drugbank": [
+   "DB16310"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11197"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "lecanemab",
+  "date": "2023-01-06",
+  "drugbank": [
+   "DB14580"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11678"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "velmanase",
+  "date": "2023-02-16",
+  "drugbank": [
+   "DB12374"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11024"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "retifanlimab",
+  "date": "2023-03-22",
+  "drugbank": [
+   "DB15766"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11827"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "pegunigalsidase alfa",
+  "date": "2023-05-09",
+  "drugbank": [
+   "DB14992"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11685"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ritlecitinib",
+  "date": "2023-06-23",
+  "drugbank": [
+   "DB14924"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11970"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "fezolinetant",
+  "date": "2023-05-12",
+  "drugbank": [
+   "DB15669"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11976"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "perfluorohexyloctane",
+  "date": "2023-05-18",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12604"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "durlobactam",
+  "date": "2023-05-23",
+  "drugbank": [
+   "DB16704"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11591"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "flotufolastat f-18 gallium",
+  "date": "2023-05-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": []
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sotagliflozin",
+  "date": "2023-05-26",
+  "drugbank": [
+   "DB12713"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10669"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tofersen",
+  "date": "2023-04-25",
+  "drugbank": [
+   "DB14782"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11811"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "epcoritamab",
+  "date": "2023-05-19",
+  "drugbank": [
+   "DB16672"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12368"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "rozanolixizumab",
+  "date": "2023-06-26",
+  "drugbank": [
+   "DB14919"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12182"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "glofitamab",
+  "date": "2023-06-15",
+  "drugbank": [
+   "DB16371"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11833"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "daprodustat",
+  "date": "2023-02-01",
+  "drugbank": [
+   "DB11682"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10874"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "palovarotene",
+  "date": "2023-08-16",
+  "drugbank": [
+   "DB05467"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D09365"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zuranolone",
+  "date": "2023-08-04",
+  "drugbank": [
+   "DB15490"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11793"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "avacincaptad pegol",
+  "date": "2023-08-04",
+  "drugbank": [
+   "DB15165"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11748"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "pozelimab",
+  "date": "2023-08-18",
+  "drugbank": [
+   "DB15218"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11477"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "elranatamab",
+  "date": "2023-08-14",
+  "drugbank": [
+   "DB15395"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12058"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "talquetamab",
+  "date": "2023-08-09",
+  "drugbank": [
+   "DB16678"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12180"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "cantharidin",
+  "date": "2023-07-21",
+  "drugbank": [
+   "DB12328"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11745"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "lotilaner",
+  "date": "2023-07-24",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11212"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "quizartinib",
+  "date": "2023-07-20",
+  "drugbank": [
+   "DB12874"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D09955"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nirsevimab",
+  "date": "2023-07-17",
+  "drugbank": [
+   "DB16258"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11380"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "somatrogon",
+  "date": "2023-06-27",
+  "drugbank": [
+   "DB14960"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10990"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "motixafortide",
+  "date": "2023-09-08",
+  "drugbank": [
+   "DB14939"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12281"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "momelotinib",
+  "date": "2023-09-15",
+  "drugbank": [
+   "DB11763"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10315"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "gepirone",
+  "date": "2023-09-22",
+  "drugbank": [
+   "DB12184"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D04314"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nedosiran",
+  "date": "2023-09-29",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12723"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "etrasimod",
+  "date": "2023-12-10",
+  "drugbank": [
+   "DB14766"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10930"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zilucoplan",
+  "date": "2023-10-17",
+  "drugbank": [
+   "DB15636"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12357"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vamorolone",
+  "date": "2023-10-26",
+  "drugbank": [
+   "DB15114"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D11000"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "fruquintinib",
+  "date": "2023-11-08",
+  "drugbank": [
+   "DB11679"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11977"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "repotrectinib",
+  "date": "2023-11-15",
+  "drugbank": [
+   "DB16826"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11454"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "capivasertib",
+  "date": "2023-11-16",
+  "drugbank": [
+   "DB12218"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11371"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nirogacestat",
+  "date": "2023-11-27",
+  "drugbank": [
+   "DB12005"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10960"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "iptacopan",
+  "date": "2023-12-05",
+  "drugbank": [
+   "DB16200"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12251"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "eplontersen",
+  "date": "2023-12-21",
+  "drugbank": [
+   "DB16199"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12754"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "efbemalenograstim alfa",
+  "date": "2023-11-16",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11986"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "toripalimab",
+  "date": "2023-10-27",
+  "drugbank": [
+   "DB15043"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12202"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "cipaglucosidase alfa",
+  "date": "2023-09-28",
+  "drugbank": [
+   "DB16708"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11798"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "birch bark extract",
+  "date": "2023-12-18",
+  "drugbank": [
+   "DB16536"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": []
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vonoprazan",
+  "date": "2023-11-01",
+  "drugbank": [
+   "DB11739"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11784"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "datopotamab deruxtecan",
+  "date": "2025-01-01",
+  "drugbank": [
+   "DB16410"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12359"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "suzetrigine",
+  "date": "2025-01-30",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12860"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vimseltinib",
+  "date": "2025-02-14",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12238"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "gepotidacin",
+  "date": "2025-03-25",
+  "drugbank": [
+   "DB12134"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10878"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "fitusiran",
+  "date": "2025-03-28",
+  "drugbank": [
+   "DB15002"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11810"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "atrasentan",
+  "date": "2025-04-02",
+  "drugbank": [
+   "DB06199"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D03009"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "penpulimab",
+  "date": "2025-04-23",
+  "drugbank": [
+   "DB16747"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12198"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nipocalimab",
+  "date": "2025-04-29",
+  "drugbank": [
+   "DB16257"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11666"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "avutometinib",
+  "date": "2025-05-05",
+  "drugbank": [
+   "DB15254"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12515"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "defactinib",
+  "date": "2025-05-08",
+  "drugbank": [
+   "DB12282"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10618"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "telisotuzumab vedotin",
+  "date": "2025-05-14",
+  "drugbank": [
+   "DB15104"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11344"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "acoltremon",
+  "date": "2025-05-28",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D13125"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "clesrovimab",
+  "date": "2025-06-09",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12153"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "taletrectinib",
+  "date": "2025-06-11",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12363"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "garadacimab",
+  "date": "2025-06-16",
+  "drugbank": [
+   "DB15629"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12613"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "linvoseltamab",
+  "date": "2025-07-02",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12222"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sunvozertinib",
+  "date": "2025-07-02",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12506"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sebetralstat",
+  "date": "2025-07-03",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12396"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "dordaviprone",
+  "date": "2025-08-06",
+  "drugbank": [
+   "DB14844"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12733"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zongertinib",
+  "date": "2025-08-08",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12879"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "imlunestrant",
+  "date": "2025-09-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12216"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "paltusotine",
+  "date": "2025-09-25",
+  "drugbank": [
+   "DB16277"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12477"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nerandomilast",
+  "date": "2025-10-07",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12975"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "doxecitine",
+  "date": "2025-11-11",
+  "drugbank": [
+   "DB02594"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12465"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "doxribtimine",
+  "date": "2025-11-03",
+  "drugbank": [
+   "DB04485"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12466"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ziftomenib",
+  "date": "2025-11-13",
+  "drugbank": [
+   "DB17171"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12419"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "plozasiran",
+  "date": "2025-11-18",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D13206"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sevabertinib",
+  "date": "2025-11-01",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D13098"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "brensocatib",
+  "date": "2025-08-12",
+  "drugbank": [
+   "DB15638"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12120"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "etripamil",
+  "date": "2025-12-12",
+  "drugbank": [
+   "DB12605"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D10932"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zoliflodacin",
+  "date": "2025-12-12",
+  "drugbank": [
+   "DB12817"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11726"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "lerodalcibep-liga",
+  "date": "2025-12-12",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D13095"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "donidalorsen",
+  "date": "2025-08-21",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D13154"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "rilzabrutinib",
+  "date": "2025-08-29",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11873"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "remibrutinib",
+  "date": "2025-09-30",
+  "drugbank": [
+   "DB16852"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12285"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "depemokimab-ulaa",
+  "date": "2025-12-16",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12169"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "aficamten",
+  "date": "2025-12-19",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12253"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sepiapterin",
+  "date": "2025-07-28",
+  "drugbank": [
+   "DB16326"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12286"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "narsoplimab-wuug",
+  "date": "2025-12-23",
+  "drugbank": [
+   "DB16418"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11531"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tradipitant",
+  "date": "2025-12-30",
+  "drugbank": [
+   "DB12580"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11728"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "elinzanetant",
+  "date": "2025-10-24",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12123"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "elamipretide",
+  "date": "2025-09-19",
+  "drugbank": [
+   "DB11981"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10925"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mirdametinib",
+  "date": "2025-02-02",
+  "drugbank": [
+   "DB07101"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11675"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "enmetazobactam",
+  "date": "2024-02-02",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12817"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "letibotulinumtoxina\t",
+  "date": "2024-02-29",
+  "drugbank": [
+   "DB16820"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10949"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "resmetirom",
+  "date": "2024-03-14",
+  "drugbank": [
+   "DB12914"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11602"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "aprocitentan",
+  "date": "2024-03-19",
+  "drugbank": [
+   "DB15059"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11441"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "givinostat",
+  "date": "2024-03-21",
+  "drugbank": [
+   "DB12645"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12742"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "crovalimab-akkz",
+  "date": "2024-06-20",
+  "drugbank": [
+   "DB16128"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11696"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sotatercept-csrk",
+  "date": "2024-03-26",
+  "drugbank": [
+   "DB12118"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D09670"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "danicopan",
+  "date": "2024-03-30",
+  "drugbank": [
+   "DB15401"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11641"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zenocutuzumab",
+  "date": "2024-12-04",
+  "drugbank": [
+   "DB15559"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11991"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "nogapendekin alfa inbakicept",
+  "date": "2024-04-22",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12888"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tovorafenib",
+  "date": "2024-04-23",
+  "drugbank": [
+   "DB15266"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12291"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "mavorixafor",
+  "date": "2024-04-26",
+  "drugbank": [
+   "DB05501"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11510"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "tarlatamab",
+  "date": "2024-05-16",
+  "drugbank": [
+   "DB17256"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12234"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "insulin icodec",
+  "date": "2026-03-26",
+  "drugbank": [
+   "DB16693"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12358"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "imetelstat",
+  "date": "2024-06-06",
+  "drugbank": [
+   "DB05036",
+   "DB14909"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": true,
+  "kegg_D": [
+   "D09629"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "elafibranor",
+  "date": "2024-06-10",
+  "drugbank": [
+   "DB05187"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11208"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ensifentrine",
+  "date": "2024-06-26",
+  "drugbank": [
+   "DB16157"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11743"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "donanemab-azbt",
+  "date": "2024-07-02",
+  "drugbank": [
+   "DB16647"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11500"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "deuruxolitinib",
+  "date": "2024-07-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11866"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vorasidenib",
+  "date": "2024-08-06",
+  "drugbank": [
+   "DB17097"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11834"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "seladelpar",
+  "date": "2024-08-14",
+  "drugbank": [
+   "DB12390"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11256"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "axatilimab-csfr",
+  "date": "2024-08-14",
+  "drugbank": [
+   "DB16388"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11952"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "lazertinib",
+  "date": "2024-08-19",
+  "drugbank": [
+   "DB16216"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11980"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "palopegteriparatide",
+  "date": "2024-08-09",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12395"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "inavolisib",
+  "date": "2024-10-10",
+  "drugbank": [
+   "DB15275"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11942"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zolbetuximab-clzb",
+  "date": "2024-10-18",
+  "drugbank": [
+   "DB15118"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11527"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sulopenem etzadroxil",
+  "date": "2024-10-25",
+  "drugbank": [
+   "DB16335"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D09672"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "marstacimab-hncq",
+  "date": "2024-10-11",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11261"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "revumenib",
+  "date": "2024-11-15",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12728"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "zanidatamab-hrii",
+  "date": "2024-11-20",
+  "drugbank": [
+   "DB15471"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12011"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "acoramidis",
+  "date": "2024-11-22",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11972"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "cosibelimab-ipdl",
+  "date": "2024-12-03",
+  "drugbank": [
+   "DB15770"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11946"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "crinecerfont",
+  "date": "2024-12-13",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12366"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "ensartinib",
+  "date": "2024-12-18",
+  "drugbank": [
+   "DB13104",
+   "DB14860"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11346"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "olezarsen",
+  "date": "2024-12-19",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D13023"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "vanzacaftor",
+  "date": "2024-12-20",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12718"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "deutivacaftor",
+  "date": "2024-12-20",
+  "drugbank": [
+   "DB15141"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11423"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "arimoclomol",
+  "date": "2024-09-20",
+  "drugbank": [
+   "DB05025"
+  ],
+  "in_primekg": true,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D11374"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "levacetylleucine",
+  "date": "2024-09-24",
+  "drugbank": [
+   "DB16956"
+  ],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12967"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "pegulicianine",
+  "date": "2024-04-17",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12887"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "berdazimer",
+  "date": "2024-01-05",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12758"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "flurpiridaz F-18",
+  "date": "2024-09-27",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D10009"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "sibeprenlimab-szsi",
+  "date": "2025-11-25",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12374"
+  ]
+ },
+ {
+  "src": "DrugCentral",
+  "name": "berahyaluronidase alfa",
+  "date": "2025-09-19",
+  "drugbank": [],
+  "in_primekg": false,
+  "in_het": false,
+  "in_kegg50k": false,
+  "kegg_D": [
+   "D12911"
+  ]
+ }
+]

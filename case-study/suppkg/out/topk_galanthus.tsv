@@ -1,0 +1,61 @@
+model	view	rank	cui	name	type	train_deg	is_heldout_answer	score
+FL++	all	1	C0034693	Rattus norvegicus	Mammal	1067	False	6.8787
+FL++	all	2	C0025914	House mice	Mammal	964	False	6.7349
+FL++	all	3	C0030705	*^patient	Patient or Disabled Group; Human	2612	False	6.1364
+FL++	all	4	C0012634	disease	Disease or Syndrome	3129	False	5.2562
+FL++	all	5	C0011847	Diabetes	Disease or Syndrome	727	False	5.0198
+FL++	all	6	C0021368	Inflammation	Pathologic Function	1881	False	4.9964
+FL++	all	7	C0020538	Hypertensive disease	Disease or Syndrome	553	False	4.5247
+FL++	all	8	C0028754	Obesity	Disease or Syndrome	855	False	4.5133
+FL++	all	9	C0008059	Child	Age Group; Human; Intellectual Product	493	False	4.3766
+FL++	all	10	C0020456	Hyperglycemia	Disease or Syndrome	246	False	4.334
+FL++	disease	1	C0012634	disease	Disease or Syndrome	3129	False	5.2562
+FL++	disease	2	C0011847	Diabetes	Disease or Syndrome	727	False	5.0198
+FL++	disease	3	C0020538	Hypertensive disease	Disease or Syndrome	553	False	4.5247
+FL++	disease	4	C0028754	Obesity	Disease or Syndrome	855	False	4.5133
+FL++	disease	5	C0020456	Hyperglycemia	Disease or Syndrome	246	False	4.334
+FL++	disease	6	C0011860	Diabetes Mellitus, Non-Insulin-Dependent	Disease or Syndrome	505	False	4.1965
+FL++	disease	7	C0011849	Diabetes Mellitus	Disease or Syndrome	276	False	3.9622
+FL++	disease	8	C0004096	Asthma	Disease or Syndrome	478	False	3.9476
+FL++	disease	9	C0002395	Alzheimer's Disease	Disease or Syndrome	553	True	3.7738
+FL++	disease	10	C0037274	Dermatologic disorders	Disease or Syndrome	168	False	3.7495
+KLaR	all	1	C0034693	Rattus norvegicus	Mammal	1067	False	-0.7781
+KLaR	all	2	C0030705	*^patient	Patient or Disabled Group; Human	2612	False	-0.9392
+KLaR	all	3	C0012634	disease	Disease or Syndrome	3129	False	-1.949
+KLaR	all	4	C0011570	Mental Depression	Mental or Behavioral Dysfunction	507	False	-2.1997
+KLaR	all	5	C0028754	Obesity	Disease or Syndrome	855	False	-2.2302
+KLaR	all	6	C0008059	Child	Age Group; Human; Intellectual Product	493	False	-2.7766
+KLaR	all	7	C0043210	Woman	Population Group; Human	355	False	-2.7916
+KLaR	all	8	C1516213	Cancer Patient	Patient or Disabled Group; Human	197	False	-2.8815
+KLaR	all	9	C0030567	Parkinson Disease	Disease or Syndrome	269	False	-2.9139
+KLaR	all	10	C0036341	Schizophrenia	Mental or Behavioral Dysfunction	132	False	-3.0114
+KLaR	disease	1	C0012634	disease	Disease or Syndrome	3129	False	-1.949
+KLaR	disease	2	C0028754	Obesity	Disease or Syndrome	855	False	-2.2302
+KLaR	disease	3	C0030567	Parkinson Disease	Disease or Syndrome	269	False	-2.9139
+KLaR	disease	4	C0004096	Asthma	Disease or Syndrome	478	False	-3.1371
+KLaR	disease	5	C0039082	syndrome	Disease or Syndrome	716	False	-3.1932
+KLaR	disease	6	C0011847	Diabetes	Disease or Syndrome	727	False	-3.2141
+KLaR	disease	7	C0020538	Hypertensive disease	Disease or Syndrome	553	False	-3.2941
+KLaR	disease	8	C0026769	Multiple Sclerosis	Disease or Syndrome	172	False	-3.4129
+KLaR	disease	9	C0011860	Diabetes Mellitus, Non-Insulin-Dependent	Disease or Syndrome	505	False	-3.4516
+KLaR	disease	10	C0011849	Diabetes Mellitus	Disease or Syndrome	276	False	-3.545
+Popularity	all	1	C0030705	*^patient	Patient or Disabled Group; Human	2612	False	2171.0
+Popularity	all	2	C0034693	Rattus norvegicus	Mammal	1067	False	1067.0
+Popularity	all	3	C0025914	House mice	Mammal	964	False	964.0
+Popularity	all	4	C0012634	disease	Disease or Syndrome	3129	False	687.0
+Popularity	all	5	C0008059	Child	Age Group; Human; Intellectual Product	493	False	397.0
+Popularity	all	6	C0021368	Inflammation	Pathologic Function	1881	False	278.0
+Popularity	all	7	C0043210	Woman	Population Group; Human	355	False	277.0
+Popularity	all	8	C0027651	Neoplasm	Neoplastic Process	1191	False	229.0
+Popularity	all	9	C0011847	Diabetes	Disease or Syndrome	727	False	210.0
+Popularity	all	10	C0030193	Pain	Sign or Symptom	585	False	197.0
+Popularity	disease	1	C0012634	disease	Disease or Syndrome	3129	False	687.0
+Popularity	disease	2	C0011847	Diabetes	Disease or Syndrome	727	False	210.0
+Popularity	disease	3	C0028754	Obesity	Disease or Syndrome	855	False	187.0
+Popularity	disease	4	C0011860	Diabetes Mellitus, Non-Insulin-Dependent	Disease or Syndrome	505	False	169.0
+Popularity	disease	5	C0020538	Hypertensive disease	Disease or Syndrome	553	False	164.0
+Popularity	disease	6	C0003873	Rheumatoid Arthritis	Disease or Syndrome	376	False	158.0
+Popularity	disease	7	C0002395	Alzheimer's Disease	Disease or Syndrome	553	True	156.0
+Popularity	disease	8	C0021311	Infection	Disease or Syndrome	630	False	144.0
+Popularity	disease	9	C0004096	Asthma	Disease or Syndrome	478	False	143.0
+Popularity	disease	10	C0029408	Degenerative polyarthritis	Disease or Syndrome	314	False	128.0

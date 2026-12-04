@@ -1,0 +1,30 @@
+drug,relation,rank,candidate,pair in PrimeKG (other rel),CTD direct,CTD direct pmids,CTD inferred (via genes),CT.gov trials matched
+Sebelipase alfa,indication,1,familial chylomicronemia syndrome,,,,,0
+Sebelipase alfa,indication,2,hyperlipoproteinemia,,,,,0
+Sebelipase alfa,indication,3,familial lipoprotein lipase deficiency,,,,,0
+Sebelipase alfa,indication,4,chylomicron retention disease,,,,,0
+Sebelipase alfa,indication,5,hypoalphalipoproteinemia,,,,,0
+Sebelipase alfa,indication,6,"hyperlipidemia, familial combined, LPL related",,,,,0
+Sebelipase alfa,indication,7,primary biliary cholangitis,,,,,0
+Sebelipase alfa,indication,9,lipodystrophy (disease),,,,,0
+Sebelipase alfa,indication,10,low phospholipid associated cholelithiasis,,,,,0
+Racecadotril,indication,1,constipation disorder,,,,,0
+Racecadotril,indication,2,dyspepsia,,,,,0
+Racecadotril,indication,3,peptic ulcer disease,,,,Peptic Ulcer Hemorrhage[AGT],0
+Racecadotril,indication,4,gastrin secretion abnormality,,,,,0
+Racecadotril,indication,5,irritable bowel syndrome,,,,,0
+Racecadotril,indication,6,peptic esophagitis,,,,,0
+Racecadotril,indication,7,diarrheal disease,,therapeutic:Diarrhea,1624154; 3481337; 3519939,,11
+Racecadotril,indication,8,hypercalcemia disease,,,,,0
+Racecadotril,indication,9,gastric ulcer (disease),,,,,0
+Racecadotril,indication,10,hyperinsulinism (disease),,,,,0
+Clobutinol,contraindication,1,hypotensive disorder,,,,,0
+Clobutinol,contraindication,2,liver disease,,,,,0
+Clobutinol,contraindication,3,paralytic ileus (disease),,,,,0
+Clobutinol,contraindication,4,pyoureter,,,,,0
+Clobutinol,contraindication,5,gallbladder disease,,,,,0
+Clobutinol,contraindication,6,intestinal obstruction,,,,,0
+Clobutinol,contraindication,7,peptic ulcer disease,,,,,0
+Clobutinol,contraindication,8,gastroesophageal reflux disease,,,,,0
+Clobutinol,contraindication,9,sudden cardiac arrest,,,,,0
+Clobutinol,contraindication,10,diabetic ketoacidosis,,,,,0

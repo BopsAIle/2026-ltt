@@ -1,0 +1,25 @@
+building DWPC operators (train graph only)
+
+CdG: valid positives 2046, training rows 22506
+  in-sample AUROC 0.964
+    log_cdeg           +1.460
+    mp_coperturb       +1.114
+    mp_opp             -0.656
+    log_gtotdeg        +0.458
+    log_gdeg           -0.320
+    mp_q_CrC           +0.209
+    mp_coperturb_opp   +0.169
+    mp_GrG_up          -0.169
+
+CuG: valid positives 1876, training rows 20636
+  in-sample AUROC 0.964
+    log_cdeg           +1.447
+    mp_coperturb       +1.053
+    mp_opp             -0.587
+    log_gtotdeg        +0.375
+    log_gdeg           -0.222
+    mp_q_CrC           +0.161
+    mp_coperturb_opp   +0.133
+    mp_bind_CrC        -0.073
+
+done

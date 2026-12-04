@@ -1,0 +1,42 @@
+FL++ vs Pop only (the case-study-1 claim):
+ALL vs pop                                              n=  4038 FL 0.271 (min seed 0.271) | best pop        0.074 | d +0.198 [+0.187,+0.209] WIN worst +0.198 W/L 3376/569 | H10 0.52/0.15 H50 0.76/0.29 med 9/358
+ALL vs best                                             n=  4038 FL 0.271 (min seed 0.271) | best ens        0.414 | d -0.143 [-0.154,-0.131] LOSS worst -0.143 W/L 1504/1967 | H10 0.52/0.63 H50 0.76/0.72 med 9/4
+answer named in query profile vs pop                    n=   663 FL 0.317 (min seed 0.317) | best pop        0.007 | d +0.310 [+0.284,+0.337] WIN worst +0.310 W/L 654/9 | H10 0.63/0.00 H50 0.84/0.08 med 6/1564
+answer named in query profile vs best                   n=   663 FL 0.317 (min seed 0.317) | best ens        0.479 | d -0.162 [-0.190,-0.134] LOSS worst -0.162 W/L 221/331 | H10 0.63/0.74 H50 0.84/0.77 med 6/2
+answer NOT in profile vs pop                            n=  3375 FL 0.262 (min seed 0.262) | best pop        0.087 | d +0.176 [+0.164,+0.187] WIN worst +0.176 W/L 2722/560 | H10 0.50/0.17 H50 0.75/0.33 med 11/249
+answer NOT in profile vs best                           n=  3375 FL 0.262 (min seed 0.262) | best nncopyC10  0.403 | d -0.141 [-0.154,-0.127] LOSS worst -0.141 W/L 1317/1616 | H10 0.50/0.61 H50 0.75/0.69 med 11/4
+
+H@k paired (FL++ vs best baseline chosen by that metric):
+  ALL                       h10  n=4038 FL 0.520 best ens 0.634 d -0.114 [-0.130,-0.098]
+  ALL                       h50  n=4038 FL 0.762 best nnppr10 0.768 d -0.005 [-0.020,+0.008]
+  ALL                       h100 n=4038 FL 0.830 best nnppr10 0.797 d +0.033 [+0.020,+0.046]
+  drug_protein new Drug     h10  n=332 FL 0.235 best nncopy30 0.494 d -0.259 [-0.319,-0.199]
+  drug_protein new Drug     h50  n=332 FL 0.473 best nncopy30 0.593 d -0.120 [-0.184,-0.058]
+  drug_protein new Drug     h100 n=332 FL 0.590 best nncopy30 0.614 d -0.024 [-0.084,+0.036]
+  anatomy_anatomy           h10  n=1089 FL 0.471 best nncopy30 0.664 d -0.193 [-0.223,-0.164]
+  anatomy_anatomy           h50  n=1089 FL 0.733 best nncopy30 0.778 d -0.045 [-0.071,-0.021]
+  anatomy_anatomy           h100 n=1089 FL 0.811 best nncopy30 0.807 d +0.004 [-0.020,+0.028]
+  molfunc_molfunc           h10  n=598 FL 0.691 best ens 0.806 d -0.115 [-0.154,-0.077]
+  molfunc_molfunc           h50  n=598 FL 0.881 best nncopy30 0.883 d -0.002 [-0.028,+0.027]
+  molfunc_molfunc           h100 n=598 FL 0.925 best nncopy30 0.900 d +0.025 [+0.000,+0.050]
+  bioprocess_bioprocess     h10  n=568 FL 0.542 best ens 0.602 d -0.060 [-0.102,-0.020]
+  bioprocess_bioprocess     h50  n=568 FL 0.790 best nnppr10 0.826 d -0.035 [-0.071,+0.000]
+  bioprocess_bioprocess     h100 n=568 FL 0.847 best nnppr10 0.870 d -0.023 [-0.054,+0.010]
+  phenotype_phenotype       h10  n=419 FL 0.616 best nncopyC10 0.687 d -0.072 [-0.120,-0.022]
+  phenotype_phenotype       h50  n=419 FL 0.809 best nnppr10 0.833 d -0.024 [-0.067,+0.017]
+  phenotype_phenotype       h100 n=419 FL 0.876 best nnppr10 0.857 d +0.019 [-0.017,+0.057]
+  disease_disease           h10  n=387 FL 0.512 best nncopy30 0.514 d -0.003 [-0.054,+0.049]
+  disease_disease           h50  n=387 FL 0.729 best nnppr10 0.685 d +0.044 [-0.003,+0.095]
+  disease_disease           h100 n=387 FL 0.827 best nnppr10 0.744 d +0.083 [+0.039,+0.129]
+  cellcomp_cellcomp         h10  n=193 FL 0.705 best nncopy30 0.788 d -0.083 [-0.145,-0.021]
+  cellcomp_cellcomp         h50  n=193 FL 0.881 best nnppr10 0.855 d +0.026 [-0.021,+0.077]
+  cellcomp_cellcomp         h100 n=193 FL 0.927 best nnppr10 0.896 d +0.031 [-0.010,+0.078]
+  anatomy_protein_present   h10  n=181 FL 0.481 best nnppr10 0.586 d -0.105 [-0.190,-0.022]
+  anatomy_protein_present   h50  n=181 FL 1.000 best pop 1.000 d +0.000 [+0.000,+0.000]
+  anatomy_protein_present   h100 n=181 FL 1.000 best pop 1.000 d +0.000 [+0.000,+0.000]
+
+Stripped (S2: name only for unseen drugs) for BOTH FL++ and text baselines, drug_protein rich-profile subset (n=61):
+  nncopy10: orig 0.260  S2 0.076
+  nncopyC10: orig 0.270  S2 0.077
+  nnppr10: orig 0.209  S2 0.048
+  FL++: orig 0.117  S2 0.060

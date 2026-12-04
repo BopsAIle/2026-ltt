@@ -1,0 +1,7 @@
+Hetionet: 19930 nodes, 1524 Compound, 18270 Gene
+DrugBank rows: 6682 inchikeys, 7759 names; Hetionet compounds with DrugBank id 1524
+CTD chemicals mapped: 1490 {'synonym': 190, 'name': 1300} -> 1490 distinct Hetionet compounds (97.8% of 1524)
+CTD ixn rows 3201495; single up/down-expression action 1421258; mapped human rows 129394
+CdG: human-curated pairs 65831 (15707 genes, 582 compounds); any-organism pairs 128475
+CuG: human-curated pairs 59904 (15054 genes, 662 compounds); any-organism pairs 129550
+wrote /home/anhlq/Documents/2026-ltt/case-study/hetionet_cs4/out/ctd_key.npz

@@ -1,0 +1,17 @@
+head_cui	name_in_kg	label	what_it_really_is	note
+C0538802	colostrinine	specific	Colostrinin: proline-rich polypeptide complex from ovine colostrum, sold as supplement	train degree 0 (cold-start); PMID 19536420
+DC0012968	Docosahexaenoic Acids	specific	DHA, omega-3 fatty acid (fish oil)
+DC0007404	Catechin	specific	green-tea / Uncaria polyphenol
+DC1621300	Anapsos	specific	Polypodium leucotomos (fern) extract	source sentence is a double-blind placebo-controlled pilot RCT (PMID 11196347)
+C0076316	tetrandrine	specific	bis-benzylisoquinoline alkaloid from Stephania tetrandra
+DC0331124	Ammocallis rosea	specific	old synonym of Catharanthus roseus (Madagascar periwinkle)	DC-name issue: iDISK synonym shown instead of the usual name
+DC1088495	Bing tang cao	specific	Scoparia dulcis (sweet broomweed) -- Chinese name	DC-name issue; same source sentence as Ammocallis rosea (PMID 23844333)
+DC1040526	Andri	specific	Bacopa monnieri (brahmi) -- Hindi synonym	DC-name issue; source title is a review on Bacopa monnieri (PMID 31391778)
+DC0052565	astaxanthin	mapping_suspect	carotenoid pigment; but the source sentence only says "Microalgae"	PMID 28335462 title "Therapeutic Potentials of Microalgae..." -- SemRep/iDISK mapped microalgae -> astaxanthin
+C0013030	Dopamine	specific_weak	endogenous neurotransmitter; sentence says dopamine *in Portulaca oleracea* may treat AD	PMID 27176468, conf 0.61
+C1515075	Supplementation	generic	the act of supplementing (folate, vitamin D, omega-3, ...)	16 mentions; not a substance
+C0243072	derivatives	generic	"MSB and its derivatives"	not a substance
+C0031916	Pigment	generic	"these pigments" (microalgal pigments)	not a substance
+C1516635	clinical treatment	extraction_error	from "beneficial role of aniracetam in the clinic treatment for ... AD"	the real agent is aniracetam
+DC0008238	chloroform	extraction_error	solvent of a chloroform:methanol extract of Lycopodium species	PMID 12677532, conf 0.52
+C0917903	Conclude	extraction_error	from "In conclusion, catechin ..."	PMID 27176468

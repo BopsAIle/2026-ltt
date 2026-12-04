@@ -1,0 +1,82 @@
+# Step 3: hand-written relation phrases for the graph-text (checkpoint C3a — draft, awaiting review).
+# A segment reads "<node type>. <phrase>: n1, n2, n3, n4, n5."
+#   out = phrase used when the node is the HEAD (the edge leaves it)
+#   in  = phrase used when the node is the TAIL (the edge points to it)
+#   symmetric relations have a single phrase (`sym`) and a single neighbour group.
+# Directions checked on the train split (head type -> tail type is given in the comment).
+
+kegg50k:
+  DISEASE_GENE:          {out: "is associated with genes",   in: "is associated with diseases"}   # disease -> gene
+  DISEASE_NETWORK:       {out: "involves networks",          in: "is involved in diseases"}       # disease -> network
+  DISEASE_PATHWAY:       {out: "involves pathways",          in: "is involved in diseases"}       # disease -> pathway
+  DRUG_EFFICACY_DISEASE: {out: "is effective against",       in: "is treated by drugs"}           # drug -> disease
+  DRUG_TARGET_GENE:      {out: "targets genes",              in: "is targeted by drugs"}          # drug -> gene
+  DRUG_TARGET_PATHWAY:   {out: "targets pathways",           in: "is targeted by drugs"}          # drug -> pathway
+  NETWORK_GENE:          {out: "contains genes",             in: "is part of networks"}           # network -> gene
+  NETWORK_PATHWAY:       {out: "belongs to pathways",        in: "contains networks"}             # network -> pathway
+  PATHWAY_GENE:          {out: "contains genes",             in: "is part of pathways"}           # pathway -> gene
+
+hetionet_aligned:
+  CbG:  {out: "binds",                 in: "is bound by"}                # compound -> gene
+  CdG:  {out: "downregulates",         in: "is downregulated by"}        # compound -> gene
+  CuG:  {out: "upregulates",           in: "is upregulated by"}          # compound -> gene
+  CpD:  {out: "palliates",             in: "is palliated by"}            # compound -> disease
+  CtD:  {out: "treats",                in: "is treated by"}              # compound -> disease
+  DaG:  {out: "is associated with",    in: "is associated with"}         # disease -> gene (types tell the side)
+  DdG:  {out: "downregulates",         in: "is downregulated in"}        # disease -> gene
+  DuG:  {out: "upregulates",           in: "is upregulated in"}          # disease -> gene
+  Gr>G: {out: "regulates",             in: "is regulated by"}            # gene -> gene (directed; 2204 mutual pairs)
+  GiG:  {sym: "interacts with"}                                          # gene - gene, stored once per pair
+  GcG:  {sym: "covaries with"}                                           # gene - gene
+  CrC:  {sym: "resembles"}                                               # compound - compound
+  DrD:  {sym: "resembles"}                                               # disease - disease
+
+suppkg_v1:   # SemRep predicates, subject -> object
+  AFFECTS:          {out: "affects",              in: "is affected by"}
+  ASSOCIATED_WITH:  {out: "is associated with",   in: "has as associated factor"}
+  AUGMENTS:         {out: "augments",             in: "is augmented by"}
+  CAUSES:           {out: "causes",               in: "is caused by"}
+  COMPLICATES:      {out: "complicates",          in: "is complicated by"}
+  DISRUPTS:         {out: "disrupts",             in: "is disrupted by"}
+  INHIBITS:         {out: "inhibits",             in: "is inhibited by"}
+  MANIFESTATION_OF: {out: "is a manifestation of", in: "manifests as"}
+  PREDISPOSES:      {out: "predisposes to",       in: "is predisposed to by"}
+  PREVENTS:         {out: "prevents",             in: "is prevented by"}
+  PRODUCES:         {out: "produces",             in: "is produced by"}
+  STIMULATES:       {out: "stimulates",           in: "is stimulated by"}
+  TREATS:           {out: "treats",               in: "is treated by"}
+  COEXISTS_WITH:    {sym: "coexists with"}        # stored once per pair (sorted CUIs)
+  INTERACTS_WITH:   {sym: "interacts with"}
+
+primekg:
+  anatomy_anatomy:            {out: "is a sub-structure of",             in: "has anatomical sub-structure"}
+  anatomy_protein_absent:     {out: "has absent expression in",          in: "lacks expression of"}
+  anatomy_protein_present:    {out: "is expressed in",                   in: "expresses"}
+  bioprocess_bioprocess:      {out: "is a sub-process of",               in: "includes biological sub-process"}
+  bioprocess_protein:         {out: "participates in biological process", in: "involves genes/proteins"}
+  cellcomp_cellcomp:          {out: "is part of cellular component",     in: "contains cellular sub-component"}
+  cellcomp_protein:           {out: "localizes to cellular component",   in: "is localization site of"}
+  contraindication:           {out: "is contraindicated for",            in: "has contraindicated drugs"}
+  disease_disease:            {out: "is a parent disease of",            in: "is a subtype of disease"}
+  disease_phenotype_negative: {out: "lacks phenotype",                   in: "is absent in diseases"}
+  disease_phenotype_positive: {out: "presents with phenotype",           in: "is a clinical phenotype of"}
+  disease_protein:            {out: "is associated with diseases",       in: "is associated with genes/proteins"}
+  drug_drug:                  {sym: "has synergistic interaction with"}
+  drug_effect:                {out: "causes side effect",                in: "is a side effect of drugs"}
+  drug_protein:               {out: "targets or interacts with proteins", in: "is targeted by drugs"}
+  exposure_bioprocess:        {out: "affects biological process",        in: "is affected by exposures"}
+  exposure_cellcomp:          {out: "affects cellular component",        in: "is affected by exposures"}
+  exposure_disease:           {out: "is linked to diseases",             in: "is linked to environmental exposures"}
+  exposure_exposure:          {out: "is related to exposure",            in: "has related exposure"}
+  exposure_molfunc:           {out: "affects molecular function",        in: "is affected by exposures"}
+  exposure_protein:           {out: "interacts with genes/proteins",     in: "interacts with exposures"}
+  indication:                 {out: "is indicated for",                  in: "is treated by indicated drugs"}
+  molfunc_molfunc:            {out: "is a sub-function of",              in: "includes molecular sub-function"}
+  molfunc_protein:            {out: "enables molecular function",        in: "is enabled by genes/proteins"}
+  off-label use:              {out: "is used off-label for",             in: "has off-label drugs"}
+  pathway_pathway:            {out: "is a sub-pathway of",               in: "includes sub-pathway"}
+  pathway_protein:            {out: "participates in pathways",          in: "contains pathway genes/proteins"}
+  phenotype_phenotype:        {out: "is a sub-phenotype of",             in: "includes sub-phenotype"}
+  phenotype_protein:          {out: "is associated with phenotypes",     in: "is associated with genes/proteins"}
+  protein_protein:            {sym: "physically interacts with"}
+
