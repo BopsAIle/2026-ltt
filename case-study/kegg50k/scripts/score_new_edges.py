@@ -73,9 +73,9 @@ SETS = {
     "dtg_strict": ("DRUG_TARGET_GENE", lambda: NES["DRUG_TARGET_GENE"]["strict_post2020"]),
     "ng_strict": ("NETWORK_GENE", lambda: NES["NETWORK_GENE"]["strict_post2020"]),
 }
-if a.set == "kegg_test":   # sanity check: must reproduce ranks_test/kegg50k__<model>.npz
+if a.set in ("kegg_test", "kegg_valid"):   # kegg_test = sanity check vs ranks_test/; kegg_valid = case study #7
     rel_name, r_id = None, None
-    trip = np.asarray(kg.test_data, dtype=np.int64); year = -np.ones(len(trip), int)
+    trip = np.asarray(kg.test_data if a.set == "kegg_test" else kg.valid_data, dtype=np.int64); year = -np.ones(len(trip), int)
 else:
     rel_name, loader = SETS[a.set]
     r_id = RNAME[rel_name]
