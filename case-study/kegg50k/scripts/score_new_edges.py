@@ -144,7 +144,13 @@ def ranks_from_scores(score_fn, tiebreak=False):
 RES = {}
 models = a.models.split(",")
 t0 = time.time()
-if "flpp" in models:
+if "flpp" in models and V.VARIANT == "v2":   # FL++ v2: full model score (decoder + Stage-3 structural blend)
+    from flv2 import V2Scorer
+    for sd in SEEDS:
+        m2 = V2Scorer(sd, kg, DEV)
+        RES[f"flpp_s{sd}"] = ranks_from_scores(lambda side, b, m2=m2: m2.score(side, b))
+        del m2; torch.cuda.empty_cache()
+elif "flpp" in models:
     for sd in SEEDS:
         d = torch.load(f"{V.EMB}/kegg50k__flpp_s{sd}_emb.pt", map_location=DEV)
         emb, w = d["emb"].to(DEV), d["w"].to(DEV)

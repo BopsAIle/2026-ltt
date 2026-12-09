@@ -1,0 +1,133 @@
+variant=v2 mode=dev kg=/home/anhlq/Documents/2026-ltt/FuseLinker2026/fuselinker/kegg50k train=57080
+[ded] heads 4670 tails 1873; metapath nnz%: dtg_dg 0.1, dtp_dp 1.0, ded_ded_ded 0.2, dtg_dtg_ded 0.3, dtp_dtp_ded 2.5, ded_dg_dg 0.2, ded_dp_dp 0.2, dtg_pg_dp 2.3, dtg_ng_dn 0.0
+
+== DEV ded drug->?disease (2-fold valid<->test)  n=167 queries=137
+  S2               MRR 0.6855  H@10 0.862
+  Fp               MRR 0.6786  H@10 0.874
+  flpp             MRR 0.6720  H@10 0.868
+  SK               MRR 0.6588  H@10 0.826
+  S1               MRR 0.6544  H@10 0.838
+  S0               MRR 0.6531  H@10 0.838
+  pprrw            MRR 0.5655  H@10 0.814
+  ppr              MRR 0.5155  H@10 0.760
+  klar             MRR 0.4864  H@10 0.772
+  dwpc_ded_ded_ded MRR 0.4711  H@10 0.629
+  dwpc_dtg_dtg_ded MRR 0.3862  H@10 0.533
+  nncopy           MRR 0.3729  H@10 0.485
+  dwpc_dtp_dtp_ded MRR 0.3085  H@10 0.437
+  dwpc_ded_dg_dg   MRR 0.1324  H@10 0.281
+  dwpc_dtg_ng_dn   MRR 0.1214  H@10 0.257
+  dwpc_dtp_dp      MRR 0.1202  H@10 0.192
+  dwpc_dtg_dg      MRR 0.1029  H@10 0.251
+  pop              MRR 0.0977  H@10 0.228
+  dwpc_ded_dp_dp   MRR 0.0907  H@10 0.168
+  dwpc_dtg_pg_dp   MRR 0.0813  H@10 0.174
+  S2   - S1               = +0.0311 [+0.0079, +0.0586]  W/L 48/24
+  S2   - flpp             = +0.0134 [-0.0111, +0.0408]  W/L 49/37
+  S2   - pprrw            = +0.1200 [+0.0775, +0.1649]  W/L 72/16
+  flpp - pprrw            = +0.1066 [+0.0628, +0.1494]  W/L 77/29
+  S1   - flpp             = -0.0177 [-0.0567, +0.0202]  W/L 43/54
+  Fp   - flpp             = +0.0065 [-0.0062, +0.0198]  W/L 49/30
+  S2   - SK               = +0.0267 [+0.0052, +0.0493]  W/L 47/27
+  SK   - S1               = +0.0044 [-0.0051, +0.0141]  W/L 35/17
+  S2 - S1 per seed: +0.0400 +0.0382 +0.0151
+  S2_s42 weights (fit on valid, standardised): pop +0.60, deg -0.48, ppr +0.14, pprrw +0.58, dwpc_dtg_dg -0.00, dwpc_dtp_dp +0.08, dwpc_ded_ded_ded +0.13, dwpc_dtg_dtg_ded +0.02, dwpc_dtp_dtp_ded +0.01, dwpc_ded_dg_dg +0.06, dwpc_ded_dp_dp +0.04, dwpc_dtg_pg_dp -0.04, dwpc_dtg_ng_dn +0.00, nncopy +0.03, nn_ind -0.02, flpp_s42 +0.87
+
+== DEV ded disease->?drug (2-fold valid<->test)  n=167 queries=100
+  S2               MRR 0.4916  H@10 0.653
+  Fp               MRR 0.4705  H@10 0.647
+  S0               MRR 0.4654  H@10 0.629
+  flpp             MRR 0.4654  H@10 0.671
+  SK               MRR 0.4636  H@10 0.629
+  S1               MRR 0.4577  H@10 0.623
+  pprrw            MRR 0.3902  H@10 0.521
+  dwpc_ded_ded_ded MRR 0.3759  H@10 0.509
+  ppr              MRR 0.3450  H@10 0.545
+  klar             MRR 0.3217  H@10 0.503
+  nncopy           MRR 0.2533  H@10 0.365
+  dwpc_dtp_dp      MRR 0.1279  H@10 0.251
+  dwpc_dtp_dtp_ded MRR 0.1105  H@10 0.257
+  dwpc_dtg_dtg_ded MRR 0.1057  H@10 0.234
+  dwpc_dtg_ng_dn   MRR 0.0998  H@10 0.198
+  dwpc_ded_dp_dp   MRR 0.0933  H@10 0.198
+  pop              MRR 0.0854  H@10 0.180
+  dwpc_dtg_pg_dp   MRR 0.0782  H@10 0.168
+  dwpc_ded_dg_dg   MRR 0.0719  H@10 0.216
+  dwpc_dtg_dg      MRR 0.0529  H@10 0.174
+  S2   - S1               = +0.0339 [+0.0079, +0.0650]  W/L 65/40
+  S2   - flpp             = +0.0262 [-0.0003, +0.0546]  W/L 66/50
+  S2   - pprrw            = +0.1014 [+0.0511, +0.1562]  W/L 90/32
+  flpp - pprrw            = +0.0752 [+0.0287, +0.1236]  W/L 83/42
+  S1   - flpp             = -0.0077 [-0.0446, +0.0291]  W/L 57/62
+  Fp   - flpp             = +0.0051 [-0.0059, +0.0167]  W/L 58/43
+  S2   - SK               = +0.0280 [+0.0011, +0.0568]  W/L 66/42
+  SK   - S1               = +0.0059 [-0.0017, +0.0158]  W/L 52/38
+  S2 - S1 per seed: +0.0309 +0.0362 +0.0346
+  S2_s42 weights (fit on valid, standardised): pop +0.03, deg -0.01, ppr +0.08, pprrw +0.10, dwpc_dtg_dg -0.01, dwpc_dtp_dp +0.16, dwpc_ded_ded_ded +0.15, dwpc_dtg_dtg_ded +0.15, dwpc_dtp_dtp_ded +0.09, dwpc_ded_dg_dg +0.02, dwpc_ded_dp_dp -0.03, dwpc_dtg_pg_dp -0.09, dwpc_dtg_ng_dn +0.01, nncopy -0.05, nn_ind +0.05, flpp_s42 +0.87
+[dg] heads 1873 tails 8881; metapath nnz%: dp_pg 0.9, dn_ng 0.0, ded_dtg 0.0, dg_pg_pg 5.4, dg_ng_ng 0.1, dg_dg_dg 0.2, dg_dtg_dtg 0.0, ded_dtp_pg 0.7, dp_dp_dg 0.4
+
+== DEV dg disease->?gene (2-fold valid<->test)  n=439 queries=318
+  S2               MRR 0.3129  H@10 0.528
+  Fp               MRR 0.2792  H@10 0.492
+  flpp             MRR 0.2762  H@10 0.490
+  SK               MRR 0.2719  H@10 0.440
+  S1               MRR 0.2702  H@10 0.444
+  S0               MRR 0.2556  H@10 0.410
+  ppr              MRR 0.1843  H@10 0.342
+  pprrw            MRR 0.1771  H@10 0.328
+  dwpc_dg_dg_dg    MRR 0.1691  H@10 0.280
+  klar             MRR 0.1602  H@10 0.326
+  nncopy           MRR 0.1383  H@10 0.246
+  dwpc_dp_pg       MRR 0.0906  H@10 0.171
+  dwpc_dg_pg_pg    MRR 0.0888  H@10 0.182
+  dwpc_dp_dp_dg    MRR 0.0718  H@10 0.137
+  dwpc_dn_ng       MRR 0.0379  H@10 0.059
+  dwpc_ded_dtg     MRR 0.0296  H@10 0.052
+  dwpc_dg_dtg_dtg  MRR 0.0275  H@10 0.052
+  pop              MRR 0.0259  H@10 0.041
+  dwpc_ded_dtp_pg  MRR 0.0253  H@10 0.041
+  dwpc_dg_ng_ng    MRR 0.0251  H@10 0.055
+  S2   - S1               = +0.0427 [+0.0207, +0.0658]  W/L 256/126
+  S2   - flpp             = +0.0367 [+0.0188, +0.0535]  W/L 230/153
+  S2   - ppr              = +0.1286 [+0.1002, +0.1592]  W/L 311/97
+  flpp - ppr              = +0.0919 [+0.0581, +0.1242]  W/L 283/132
+  S1   - flpp             = -0.0061 [-0.0352, +0.0239]  W/L 172/231
+  Fp   - flpp             = +0.0029 [-0.0069, +0.0124]  W/L 228/118
+  S2   - SK               = +0.0410 [+0.0211, +0.0617]  W/L 253/129
+  SK   - S1               = +0.0017 [-0.0091, +0.0125]  W/L 217/132
+  S2 - S1 per seed: +0.0421 +0.0386 +0.0473
+  S2_s42 weights (fit on valid, standardised): pop -0.09, deg -0.13, ppr +0.10, pprrw +0.35, dwpc_dp_pg +0.07, dwpc_dn_ng +0.03, dwpc_ded_dtg +0.00, dwpc_dg_pg_pg -0.00, dwpc_dg_ng_ng +0.01, dwpc_dg_dg_dg +0.04, dwpc_dg_dtg_dtg -0.01, dwpc_ded_dtp_pg +0.03, dwpc_dp_dp_dg -0.02, nncopy +0.02, nn_ind +0.04, flpp_s42 +1.24
+
+== DEV dg gene->?disease (2-fold valid<->test)  n=439 queries=399
+  S2               MRR 0.4687  H@10 0.692
+  Fp               MRR 0.4411  H@10 0.667
+  SK               MRR 0.4311  H@10 0.636
+  S1               MRR 0.4305  H@10 0.638
+  flpp             MRR 0.4120  H@10 0.638
+  S0               MRR 0.3841  H@10 0.608
+  ppr              MRR 0.3376  H@10 0.560
+  pprrw            MRR 0.3337  H@10 0.556
+  klar             MRR 0.2477  H@10 0.503
+  nncopy           MRR 0.2421  H@10 0.351
+  dwpc_dg_dg_dg    MRR 0.2315  H@10 0.349
+  dwpc_dg_pg_pg    MRR 0.2138  H@10 0.360
+  dwpc_dp_pg       MRR 0.1828  H@10 0.342
+  dwpc_dp_dp_dg    MRR 0.1130  H@10 0.214
+  dwpc_dn_ng       MRR 0.0715  H@10 0.107
+  dwpc_dg_ng_ng    MRR 0.0652  H@10 0.107
+  dwpc_ded_dtp_pg  MRR 0.0578  H@10 0.100
+  dwpc_dg_dtg_dtg  MRR 0.0498  H@10 0.087
+  dwpc_ded_dtg     MRR 0.0418  H@10 0.068
+  pop              MRR 0.0344  H@10 0.057
+  S2   - S1               = +0.0382 [+0.0172, +0.0592]  W/L 199/111
+  S2   - flpp             = +0.0567 [+0.0361, +0.0767]  W/L 222/113
+  S2   - ppr              = +0.1311 [+0.0995, +0.1632]  W/L 266/94
+  flpp - ppr              = +0.0744 [+0.0403, +0.1077]  W/L 234/151
+  S1   - flpp             = +0.0185 [-0.0133, +0.0482]  W/L 184/177
+  Fp   - flpp             = +0.0292 [+0.0176, +0.0419]  W/L 206/102
+  S2   - SK               = +0.0376 [+0.0182, +0.0571]  W/L 193/129
+  SK   - S1               = +0.0006 [-0.0110, +0.0126]  W/L 178/114
+  S2 - S1 per seed: +0.0383 +0.0333 +0.0429
+  S2_s42 weights (fit on valid, standardised): pop +0.36, deg -0.18, ppr +0.50, pprrw +0.40, dwpc_dp_pg +0.09, dwpc_dn_ng +0.02, dwpc_ded_dtg -0.00, dwpc_dg_pg_pg -0.12, dwpc_dg_ng_ng +0.02, dwpc_dg_dg_dg +0.04, dwpc_dg_dtg_dtg +0.02, dwpc_ded_dtp_pg +0.02, dwpc_dp_dp_dg +0.03, nncopy +0.12, nn_ind -0.06, flpp_s42 +0.87
+
+done in 14s

@@ -1,0 +1,51 @@
+V: frac path<=2 0.486, lex 0.012
+
+### P1  V no-path & lex-clean (PRIMARY)  n=3076  query entities=1800
+  flpp 0.508  klar 0.371  ppr 0.362  nncopy 0.355  pprrw 0.309  pop 0.060  pc 0.036  aa 0.036
+  FL++ - best(klar) = +0.1376  CI95 [+0.1240, +0.1512]  worst-seed margin +0.1346  W/L 1860/725  => PASS
+
+### V  with-path (control, descriptive)  n=2914  query entities=1871
+  flpp 0.683  ppr 0.671  pprrw 0.564  klar 0.504  pc 0.419  aa 0.415  nncopy 0.388  pop 0.084
+  FL++ - best(ppr) = +0.0120  CI95 [-0.0081, +0.0314]  worst-seed margin +0.0087  W/L 867/804  => FAIL
+
+### V  all  n=6000  query entities=3222
+  flpp 0.593  ppr 0.511  klar 0.435  pprrw 0.433  nncopy 0.371  pc 0.222  aa 0.220  pop 0.071
+  FL++ - best(ppr) = +0.0814  CI95 [+0.0660, +0.0960]  worst-seed margin +0.0790  W/L 2653/1469  => PASS
+
+### V no-path clean side0 (descr)  n=1538  query entities=1073
+  flpp 0.573  nncopy 0.535  klar 0.443  ppr 0.439  pprrw 0.361  pop 0.055  pc 0.045  aa 0.045
+  FL++ - best(nncopy) = +0.0384  CI95 [+0.0153, +0.0627]  worst-seed margin +0.0357  W/L 630/446  => PASS
+
+### V no-path clean side1 (descr)  n=1538  query entities=727
+  flpp 0.443  klar 0.298  ppr 0.285  pprrw 0.258  nncopy 0.175  pop 0.064  pc 0.026  aa 0.026
+  FL++ - best(klar) = +0.1453  CI95 [+0.1240, +0.1668]  worst-seed margin +0.1381  W/L 997/373  => PASS
+
+### N ded_clean no-path side0 (descr)  n=1034  query entities=249
+  flpp 0.072  pprrw 0.060  ppr 0.054  nncopy 0.051  klar 0.045  pop 0.039  pc 0.031  aa 0.031
+  FL++ - best(pprrw) = +0.0119  CI95 [+0.0019, +0.0233]  worst-seed margin +0.0069  W/L 462/570  => PASS
+
+### N ded_clean no-path side1 (descr)  n=1034  query entities=382
+  flpp 0.147  pprrw 0.140  ppr 0.130  klar 0.105  nncopy 0.077  pop 0.029  pc 0.020  aa 0.020
+  FL++ - best(pprrw) = +0.0076  CI95 [-0.0076, +0.0236]  worst-seed margin -0.0025  W/L 495/502  => FAIL
+
+### N dg_strict no-path side0 (descr)  n=443  query entities=401
+  flpp 0.101  pprrw 0.085  nncopy 0.072  ppr 0.062  klar 0.041  pop 0.024  pc 0.013  aa 0.013
+  FL++ - best(pprrw) = +0.0166  CI95 [-0.0015, +0.0365]  worst-seed margin +0.0130  W/L 214/225  => FAIL
+
+### N dg_strict no-path side1 (descr)  n=443  query entities=185
+  flpp 0.041  nncopy 0.037  ppr 0.022  pprrw 0.018  klar 0.015  pop 0.004  pc 0.003  aa 0.003
+  FL++ - best(nncopy) = +0.0043  CI95 [-0.0092, +0.0175]  worst-seed margin +0.0021  W/L 369/71  => FAIL
+
+N pooled: n kept 3332, frac path<=2 among kept 0.113
+
+### P2  N pooled no-path (PRIMARY, slot protocol)  n=2954  query entities=1217
+  flpp 0.098  pprrw 0.085  ppr 0.077  nncopy 0.061  klar 0.061  pop 0.028  pc 0.020  aa 0.020
+  FL++ - best(pprrw) = +0.0128  CI95 [+0.0056, +0.0199]  worst-seed margin +0.0079  W/L 1419/1490  => PASS
+
+### N pooled with-path (control)  n=378  query entities=276
+  ppr 0.422  pprrw 0.399  flpp 0.390  aa 0.387  pc 0.356  klar 0.223  nncopy 0.149  pop 0.021
+  FL++ - best(ppr) = -0.0318  CI95 [-0.0791, +0.0127]  worst-seed margin -0.0354  W/L 143/183  => FAIL
+  DWPC check ded_clean no-path: FL++(typed1) 0.106 vs best dwpc_ded_ded_ded 0.077
+  DWPC check dg_strict no-path: FL++(typed1) 0.069 vs best dwpc_dg_dg_dg 0.043
+
+RESULT: P1 PASS | P2 PASS | case study PASS

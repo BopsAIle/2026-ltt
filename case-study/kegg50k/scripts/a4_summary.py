@@ -26,7 +26,7 @@ print("| tập | chiều | FL++ | best đơn khác | S1 | S1+KLaR | S2 | S2−S1
 print("|---|---|---|---|---|---|---|---|---|---|---|---|")
 for sname, side, dirn, a3 in CELLS:
     d = np.load(f"{V.OUT_A4}/{sname}__side{side}.npz"); trip = d["triples"]; E = len(trip)
-    if a3:   # reproduction vs A3 typed=1 npz
+    if a3 and os.path.exists(f"{V.OUT_A3}/{a3}__typed1.npz"):   # reproduction vs A3 typed=1 npz (absent for v2)
         o = np.load(f"{V.OUT_A3}/{a3}__typed1.npz"); sl = slice(side * E, (side + 1) * E)
         assert (o["triples"] == trip).all()
         for k in ["flpp_s42", "flpp_s43", "flpp_s44", "klar_s42", "klar_s43", "klar_s44", "pprrw", "ppr", "nncopy", "pop"]:

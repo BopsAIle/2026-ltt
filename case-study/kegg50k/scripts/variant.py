@@ -9,11 +9,13 @@ import os
 ROOT = "/home/anhlq/Documents/2026-ltt"
 CS = f"{ROOT}/case-study/kegg50k"
 VARIANT = os.environ.get("CS_VARIANT", "orig")
-assert VARIANT in ("orig", "all", "cur"), VARIANT
+assert VARIANT in ("orig", "all", "cur", "v2"), VARIANT
+# v2  : FL++ v2 (fuselinker_v2/runs/kegg50k/pubmedbert_s*_v2_best, scored by scripts/flv2.py) + latest KLaR
+#       (klar/output_v2/kegg50k), Kegg50k TRAIN graph; outputs out_v2/, out_v2_A4/ (2026-12-09).
 # cur : reference only = FL++ retrained with the CURRENT fuselinker_plus code on the train split
 #       (code changed on 2026-11-28 after the benchmark checkpoints); KLaR as in orig.
 
-if VARIANT in ("orig", "cur"):
+if VARIANT in ("orig", "cur", "v2"):
     KG = "kegg50k"
     EMB = f"{CS}/emb"
     KLAR_PRO = f"{ROOT}/klar/data/kegg50k/pro_data"
@@ -30,6 +32,10 @@ else:
 
 FLPP_RUNS = {"orig": f"{ROOT}/fuselinker_plus/runs/kegg50k/best_pubmedbert_rich/seed{{sd}}_full1vsall",
              "all": f"{CS}/runs_all/flpp_seed{{sd}}",
-             "cur": f"{CS}/runs_trainonly_cur/flpp_seed{{sd}}"}[VARIANT]
+             "cur": f"{CS}/runs_trainonly_cur/flpp_seed{{sd}}",
+             "v2": None}[VARIANT]
 if VARIANT == "cur":
     EMB, OUT_A3, OUT_A4 = f"{CS}/emb_cur", f"{CS}/out_cur", f"{CS}/out_cur_A4"
+if VARIANT == "v2":
+    EMB, OUT_A3, OUT_A4 = f"{CS}/emb_v2", f"{CS}/out_v2", f"{CS}/out_v2_A4"
+    KLAR_CKPT = f"{ROOT}/klar/output_v2/kegg50k/KLaR_pubmedbert_E64_K4_seed{{sd}}/best_model.pt"

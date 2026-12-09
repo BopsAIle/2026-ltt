@@ -3,7 +3,9 @@ import json, re, sys, os
 import numpy as np, scipy.sparse as sp
 ROOT = "/home/anhlq/Documents/2026-ltt"; sys.path.insert(0, ROOT); os.environ.setdefault("DGLBACKEND", "pytorch")
 from fuselinker_plus import data as fdata
-KO = f"{ROOT}/case-study/kegg50k/out"; A4 = f"{ROOT}/case-study/kegg50k/out_A4"
+_V2 = os.environ.get("CS_VARIANT") == "v2"   # 2026-12-09: FL++ v2 + latest KLaR (same edges, same protocol)
+KO = f"{ROOT}/case-study/kegg50k/out" + ("_v2" if _V2 else ""); A4 = f"{ROOT}/case-study/kegg50k/out" + ("_v2_A4" if _V2 else "_A4")
+SYN = f"{ROOT}/case-study/kegg50k/out_A4/synleak_flags.npz"   # subset definition fixed by the orig run
 kg = fdata.load_kg("kegg50k"); N = kg.num_nodes; tr = np.asarray(kg.train_data)
 A = sp.coo_matrix((np.ones(len(tr)), (tr[:, 0], tr[:, 2])), shape=(N, N)).tocsr(); A = ((A + A.T) > 0).astype(np.float32).tocsr()
 A2 = (A @ A).tocsr()
@@ -56,7 +58,7 @@ report("V  all", V, np.ones(len(V["q"]), bool))
 for s_ in (0, 1): report(f"V no-path clean side{s_} (descr)", V, ~V["p2"] & ~V["lex"] & (V["side"] == s_))
 
 # ---------------- P2: KEGG-2026 new edges
-syn = np.load(f"{A4}/synleak_flags.npz")["dg_strict"]
+syn = np.load(SYN)["dg_strict"]
 parts = []
 for set_, drop in (("ded_clean", None), ("dg_strict", syn)):
     D = load(set_); E = len(D["t"])

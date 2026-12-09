@@ -135,9 +135,13 @@ NM = np.load(f"{kg.data_dir}/fp_name_rich_pubmedbert_768.npy").astype(np.float32
 NM /= np.maximum(np.linalg.norm(NM, axis=1, keepdims=True), 1e-9)
 NMt = torch.as_tensor(NM, device=DEV)
 FL = {}
-for sd in SEEDS:
-    d = torch.load(f"{V.EMB}/kegg50k__flpp_s{sd}_emb.pt", map_location=DEV)
-    FL[sd] = (d["emb"].float(), d["w"].float())
+if V.VARIANT == "v2":   # FL++ v2: full-model scores (decoder + Stage-3 structural blend), scripts/flv2.py
+    from flv2 import V2Scorer
+    for sd in SEEDS: FL[sd] = V2Scorer(sd, kg, DEV)
+else:
+    for sd in SEEDS:
+        d = torch.load(f"{V.EMB}/kegg50k__flpp_s{sd}_emb.pt", map_location=DEV)
+        FL[sd] = (d["emb"].float(), d["w"].float())
 # KLaR (control for "any learned text-KG embedding"): same loading as score_new_edges.py
 sys.path.insert(0, f"{ROOT}/klar")
 from klar.model.klar_net import KLaRLightningModule
@@ -217,8 +221,11 @@ class Rel:
         nn = torch.as_tensor((W @ (self.TRT if side == 1 else self.TRH))[:, cand].toarray(), device=DEV, dtype=torch.float32)
         cols.append(torch.log1p(nn)); cols.append((nn > 0).float())
         for sd in SEEDS:
-            emb, w = FL[sd]
-            f = (emb[torch.as_tensor(q, device=DEV)] * w[self.r]) @ emb[ct].t()
+            if V.VARIANT == "v2":
+                f = FL[sd].score(side, trip)[:, ct].float()
+            else:
+                emb, w = FL[sd]
+                f = (emb[torch.as_tensor(q, device=DEV)] * w[self.r]) @ emb[ct].t()
             cols.append((f - f.mean(1, keepdim=True)) / (f.std(1, keepdim=True) + 1e-6))
         qt_, rt_ = torch.as_tensor(q, device=DEV), torch.full((B,), self.r, device=DEV, dtype=torch.long)
         for sd in SEEDS:
