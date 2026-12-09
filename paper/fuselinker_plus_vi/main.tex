@@ -96,9 +96,9 @@
 %---------------------------------------------------------------------
 % Hộp nhấn mạnh
 %---------------------------------------------------------------------
-\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=accentlight,colframe=accent,boxrule=0.5pt,arc=1.5pt,
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,
   left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
-  colbacktitle=accent!15,title={#1},fontupper=\small}
+  colbacktitle=white,title={#1},fontupper=\small}
 \newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
   left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
   colbacktitle=klar!15,title={#1},fontupper=\small}
@@ -129,15 +129,14 @@
 \twocolumn[{%
 \begin{center}
 {\sffamily\bfseries\LARGE\color{black}
-\FLpp{}: Dự đoán liên kết trên đồ thị tri thức y sinh\\[3pt]
-với giải mã hai hình học, bộ máy cấu trúc 11 kênh\\[3pt]
-và nhánh khởi đầu lạnh song phương thực sự\par}
+\FLpp{}: Dự đoán liên kết quy nạp trên đồ thị tri thức y sinh\\[3pt]
+với biểu diễn đa góc nhìn và giải mã hình học kép\par}
 \vspace{10pt}
 {\large [Họ và tên tác giả]}\\[2pt]
 {\small [Đơn vị công tác] \quad$\cdot$\quad [Email liên hệ]}
 \end{center}
 \vspace{4pt}
-\begin{tcolorbox}[enhanced,colback=accentlight,colframe=accent,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
+\begin{tcolorbox}[enhanced,colback=white,colframe=black!40,boxrule=0.45pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
 \small
 \noindent{\sffamily\bfseries\color{black}Tóm tắt.}\;
 Dự đoán liên kết trên đồ thị tri thức (KG) y sinh là nền tảng cho tái định vị thuốc và phát hiện đích phân tử. Khi tái lập FuseLinker (2024), chúng tôi phát hiện giao thức đánh giá gốc có bốn sai lệch nghiêm trọng: đồ thị truyền tin chứa cạnh kiểm tra (baseline lân cận đạt MRR 0,997 trên KEGG50k), 73,8\% mẫu âm sai kiểu thực thể, nhúng Poincaré suy biến thành bảng tra kiểu nút, và bộ ADInt bị lệch chỉ số hàng. Chúng tôi chuẩn hóa lại bốn bộ dữ liệu sạch (KEGG50k, Hetionet\_aligned, SuppKG~v1, PrimeKG; rò rỉ 0/0/0) và đề xuất \textbf{\FLpp{}} (\emph{Parallel, Reciprocal-geometry, Inductive \& Structural Multi-view Linker}) gồm: (i) nhúng văn bản hai góc nhìn (nội tại và ngữ cảnh 1-hop) sinh theo cơ chế 3-fold \emph{out-of-fold}, chuẩn hóa z-score kèm ngữ cảnh đồng đẳng \texttt{Text-KNN}; (ii) hai nhánh đồ thị song song (APPNP tầm xa và R-GCN 2 tầng dư cân bằng quan hệ, giảm $>97\%$ bộ nhớ); (iii) bộ giải mã hai hình học có quan hệ nghịch đảo (ComplEx + Euclid RotatE + Text-Slot) kết hợp bộ máy cấu trúc 11 kênh \emph{leave-target-out} có cổng kiểu $P_{\mathrm{type}}$; (iv) nhánh khởi đầu lạnh song phương thực sự ($c_{2q}+c_{2a}$); và (v) lịch huấn luyện phân cấp bốn giai đoạn. Dưới xếp hạng toàn bộ có lọc với cả ba bộ mã hóa (PubMedBERT, BERT, Flan-T5), \FLpp{} đạt MRR cao nhất trong nhóm mô hình dùng văn bản trên cả bốn bộ dữ liệu, vượt xa FuseLinker gốc, KLaR và baseline độ phổ biến (Pop), đồng thời vượt mô hình tốt nhất trong 10 KGE/GNN truyền thống trên KEGG50k (0,5954 so với RGCN 0,5804), Hetionet\_aligned (0,1204 so với RotatE 0,1021) và PrimeKG ngân sách ngắn (0,3529 so với RGCN 0,2784; $c_2=0{,}1836$ và $c_{2a}=0{,}126$ so với $\approx0$ ở mọi KGE), và ngang RotatE trên SuppKG~v1 (0,0945 so với 0,0939). Hai nghiên cứu tình huống đăng ký trước trên KEGG khẳng định giá trị thực tiễn: \FLpp{} vượt KLaR ở cả 8 ô cạnh mới sau 2020 và vượt mọi baseline ở vùng không có đường đi ngắn ($\le 2$ bước).
