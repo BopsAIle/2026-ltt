@@ -1137,6 +1137,7 @@ def main(args):
         is_oof = args.graphtext_version == "oof"
         eval_gt_version = "full" if is_oof else args.graphtext_version
 
+        gt_dim = None if (args.model == "original" and args.graphtext_embedding_file) else fdata.EMBEDDING_DIM
         graphtext_emb, graphtext_file = fdata.load_graphtext_embedding(
             kg.data_dir,
             kg.num_nodes,
@@ -1144,6 +1145,7 @@ def main(args):
             eval_gt_version,
             args.graphtext_embedding_file,
             args.embedding_tag,
+            dim=gt_dim,
         )
         name_emb, name_file = fdata.load_name_embedding(
             kg.data_dir, kg.num_nodes, args.encoder, args.name_embedding_file, args.embedding_tag

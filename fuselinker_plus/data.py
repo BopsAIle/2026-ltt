@@ -209,13 +209,14 @@ def graphtext_embedding_filename(
 
 
 def load_embedding(path, num_nodes, dim=EMBEDDING_DIM):
-    """Load an N x 768 float32 table; any problem is a hard error (no random fallback)."""
+    """Load an N x D float32 table (D=768 by default, or any D>0 when dim=None)."""
     if not os.path.isfile(path):
         raise FileNotFoundError(f"Embedding file not found: {path}")
     arr = np.load(path)
-    if arr.ndim != 2 or arr.shape != (num_nodes, dim):
+    if arr.ndim != 2 or arr.shape[0] != num_nodes or (dim is not None and arr.shape[1] != dim) or arr.shape[1] <= 0:
+        exp_dim = dim if dim is not None else "*"
         raise ValueError(
-            f"Embedding {path} has shape {arr.shape}, expected ({num_nodes}, {dim})"
+            f"Embedding {path} has shape {arr.shape}, expected ({num_nodes}, {exp_dim})"
         )
     if not np.isfinite(arr).all():
         raise ValueError(f"Embedding {path} contains NaN/inf")
@@ -236,9 +237,10 @@ def load_graphtext_embedding(
     version="full",
     filename=None,
     embedding_tag=DEFAULT_EMBEDDING_TAG,
+    dim=EMBEDDING_DIM,
 ):
     filename = filename or graphtext_embedding_filename(encoder, version, embedding_tag)
-    return load_embedding(os.path.join(data_dir, filename), num_nodes), filename
+    return load_embedding(os.path.join(data_dir, filename), num_nodes, dim=dim), filename
 
 
 def load_all_fold_graphtext_embeddings(
