@@ -8,10 +8,10 @@ Các bảng dưới đây bổ sung cho Mục~\ref{M-sec:related}, \ref{M-sec:ta
 \toprule
 & \textbf{FuseLinker}~\cite{fuselinker} & \textbf{KLaR}~\cite{klar} & \textbf{BioPathNet}~\cite{biopathnet} & \textbf{LukePi}~\cite{lukepi} & \textbf{\FLpp{} (đề xuất)} \\
 \midrule
-Đầu vào văn bản & Nhúng LLM của tên/mô tả + nhúng Poincaré & Bước đi ngẫu nhiên văn bản hóa, mô hình nhúng câu 0,6B & Không & Không & Hai góc nhìn: hồ sơ nội tại + ngữ cảnh 1-hop sinh OOF \\
-\rowcolor{rowgray} Lan truyền đồ thị & GNN quan hệ 2--3 tầng & Chú ý theo quan hệ trên đồ thị con $k$-hop & Bellman--Ford tổng quát theo cặp (NBFNet) + đồ thị nền & GNN tiền huấn luyện tự giám sát & APPNP 10 bước $\Vert$ R-GCN phân rã khối, chuẩn hóa cân bằng quan hệ \\
-Bộ giải mã & ConvE / DistMult & Hỗn hợp chuyên gia thưa (64) & MLP trên biểu diễn cặp & Đầu dự đoán theo nhiệm vụ & DistMult \\
-\rowcolor{rowgray} Mục tiêu huấn luyện & Mẫu âm & Biên + InfoNCE + cân bằng tải; 128 mẫu âm & Mẫu âm cùng kiểu & Phân loại bậc + khôi phục cạnh, rồi tinh chỉnh & 1-vs-All CE trên toàn $\V$ + mất mát lạnh + căn chỉnh \\
+Đầu vào văn bản & Nhúng LLM của tên/mô tả + nhúng Poincaré & Bước đi ngẫu nhiên văn bản hóa, mô hình nhúng câu 0,6B & Không & Không & Hai góc nhìn: hồ sơ nội tại + ngữ cảnh 1-hop sinh OOF; chuẩn hóa z-score; ngữ cảnh đồng đẳng Text-KNN \\
+\rowcolor{rowgray} Lan truyền đồ thị & GNN quan hệ 2--3 tầng & Chú ý theo quan hệ trên đồ thị con $k$-hop & Bellman--Ford tổng quát theo cặp (NBFNet) + đồ thị nền & GNN tiền huấn luyện tự giám sát & APPNP 10 bước $\Vert$ R-GCN dư phân rã khối, chuẩn hóa cân bằng quan hệ; bộ máy cấu trúc 11 kênh \\
+Bộ giải mã & ConvE / DistMult & Hỗn hợp chuyên gia thưa (64) & MLP trên biểu diễn cặp & Đầu dự đoán theo nhiệm vụ & ComplEx nghịch đảo + RotatE Euclid + đầu Text-Slot \\
+\rowcolor{rowgray} Mục tiêu huấn luyện & Mẫu âm & Biên + InfoNCE + cân bằng tải; 128 mẫu âm & Mẫu âm cùng kiểu & Phân loại bậc + khôi phục cạnh, rồi tinh chỉnh & 1-vs-All CE trên toàn $\V$, 4 giai đoạn + mất mát lạnh song phương + căn chỉnh \\
 Nút bậc 0 & Chỉ văn bản ghép cứng & Bước đi suy biến & Không có đường để suy luận & Không nêu riêng & Nhánh lạnh dùng chung tham số, bất biến chính xác \\
 \rowcolor{rowgray} Giao thức & 20 mẫu âm ngẫu nhiên & MRR, Hits@$K$ & MRR/Hits; AUPRC; NDCG@$k$ & Dịch chuyển phân phối, ít dữ liệu & Xếp hạng toàn bộ có lọc, $c_1$--$c_4$, baseline Pop \\
 \bottomrule
@@ -35,16 +35,17 @@ $c_4$ & toàn bộ $\Ete$ & Hiệu năng tổng hợp \\
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{Năm nút thắt và thành phần tương ứng trong \FLpp.}\label{tab:bottlenecks}
+\caption{Sáu nút thắt của thiết kế tiền nhiệm và thành phần tương ứng trong \FLpp.}\label{tab:bottlenecks}
 \begin{tabularx}{\columnwidth}{c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
 \toprule
 \# & Nút thắt & Thành phần \\
 \midrule
-1 & \cs{TypedLinear} của DGL sinh tensor $[2|\Etr|,24,16,16]$, hơn 13,2~GB; buộc lấy mẫu đồ thị con & \cs{CompactRelationGraph}: gom thông điệp trước, nhân khối sau (\S\ref{M-sec:compact}) \\
-\rowcolor{rowgray} 2 & Chuẩn hóa $1/d(v)$ để quan hệ dày át quan hệ hiếm & Chuẩn hóa cân bằng quan hệ + APPNP tầm xa (\S\ref{M-sec:relbal}) \\
-3 & Nút bậc 0 có văn bản góc nhìn B rỗng; thiếu phần dư cấu trúc cho hub & Đóng băng nhúng, mạng phễu, cổng bậc, phần dư có mặt nạ (\S\ref{M-sec:input}) \\
-\rowcolor{rowgray} 4 & Mẫu âm cục bộ bỏ sót mẫu âm khó toàn cục; độ lớn vector hub làm lệch tích vô hướng & Cổng nhánh + LayerNorm; mất mát 1-vs-All (\S\ref{M-sec:fusion}, \S\ref{M-sec:training}) \\
-5 & Không có lộ trình suy luận khi một đầu có bậc 0 & Nhánh khởi đầu lạnh dùng chung tham số (\S\ref{M-sec:cold}) \\
+1 & \cs{TypedLinear} của DGL sinh tensor $[2|\Etr|,24,16,16]$, hơn 13,2~GB; buộc lấy mẫu đồ thị con & \cs{CompactRelationGraphV2}: gom thông điệp trước, nhân khối sau; chuẩn hóa cân bằng quan hệ (\S\ref{M-sec:gnn}) \\
+\rowcolor{rowgray} 2 & Chuẩn hóa min--max: vài chiều biên độ lớn của BERT nén 767 chiều còn lại quanh $+0{,}54$ & Chuẩn hóa z-score theo chiều, phễu dư (\S\ref{M-sec:input}) \\
+3 & DistMult đối xứng không phân biệt hướng quan hệ, dễ quá khớp hub & ComplEx nghịch đảo $[2|\R|,d]$ + RotatE Euclid có nhiệt độ học được (\S\ref{M-sec:decoder}) \\
+\rowcolor{rowgray} 4 & Một vector nút không giữ được tín hiệu đường đi thưa & Bộ máy cấu trúc 11 kênh LOO + cổng kiểu $P_{\mathrm{type}}$ (\S\ref{M-sec:pairwise}) \\
+5 & Nhánh lạnh chỉ tối ưu chiều truy vấn, $c_{2a}$ sụp về 0 & Mất mát lạnh song phương $\mathcal{L}_{\mathrm{cold},q}+\mathcal{L}_{\mathrm{cold},a}$ (\S\ref{M-sec:cold}, \S\ref{M-sec:training}) \\
+\rowcolor{rowgray} 6 & $E_{\mathrm{id}}$ học thuộc cạnh train, làm hỏng việc hiệu chỉnh bộ máy cấu trúc & Huấn luyện 4 giai đoạn: khóa $E_{\mathrm{id}}$ ở GĐ~1B, hiệu chỉnh trên logit OOF, mở ở GĐ~2 (\S\ref{M-sec:training}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -70,10 +71,10 @@ Tổng & 1,000 & 1,000 & 1,000 \\
 \toprule
 & KLaR~\cite{klar} & \FLpp \\
 \midrule
-Văn bản & Bước đi ngẫu nhiên văn bản hóa (suy biến khi bậc 0) & Hồ sơ nội tại tách khỏi ngữ cảnh 1-hop, sinh OOF \\
-\rowcolor{rowgray} Lan truyền & Chú ý quan hệ trên đồ thị con $k$-hop & APPNP $K{=}10$ $\Vert$ R-GCN cân bằng quan hệ, toàn đồ thị \\
-Giải mã & 64 chuyên gia, định tuyến top-$K$ & DistMult + LayerNorm \\
-\rowcolor{rowgray} Giám sát & Biên + 128 mẫu âm cục bộ & 1-vs-All CE trên toàn $\V$ + $\mathcal{L}_{\mathrm{cold}}+\mathcal{L}_{\mathrm{align}}$ \\
+Văn bản & Bước đi ngẫu nhiên văn bản hóa (suy biến khi bậc 0) & Hồ sơ nội tại tách khỏi ngữ cảnh 1-hop, sinh OOF; ngữ cảnh đồng đẳng Text-KNN \\
+\rowcolor{rowgray} Lan truyền & Chú ý quan hệ trên đồ thị con $k$-hop & APPNP $K{=}10$ $\Vert$ R-GCN dư cân bằng quan hệ, toàn đồ thị; bộ máy cấu trúc 11 kênh \\
+Giải mã & 64 chuyên gia, định tuyến top-$K$ & ComplEx nghịch đảo + RotatE Euclid + đầu Text-Slot \\
+\rowcolor{rowgray} Giám sát & Biên + 128 mẫu âm cục bộ & 1-vs-All CE trên toàn $\V$ + $\mathcal{L}_{\mathrm{cold},q}+\mathcal{L}_{\mathrm{cold},a}+\mathcal{L}_{\mathrm{align}}$ \\
 Nút bậc 0 & Không có ràng buộc riêng & $h_v\equiv h^c_v$ (Mệnh đề~\ref{M-prop:inv}) \\
 \bottomrule
 \end{tabularx}
@@ -158,9 +159,11 @@ $c_3$ (68) & KLaR & \textbf{0,007} & \textbf{0,005} & 0,005 & 8\,586 \\
 \end{tabular}
 \end{table}
 
+\paragraph{Cắt bỏ cộng dồn} Bảng~\ref{tab:incr} bắt đầu từ \FLpp{} v2 với mọi thành phần tắt (chuẩn hóa min-max, không giai đoạn 1A/1B, không OOF, không phần dư ID, không RotatE, không mất mát lạnh, không bộ máy cấu trúc) rồi bật lần lượt theo thứ tự của đường ống. Trên SuppKG v1 và Hetionet, phần lớn mức tăng $c_4$ đến từ hai bước cuối: nhánh RotatE và bộ máy cấu trúc (Hetionet $c_4$ 0,063 $\to$ 0,086 $\to$ 0,120). Hai bước đi ngược kỳ vọng: riêng z-score làm giảm $c_2$ trên SuppKG v1 (0,058 $\to$ 0,036), và RotatE khi chưa có mất mát lạnh làm $c_2$ trên Hetionet giảm một nửa (0,086 $\to$ 0,042), được khôi phục khi thêm mất mát lạnh (0,093). Trên KEGG50k, các bước 1--3 tăng dần (0,500 $\to$ 0,552), RotatE và mất mát lạnh không giúp thêm (0,543--0,545), còn bộ máy cấu trúc mang lại bước nhảy lớn nhất (+0,049, lên 0,594). Đây là kết quả một hạt giống.
+
 \begin{table}[H]
 \centering\scriptsize
-\caption{Cắt bỏ cộng dồn (PubMedBERT, hạt giống 42, MRR). Dòng KLaR: trung bình 3 hạt giống, để đối chiếu.}\label{tab:incr}
+\caption{Cắt bỏ cộng dồn của \FLpp{} v2 (PubMedBERT, hạt giống 42, MRR): bắt đầu với mọi thành phần tắt rồi bật lần lượt. Dòng KLaR: bản mới, trung bình 3 hạt giống. $^\dagger$Trên Hetionet và SuppKG v1, phần dư ID chỉ đi qua nhánh RotatE (không dùng phần dư ComplEx), nên bước 3 trùng bước 2.}\label{tab:incr}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccccc}
 \toprule
@@ -168,16 +171,15 @@ $c_3$ (68) & KLaR & \textbf{0,007} & \textbf{0,005} & 0,005 & 8\,586 \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Bước & $c_2$ & $c_4$ & $c_2$ & $c_4$ & $c_4$ \\
 \midrule
-KLaR (đối chiếu) & 0,024 & 0,050 & 0,041 & 0,049 & 0,319 \\
+KLaR (đối chiếu) & 0,011 & 0,062 & 0,038 & 0,055 & 0,442 \\
 \midrule
-0. Cơ sở & 0,014 & 0,033 & 0,013 & 0,026 & 0,362 \\
-1. + Compact + 1-vs-All & 0,017 & \textbf{0,069} & 0,078 & \textbf{0,059} & 0,488 \\
-2. + cân bằng quan hệ & 0,021 & 0,065 & 0,084 & 0,058 & 0,488 \\
-3. + đóng băng, cổng bậc & 0,022 & 0,060 & 0,078 & 0,053 & 0,478 \\
-4. + phần dư cấu trúc, LN & 0,022 & 0,061 & 0,066 & 0,052 & 0,482 \\
-5. + biên bản lề & 0,035 & 0,058 & 0,058 & 0,050 & 0,485 \\
-6. + mất mát lạnh & \textbf{0,061} & 0,063 & \textbf{0,091} & 0,053 & 0,484 \\
-\rowcolor{flpp!8} 6b. \FLpp{} (bỏ biên) & \textbf{0,061} & 0,065 & 0,090 & 0,055 & \textbf{0,488} \\
+0. Cơ sở (min-max, tắt mọi thành phần) & 0,058 & 0,079 & 0,084 & 0,056 & 0,500 \\
+1. + z-score & 0,036 & 0,072 & 0,081 & 0,059 & 0,534 \\
+2. + giai đoạn 1A, 1B và OOF & 0,047 & 0,077 & 0,086 & 0,063 & 0,546 \\
+3. + phần dư ID$^\dagger$ & 0,047 & 0,077 & 0,086 & 0,063 & 0,552 \\
+4. + nhánh RotatE & 0,050 & 0,087 & 0,042 & 0,086 & 0,543 \\
+5. + mất mát lạnh & 0,053 & 0,090 & \textbf{0,093} & 0,087 & 0,545 \\
+\rowcolor{flpp!8} 6. + bộ máy cấu trúc (= \FLpp{} v2) & \textbf{0,060} & \textbf{0,097} & 0,091 & \textbf{0,120} & \textbf{0,594} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -207,30 +209,29 @@ Bộ dữ liệu & Nhóm bậc (số truy vấn) & MRR & H@1 & H@10 & MR & MRR &
 \end{tabular}
 \end{table}
 
-\paragraph{Cắt bỏ theo mô-đun với hai bộ mã hóa còn lại} Bảng~\ref{tab:abl_enc} cho thấy cùng xu hướng với PubMedBERT: bỏ cổng nhánh gây thiệt hại lớn nhất trên KEGG50k, huấn luyện một giai đoạn giảm mạnh, mở khóa bảng nhúng tăng $c_4$ nhưng giảm $c_2$ trên Hetionet, và bỏ nhánh lạnh làm $c_2$ trên Hetionet giảm rõ.
+\paragraph{Cắt bỏ theo thành phần với hai bộ mã hóa còn lại} Bảng~\ref{tab:abl_enc} lặp lại các cắt bỏ của Bảng~\ref{M-tab:abl} với BERT Base và Flan-T5 Base (hạt giống 42). Các thành phần giữ $c_4$ giống với PubMedBERT: bỏ bộ máy cấu trúc làm KEGG50k $c_4$ giảm 0,057 (BERT) và 0,052 (Flan-T5), Hetionet $c_4$ giảm 0,034 và 0,033; bỏ $E_{\mathrm{id}}$ hoặc nhánh RotatE làm Hetionet $c_4$ giảm 0,022--0,025; bỏ OOF làm KEGG50k $c_4$ giảm 0,016 và 0,024. Bỏ giai đoạn 1B vẫn tăng cả ba chỉ số với cả hai bộ mã hóa (KEGG50k $c_4$ +0,032 và +0,029). Khác với PubMedBERT, bỏ mất mát lạnh không làm giảm Hetionet $c_2$ (0,095 so với 0,091 với BERT; 0,087 so với 0,083 với Flan-T5). Lát này chỉ có 370 truy vấn và đây là kết quả một hạt giống, nên các chênh lệch $c_2$ dưới khoảng 0,01 chưa đủ để kết luận; hạt giống 43 và 44 đang chạy.
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{Cắt bỏ theo mô-đun với BERT Base và Flan-T5 Base (3 hạt giống, MRR): KEGG50k $c_4$ / Hetionet $c_2$.}\label{tab:abl_enc}
+\caption{Cắt bỏ theo thành phần của \FLpp{} v2 với BERT Base và Flan-T5 Base (hạt giống 42, MRR; mọi dòng kể cả cấu hình đầy đủ cùng hạt giống), cùng các cờ như Bảng~\ref{M-tab:abl}. In đậm: cao nhất trong cột.}\label{tab:abl_enc}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcc}
+\begin{tabular}{lcccccc}
 \toprule
-Cấu hình & BERT Base & Flan-T5 Base \\
+& \multicolumn{3}{c}{BERT Base} & \multicolumn{3}{c}{Flan-T5 Base} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Cấu hình & KEGG $c_4$ & Het $c_4$ & Het $c_2$ & KEGG $c_4$ & Het $c_4$ & Het $c_2$ \\
 \midrule
-\FLpp & 0,471 / 0,092 & 0,464 / 0,090 \\
-bỏ cổng bậc & 0,466 / 0,091 & 0,462 / 0,089 \\
-không đóng băng & 0,491 / 0,085 & 0,493 / 0,087 \\
-bỏ phần dư cấu trúc & 0,464 / 0,091 & 0,455 / 0,091 \\
-bỏ APPNP & 0,445 / 0,088 & 0,436 / 0,090 \\
-bỏ R-GCN & 0,455 / 0,090 & 0,451 / 0,091 \\
-bỏ cân bằng quan hệ & 0,471 / 0,092 & 0,464 / 0,089 \\
-bỏ cổng nhánh + phần dư & 0,410 / 0,088 & 0,409 / 0,092 \\
-bỏ $\mathcal{L}_{\mathrm{cold}},\mathcal{L}_{\mathrm{align}}$ & 0,466 / 0,070 & 0,460 / 0,068 \\
-bỏ 1A + nhánh lạnh & 0,446 / 0,063 & 0,443 / 0,077 \\
-chỉ giai đoạn 2 & 0,441 / 0,092 & 0,439 / 0,093 \\
-1B + 2 & 0,447 / 0,087 & 0,441 / 0,092 \\
-1A + 1B (che cạnh) + 2 & 0,472 / 0,087 & 0,461 / 0,092 \\
-một giai đoạn & 0,427 / 0,095 & 0,422 / 0,091 \\
+\rowcolor{flpp!8} \FLpp{} v2 đầy đủ & 0,583 & 0,121 & 0,091 & 0,581 & 0,118 & 0,083 \\
+\midrule
+bỏ bộ máy cấu trúc & 0,526 & 0,087 & 0,089 & 0,529 & 0,086 & 0,082 \\
+bỏ $E_{\mathrm{id}}$ & 0,576 & 0,098 & \textbf{0,097} & 0,557 & 0,097 & \textbf{0,094} \\
+bỏ RotatE & 0,583 & 0,096 & 0,085 & 0,588 & 0,094 & 0,091 \\
+bỏ OOF & 0,567 & 0,120 & 0,088 & 0,558 & 0,119 & 0,093 \\
+bỏ $\mathcal{L}_{\mathrm{cold}}$ & 0,579 & 0,119 & 0,095 & 0,582 & 0,121 & 0,087 \\
+bỏ GĐ 1A & 0,578 & 0,122 & 0,086 & 0,588 & 0,123 & 0,093 \\
+không đóng băng & 0,585 & 0,119 & \textbf{0,097} & 0,579 & 0,120 & 0,088 \\
+min-max & 0,591 & 0,122 & 0,089 & 0,584 & 0,123 & 0,087 \\
+bỏ GĐ 1B & \textbf{0,615} & \textbf{0,128} & 0,094 & \textbf{0,610} & \textbf{0,128} & \textbf{0,094} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -354,20 +355,23 @@ N gộp & 3\,332 & 11,3\% (378) & 88,7\% (2\,954) \\
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{Siêu tham số của \FLpp{} (cấu hình cuối).}\label{tab:hp}
+\caption{Siêu tham số của \FLpp{} v2 (cấu hình cuối, theo \cs{DATASET\_PRESETS} trong \cs{fuselinker\_v2/train.py}). Bốn giá trị cách nhau bởi ``/'' lần lượt cho KEGG50k / Hetionet / SuppKG~v1 / PrimeKG; một giá trị là dùng chung.}\label{tab:hp}
 \begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X}
 \toprule
 Thành phần & Giá trị \\
 \midrule
-Mạng phễu & $768\to512\to384$, dropout 0,2, chuẩn hóa L2; nhúng gốc đóng băng \\
-\rowcolor{rowgray} R-GCN & 24 khối $16\times16$ (6\,144 tham số/quan hệ), $\alpha_{\mathrm{rel}}=0{,}5$ \\
+Đầu vào & Hai bảng nhúng 768 chiều đóng băng, chuẩn hóa z-score; phễu dư $768\to d_{\mathrm{inter}}\to d$, $d=512/384/384/256$, $d_{\mathrm{inter}}=512/512/512/384$, dropout 0,2 \\
+\rowcolor{rowgray} Text-KNN & $k=15$, $\tau_{\mathrm{knn}}=0{,}07$, $\lambda_{\mathrm{knn}}$ khởi tạo 0,20 \\
 APPNP & $K=10$, $\alpha=0{,}15$, đồ thị vô hướng, vòng tự nối \\
-\rowcolor{rowgray} Cổng / phần dư & cổng bậc bật; phần dư cấu trúc khởi tạo 0 \\
-1A (InfoNCE, $\tau=0{,}1$) & 800 / 1\,000 / 1\,500 / 1\,000 vòng (KEGG50k / Hetionet / SuppKG / PrimeKG) \\
-\rowcolor{rowgray} 1B & 300 / 600 / 600 / 600 vòng \\
-2 (1-vs-All) & 12 epoch (PrimeKG: 6 epoch, $\le$100 bước/epoch); lô 4\,096 (PrimeKG 2\,048); lr 0,002, cosine; weight decay $10^{-4}$; \cs{drop\_edge} 0,15; cắt gradient 1,0 \\
-\rowcolor{rowgray} Mất mát & làm mịn nhãn 0,05; $\lambda_{\mathrm{cold}}=0{,}35$; $\lambda_{\mathrm{align}}=0{,}5$; $p_{\mathrm{cold}}=0{,}2$ \\
-Phần cứng & 1 GPU 24~GB (RTX 4090) \\
+\rowcolor{rowgray} R-GCN & $2/2/2/1$ tầng dư; $B=32/24/24/16$ khối; $\alpha_{\mathrm{rel}}=0{,}5$; \cs{drop\_edge} 0,15 \\
+Giải mã & ComplEx nghịch đảo + RotatE + Text-Slot; phần dư $E_{\mathrm{id}}$ cho ComplEx bật trên KEGG50k và PrimeKG, tắt trên Hetionet và SuppKG~v1 (chỉ giữ $E_{\mathrm{rot}}$) \\
+\rowcolor{rowgray} GĐ 1A & InfoNCE đối xứng, $\tau=0{,}07$; $400/400/400/300$ bước; AdamW lr $10^{-3}$, cắt gradient 2,0 \\
+GĐ 1B & $15/4/5/1$ epoch; hiệu chỉnh bộ máy cấu trúc $160/140/140/100$ bước, lô $256$ (PrimeKG 64), lr 0,05 \\
+\rowcolor{rowgray} GĐ 2 & Tối đa $120/52/60/4$ epoch, đánh giá valid mỗi $4/4/4/1$ epoch, dừng sớm sau $4/4/4/2$ lần không cải thiện; lô $1\,024/2\,048/2\,048/2\,048$; Adam cho bảng thưa, lr $3\cdot10^{-3}/1{,}2\cdot10^{-3}/1{,}2\cdot10^{-3}/1{,}5\cdot10^{-3}$; AdamW cho phần mạng, lr $1{,}2\cdot10^{-3}$ (PrimeKG $1{,}5\cdot10^{-3}$), weight decay $10^{-4}$; cắt gradient 2,0; N3 $10^{-3}$ trên KEGG50k, 0 trên các bộ còn lại \\
+Mất mát & Làm mịn nhãn 0,05; $\lambda_{\mathrm{cold},q}=\lambda_{\mathrm{cold},a}=0{,}05/0{,}25/0{,}25/0{,}20$; $\lambda_{\mathrm{align}}=0{,}10/0{,}20/0{,}20/0{,}20$ \\
+\rowcolor{rowgray} GĐ 3 & $\gamma_{\mathrm{pair}}\in\{0{,}20;\,0{,}40;\,0{,}65;\,0{,}90;\,1{,}25;\,1{,}65;\,2{,}15;\,2{,}75\}$ chọn trên valid (Hetionet, SuppKG~v1, PrimeKG: tập con 5\,000 bộ ba valid); giữ $\gamma_{\mathrm{pair}}=0$ nếu không giá trị nào vượt checkpoint GĐ~2 \\
+PrimeKG (ngân sách ngắn) & 1\,200 bước, lr bảng thưa $3\cdot10^{-3}$, đánh giá trên tập con 50\,000 cạnh test \\
+\rowcolor{rowgray} Phần cứng & 1 GPU 24~GB (RTX 4090) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -377,7 +381,9 @@ Phần cứng & 1 GPU 24~GB (RTX 4090) \\
 \ttfamily\scriptsize
 python3 -m unittest discover -s tests/fuselinker\_plus/embeddings -t .\\
 python3 -m fuselinker\_plus.embeddings.build --data hetionet\_aligned --encoder pubmedbert\\
-bash fuselinker\_plus/run\_best.sh kegg50k pubmedbert 42 0\\
+python -m fuselinker\_v2.train --data kegg50k --encoder pubmedbert --seed 42 --tag \_v2\_best\\
+python -m fuselinker\_v2.train --data hetionet\_aligned --encoder pubmedbert --seed 42 --tag \_v2\_rotres\\
+python -m fuselinker\_v2.train --data primekg --encoder pubmedbert --seed 42 --max\_steps 1200 --lr\_sparse 3e-3 --cold\_batch\_cap 64 --tag \_b1200\_v2\\
 python case-study/kegg50k/scripts/score\_new\_edges.py --set ded\_clean --typed 1\\
 python case-study/kegg50k/scripts/a4\_stack.py --mode final\\
 python case-study/kegg50k/scripts/a4\_synleak.py\\

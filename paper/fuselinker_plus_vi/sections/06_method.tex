@@ -118,7 +118,7 @@ Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ nên $z_v=\sqrt{d}\,(t^u_v+\m
 &+\lambda_{\mathrm{cold},a}\mathcal{L}_{\mathrm{cold},a}+\lambda_{\mathrm{align}}\mathrm{MSE}\big(H_{\mathrm{cold}},\mathrm{sg}(H_{\mathrm{sem}})\big).
 \end{split}
 \end{equation}
-\item \textbf{Giai đoạn 3 (chọn trọng số pha trộn):} Quét $\gamma_{\mathrm{pair}}\in\{0{,}0;\,0{,}25;\,0{,}5;\,0{,}75;\,1{,}0;\,1{,}25\}$ theo vector trên tập valid (\textbf{0 bước gradient} trên valid/test).
+\item \textbf{Giai đoạn 3 (chọn trọng số pha trộn):} Quét $\gamma_{\mathrm{pair}}\in\{0{,}20;\,0{,}40;\,0{,}65;\,0{,}90;\,1{,}25;\,1{,}65;\,2{,}15;\,2{,}75\}$ theo vector trên tập valid và giữ $\gamma_{\mathrm{pair}}=0$ nếu không giá trị nào vượt checkpoint GĐ~2 (\textbf{0 bước gradient} trên valid/test).
 \end{itemize}
 
 \begin{tcolorbox}[enhanced,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
