@@ -1,0 +1,152 @@
+% !TEX program = xelatex
+% FuseLinker++ — bản hai cột, chi tiết (v2). Bản một cột cũ: main_v1_1cot.tex
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+%---------------------------------------------------------------------
+% Phông chữ và trang
+%---------------------------------------------------------------------
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\setmathfont{TeX Gyre Termes Math}
+\usepackage[a4paper,top=2.0cm,bottom=2.2cm,left=1.7cm,right=1.7cm,columnsep=0.62cm,headsep=0.45cm]{geometry}
+
+\usepackage{booktabs,multirow,array,tabularx,makecell,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{caption,subcaption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{dblfloatfix}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black]{hyperref}
+
+%---------------------------------------------------------------------
+% Màu sắc
+%---------------------------------------------------------------------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{E8EFF7}
+\definecolor{flpp}{HTML}{C0392B}
+\definecolor{klar}{HTML}{5D6D7E}
+\definecolor{pop}{HTML}{B7950B}
+\definecolor{ppr}{HTML}{2E86C1}
+\definecolor{okgreen}{HTML}{1E8449}
+\definecolor{boxgray}{HTML}{F4F6F7}
+\definecolor{rowgray}{HTML}{F2F4F6}
+
+%---------------------------------------------------------------------
+% Kiểu chữ tiêu đề mục, chú thích, danh sách
+%---------------------------------------------------------------------
+\titleformat{\section}{\sffamily\bfseries\large\color{black}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{black}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\small}{\thesubsubsection}{0.5em}{}
+\titleformat{\paragraph}[runin]{\bfseries}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{1.2ex plus .4ex minus .2ex}{0.7ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus .3ex minus .2ex}{0.5ex}
+\titlespacing*{\paragraph}{0pt}{0.6ex plus .2ex}{0.6em}
+
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period,skip=4pt}
+\captionsetup[table]{position=top}
+\setlist{itemsep=1.5pt,topsep=2.5pt,parsep=0pt,leftmargin=1.3em}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\newtheorem{proposition}{Mệnh đề}
+\newtheorem{definition}{Định nghĩa}
+\renewcommand{\proofname}{Chứng minh}
+
+%---------------------------------------------------------------------
+% Đầu trang / chân trang
+%---------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{black}FuseLinker\texttt{++}: dự đoán liên kết trên đồ thị tri thức y sinh}
+\fancyhead[R]{\small\sffamily\color{black}Bản thảo}
+\fancyfoot[C]{\small\sffamily\thepage\,/\,\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\sffamily\thepage\,/\,\pageref{LastPage}}}
+
+%---------------------------------------------------------------------
+% Hộp nhấn mạnh
+%---------------------------------------------------------------------
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=accentlight,colframe=accent,boxrule=0.5pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=accent!15,title={#1},fontupper=\small}
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=klar!15,title={#1},fontupper=\small}
+
+%---------------------------------------------------------------------
+% Lệnh viết tắt
+%---------------------------------------------------------------------
+\newcommand{\FLpp}{FuseLinker\texttt{++}}
+\newcommand{\Etr}{\mathcal{E}_{\mathrm{tr}}}
+\newcommand{\Eva}{\mathcal{E}_{\mathrm{va}}}
+\newcommand{\Ete}{\mathcal{E}_{\mathrm{te}}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\degtr}{\mathrm{deg}_{\mathrm{tr}}}
+\newcommand{\up}[1]{{\scriptsize(#1)}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\cs}[1]{\texttt{\small #1}}
+
+\AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
+\hypersetup{pdftitle={FuseLinker++: du doan lien ket tren do thi tri thuc y sinh},pdfauthor={[Tac gia]}}
+
+\externaldocument[S-]{supplementary}[supplementary.pdf]
+\begin{document}
+
+%=====================================================================
+% TIÊU ĐỀ + TÓM TẮT (toàn trang)
+%=====================================================================
+\twocolumn[{%
+\begin{center}
+{\sffamily\bfseries\LARGE\color{black}
+\FLpp{} v2: Dự đoán liên kết trên đồ thị tri thức y sinh\\[3pt]
+với giải mã hai hình học, bộ máy cấu trúc 11 kênh\\[3pt]
+và nhánh khởi đầu lạnh song phương thực sự\par}
+\vspace{10pt}
+{\large [Họ và tên tác giả]}\\[2pt]
+{\small [Đơn vị công tác] \quad$\cdot$\quad [Email liên hệ]}
+\end{center}
+\vspace{4pt}
+\begin{tcolorbox}[enhanced,colback=accentlight,colframe=accent,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt]
+\small
+\noindent{\sffamily\bfseries\color{black}Tóm tắt.}\;
+Dự đoán liên kết trên đồ thị tri thức (KG) y sinh là nền tảng cho tái định vị thuốc và phát hiện đích phân tử. Các phương pháp gần đây kết hợp mạng nơ-ron đồ thị (GNN) với biểu diễn từ mô hình ngôn ngữ, như FuseLinker (2024) và KLaR (2026), hoặc suy luận trên đường đi như BioPathNet. Khi tái lập FuseLinker, chúng tôi phát hiện giao thức đánh giá gốc có nhiều sai lệch: đồ thị truyền tin chứa cạnh kiểm tra (một baseline chỉ đọc lân cận đạt MRR 0,997 trên KEGG50k), 73,8\% mẫu âm sai kiểu thực thể, nhúng Poincaré suy biến còn vài chục vector phân biệt, và bộ ADInt bị lệch chỉ số hàng. Chúng tôi xây dựng lại bốn bộ chuẩn sạch (KEGG50k, Hetionet\_aligned, SuppKG~v1, PrimeKG) với kiểm tra rò rỉ 0/0/0 và đề xuất \FLpp{} v2 gồm: (i) nhúng văn bản hai góc nhìn (hồ sơ nội tại và ngữ cảnh 1-hop) sinh theo cơ chế 3-fold \emph{out-of-fold}, chuẩn hóa z-score qua mạng phễu có phần dư và ngữ cảnh đồng đẳng \texttt{Text-KNN}; (ii) hai nhánh đồ thị song song gồm khuếch tán APPNP tầm xa và R-GCN 2 tầng dư phân rã khối có cân bằng quan hệ (giảm bộ nhớ $>97\%$ xuống $\approx 350$~MB); (iii) bộ giải mã hai hình học có quan hệ nghịch đảo (ComplEx + Euclid RotatE + đầu Text-Slot) kết hợp bộ máy cấu trúc 11 kênh \emph{leave-target-out} có cổng kiểu $P_{\mathrm{type}}$; (iv) nhánh khởi đầu lạnh song phương thực sự ($c_{2q}+c_{2a}$) bất biến chính xác với nút bậc 0; và (v) lịch huấn luyện phân cấp bốn giai đoạn ($1\mathrm{A}\to 1\mathrm{B}\to 2\to 3$, 0 bước gradient trên valid/test). Dưới xếp hạng toàn bộ có lọc và với cả ba bộ mã hóa (PubMedBERT, BERT, Flan-T5), \FLpp{} v2 có MRR cao nhất trong nhóm mô hình dùng văn bản trên cả bốn bộ dữ liệu, vượt KLaR và baseline độ phổ biến, đồng thời vượt mô hình tốt nhất trong 10 phương pháp KGE/GNN truyền thống trên KEGG50k, Hetionet\_aligned và PrimeKG ở ngân sách ngắn. Với PubMedBERT (3 hạt giống), KEGG50k đạt 0,5954 so với RGCN 0,5804 và KLaR 0,4417; Hetionet\_aligned đạt 0,1196 so với RotatE 0,1021 và KLaR 0,0552; trên SuppKG~v1, 0,0945 chỉ ngang RotatE (0,0939), còn với BERT và Flan-T5 thì thấp hơn. Trên PrimeKG (một hạt giống), \FLpp{} v2 đạt 0,3529 ở ngân sách 1\,200 bước (RGCN 0,2784, Pop 0,2123) và 0,4003 ở 4 epoch (ngang Analogy 0,3971), với $c_2=0{,}1836$ so với tối đa $0{,}041$ của các KGE, và nâng chiều đáp án mới lên $c_{2a}=0{,}126$ (mọi KGE $\approx0$). Kết quả với ba bộ mã hóa chênh nhau không quá 0,012 MRR. Hai nghiên cứu tình huống đăng ký trước trên KEGG, chạy với \FLpp{} v2, cho thấy: (a) khi tái phát hiện các cạnh KEGG được bổ sung sau năm 2020, \FLpp{} vượt KLaR ở cả 8 ô và vượt baseline đồ thị mạnh nhất ở 5/8 ô; thêm điểm của nó vào một bộ xếp hạng đồ thị + văn bản cải thiện 3/4 ô chính, nhưng bộ lai chỉ vượt \FLpp{} đơn lẻ ở 2/4 ô; (b) trên các cặp truy vấn--đáp án không có đường đi dài $\le 2$ trong đồ thị huấn luyện, \FLpp{} vượt mọi baseline và KLaR (+0,138 MRR trên tập valid; +0,013 trên cạnh mới), còn khi có đường ngắn thì nó chỉ ngang PageRank cá nhân hóa.
+
+\smallskip\noindent{\sffamily\bfseries\color{black}Từ khóa:}\; đồ thị tri thức y sinh; dự đoán liên kết; mô hình ngôn ngữ tiền huấn luyện; khởi đầu lạnh; kiểm toán rò rỉ dữ liệu; kiểm chứng theo thời gian; đăng ký trước.
+\end{tcolorbox}
+\vspace{10pt}
+}]
+\thispagestyle{firstpage}
+
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_task}
+\input{sections/04_audit}
+\input{sections/05_embeddings}
+\input{sections/06_method}
+\input{sections/07_experiments}
+\input{sections/08_casestudies}
+\input{sections/09_discussion}
+\input{sections/10_references}
+
+\end{document}

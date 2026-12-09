@@ -1,0 +1,45 @@
+%=====================================================================
+\section{Giới thiệu}\label{sec:intro}
+%=====================================================================
+Đồ thị tri thức (knowledge graph, KG) y sinh như KEGG~\cite{kegg50k,kegg}, Hetionet~\cite{hetionet}, SuppKG~\cite{suppkg} và PrimeKG~\cite{primekg} hợp nhất tri thức rải rác trong hàng chục cơ sở dữ liệu thành các bộ ba $(h,r,t)$ nối gen, thuốc, bệnh, con đường sinh học và kiểu hình. Dự đoán các bộ ba còn thiếu, hay \emph{dự đoán liên kết}, giúp thu hẹp không gian giả thuyết cho tái định vị thuốc~\cite{repurposing}, dự đoán tương tác thuốc--đích và chú giải chức năng gen~\cite{biopathnet}. So với KG tổng quát như Freebase hay WordNet, KG y sinh có ba đặc thù gây khó cho mô hình học: (i) phân bố bậc đuôi dài, trong đó vài nút trung tâm (\emph{hub}) có hàng nghìn cạnh còn phần lớn nút chỉ có một đến ba cạnh; (ii) mật độ chênh lệch mạnh giữa các loại quan hệ, ví dụ trên Hetionet ba quan hệ gen--gen chiếm 84,4\% số cạnh còn quan hệ điều trị chỉ chiếm 0,2\%; và (iii) đồ thị liên tục được bổ sung thực thể mới chưa có cạnh nào, tức bài toán \emph{khởi đầu lạnh}.
+
+Ba dòng phương pháp chính đã được đề xuất cho bài toán này. Dòng thứ nhất kết hợp GNN với biểu diễn từ mô hình ngôn ngữ tiền huấn luyện. FuseLinker~\cite{fuselinker} ghép nhúng văn bản của LLM, nhúng hình học Poincaré và bộ mã hóa đồ thị; KLaR~\cite{klar} dùng GNN chú ý theo quan hệ, bước đi ngẫu nhiên được văn bản hóa và bộ giải mã hỗn hợp chuyên gia thưa. Dòng thứ hai học biểu diễn \emph{theo cặp nút} trên đường đi: BioPathNet~\cite{biopathnet} mở rộng NBFNet~\cite{nbfnet} với đồ thị điều hòa nền và cho phép truy vết đường đi giải thích dự đoán. Dòng thứ ba tiền huấn luyện tự giám sát GNN trên KG để dùng cho nhiều loại tương tác, như LukePi~\cite{lukepi} với hai nhiệm vụ phân loại bậc nút và khôi phục cạnh. Cả ba dòng đều báo cáo cải thiện so với nhúng KG cổ điển, nhưng giao thức đánh giá giữa các công trình khác nhau đáng kể: số mẫu âm, cách lọc, cách chia dữ liệu và việc có hay không baseline không học.
+
+Bài báo này xuất phát từ một nỗ lực \emph{tái lập} FuseLinker. Quá trình đó cho thấy phần lớn hiệu năng báo cáo trước đây không đo được năng lực suy luận thật: đồ thị truyền tin chứa cạnh kiểm tra, và mẫu âm khi đánh giá phần lớn sai kiểu thực thể. Đồng thời, khi đặt KLaR vào cùng giao thức sạch, chúng tôi thấy ba hạn chế cấu trúc: KLaR không có lộ trình suy luận cho thực thể bậc 0, huấn luyện bằng mẫu âm cục bộ trong khi được đánh giá trên toàn bộ tập thực thể, và thiếu lan truyền tầm xa có cân bằng giữa các quan hệ có mật độ chênh lệch lớn. Hình~\ref{fig:overview} tóm tắt quy trình nghiên cứu.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\scriptsize},
+  stage/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,minimum width=2.25cm,minimum height=0.9cm,text width=2.15cm},
+  outbox/.style={draw=flpp!70,fill=flpp!6,rounded corners=2pt,align=center,minimum width=2.25cm,minimum height=0.9cm,text width=2.15cm},
+  arr/.style={-{Stealth[length=4pt]},thick,accent}]
+\node[stage] (a) at (0,0) {\textbf{Kiểm toán}\\rò rỉ, mẫu âm,\\Poincaré, chỉ số};
+\node[stage] (b) at (2.75,0) {\textbf{Bộ chuẩn sạch}\\4 KG, kiểm tra\\0/0/0};
+\node[stage] (c) at (5.5,0) {\textbf{Nhúng hai góc nhìn}\\hồ sơ + 1-hop\\3-fold OOF};
+\node[outbox] (d) at (5.5,-1.45) {\textbf{\FLpp{} v2}\\APPNP $\Vert$ R-GCN\\+ 2 hình học + 11 kênh};
+\node[stage] (e) at (2.75,-1.45) {\textbf{Đánh giá}\\xếp hạng toàn bộ\\$c_1$--$c_4$, Pop};
+\node[outbox] (f) at (0,-1.45) {\textbf{Tình huống}\\KEGG 2020$\to$2026\\không đường ngắn};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+\end{tikzpicture}
+\caption{Quy trình nghiên cứu. Ô xanh: hạ tầng dữ liệu và đánh giá; ô đỏ: mô hình và kiểm chứng ứng dụng.}\label{fig:overview}
+\end{figure}
+
+\paragraph{Câu hỏi nghiên cứu} Bài báo trả lời bốn câu hỏi:
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+\item Khi loại bỏ rò rỉ và dùng xếp hạng toàn bộ có lọc, các mô hình GNN + văn bản còn hơn một baseline độ phổ biến không học bao nhiêu?
+\item Có thể dùng văn bản về láng giềng của thực thể mà không tạo lối tắt ``tên đáp án nằm sẵn trong đầu vào'' không?
+\item Một kiến trúc gọn (không dùng hỗn hợp chuyên gia) có vượt KLaR trên cả lát truyền dẫn lẫn lát có nút mới không, và thành phần nào đóng góp?
+\item Tín hiệu mà mô hình học được có giá trị ngoài phân chia ngẫu nhiên, khi dự đoán các cạnh được bổ sung về sau, và nó bổ sung gì cho các heuristic đồ thị mạnh như PageRank cá nhân hóa hay DWPC?
+\end{enumerate}
+
+\paragraph{Đóng góp}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Kiểm toán và bộ chuẩn sạch.} Lượng hóa bốn nhóm sai lệch trong quy trình FuseLinker gốc và xây dựng bốn bộ dữ liệu sạch có kiểm tra rò rỉ tự động (Mục~\ref{sec:audit}).
+  \item \textbf{Nhúng hai góc nhìn không rò rỉ.} Tách hồ sơ nội tại của thực thể khỏi ngữ cảnh cấu trúc 1-hop; sinh bảng ngữ cảnh theo cơ chế 3-fold out-of-fold (OOF) để loại lối tắt văn bản, kiểm chứng bằng đo AUC thăm dò và 44 kiểm thử tự động (Mục~\ref{sec:emb}).
+  \item \textbf{Kiến trúc \FLpp{} v2.} Khắc phục sáu nút thắt của phiên bản đầu: chuẩn hóa z-score + mạng phễu dư, ngữ cảnh đồng đẳng \texttt{Text-KNN}, R-GCN 2 tầng dư tiết kiệm $>97\%$ bộ nhớ, bộ giải mã hai hình học (ComplEx + Euclid RotatE), bộ máy cấu trúc 11 kênh LOO có cổng kiểu $P_{\mathrm{type}}$, nhánh khởi đầu lạnh song phương thực sự ($c_{2q}+c_{2a}$) và lịch huấn luyện bốn giai đoạn (Mục~\ref{sec:method}).
+  \item \textbf{Đánh giá có đối chứng.} So sánh trực tiếp với 10 phương pháp KGE/GNN truyền thống, KLaR và Pop trên bốn bộ dữ liệu sạch (gồm PrimeKG 3,24 triệu cạnh huấn luyện) với ba bộ mã hóa; cắt bỏ theo thành phần của v2 (Mục~\ref{sec:exp}).
+  \item \textbf{Hai nghiên cứu tình huống đăng ký trước} trên KEGG: tái phát hiện cạnh được bổ sung sau 2020 và hiệu năng trên các cặp không có đường đi ngắn, so với bảy baseline không học (PageRank cá nhân hóa, DWPC, sao chép theo tên,~\ldots); báo cáo cả các tiêu chí không đạt (Mục~\ref{sec:cs}).
+\end{enumerate}
+
+\paragraph{Bố cục} Mục~\ref{sec:related} tổng quan công trình liên quan; Mục~\ref{sec:task} định nghĩa bài toán và giao thức đánh giá; Mục~\ref{sec:audit} trình bày kiểm toán và bộ chuẩn sạch; Mục~\ref{sec:emb} mô tả nhúng hai góc nhìn; Mục~\ref{sec:method} trình bày \FLpp; Mục~\ref{sec:exp} báo cáo thực nghiệm; Mục~\ref{sec:cs} trình bày hai nghiên cứu tình huống; Mục~\ref{sec:discussion} thảo luận hạn chế và kết luận. Các bảng chi tiết có tiền tố S (Bảng~S1--S19), cùng siêu tham số và lệnh tái lập, nằm trong Tài liệu bổ sung đi kèm.

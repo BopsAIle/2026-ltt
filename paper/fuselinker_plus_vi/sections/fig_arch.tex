@@ -1,0 +1,152 @@
+% Hình 4 — kiến trúc FuseLinker++ v2 (khớp fuselinker_v2/model.py & fuselinker_v2/structural.py)
+% Bố cục dọc: luồng chính bên trái, nhánh khởi đầu lạnh song phương bên phải.
+\begin{figure*}[t]
+\centering
+\def\ttl{\footnotesize\bfseries}%
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  every node/.style={font=\sffamily\scriptsize,text=black},
+  base/.style={rounded corners=2.5pt,align=center,inner sep=3pt,line width=0.6pt},
+  tab/.style={base,draw=klar,fill=white,text width=3.45cm,minimum height=0.95cm,
+    double copy shadow={shadow xshift=2pt,shadow yshift=-2pt,fill=boxgray,draw=klar!60}},
+  blk/.style={base,draw=accent,fill=white,text width=3.35cm},
+  key/.style={base,draw=accent,fill=accentlight,text width=7.3cm},
+  cblk/.style={base,draw=flpp!75,fill=white,text width=2.4cm},
+  ckey/.style={base,draw=flpp!75,fill=flpp!7,text width=4.35cm},
+  sblk/.style={base,draw=okgreen!80!black,fill=okgreen!7,text width=4.35cm},
+  lossb/.style={base,draw=pop!85!black,fill=pop!9,minimum height=0.95cm},
+  arr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,accent},
+  carr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,flpp!80},
+  sarr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,okgreen!80!black},
+  larr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,pop!85!black},
+  garr/.style={-{Stealth[length=3.5pt,width=3pt]},line width=0.5pt,klar},
+  share/.style={densely dashed,line width=0.75pt,okgreen},
+  nce/.style={{Stealth[length=3.5pt,width=3pt]}-{Stealth[length=3.5pt,width=3pt]},densely dotted,line width=0.8pt,klar},
+  lbl/.style={font=\sffamily\tiny,fill=white,inner sep=1pt},
+  stepc/.style={circle,fill=accentlight,draw=accent,line width=0.6pt,text=black,font=\sffamily\scriptsize\bfseries,inner sep=1.2pt,minimum size=11pt},
+  steplbl/.style={font=\sffamily\tiny\bfseries,align=center,text width=1.25cm}]
+%---------------- toạ độ: cột (x) và hàng (y)
+\def\xL{3.65}\def\xR{8.05}\def\xM{5.85}          % luồng chính: làn trái, làn phải, giữa
+\def\xc{13.55}\def\xcL{12.25}\def\xcR{14.85}    % nhánh lạnh & cấu trúc: giữa, làn trái, làn phải
+\def\rA{0}\def\rB{-1.75}\def\rC{-3.7}\def\rD{-6.0}\def\rE{-8.05}\def\rF{-10.05}\def\rG{-11.85}
+%---------------- thanh bước (trái)
+\foreach \y/\n/\t in {\rA/1/Đầu vào\\(đóng băng),\rB/2/Chiếu phễu\\\& Text-KNN,\rC/3/Hợp nhất\\góc nhìn,\rD/4/Lan truyền\\trên đồ thị,
+                      \rE/5/Dung hợp \&\\phần dư ID,\rF/6/Chấm điểm\\đa hình học,\rG/7/Hàm\\mất mát}{
+  \node[stepc] (s\n) at (0.7,\y+0.17) {\n};
+  \node[steplbl,anchor=north] at (s\n.south) {\t};}
+%================ 1. Đầu vào
+\node[font=\sffamily\tiny] (encnote) at (\xM,0.92) {bộ mã hoá văn bản đóng băng (PubMedBERT / BERT / Flan-T5) $\to$ 768 chiều $\to$ chuẩn hoá \textbf{z-score}};
+\node[tab] (xb) at (\xL,\rA) {{\ttl Bảng nhúng góc nhìn B}\\$X^{\mathrm{gt}}$: ngữ cảnh 1-hop\\OOF ở GĐ 1A, full ở GĐ 1B/2};
+\node[tab] (xa) at (\xR,\rA) {{\ttl Bảng nhúng góc nhìn A}\\$X^{\mathrm{name}}$: hồ sơ nội tại\\một bảng, không dùng cạnh};
+%---------------- 2. Mạng phễu có phần dư (ResidualFunnelProjector)
+\foreach \x/\n in {\xL/fb,\xR/fa}{
+  \filldraw[draw=accent,fill=white,line width=0.6pt,rounded corners=2pt]
+    (\x-1.8,\rB+0.64)--(\x+1.8,\rB+0.64)--(\x+1.25,\rB-0.64)--(\x-1.25,\rB-0.64)--cycle;
+  \coordinate (\n N) at (\x,\rB+0.64); \coordinate (\n S) at (\x,\rB-0.64);}
+\node[align=center] at (\xL,\rB+0.02) {{\ttl Phễu dư B}\\{\tiny LN$\cdot$Lin$\cdot$LN$\cdot$GELU}\\{\tiny Drop$_{0,2}\cdot$Lin$+0{,}5\cdot$Sc}};
+\node[align=center] at (\xR,\rB+0.02) {{\ttl Phễu dư A}\\{\tiny LN$\cdot$Lin$\cdot$LN$\cdot$GELU}\\{\tiny Drop$_{0,2}\cdot$Lin$+0{,}5\cdot$Sc}};
+\draw[nce] (\xL+1.55,\rB+0.05)--(\xR-1.55,\rB+0.05) node[midway,below=2pt,lbl,fill=none,align=center]{$\mathcal{L}_{\mathrm{NCE}}$\\GĐ 1A};
+%================ 3. Cổng nhận thức bậc + Text-KNN
+\node[key,minimum height=1.75cm] (gate) at (\xM,\rC) {{\ttl Cổng nhận thức bậc + Ngữ cảnh Text-KNN ($S_{\mathrm{text}}$)}\\[2pt]
+  \mbox{$\gamma_v=\sigma\big(W_\gamma[g_v;t_v]+b_\gamma\big),\qquad\gamma^{\mathrm{eff}}_v=\gamma_v\,\mathbb{I}[\degtr(v){>}0]$}\\[1pt]
+  \mbox{$\mathrm{hom}_v=\lambda_{\mathrm{knn}}\odot(S_{\mathrm{text}}T^u)_v,\quad z_v=\sqrt{d}\,\big(\gamma^{\mathrm{eff}}_v\odot g^{u}_v+(1{-}\gamma^{\mathrm{eff}}_v)\odot t^{u}_v+\mathrm{hom}_v\big)$}\\[1pt]
+  \mbox{\tiny $S_{\mathrm{text}}$: kNN ($k{=}15$, $\tau{=}0{,}07$, đường chéo 0) xây chỉ từ $X^{\mathrm{name}}$ nội tại}};
+%================ 4. Hai nhánh đồ thị
+\node[blk,minimum height=1.65cm] (appnp) at (\xL,\rD) {{\ttl Nhánh APPNP}\\{\tiny khuếch tán tầm xa}\\[1pt]
+  \mbox{$H^{(k+1)}=(1{-}\alpha)\tilde{A}H^{(k)}+\alpha Z$}\\$K{=}10$, $\alpha{=}0{,}15$, không tham số};
+\node[blk,minimum height=1.65cm] (rgcn) at (\xR,\rD) {{\ttl Nhánh R-GCN 2 tầng dư}\\{\tiny\texttt{CompactRelationGraphV2}}\\[1pt]
+  khối $B{\times}(\frac{d}{B}{\times}\frac{d}{B})$, $\alpha_{\mathrm{rel}}{=}0{,}5$\\
+  $\mathrm{LN}\big(h{+}\mathrm{GELU}(W_0h+\textstyle\sum_r \tilde{A}^r_c h W_r+b_0)\big)$};
+\begin{scope}[shift={(\xM,{(\rC+\rD)/2-0.05})}]
+  \coordinate (g1) at (-0.3,0.05); \coordinate (g2) at (-0.08,0.24); \coordinate (g3) at (0.14,0.02);
+  \coordinate (g4) at (0.32,0.22); \coordinate (g5) at (0.0,-0.16);
+  \draw[klar,line width=0.45pt] (g1)--(g2)--(g3)--(g4) (g1)--(g5)--(g3) (g2)--(g5);
+  \foreach \i in {1,...,5} \fill[accent!60] (g\i) circle (1.5pt);
+  \node[font=\sffamily\tiny,anchor=north] at (0.0,-0.2) {$\mathcal{G}_{\mathrm{tr}}$};
+\end{scope}
+\draw[garr,rounded corners=2pt] (\xM-0.38,{(\rC+\rD)/2})-|([xshift=-0.45cm]appnp.north east) node[pos=0.25,above,lbl,fill=none]{$\tilde{A}$};
+\draw[garr,rounded corners=2pt] (\xM+0.42,{(\rC+\rD)/2})-|([xshift=0.45cm]rgcn.north west) node[pos=0.25,above,lbl,fill=none]{$\tilde{A}^{r}_{\mathrm{c}}$};
+%================ 5. Dung hợp hai nhánh + Phần dư truyền dẫn
+\node[key,minimum height=1.55cm] (bg) at (\xM,\rE) {{\ttl Dung hợp nhánh \& Phần dư truyền dẫn (mở ở GĐ 2)}\\[1pt]
+  \mbox{$\beta_v=\sigma\big(W_\beta[h^{\mathrm{ppr}}_v;h^{\mathrm{rgcn}}_v]+b_\beta\big)$}\\[1pt]
+  \mbox{$H_{\mathrm{sem}}=\lambda_{\mathrm{sem}}\odot\mathrm{LN}\big(\beta\odot H^{\mathrm{ppr}}+(1{-}\beta)\odot H^{\mathrm{rgcn}}+Z\big)$}\\[1pt]
+  \mbox{$H_{\mathrm{full}}=H_{\mathrm{sem}}+\mathbb{I}[\deg{>}0]\,E_{\mathrm{id}},\quad H^{\mathrm{rot}}_{\mathrm{full}}=W_{\mathrm{rot}}H_{\mathrm{sem}}+\mathbb{I}[\deg{>}0]\,E_{\mathrm{rot}}$}};
+%================ 6. Bộ chấm điểm đa hình học (2R quan hệ nghịch đảo)
+\node[blk,text width=7.25cm,minimum height=1.45cm] (dm) at (\xM,\rF) {{\ttl Bộ giải mã hai hình học có quan hệ nghịch đảo ($2|\R|$) + Text-Slot}\\[1pt]
+  \mbox{\textbf{ComplEx:} $c_r\,\langle\mathrm{Cplx}(h^{\mathrm{full}}_e,w^{\mathrm{full}}_r),h^{\mathrm{full}}_o\rangle+\langle\mathrm{Cplx}(h^{\mathrm{sem}}_e,w^{\mathrm{sem}}_r),h^{\mathrm{sem}}_o\rangle$}\\[1pt]
+  \mbox{\textbf{Euclid RotatE:} $-\tau_r\,\|h^{\mathrm{rot}}_e\odot e^{i\theta_r}-h^{\mathrm{rot}}_o\|_2$\quad\textbf{Slot:} $+\lambda_{\mathrm{slot}}\langle w^{\mathrm{slot}}_r,t^u_o\rangle$}\\[1pt]
+  \mbox{\tiny kết hợp ở GĐ 3: $+\,\gamma_{\mathrm{pair}}\,s_{\mathrm{pair}}(q_e,q_r,o)$ từ bộ máy cấu trúc 11 kênh LOO (chỉ từ $\mathcal{G}_{\mathrm{tr}}$)}};
+%================ nhánh khởi đầu lạnh (cùng hàng với khối gốc) + Bộ máy 11 kênh
+\node[ckey,minimum height=1.35cm] (zc) at (\xc,\rC) {{\ttl Đầu vào bậc 0}\\[2pt]$z^{c}_v=\sqrt{d}\,(t^{u}_v+\mathrm{hom}_v)$\\chỉ góc nhìn A + Text-KNN; bỏ góc nhìn B};
+\node[cblk,minimum height=1.65cm] (rgcnc) at (\xcL,\rD) {{\ttl R-GCN bậc 0}\\[2pt]chỉ vòng tự thân\\$\mathrm{LN}(h{+}\mathrm{GELU}(W_0h{+}b_0))$};
+\node[cblk,minimum height=1.65cm] (appc) at (\xcR,\rD) {{\ttl APPNP bậc 0}\\[2pt]không có hàng xóm\\$h^{\mathrm{ppr},c}_v=z^{c}_v$};
+\node[ckey,minimum height=1.35cm] (bgc) at (\xc,\rE) {{\ttl Dung hợp nhánh lạnh}\\[2pt]cùng $W_\beta,b_\beta,\mathrm{LN},\lambda_{\mathrm{sem}},W_{\mathrm{rot}}$\\$H_{\mathrm{cold}},\; H^{\mathrm{rot}}_{\mathrm{cold}}=W_{\mathrm{rot}}H_{\mathrm{cold}}$};
+\node[sblk,minimum height=1.45cm] (struct) at (\xc,\rF) {{\ttl Bộ máy cấu trúc 11 kênh LOO + $P_{\mathrm{type}}$}\\[1pt]
+  {\tiny \texttt{p\_sym\_2/3}, \texttt{ppr\_sym}, \texttt{p\_rw\_2}, \texttt{ppr\_rw}, \texttt{aa\_2hop},}\\
+  {\tiny \texttt{any\_to\_qr}, \texttt{qr\_to\_any}, \texttt{rel\_3hop}, \texttt{sim\_q}, \texttt{sim\_a}}\\
+  $s_{\mathrm{pair}}=\sum_{c=1}^{11}\mathrm{softplus}(w_{r,c})\log(1+e^{\alpha_{r,c}}f_c)$};
+%================ 7. Hàm mất mát
+\node[lossb,text width=2.85cm] (lmain) at (\xL+0.25,\rG) {{\ttl $\mathcal{L}_{\mathrm{main}}+\mathcal{L}_{\mathrm{N3}}$}\\$\mathrm{CE}_\epsilon$ ($\epsilon{=}0{,}05$), hai chiều\\N3 chỉ phạt $E_{\mathrm{id}},W^{\mathrm{full}}$};
+\node[lossb,text width=3.55cm,fill=pop!18] (ltot) at (\xR+0.35,\rG) {{\ttl Tổng (GĐ 1B / GĐ 2)}\\[1pt]$\mathcal{L}_{\mathrm{main}}+\mathcal{L}_{\mathrm{N3}}+\lambda_{q}\mathcal{L}_{\mathrm{cold},q}$\\$+\,\lambda_{a}\mathcal{L}_{\mathrm{cold},a}+\lambda_{\mathrm{al}}\mathcal{L}_{\mathrm{align}}$};
+\node[lossb,text width=2.95cm] (lcold) at (\xc-0.8,\rG) {{\ttl $\mathcal{L}_{\mathrm{cold},q},\,\mathcal{L}_{\mathrm{cold},a}$}\\song phương: thay $q_e$ ($c_{2q}$)\\hoặc $o$ ($c_{2a}$) bằng $H_{\mathrm{cold}}$};
+\node[lossb,text width=2.15cm] (lalign) at (\xcR+0.8,\rG) {{\ttl $\mathcal{L}_{\mathrm{align}}$}\\$\mathrm{MSE}\big(H_{\mathrm{cold}},\,\mathrm{sg}(H_{\mathrm{sem}})\big)$};
+%================ mũi tên: luồng chính
+\draw[arr] (xb)--(fbN); \draw[arr] (xa)--(faN);
+\draw[arr] (fbS)--(gate.north-|fbS) node[midway,right,lbl,fill=none]{$g_v,\,g^{u}_v$};
+\draw[arr] (faS)--(gate.north-|faS) node[midway,left,lbl,fill=none]{$t_v,\,t^{u}_v$};
+\draw[arr] (gate.south-|appnp)--(appnp) node[pos=0.3,right,lbl,fill=none]{$Z$};
+\draw[arr] (gate.south-|rgcn)--(rgcn) node[pos=0.3,left,lbl,fill=none]{$Z$};
+\draw[arr] (appnp)--(bg.north-|appnp) node[midway,right,lbl,fill=none]{$h^{\mathrm{ppr}}_v$};
+\draw[arr] (rgcn)--(bg.north-|rgcn) node[midway,left,lbl,fill=none]{$h^{\mathrm{rgcn}}_v$};
+\draw[arr] (bg)--(dm) node[pos=0.45,right,lbl,fill=none]{$H_{\mathrm{full}},H_{\mathrm{sem}},H^{\mathrm{rot}}$};
+\draw[arr] (dm.south-|lmain)--(lmain) node[midway,right,lbl,fill=none]{điểm};
+\draw[arr,rounded corners=3pt] (gate.west)--++(-0.42,0)|-(bg.west) node[pos=0.25,lbl,rotate=90]{phần dư $+Z$};
+%================ mũi tên: nhánh lạnh & bộ máy cấu trúc
+\coordinate (tap) at (\xR,{(\rB-0.64+\rC+0.82)/2});
+\fill[flpp!80] (tap) circle (1.4pt);
+\draw[carr,rounded corners=3pt] (tap)-|(zc.north) node[pos=0.5,above,lbl,fill=none]{$t^{u}_v,\;\mathrm{hom}_v$};
+\draw[carr,rounded corners=3pt] (zc.south-|rgcnc)--(rgcnc);
+\draw[carr,rounded corners=3pt] (zc.south-|appc)--(appc);
+\draw[carr] (rgcnc)--(bgc.north-|rgcnc) node[midway,left,lbl,fill=none]{$h^{\mathrm{rgcn},c}_v$};
+\draw[carr] (appc)--(bgc.north-|appc) node[midway,right,lbl,fill=none]{$h^{\mathrm{ppr},c}_v$};
+\draw[carr,rounded corners=3pt] (zc.east)--++(0.4,0)|-(bgc.east) node[pos=0.25,lbl,rotate=-90]{phần dư $+z^{c}_v$};
+\draw[carr,rounded corners=3pt] (bgc.east)--++(0.45,0)|-($(struct.south)+(0,-0.16)$)-|(lcold.north) node[pos=0.18,right,lbl,fill=none]{$H_{\mathrm{cold}},H^{\mathrm{rot}}_{\mathrm{cold}}$};
+\draw[carr,rounded corners=3pt] (bgc.east)--++(0.45,0)|-($(struct.south)+(0,-0.16)$)-|(lalign.north) node[pos=0.65,right,lbl,fill=none]{$H_{\mathrm{cold}},\mathrm{sg}(H_{\mathrm{sem}})$};
+\draw[sarr] (struct.west)--(dm.east) node[midway,above,lbl,fill=none]{$+\gamma_{\mathrm{pair}}s_{\mathrm{pair}}$};
+%================ mũi tên: hàm mất mát
+\draw[larr] (lmain)--(ltot); \draw[larr] (lcold)--(ltot);
+\draw[larr,rounded corners=3pt] (lalign.south)--++(0,-0.32)-|(ltot.south);
+%================ tham số dùng chung
+\draw[share] (rgcn.east)--(rgcnc.west) node[midway,above,lbl,fill=none]{chung $W_0,b_0,\mathrm{LN}$};
+\draw[share] (bg.east)--(bgc.west) node[midway,above,lbl,fill=none,align=center]{chung\\[-1pt]$W_\beta,b_\beta,\mathrm{LN},W_{\mathrm{rot}}$};
+%================ khung nền
+\begin{scope}[on background layer]
+\node[fit=(encnote)(xb)(xa)(gate)(appnp)(rgcn)(bg)(dm),fill=accent!4,draw=accent!35,rounded corners=5pt,inner xsep=10pt,inner ysep=9pt,
+  label={[font=\sffamily\scriptsize\bfseries,anchor=south west,inner sep=2pt]north west:Luồng chính: mọi nút, một lượt toàn đồ thị (huấn luyện và suy luận)}] (mainbox) {};
+\node[fit=(zc)(rgcnc)(appc)(bgc),fill=flpp!4,draw=flpp!35,rounded corners=5pt,inner xsep=10pt,inner ysep=8pt,
+  ] (coldbox) {};
+\node[rotate=-90,font=\sffamily\scriptsize\bfseries,anchor=south,align=center,inner sep=3pt] at (coldbox.east)
+  {Nhánh lạnh song phương\\[-1pt]{\normalfont\sffamily\tiny bậc 0: $H_{\mathrm{full}}[v]\equiv H_{\mathrm{cold}}[v]$}};
+\node[fit=(struct),fill=okgreen!4,draw=okgreen!35,rounded corners=5pt,inner xsep=10pt,inner ysep=6pt] {};
+\node[fit=(lmain)(ltot)(lcold)(lalign),fill=pop!4,draw=pop!45,rounded corners=5pt,inner xsep=8pt,inner ysep=5pt] {};
+\end{scope}
+%================ lịch huấn luyện 4 giai đoạn + chú giải (góc trên phải)
+\node[base,draw=klar!60,fill=white,align=left,text width=6.1cm,anchor=north west,inner sep=4pt] (sched) at (10.55,1.15)
+  {{\ttl Bốn giai đoạn huấn luyện (FL++ v2)}\\[2pt]
+  \begin{tabular}{@{}l@{\enspace}l@{}}
+  \textbf{1A} & chỉ học phễu dư bằng $\mathcal{L}_{\mathrm{NCE}}$ trên 3 bảng OOF\\
+  \textbf{1B} & khởi động GNN quy nạp ($E_{\mathrm{id}}{=}E_{\mathrm{rot}}{=}0$)\\
+              & + hiệu chỉnh bộ máy cấu trúc 11 kênh trên logit OOF\\
+  \textbf{2}  & mở khóa $E_{\mathrm{id}},E_{\mathrm{rot}}$ có mặt nạ bậc, chuẩn hoá N3,\\
+              & làm mới GNN định kỳ, đồng huấn luyện lạnh ($c_{2q},c_{2a}$)\\
+  \textbf{3}  & chọn $\gamma_{\mathrm{pair}}$ trên tập valid (0 bước gradient)
+  \end{tabular}};
+\draw[arr] ([shift={(0.1,-0.25)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{luồng chính};
+\draw[carr] ([shift={(1.75,-0.25)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{nhánh lạnh};
+\draw[sarr] ([shift={(3.3,-0.25)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{cấu trúc 11 kênh};
+\draw[larr] ([shift={(0.1,-0.55)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{hàm mất mát};
+\draw[share] ([shift={(1.75,-0.55)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{dùng chung};
+\draw[nce] ([shift={(3.3,-0.55)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{căn chỉnh InfoNCE};
+\end{tikzpicture}}
+\caption{Kiến trúc \FLpp{} v2, khớp với cài đặt trong \texttt{fuselinker\_v2}. Hai bảng nhúng 768 chiều được chuẩn hoá z-score và đóng băng; hai mạng phễu có phần dư (\texttt{ResidualFunnelProjector}) thích nghi miền và được căn chỉnh bằng InfoNCE ở GĐ~1A. Cổng nhận thức bậc kết hợp ngữ cảnh láng giềng ngữ nghĩa \texttt{Text-KNN} ($S_{\mathrm{text}}$). Hai nhánh đồ thị song song (APPNP tầm xa không tham số, R-GCN 2 tầng dư phân rã khối có cân bằng quan hệ) được dung hợp tạo $H_{\mathrm{sem}}$, sau đó cộng phần dư truyền dẫn có mặt nạ bậc ($E_{\mathrm{id}}, E_{\mathrm{rot}}$) để chấm điểm bằng bộ giải mã hai hình học nghịch đảo (ComplEx + Euclid RotatE + Text-Slot) và kết hợp với bộ máy cấu trúc 11 kênh LOO (cổng $P_{\mathrm{type}}$) ở GĐ~3.}\label{fig:arch}
+\end{figure*}

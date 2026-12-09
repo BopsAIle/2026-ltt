@@ -1,0 +1,32 @@
+%=====================================================================
+\section{Bài toán và giao thức đánh giá}\label{sec:task}
+%=====================================================================
+\subsection{Định nghĩa}
+\begin{definition}[KG y sinh có định kiểu]
+Một KG y sinh là bộ $G=(\V,\R,\mathcal{E},\mathcal{T},\tau)$, trong đó $\V$ là tập thực thể, $\R$ là tập quan hệ có hướng, $\mathcal{E}\subseteq\V\times\R\times\V$ là tập bộ ba đúng, $\mathcal{T}$ là tập kiểu thực thể (gen, thuốc, bệnh, con đường,~\ldots) và $\tau:\V\to\mathcal{T}$ gán mỗi nút đúng một kiểu.
+\end{definition}
+
+Tập cạnh được chia rời nhau thành $\Etr,\Eva,\Ete$. Đặt $\V_{\mathrm{tr}}=\{v:\exists(h,r,t)\in\Etr,\ v\in\{h,t\}\}$ là các nút đã thấy và $\degtr(v)$ là bậc của $v$ trong $\Etr$. Mô hình học hàm điểm $s:\V\times\R\times\V\to\mathbb{R}$. Với mỗi bộ ba kiểm tra $(h,r,t)$, mô hình trả lời hai truy vấn: \emph{đoán đuôi} $(h,r,?)$ và \emph{đoán đầu} $(?,r,t)$.
+
+\subsection{Xếp hạng toàn bộ có lọc}
+Đáp án được xếp hạng trên \emph{toàn bộ} $\V$, sau khi loại các bộ ba đúng đã biết khác trong $\mathcal{E}=\Etr\cup\Eva\cup\Ete$:
+\begin{equation}\label{eq:rank}
+\mathrm{rank}_t = 1+\!\!\sum_{\substack{t'\in\V,\ t'\neq t\\(h,r,t')\notin\mathcal{E}}}\!\!\mathbb{I}\big[s(h,r,t')\ge s(h,r,t)\big],
+\end{equation}
+tương tự cho chiều đầu. Từ tập $2|\Ete|$ thứ hạng $\{r_q\}$, chúng tôi báo cáo
+\begin{equation}
+\mathrm{MRR}=\frac{1}{|Q|}\sum_q \frac{1}{r_q},\quad
+\mathrm{H@}K=\frac{1}{|Q|}\sum_q \mathbb{I}[r_q\le K],
+\end{equation}
+và hạng trung bình $\mathrm{MR}=\frac{1}{|Q|}\sum_q r_q$. Kết quả là trung bình $\pm$ độ lệch chuẩn trên ba hạt giống $\{42,43,44\}$. Các baseline không học được xếp hạng với cách tính hạng hòa bằng nửa hạng.
+
+Giao thức này khó hơn nhiều so với xếp hạng trong 20--100 mẫu âm ngẫu nhiên. Trên KEGG50k, một quy tắc chỉ dựa vào kiểu thực thể và bậc đạt 0,598 MRR khi dùng 20 mẫu âm, nhưng chỉ 0,071 khi xếp hạng toàn bộ.
+
+\subsection{Bốn lát cắt cấu trúc}
+Thay vì gộp mọi bộ ba kiểm tra vào một con số, chúng tôi tách $\Ete$ thành các lát phản ánh các kịch bản ứng dụng khác nhau (Bảng~\ref{S-tab:slices}).
+
+
+Lát $c_2$ gộp hai loại truy vấn rất khác nhau: (a) \emph{cho nút mới, tìm nút đã biết}, nơi mô hình chỉ có văn bản của truy vấn; và (b) \emph{cho nút đã biết, tìm nút mới}, nơi nút mới phải vượt lên trên hàng chục nghìn nút quen có độ lớn vector và thiên lệch cấu trúc vượt trội. Một baseline độ phổ biến đạt điểm khác 0 ở chiều (a) nhưng bằng 0 ở chiều (b). Chúng tôi lưu ý điểm này khi diễn giải (Mục~\ref{sec:discussion}).
+
+\subsection{Baseline độ phổ biến (Pop)}
+Để có mốc sàn, mọi bảng chính kèm baseline \emph{Pop}: điểm của ứng viên $e$ cho truy vấn $(h,r,?)$ là số lần $e$ xuất hiện ở vị trí đuôi của quan hệ $r$ trong $\Etr$ (tương tự cho chiều đầu), cùng cách lọc và cách tính hạng hòa. Pop không học, không dùng văn bản và không phụ thuộc bộ mã hóa. Mọi cải thiện của mô hình học nên được đọc tương đối với mốc này.

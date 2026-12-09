@@ -1,0 +1,59 @@
+%=====================================================================
+\section{Nhúng văn bản hai góc nhìn không rò rỉ}\label{sec:emb}
+%=====================================================================
+Thay cho nhúng văn bản và nhúng Poincaré của FuseLinker, mỗi nút $v$ được gắn hai vector 768 chiều, mã hóa bằng cùng một bộ mã hóa (PubMedBERT, BERT Base hoặc Flan-T5 Base; \cs{max\_len}=256, không đoạn nào bị cắt; masked mean pooling; chuẩn hóa L2). Hình~\ref{fig:emb} minh họa quy trình.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\scriptsize},
+  src/.style={draw=klar,fill=boxgray,rounded corners=2pt,align=left,text width=3.35cm,inner sep=3pt},
+  emb/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,text width=3.35cm,inner sep=3pt},
+  arr/.style={-{Stealth[length=4pt]},thick,accent}]
+\node[src] (sa) at (0,0) {\textbf{Nguồn hồ sơ}: NCBI Gene, KEGG REST, Disease Ontology, UMLS/iDISK\\ loại: \cs{TARGET}, \cs{EFFICACY}, \cs{SRDEF}};
+\node[src] (sb) at (4.0,0) {\textbf{Cạnh train} chia 3 fold theo cặp đỉnh\\ bảng full: $\Etr$\\ bảng fold $k$: $\Etr\setminus\mathrm{fold}_k$};
+\node[emb,below=0.45cm of sa] (va) {\textbf{Góc nhìn A} $x^{\mathrm{name}}_v$\\ tên + đồng nghĩa + mô tả\\ phủ 100\% nút (kể cả bậc 0)};
+\node[emb,below=0.45cm of sb] (vb) {\textbf{Góc nhìn B} $x^{\mathrm{gt}}_v$\\ mỏ neo + 2 hub + 3 láng giềng đặc thù / quan hệ};
+\node[draw=flpp!70,fill=flpp!6,rounded corners=2pt,align=center,text width=7.3cm,inner sep=3pt] (enc) at ($(va.south)!0.5!(vb.south)+(0,-0.75)$) {\textbf{Bộ mã hóa đóng băng} (PubMedBERT / BERT / Flan-T5) $\to$ mean pooling $\to$ gộp đoạn $w_r=\log(1+n_r)$ $\to$ L2};
+\node[draw=okgreen,fill=okgreen!6,rounded corners=2pt,align=center,text width=7.3cm,inner sep=3pt,below=0.35cm of enc] (chk) {\textbf{44 kiểm thử}: thứ tự chỉ số, $\|x\|_2=1$, 0 cạnh valid/test (và 0 cạnh của fold $k$) trong văn bản đầu vào};
+\draw[arr] (sa)--(va); \draw[arr] (sb)--(vb);
+\draw[arr] (va.south)--(va.south|-enc.north); \draw[arr] (vb.south)--(vb.south|-enc.north);
+\draw[arr] (enc)--(chk);
+\end{tikzpicture}
+\caption{Quy trình dựng nhúng hai góc nhìn. Góc nhìn B có bốn bảng: một bảng \emph{full} và ba bảng \emph{fold}.}\label{fig:emb}
+\end{figure}
+
+\subsection{Góc nhìn A: hồ sơ nội tại}
+Góc nhìn A chỉ mô tả bản thân thực thể: tên chuẩn, đồng nghĩa và mô tả. Vì không phụ thuộc cạnh, nó phủ cả nút bậc 0. Nguồn tên được chọn theo nguyên tắc truy được nguồn gốc. Trên KEGG50k, tên gen lấy từ NCBI \cs{gene\_info} (8\,844 gen, chuẩn hóa dạng ``SYMBOL (tên đầy đủ)'', đối chiếu \cs{gene\_history} cho 20 mã đã đổi), tên thuốc, bệnh, con đường và mạng lấy từ KEGG REST (7\,281 thực thể). Trên Hetionet dùng tệp nút gốc, bổ sung tên đầy đủ NCBI cho 18\,223 gen. Trên SuppKG~v1 dùng từ điển \cs{cui2name} (97,5\% nút) và thuật ngữ đầu tiên cho phần còn lại. 47 thực thể KEGG50k không tìm được tên được gán chuỗi ``an unnamed $\langle$type$\rangle$'' kèm cờ \cs{no\_name}, thay vì tự đặt tên.
+
+Các trường chứa trực tiếp cạnh cần dự đoán bị loại: \cs{TARGET} (cạnh thuốc--gen) và \cs{EFFICACY} (cạnh thuốc--bệnh) của KEGG, cùng \cs{SRDEF} (định nghĩa tổng quát lặp lại giữa nhiều nút). Thẻ dược điển như ``(JP18/USP)'', hậu tố tên thương mại ``(TN)'' và tiền tố ``Category:'' được xóa bằng biểu thức chính quy, để vector không bị kéo về các cụm định dạng hành chính.
+
+\subsection{Góc nhìn B: ngữ cảnh 1-hop}
+Góc nhìn B văn bản hóa các láng giềng trực tiếp của $v$. Văn bản bắt đầu bằng một \emph{đoạn mỏ neo} nêu tên, kiểu, số cạnh vào/ra/đối xứng và vai trò bậc (nút thưa, cầu nối bậc trung bình hay hub). Sau đó, mỗi quan hệ có một đoạn liệt kê tối đa 5 láng giềng, tách chiều vào, ra và đối xứng; các tên được ngăn bằng ``; '' để không nhầm ranh giới với tên hóa chất chứa dấu phẩy. Nút không có cạnh nhận nhãn ``No known connections''. Chúng tôi chỉ dùng 1-hop để tránh bùng nổ tổ hợp và vượt giới hạn token.
+
+\paragraph{Chọn láng giềng lai} Nếu chọn 5 láng giềng bậc cao nhất, danh sách bị chiếm bởi hub chung chung: 36\% ô láng giềng trên Hetionet, 42\% trên KEGG50k và 49\% trên SuppKG~v1 thuộc nhóm 1\% hub (như \emph{extract}, \emph{disease}, \emph{drug}). Chúng tôi giữ tối đa 2 hub để cung cấp ngữ cảnh chung và dành 3 vị trí cho các láng giềng \emph{đặc thù nhất} (bậc thấp nhất), vốn mang dấu vân tay cơ chế riêng của nút.
+
+\paragraph{Gộp đoạn} Mỗi đoạn $i$ (đoạn mỏ neo và $M-1$ đoạn quan hệ) được mã hóa riêng thành $u_i$, rồi gộp có trọng số
+\begin{equation}
+x^{\mathrm{gt}}_v=\frac{\sum_i w_i u_i}{\big\|\sum_i w_i u_i\big\|_2},
+\end{equation}
+với $w_r=\log(1+n_r)$ cho đoạn của quan hệ $r$ ($n_r$ là số láng giềng ở quan hệ đó) và $w_0=\log\!\big(1+\max(1,d_v)\big)$ cho đoạn mỏ neo ($d_v$ là bậc của $v$).
+
+\begin{notebox}[Khuôn mẫu đoạn mỏ neo (rút gọn)]
+\ttfamily\scriptsize
+Graph Context: Node '\textlangle name\textrangle' (\textlangle type\textrangle) has \textlangle d\textrangle\ connections (in: \textlangle n\_in\textrangle, out: \textlangle n\_out\textrangle, role: \textlangle sparse node | bridge | hub node\textrangle).\\[2pt]
+\textrm{\small Nút bậc 0:} Graph Context: Node '\textlangle name\textrangle' (\textlangle type\textrangle) is an isolated entity with 0 connections in the training network.
+\end{notebox}
+
+\subsection{Cơ chế 3-fold out-of-fold}
+Nếu bảng góc nhìn B được dựng từ toàn bộ $\Etr$, thì khi huấn luyện trên cạnh $(u,r,v)\in\Etr$, tên của $v$ đã nằm sẵn trong văn bản của $u$. Mô hình có thể học lối tắt ``nếu tên $v$ xuất hiện trong văn bản của $u$ thì $(u,r,v)$ có khả năng cao'', và lối tắt này vô dụng trên valid/test, nơi cạnh cần dự đoán không có trong train.
+
+Chúng tôi chia $\Etr$ theo cặp đỉnh không thứ tự thành ba phần rời nhau $\mathrm{fold}_0,\mathrm{fold}_1,\mathrm{fold}_2$, và dựng bảng $x^{\mathrm{gt},(k)}$ từ $G_k=\Etr\setminus\mathrm{fold}_k$ (khoảng 2/3 số cạnh train). Khi huấn luyện trên cạnh của $\mathrm{fold}_k$, cả văn bản lẫn đồ thị truyền tin chỉ đọc $G_k$.
+
+
+
+\paragraph{Bằng chứng lối tắt} Bảng~\ref{S-tab:probe} đo khả năng phân biệt cạnh thật trong $\mathrm{fold}_k$ với mẫu âm cùng kiểu, cùng nhóm bậc, chỉ bằng cosine giữa hai đầu. Khi dùng bảng full, AUC tăng giả tạo từ +0,056 đến +0,118 trên mọi bộ dữ liệu và bộ mã hóa, vì bảng full đã ghi chính cạnh cần dự đoán vào văn bản. Bảng~\ref{S-tab:probe2} đo trên cạnh valid/test thật: góc nhìn B cao hơn góc nhìn A từ 0,02 đến 0,06 AUC trên Hetionet và KEGG50k, còn trên SuppKG~v1 hai góc nhìn gần như ngang nhau; mọi giá trị đều thấp (0,50--0,64), cho thấy văn bản đơn thuần không đủ và cần học thêm cấu trúc.
+
+\paragraph{Kiểm thử tự động} 44 kiểm thử xác nhận ba bất biến: (1) thứ tự hàng khớp 100\% với từ điển chỉ số; (2) chuẩn L2 bằng $1\pm10^{-5}$, không có NaN/Inf; (3) không có cạnh valid/test nào (với bảng full) và không có cạnh nào của $\mathrm{fold}_k$ (với bảng fold $k$) xuất hiện trong văn bản đầu vào. Kiểm tra (3) so khớp theo bộ bốn $(h,r,\text{chiều},t)$ ở mức định danh, để tránh báo động giả từ 202 nút trùng tên trên KEGG50k.
+
+\paragraph{Hạn chế đã biết} Đồ thị $G_k$ chỉ có khoảng 2/3 số cạnh, nên thống kê bậc trong văn bản khi huấn luyện thấp hơn khi đánh giá trên bảng full. Lịch huấn luyện ở Mục~\ref{sec:training} xử lý sự dịch chuyển này bằng cách chuyển từ bảng fold sang bảng full ở giai đoạn cuối.

@@ -1,0 +1,385 @@
+\section{Bổ sung cho bài toán, công trình liên quan và phương pháp}\label{supp:method}
+Các bảng dưới đây bổ sung cho Mục~\ref{M-sec:related}, \ref{M-sec:task} và \ref{M-sec:method} của bài chính.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{So sánh thiết kế giữa các công trình chính và \FLpp. Mô tả theo bài báo gốc của từng công trình; dòng ``Giao thức'' là giao thức được dùng để báo cáo kết quả chính.}\label{tab:related}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.25cm}*{5}{>{\raggedright\arraybackslash}X}}
+\toprule
+& \textbf{FuseLinker}~\cite{fuselinker} & \textbf{KLaR}~\cite{klar} & \textbf{BioPathNet}~\cite{biopathnet} & \textbf{LukePi}~\cite{lukepi} & \textbf{\FLpp{} (đề xuất)} \\
+\midrule
+Đầu vào văn bản & Nhúng LLM của tên/mô tả + nhúng Poincaré & Bước đi ngẫu nhiên văn bản hóa, mô hình nhúng câu 0,6B & Không & Không & Hai góc nhìn: hồ sơ nội tại + ngữ cảnh 1-hop sinh OOF \\
+\rowcolor{rowgray} Lan truyền đồ thị & GNN quan hệ 2--3 tầng & Chú ý theo quan hệ trên đồ thị con $k$-hop & Bellman--Ford tổng quát theo cặp (NBFNet) + đồ thị nền & GNN tiền huấn luyện tự giám sát & APPNP 10 bước $\Vert$ R-GCN phân rã khối, chuẩn hóa cân bằng quan hệ \\
+Bộ giải mã & ConvE / DistMult & Hỗn hợp chuyên gia thưa (64) & MLP trên biểu diễn cặp & Đầu dự đoán theo nhiệm vụ & DistMult \\
+\rowcolor{rowgray} Mục tiêu huấn luyện & Mẫu âm & Biên + InfoNCE + cân bằng tải; 128 mẫu âm & Mẫu âm cùng kiểu & Phân loại bậc + khôi phục cạnh, rồi tinh chỉnh & 1-vs-All CE trên toàn $\V$ + mất mát lạnh + căn chỉnh \\
+Nút bậc 0 & Chỉ văn bản ghép cứng & Bước đi suy biến & Không có đường để suy luận & Không nêu riêng & Nhánh lạnh dùng chung tham số, bất biến chính xác \\
+\rowcolor{rowgray} Giao thức & 20 mẫu âm ngẫu nhiên & MRR, Hits@$K$ & MRR/Hits; AUPRC; NDCG@$k$ & Dịch chuyển phân phối, ít dữ liệu & Xếp hạng toàn bộ có lọc, $c_1$--$c_4$, baseline Pop \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Bốn lát cắt đánh giá.}\label{tab:slices}
+\begin{tabularx}{\columnwidth}{l>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X}
+\toprule
+Lát & Điều kiện & Kịch bản y sinh \\
+\midrule
+$c_1$ & $h,t\in\V_{\mathrm{tr}}$ & Tái định vị giữa các thực thể đã có trong KG (truyền dẫn) \\
+$c_2$ & đúng một đầu $\notin\V_{\mathrm{tr}}$ & Gắn thuốc hoặc gen mới vào mạng đã biết (bán quy nạp) \\
+$c_3$ & $h,t\notin\V_{\mathrm{tr}}$ & Nối hai thực thể đều chưa có cạnh (quy nạp hoàn toàn) \\
+$c_4$ & toàn bộ $\Ete$ & Hiệu năng tổng hợp \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Năm nút thắt và thành phần tương ứng trong \FLpp.}\label{tab:bottlenecks}
+\begin{tabularx}{\columnwidth}{c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\# & Nút thắt & Thành phần \\
+\midrule
+1 & \cs{TypedLinear} của DGL sinh tensor $[2|\Etr|,24,16,16]$, hơn 13,2~GB; buộc lấy mẫu đồ thị con & \cs{CompactRelationGraph}: gom thông điệp trước, nhân khối sau (\S\ref{M-sec:compact}) \\
+\rowcolor{rowgray} 2 & Chuẩn hóa $1/d(v)$ để quan hệ dày át quan hệ hiếm & Chuẩn hóa cân bằng quan hệ + APPNP tầm xa (\S\ref{M-sec:relbal}) \\
+3 & Nút bậc 0 có văn bản góc nhìn B rỗng; thiếu phần dư cấu trúc cho hub & Đóng băng nhúng, mạng phễu, cổng bậc, phần dư có mặt nạ (\S\ref{M-sec:input}) \\
+\rowcolor{rowgray} 4 & Mẫu âm cục bộ bỏ sót mẫu âm khó toàn cục; độ lớn vector hub làm lệch tích vô hướng & Cổng nhánh + LayerNorm; mất mát 1-vs-All (\S\ref{M-sec:fusion}, \S\ref{M-sec:training}) \\
+5 & Không có lộ trình suy luận khi một đầu có bậc 0 & Nhánh khởi đầu lạnh dùng chung tham số (\S\ref{M-sec:cold}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Ví dụ số cho \eqref{M-eq:relbal}: nút có $d_{r_1}=4$ (gen--gen), $d_{r_2}=1$ (thuốc--gen), $k=2$, $d=5$. Trọng số mỗi cạnh (tỷ trọng của cả nhóm).}\label{tab:relbal}
+\begin{tabular}{lccc}
+\toprule
+Thông điệp & $1/d(v)$ & $\frac{1}{k\,d_r}$ & Trộn $\alpha_{\mathrm{rel}}{=}0{,}5$ \\
+\midrule
+$r_1$ (gen--gen, $\times4$) & 0,200 (80\%) & 0,125 (50\%) & 0,1625 (65\%) \\
+$r_2$ (thuốc--gen, $\times1$) & 0,200 (20\%) & 0,500 (50\%) & 0,3500 (35\%) \\
+Tổng & 1,000 & 1,000 & 1,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Đối chiếu cơ chế giữa KLaR và \FLpp.}\label{tab:vsklar}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+& KLaR~\cite{klar} & \FLpp \\
+\midrule
+Văn bản & Bước đi ngẫu nhiên văn bản hóa (suy biến khi bậc 0) & Hồ sơ nội tại tách khỏi ngữ cảnh 1-hop, sinh OOF \\
+\rowcolor{rowgray} Lan truyền & Chú ý quan hệ trên đồ thị con $k$-hop & APPNP $K{=}10$ $\Vert$ R-GCN cân bằng quan hệ, toàn đồ thị \\
+Giải mã & 64 chuyên gia, định tuyến top-$K$ & DistMult + LayerNorm \\
+\rowcolor{rowgray} Giám sát & Biên + 128 mẫu âm cục bộ & 1-vs-All CE trên toàn $\V$ + $\mathcal{L}_{\mathrm{cold}}+\mathcal{L}_{\mathrm{align}}$ \\
+Nút bậc 0 & Không có ràng buộc riêng & $h_v\equiv h^c_v$ (Mệnh đề~\ref{M-prop:inv}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bổ sung cho nhúng hai góc nhìn}\label{supp:emb}
+Bổ sung cho Mục~\ref{M-sec:emb}: bằng chứng về lối tắt văn bản khi không dùng cơ chế out-of-fold.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{AUC thăm dò của cosine$(h,t)$ trên nút bậc 1--2 thuộc fold $k$: bảng fold $\to$ bảng full. Mẫu âm cùng kiểu, cùng nhóm bậc.}\label{tab:probe}
+\begin{tabular}{lccc}
+\toprule
+Bộ mã hóa & Hetionet & KEGG50k & SuppKG v1 \\
+\midrule
+PubMedBERT & 0,546$\to$0,664 & 0,648$\to$0,751 & 0,538$\to$0,617 \\
+BERT Base & 0,550$\to$0,651 & 0,578$\to$0,660 & 0,540$\to$0,620 \\
+Flan-T5 Base & 0,536$\to$0,635 & 0,537$\to$0,639 & 0,522$\to$0,578 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{AUC thăm dò trên cạnh valid/test (góc nhìn A / góc nhìn B), mẫu âm cùng kiểu, cùng nhóm bậc.}\label{tab:probe2}
+\begin{tabular}{lccc}
+\toprule
+Bộ mã hóa & Hetionet & KEGG50k & SuppKG v1 \\
+\midrule
+PubMedBERT & 0,521 / 0,561 & 0,576 / 0,639 & 0,538 / 0,539 \\
+BERT Base & 0,515 / 0,550 & 0,528 / 0,583 & 0,516 / 0,538 \\
+Flan-T5 Base & 0,509 / 0,548 & 0,535 / 0,552 & 0,499 / 0,522 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Thực nghiệm bổ sung}\label{supp:exp}
+Bổ sung cho Mục~\ref{M-sec:exp}: các cấu hình trung gian, phân tách theo lát, cắt bỏ cộng dồn, phân tầng theo bậc, cắt bỏ với hai bộ mã hóa còn lại và PrimeKG dưới giao thức mẫu âm.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Các lần chạy phát triển của \FLpp{} v2 trên KEGG50k (PubMedBERT, xếp hạng toàn bộ có lọc). Ba dòng đầu một hạt giống (42); dòng cuối là cấu hình chính, 3 hạt giống. Mô tả suy từ tên tag và ghi chép phát triển; mã nguồn thay đổi giữa các lần chạy nên từng dòng không tái lập được bằng mã hiện tại. Ba cột cuối: MRR theo bậc huấn luyện của nút đáp án.}\label{tab:evolution}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccc}
+\toprule
+Cấu hình & Mô tả & MRR & H@1 & H@10 & MR & bậc $\le2$ & 3--10 & $>10$ \\
+\midrule
+KLaR~\cite{klar} & bản mới, cùng đầu vào văn bản & 0,442 $\pm$ 0,005 & 0,349 & 0,630 & 173,1 & 0,129 & 0,331 & 0,533 \\
+\midrule
+v2\_4stage & lịch 4 giai đoạn, chưa dùng bộ máy cấu trúc & 0,564 & 0,477 & 0,729 & 127,0 & 0,103 & 0,403 & 0,699 \\
+v2\_oofpair & + bộ máy cấu trúc hiệu chỉnh trên logit OOF & 0,576 & 0,484 & 0,747 & 105,9 & 0,112 & 0,415 & 0,710 \\
+v2\_ptype & + cổng kiểu $P_{\mathrm{type}}$, N3 $10^{-3}$ & \textbf{0,599} & \textbf{0,515} & 0,759 & \textbf{102,8} & 0,152 & 0,458 & \textbf{0,723} \\
+\rowcolor{flpp!8} \textbf{\FLpp{} v2} & cấu hình chính (3 hạt giống) & 0,595 $\pm$ 0,001 & 0,509 & \textbf{0,761} & 104,0 & \textbf{0,168} & \textbf{0,464} & 0,713 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Phân tách theo lát (PubMedBERT, 3 hạt giống; \FLpp{} v2 và KLaR bản mới).}\label{tab:slices_res}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llcccr}
+\toprule
+Lát ($n$) & Mô hình & MRR & H@1 & H@10 & MR \\
+\midrule
+\multicolumn{6}{l}{\textit{Hetionet\_aligned}} \\
+$c_1$ (112\,384) & KLaR & 0,055 & 0,022 & 0,116 & 1\,066 \\
+& \FLpp{} v2 & \textbf{0,120} & \textbf{0,073} & \textbf{0,207} & \textbf{966} \\
+$c_2$ (370) & KLaR & 0,038 & 0,030 & 0,050 & 9\,292 \\
+& \FLpp{} v2 & \textbf{0,097} & \textbf{0,068} & \textbf{0,153} & \textbf{3\,156} \\
+$c_3$ (2) & KLaR & 0,000 & 0 & 0 & 7\,126 \\
+& \FLpp{} v2 & 0,000 & 0 & 0 & \textbf{4\,101} \\
+\midrule
+\multicolumn{6}{l}{\textit{SuppKG v1}} \\
+$c_1$ (64\,116) & KLaR & 0,065 & 0,029 & 0,129 & 1\,342 \\
+& \FLpp{} v2 & \textbf{0,096} & \textbf{0,049} & \textbf{0,186} & \textbf{1\,258} \\
+$c_2$ (3\,040) & KLaR & 0,011 & 0,007 & 0,018 & 17\,606 \\
+& \FLpp{} v2 & \textbf{0,059} & \textbf{0,030} & \textbf{0,115} & \textbf{2\,535} \\
+$c_3$ (68) & KLaR & \textbf{0,007} & \textbf{0,005} & 0,005 & 8\,586 \\
+& \FLpp{} v2 & 0,005 & 0,000 & \textbf{0,010} & \textbf{5\,120} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Cắt bỏ cộng dồn (PubMedBERT, hạt giống 42, MRR). Dòng KLaR: trung bình 3 hạt giống, để đối chiếu.}\label{tab:incr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{Hetionet} & KEGG50k \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Bước & $c_2$ & $c_4$ & $c_2$ & $c_4$ & $c_4$ \\
+\midrule
+KLaR (đối chiếu) & 0,024 & 0,050 & 0,041 & 0,049 & 0,319 \\
+\midrule
+0. Cơ sở & 0,014 & 0,033 & 0,013 & 0,026 & 0,362 \\
+1. + Compact + 1-vs-All & 0,017 & \textbf{0,069} & 0,078 & \textbf{0,059} & 0,488 \\
+2. + cân bằng quan hệ & 0,021 & 0,065 & 0,084 & 0,058 & 0,488 \\
+3. + đóng băng, cổng bậc & 0,022 & 0,060 & 0,078 & 0,053 & 0,478 \\
+4. + phần dư cấu trúc, LN & 0,022 & 0,061 & 0,066 & 0,052 & 0,482 \\
+5. + biên bản lề & 0,035 & 0,058 & 0,058 & 0,050 & 0,485 \\
+6. + mất mát lạnh & \textbf{0,061} & 0,063 & \textbf{0,091} & 0,053 & 0,484 \\
+\rowcolor{flpp!8} 6b. \FLpp{} (bỏ biên) & \textbf{0,061} & 0,065 & 0,090 & 0,055 & \textbf{0,488} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Phân tầng theo bậc huấn luyện của nút đáp án (PubMedBERT, 3 hạt giống; \FLpp{} v2 và KLaR bản mới). In đậm: tốt hơn trong cặp.}\label{tab:degree}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccccccc}
+\toprule
+& & \multicolumn{4}{c}{KLaR} & \multicolumn{4}{c}{\FLpp{} v2} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Bộ dữ liệu & Nhóm bậc (số truy vấn) & MRR & H@1 & H@10 & MR & MRR & H@1 & H@10 & MR \\
+\midrule
+\multirow{3}{*}{KEGG50k} & $\le2$ (618) & 0,129 & 0,069 & 0,241 & 676,5 & \textbf{0,168} & \textbf{0,092} & \textbf{0,322} & \textbf{472,0} \\
+& 3--10 (1\,481) & 0,331 & 0,246 & 0,503 & 246,2 & \textbf{0,464} & \textbf{0,375} & \textbf{0,649} & \textbf{152,6} \\
+& $>10$ (3\,901) & 0,533 & 0,432 & 0,740 & 65,6 & \textbf{0,713} & \textbf{0,626} & \textbf{0,874} & \textbf{27,2} \\
+\midrule
+\multirow{3}{*}{Hetionet} & $\le2$ (807) & 0,004 & 0,001 & 0,006 & 10\,159 & \textbf{0,021} & \textbf{0,015} & \textbf{0,034} & \textbf{8\,861} \\
+& 3--10 (4\,351) & 0,012 & 0,002 & 0,027 & \textbf{4\,475} & \textbf{0,054} & \textbf{0,036} & \textbf{0,091} & 4\,880 \\
+& $>10$ (107\,598) & 0,057 & 0,023 & 0,120 & 888 & \textbf{0,123} & \textbf{0,075} & \textbf{0,213} & \textbf{756} \\
+\midrule
+\multirow{3}{*}{SuppKG v1} & $\le2$ (4\,169) & 0,001 & 0,000 & 0,003 & 16\,288 & \textbf{0,006} & \textbf{0,002} & \textbf{0,013} & \textbf{7\,429} \\
+& 3--10 (6\,453) & 0,004 & 0,001 & 0,007 & 4\,335 & \textbf{0,013} & \textbf{0,004} & \textbf{0,024} & \textbf{4\,310} \\
+& $>10$ (56\,602) & 0,073 & 0,033 & 0,146 & 782 & \textbf{0,110} & \textbf{0,057} & \textbf{0,214} & \textbf{529} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cắt bỏ theo mô-đun với hai bộ mã hóa còn lại} Bảng~\ref{tab:abl_enc} cho thấy cùng xu hướng với PubMedBERT: bỏ cổng nhánh gây thiệt hại lớn nhất trên KEGG50k, huấn luyện một giai đoạn giảm mạnh, mở khóa bảng nhúng tăng $c_4$ nhưng giảm $c_2$ trên Hetionet, và bỏ nhánh lạnh làm $c_2$ trên Hetionet giảm rõ.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Cắt bỏ theo mô-đun với BERT Base và Flan-T5 Base (3 hạt giống, MRR): KEGG50k $c_4$ / Hetionet $c_2$.}\label{tab:abl_enc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+Cấu hình & BERT Base & Flan-T5 Base \\
+\midrule
+\FLpp & 0,471 / 0,092 & 0,464 / 0,090 \\
+bỏ cổng bậc & 0,466 / 0,091 & 0,462 / 0,089 \\
+không đóng băng & 0,491 / 0,085 & 0,493 / 0,087 \\
+bỏ phần dư cấu trúc & 0,464 / 0,091 & 0,455 / 0,091 \\
+bỏ APPNP & 0,445 / 0,088 & 0,436 / 0,090 \\
+bỏ R-GCN & 0,455 / 0,090 & 0,451 / 0,091 \\
+bỏ cân bằng quan hệ & 0,471 / 0,092 & 0,464 / 0,089 \\
+bỏ cổng nhánh + phần dư & 0,410 / 0,088 & 0,409 / 0,092 \\
+bỏ $\mathcal{L}_{\mathrm{cold}},\mathcal{L}_{\mathrm{align}}$ & 0,466 / 0,070 & 0,460 / 0,068 \\
+bỏ 1A + nhánh lạnh & 0,446 / 0,063 & 0,443 / 0,077 \\
+chỉ giai đoạn 2 & 0,441 / 0,092 & 0,439 / 0,093 \\
+1B + 2 & 0,447 / 0,087 & 0,441 / 0,092 \\
+1A + 1B (che cạnh) + 2 & 0,472 / 0,087 & 0,461 / 0,092 \\
+một giai đoạn & 0,427 / 0,095 & 0,422 / 0,091 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{PrimeKG dưới giao thức 100 mẫu âm} Bảng~\ref{tab:sampled} cho thấy giao thức mẫu âm thu hẹp khoảng cách $c_4$ giữa \FLpp{} v2 và KLaR (0,602 so với 0,544 với PubMedBERT, tỷ lệ $1{,}1\times$), trong khi xếp hạng toàn bộ cho 0,353 so với 0,176 ($2\times$). Giao thức này còn thổi phồng các lát quy nạp: $c_2$ của v2 lên 0,83--0,88 (0,18 khi xếp hạng toàn bộ) và $c_3$ (22 cạnh) đạt 0,95--1,00, vì phần lớn mẫu âm là nút đã thấy, dễ phân biệt với đáp án là nút mới.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{PrimeKG, 100 mẫu âm ngẫu nhiên (hạt giống 42, MRR; cùng tập con 50\,000 cạnh test, cùng mẫu âm cho cả hai mô hình). KLaR chạy 600 bước, \FLpp{} v2 chạy 1\,200 bước. Cột cuối: MRR $c_4$ dưới xếp hạng toàn bộ có lọc, để đối chiếu.}\label{tab:sampled}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccc}
+\toprule
+Bộ mã hóa & Mô hình & $c_4$ & H@10 & $c_2$ & $c_3$ & $c_4$ toàn bộ \\
+\midrule
+\multirow{2}{*}{PubMedBERT} & KLaR & 0,544 & 0,818 & 0,439 & 0,879 & 0,176 \\
+& \FLpp{} v2 & 0,602 & 0,830 & 0,879 & 1,000 & 0,353 \\
+\multirow{2}{*}{BERT Base} & KLaR & 0,543 & 0,818 & 0,361 & 0,924 & 0,197 \\
+& \FLpp{} v2 & 0,596 & 0,828 & 0,831 & 1,000 & 0,346 \\
+\multirow{2}{*}{Flan-T5} & KLaR & 0,542 & 0,818 & 0,323 & 0,765 & 0,179 \\
+& \FLpp{} v2 & 0,596 & 0,828 & 0,843 & 0,947 & 0,342 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Bổ sung cho hai nghiên cứu tình huống}\label{supp:cs}
+Bổ sung cho Mục~\ref{M-sec:cs}: các tập cạnh KEGG mới, kết quả mô hình đơn, kết quả trên phần bệnh--gen sạch, dữ liệu xác nhận của nghiên cứu ``không đường ngắn'' và ảnh hưởng của chế độ ràng buộc kiểu.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Các tập cạnh KEGG mới (sau 2020-08-04).}\label{tab:cs3sets}
+\begin{tabularx}{\columnwidth}{lr>{\raggedright\arraybackslash}X}
+\toprule
+Tập & Số cạnh & Định nghĩa \\
+\midrule
+\cs{ded\_clean} & 1\,103 & thuốc$\to$bệnh, đã loại 541 cạnh có lối tắt (thuốc khác cùng tập đích hoặc cùng dạng muối đã điều trị bệnh đó trong train) \\
+\cs{dg\_strict} & 1\,016 & mọi cạnh bệnh$\to$gen mới \\
+\cs{ded\_strict} & 1\,644 & mọi cạnh thuốc$\to$bệnh mới (gồm 541 cạnh lối tắt) \\
+\cs{dg\_dated$\ge$2019} & 275 & tập con của \cs{dg\_strict} có năm bài báo gốc $\ge$2019 \\
+\cs{dtg\_strict} & 75 & thuốc$\to$gen đích mới (chỉ tham khảo) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Mô hình đơn trên cạnh KEGG mới (\cs{typed=1}, MRR trung bình 3 hạt giống; \FLpp{} v2 và KLaR bản mới). Cột cuối: \FLpp{} trừ baseline không học tốt nhất (kể cả 9 DWPC) [CI95]; $^\ast$ so với DWPC dg--pg--pg (0,023).}\label{tab:cs3single}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+Tập & Truy vấn & \FLpp & KLaR & Pop & nncopy & PPR & PPR-rw & \FLpp$-$KLaR & \FLpp$-$tốt nhất khác \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & \textbf{0,162} & 0,104 & 0,030 & 0,076 & 0,115 & 0,147 & +0,059 & +0,015 [$-$0,000, +0,032] \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & \textbf{0,075} & 0,042 & 0,036 & 0,051 & 0,045 & 0,055 & +0,033 & +0,020 [+0,009, +0,031] \\
+\cs{dg\_strict} & bệnh$\to$?gen & \textbf{0,082} & 0,042 & 0,004 & 0,043 & 0,053 & 0,046 & +0,040 & +0,029 [+0,017, +0,042] \\
+\cs{dg\_strict} & gen$\to$?bệnh & \textbf{0,214} & 0,106 & 0,060 & 0,174 & 0,150 & 0,184 & +0,108 & +0,029 [+0,012, +0,045] \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & \textbf{0,269} & 0,196 & 0,056 & 0,149 & 0,197 & 0,240 & +0,074 & +0,030 [+0,013, +0,047] \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & \textbf{0,085} & 0,057 & 0,036 & 0,047 & 0,054 & 0,065 & +0,029 & +0,020 [+0,012, +0,029] \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & \textbf{0,026} & 0,013 & 0,001 & 0,002 & 0,017 & 0,016 & +0,013 & +0,004 [$-$0,007, +0,016]$^\ast$ \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & 0,113 & 0,056 & 0,076 & \textbf{0,138} & 0,057 & 0,078 & +0,058 & $-$0,025 [$-$0,050, +0,001] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{563 cạnh bệnh--gen sạch sau khi loại rò rỉ đồng nghĩa (\cs{typed=1}, MRR, \FLpp{} v2).}\label{tab:synleak}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Truy vấn & \FLpp & \makecell{Đơn tốt\\nhất khác} & \makecell{S2$-$S1\\{[CI95]}} & \makecell{\FLpp$-$tốt nhất\\{[CI95]}} \\
+\midrule
+bệnh$\to$?gen & 0,082 & \makecell{PPR\\0,049} & \makecell{+0,020\\{[+0,009, +0,032]}} & \makecell{+0,033\\{[+0,017, +0,051]}} \\
+gen$\to$?bệnh & 0,197 & \makecell{PPR-rw\\0,179} & \makecell{+0,026\\{[+0,016, +0,037]}} & \makecell{+0,018\\{[$-$0,005, +0,041]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Hai tập xác nhận và tỷ lệ có/không có đường $\le2$ trong đồ thị train.}\label{tab:cs7data}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrcc}
+\toprule
+Tập & Số dòng & Có đường $\le2$ & Không đường $\le2$ \\
+\midrule
+V (valid KEGG50k) & 6\,000 & 48,6\% (2\,914) & 51,4\% (3\,076$^\dagger$) \\
+N / \cs{ded\_clean} & 2\,206 & 6,3\% (138) & 93,7\% (2\,068) \\
+N / bệnh--gen sạch & 1\,126 & 21,3\% (240) & 78,7\% (886) \\
+N gộp & 3\,332 & 11,3\% (378) & 88,7\% (2\,954) \\
+\bottomrule
+\multicolumn{4}{l}{\tiny $^\dagger$ Sau lọc sạch từ vựng; 1\,800 thực thể truy vấn phân biệt.}
+\end{tabular}
+\end{table}
+
+\paragraph{Ảnh hưởng của ràng buộc kiểu trong nghiên cứu tái phát hiện} Bảng~\ref{tab:typed} so sánh ba chế độ: \cs{typed=0} (mọi đỉnh), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (cùng ô quan hệ--chiều). Ở \cs{typed=0}, PPR đẩy các nút sai loại lên đầu và gần như sụp đổ, tạo lợi thế giả cho \FLpp; ở \cs{typed=2}, PPR-rw và PPR mạnh lên và hòa với \FLpp{} v2 trên hai ô này. Vì vậy chúng tôi dùng \cs{typed=1} cho nghiên cứu ở Mục~\ref{M-sec:cs3} và \cs{typed=2} cho Mục~\ref{M-sec:cs7}.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Ảnh hưởng của chế độ ràng buộc kiểu (MRR, mô hình đơn, \FLpp{} v2).}\label{tab:typed}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccl}
+\toprule
+Ô / typed & \FLpp & PPR & PPR-rw & nncopy & \FLpp$-$tốt nhất [CI95] \\
+\midrule
+\multicolumn{6}{l}{\textit{\cs{ded\_clean} thuốc$\to$?bệnh}} \\
+0 & 0,148 & 0,010 & 0,012 & 0,076 & +0,072 [+0,048, +0,096] \\
+1 & 0,162 & 0,115 & 0,147 & 0,076 & +0,015 [$-$0,000, +0,032] \\
+2 & 0,167 & 0,157 & 0,167 & 0,076 & $-$0,001 [$-$0,016, +0,015] \\
+\midrule
+\multicolumn{6}{l}{\textit{\cs{dg\_strict} bệnh$\to$?gen}} \\
+0 & 0,073 & 0,014 & 0,009 & 0,043 & +0,030 [+0,018, +0,044] \\
+1 & 0,082 & 0,053 & 0,046 & 0,043 & +0,029 [+0,017, +0,042] \\
+2 & 0,094 & 0,086 & 0,057 & 0,043 & +0,008 [$-$0,011, +0,025] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Siêu tham số và lệnh tái lập}\label{supp:hp}
+
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Siêu tham số của \FLpp{} (cấu hình cuối).}\label{tab:hp}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X}
+\toprule
+Thành phần & Giá trị \\
+\midrule
+Mạng phễu & $768\to512\to384$, dropout 0,2, chuẩn hóa L2; nhúng gốc đóng băng \\
+\rowcolor{rowgray} R-GCN & 24 khối $16\times16$ (6\,144 tham số/quan hệ), $\alpha_{\mathrm{rel}}=0{,}5$ \\
+APPNP & $K=10$, $\alpha=0{,}15$, đồ thị vô hướng, vòng tự nối \\
+\rowcolor{rowgray} Cổng / phần dư & cổng bậc bật; phần dư cấu trúc khởi tạo 0 \\
+1A (InfoNCE, $\tau=0{,}1$) & 800 / 1\,000 / 1\,500 / 1\,000 vòng (KEGG50k / Hetionet / SuppKG / PrimeKG) \\
+\rowcolor{rowgray} 1B & 300 / 600 / 600 / 600 vòng \\
+2 (1-vs-All) & 12 epoch (PrimeKG: 6 epoch, $\le$100 bước/epoch); lô 4\,096 (PrimeKG 2\,048); lr 0,002, cosine; weight decay $10^{-4}$; \cs{drop\_edge} 0,15; cắt gradient 1,0 \\
+\rowcolor{rowgray} Mất mát & làm mịn nhãn 0,05; $\lambda_{\mathrm{cold}}=0{,}35$; $\lambda_{\mathrm{align}}=0{,}5$; $p_{\mathrm{cold}}=0{,}2$ \\
+Phần cứng & 1 GPU 24~GB (RTX 4090) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Lệnh tái lập}
+\begin{notebox}[Lệnh chính]
+\ttfamily\scriptsize
+python3 -m unittest discover -s tests/fuselinker\_plus/embeddings -t .\\
+python3 -m fuselinker\_plus.embeddings.build --data hetionet\_aligned --encoder pubmedbert\\
+bash fuselinker\_plus/run\_best.sh kegg50k pubmedbert 42 0\\
+python case-study/kegg50k/scripts/score\_new\_edges.py --set ded\_clean --typed 1\\
+python case-study/kegg50k/scripts/a4\_stack.py --mode final\\
+python case-study/kegg50k/scripts/a4\_synleak.py\\
+python case-study/nopath\_cs7/scripts/cs7\_eval.py
+\end{notebox}

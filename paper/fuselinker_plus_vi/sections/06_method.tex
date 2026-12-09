@@ -1,0 +1,136 @@
+%=====================================================================
+\section{Phương pháp \FLpp{} v2}\label{sec:method}
+%=====================================================================
+\FLpp{} v2 được thiết kế để khắc phục toàn bộ sáu điểm nghẽn kiến trúc và huấn luyện của phiên bản đầu (\FLpp{} v1): chuẩn hóa min--max làm sập các chiều BERT do chiều dị thường, bộ giải mã DistMult đối xứng không phân biệt hướng quan hệ và dễ quá khớp hub, biểu diễn nút đơn không giữ được đường đi thưa, nhánh lạnh chỉ tối ưu chiều truy vấn ($c_{2q}$) khiến chiều đáp án ($c_{2a}$) sụp về 0, và xung đột giữa đồng huấn luyện tham số ID với bộ máy cấu trúc. Hình~\ref{fig:arch} trình bày kiến trúc tổng thể theo bảy bước: luồng chính (bên trái), nhánh khởi đầu lạnh song phương và bộ máy cấu trúc 11 kênh (bên phải).
+
+\input{sections/fig_arch}
+
+\subsection{Biểu diễn đầu vào và ngữ cảnh đồng đẳng Text-KNN}\label{sec:input}
+\paragraph{Chuẩn hóa z-score và mạng phễu dư} Hai bảng nhúng 768 chiều ($X^{\mathrm{name}}$ và $X^{\mathrm{gt}}$) được \emph{đóng băng} để tránh trôi biểu diễn giữa nút đã thấy và nút mới ở $c_2, c_3$. Thay cho chuẩn hóa min--max của v1 (vốn bị một vài chiều có biên độ cực lớn của BERT nén toàn bộ 767 chiều còn lại quanh $+0{,}54$), chúng tôi chuẩn hóa từng chiều theo \emph{z-score}: $\tilde{x}=(x-\mu)/(\sigma+\epsilon)$. Mọi thích nghi miền diễn ra qua hai mạng chiếu hình phễu có kết nối tắt (\texttt{ResidualFunnelProjector}):
+\begin{equation}
+\begin{split}
+\mathrm{ResFunnel}(x)={}&W_2\,\mathrm{Drop}_{0,2}\big(\mathrm{GELU}(\mathrm{LN}(W_1\hat{x}+b_1))\big)\\
+&+b_2+0{,}5\,W_{\mathrm{sc}}\hat{x},
+\end{split}
+\end{equation}
+với $\hat{x}=\mathrm{LN}(x)$, $W_1\in\mathbb{R}^{d_{\mathrm{inter}}\times 768}$, $W_2\in\mathbb{R}^{d\times d_{\mathrm{inter}}}$, $W_{\mathrm{sc}}\in\mathbb{R}^{d\times 768}$ (với $d=512$ trên KEGG50k, $384$ trên Hetionet/SuppKG và $256$ trên PrimeKG), cho $g_v=\mathrm{ResFunnel}_B(\tilde{x}^{\mathrm{gt}}_v)$ và $t_v=\mathrm{ResFunnel}_A(\tilde{x}^{\mathrm{name}}_v)$. Đầu ra được chuẩn hóa lên mặt cầu đơn vị: $g^{u}_v=g_v/\|g_v\|_2$, $t^{u}_v=t_v/\|t_v\|_2$.
+
+\paragraph{Ngữ cảnh đồng đẳng Text-KNN} Chỉ từ bảng $X^{\mathrm{name}}$ nội tại (không đọc bất kỳ cạnh nào), chúng tôi dựng ma trận thưa $k$-láng giềng gần nhất $S_{\mathrm{text}}\in\mathbb{R}^{|\V|\times|\V|}$ ($k=15$, nhiệt độ $\tau_{\mathrm{knn}}=0{,}07$, chuẩn hóa theo hàng và đặt đường chéo bằng 0). Ngữ cảnh đồng đẳng ngữ nghĩa được tính là:
+\begin{equation}
+\mathrm{hom}_v=\lambda_{\mathrm{knn}}\odot (S_{\mathrm{text}}T^{u})_v,
+\end{equation}
+với $\lambda_{\mathrm{knn}}\in\mathbb{R}^d$ khởi tạo bằng $0{,}20$. Tín hiệu này giúp các nút ít cạnh hoặc nút bậc 0 mượn đặc trưng từ các thực thể tương đồng về tên gọi và định nghĩa.
+
+\paragraph{Cổng nhận thức bậc} Một cổng theo chiều trộn hai góc nhìn, và tự động tắt với nút bậc 0 vì góc nhìn B của chúng chỉ là ``No known connections'':
+\begin{align}
+\gamma_v&=\sigma\big(W_\gamma[g_v;t_v]+b_\gamma\big)\in(0,1)^d,\\
+\gamma^{\mathrm{eff}}_v&=\gamma_v\cdot\mathbb{I}[\degtr(v)>0],\\
+z_v&=\sqrt{d}\,\big(\gamma^{\mathrm{eff}}_v\odot g^{u}_v+(1-\gamma^{\mathrm{eff}}_v)\odot t^{u}_v+\mathrm{hom}_v\big).\label{eq:zv}
+\end{align}
+Khác với v1, không có bảng phần dư ID nào được cộng ở đầu vào: phần dư truyền dẫn được tách riêng ra sau GNN để Giai đoạn~1B huấn luyện được một bộ mã hóa quy nạp thuần túy.
+
+\subsection{Hai nhánh đồ thị song song và dung hợp}\label{sec:gnn}
+\paragraph{Nhánh khuếch tán APPNP} Với $\tilde{A}=\hat{D}^{-1/2}(A_{\mathrm{tr}}+I)\hat{D}^{-1/2}$ trên đồ thị huấn luyện vô hướng hóa, $\hat{D}_{vv}=1+\sum_u (A_{\mathrm{tr}})_{vu}$:
+\begin{equation}\label{eq:appnp}
+H^{(0)}=Z,\quad H^{(k+1)}=(1-\alpha)\tilde{A}H^{(k)}+\alpha Z,\quad h^{\mathrm{ppr}}_v=H^{(K)}_v,
+\end{equation}
+với $K=10$, $\alpha=0{,}15$. Nhánh này không có tham số, gom tín hiệu tầm xa tới 10 bước với chi phí $O(K|\Etr|d)$.
+
+\paragraph{Nhánh R-GCN dư 2 tầng với \cs{CompactRelationGraphV2}} Mỗi quan hệ (gồm cả chiều nghịch, tổng $2|\R|$) có ma trận $W_r^{(\ell)}$ phân rã khối đường chéo $B\times(\frac{d}{B}\times\frac{d}{B})$ ($B=32$ trên KEGG50k, $24$ trên Hetionet/SuppKG, $16$ trên PrimeKG). Giữ nguyên phép gom thông điệp trước để tiết kiệm hơn 97\% VRAM (khoảng 350~MB thay vì $>13{,}2$~GB của DGL \cs{TypedLinear}) cùng chuẩn hóa cân bằng quan hệ:
+\begin{equation}\label{eq:relbal}
+\tilde{A}^r_{vu}=\alpha_{\mathrm{rel}}\frac{1}{k(v)\,d_r(v)}+(1-\alpha_{\mathrm{rel}})\frac{1}{d(v)},\qquad\alpha_{\mathrm{rel}}=0{,}5.
+\end{equation}
+Trong \FLpp{} v2, nhánh R-GCN gồm $L=2$ tầng dư với kết nối tắt, LayerNorm và hàm kích hoạt GELU (1 tầng trên PrimeKG):
+\begin{equation}
+\begin{split}
+h^{(\ell)}_v=\mathrm{LN}^{(\ell)}\!\Big(&h^{(\ell-1)}_v+\mathrm{GELU}\big(W_0^{(\ell)}\mathrm{Drop}(h^{(\ell-1)}_v)+b_0^{(\ell)}\\
+&+\sum_{r=1}^{2|\R|}\mathrm{Drop}_{\mathrm{edge}}\big(\tilde{A}^r_c H^{(\ell-1)}\big)_v W_r^{(\ell)}\big)\Big),
+\end{split}
+\end{equation}
+với $h^{(0)}_v=z_v$ và đầu ra $h^{\mathrm{rgcn}}_v=h^{(L)}_v$.
+
+\paragraph{Dung hợp nhánh và phần dư truyền dẫn} Hai nhánh được trộn bằng cổng theo nút $\beta_v$, chuẩn hóa LayerNorm và co giãn theo chiều $\lambda_{\mathrm{sem}}$ để tạo biểu diễn quy nạp $H_{\mathrm{sem}}$:
+\begin{align}
+\beta_v&=\sigma\big(W_\beta[h^{\mathrm{ppr}}_v;h^{\mathrm{rgcn}}_v]+b_\beta\big),\\
+h^{\mathrm{sem}}_v&=\lambda_{\mathrm{sem}}\odot\mathrm{LN}\big(\beta_v\odot h^{\mathrm{ppr}}_v+(1-\beta_v)\odot h^{\mathrm{rgcn}}_v+z_v\big).\label{eq:hv}
+\end{align}
+Phần dư truyền dẫn $E_{\mathrm{id}}\in\mathbb{R}^{|\V|\times d}$ (khởi tạo nhỏ quanh 0, bị khóa ở GĐ~1B và chỉ mở ở GĐ~2) được cộng có mặt nạ bậc:
+\begin{equation}
+H_{\mathrm{full}}=H_{\mathrm{sem}}+\mathbb{I}[\degtr>0]\odot E_{\mathrm{id}}.
+\end{equation}
+
+\subsection{Bộ giải mã hai hình học có quan hệ nghịch đảo và đầu Text-Slot}\label{sec:decoder}
+Thay cho DistMult đối xứng $[|\R|,d]$ của v1, \FLpp{} v2 dùng bộ giải mã có quan hệ nghịch đảo $[2|\R|,d]$ kết hợp hai hình học bổ trợ nhau và một đầu tương thích kiểu văn bản:
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{ComplEx song tuyến nghịch đảo:} Dùng tích vô hướng phức $\mathrm{Cplx}(h_e,w_r)=\big[\mathrm{Re}(h_e)\odot\mathrm{Re}(w_r)-\mathrm{Im}(h_e)\odot\mathrm{Im}(w_r);\;\mathrm{Re}(h_e)\odot\mathrm{Im}(w_r)+\mathrm{Im}(h_e)\odot\mathrm{Re}(w_r)\big]$ cho cả biểu diễn đầy đủ và quy nạp thuần túy:
+\begin{equation}
+\begin{split}
+s_{\mathrm{cplx}}(e,r,o)={}&c_r\,\langle\mathrm{Cplx}(h^{\mathrm{full}}_e,w^{\mathrm{full}}_r),\,h^{\mathrm{full}}_o\rangle\\
+&+\langle\mathrm{Cplx}(h^{\mathrm{sem}}_e,w^{\mathrm{sem}}_r),\,h^{\mathrm{sem}}_o\rangle,
+\end{split}
+\end{equation}
+với $c_r=\mathrm{softplus}(c^{\mathrm{raw}}_r)$ khi nhánh RotatE bật (bằng 1 nếu tắt).
+\item \textbf{Euclid RotatE (miễn nhiễm bùng nổ chuẩn hub):} Chiếu $H^{\mathrm{rot}}_{\mathrm{sem}}=W_{\mathrm{rot}}H_{\mathrm{sem}}$, cộng phần dư $H^{\mathrm{rot}}_{\mathrm{full}}=H^{\mathrm{rot}}_{\mathrm{sem}}+\mathbb{I}[\degtr>0]\odot E_{\mathrm{rot}}$, quay phức đơn vị $q^{\mathrm{rot}}=h^{\mathrm{rot}}_e\odot e^{i\theta_r}$ và tính khoảng cách L2 với nhiệt độ học được $\tau_r=\mathrm{softplus}(\tau^{\mathrm{raw}}_r)$:
+\begin{equation}
+s_{\mathrm{rot}}(e,r,o)=-\tau_r\,\|q^{\mathrm{rot}}-h^{\mathrm{rot}}_o\|_2,
+\end{equation}
+tính nhanh gấp $10\times$ \cs{torch.cdist} nhờ khai triển GEMM cuBLAS $\|q-h\|_2=\sqrt{\|q\|_2^2+\|h\|_2^2-2q^\top h}$. Trên đồ thị hub thưa dễ quá khớp như Hetionet\_aligned và SuppKG~v1, chúng tôi tắt $E_{\mathrm{id}}$ và chỉ giữ phần dư trong không gian Euclid bị chặn $E_{\mathrm{rot}}$.
+\item \textbf{Đầu Text-Slot quy nạp:} $s_{\mathrm{slot}}(e,r,o)=\lambda_{\mathrm{slot}}\langle w^{\mathrm{slot}}_r,t^{u}_o\rangle$, đo độ phù hợp kiểu thực thể của ứng viên từ hồ sơ nội tại.
+\end{enumerate}
+
+\subsection{Bộ máy cấu trúc 11 kênh LOO và cổng kiểu $P_{\mathrm{type}}$}\label{sec:pairwise}
+Để giữ chính xác tín hiệu đường đi đa bước bị mất khi nén thành một vector nút, \FLpp{} v2 bổ sung bộ máy \cs{StructuralPairwiseEngine} xây dựng hoàn toàn trên CSR của $\Etr$ và $S_{\mathrm{text}}$ (0 rò rỉ tập valid/test). Với mỗi truy vấn $(q_e,q_r)$ và đáp án mục tiêu $a$ khi huấn luyện, phép trừ bậc 2 \emph{leave-target-out} (LOO) loại bỏ chính xác cạnh $(q_e,q_r,a)$ để không rò rỉ 1-hop. Bộ máy trích xuất 11 kênh bằng chứng không âm ($f_c\ge 0$):
+\begin{itemize}[leftmargin=1.2em]
+\item \emph{7 kênh tô-pô vô hướng (qua cổng $P_{\mathrm{type}}$):} bước đi chuẩn hóa đối xứng 2-hop (\cs{p\_sym\_2}), 3-hop (\cs{p\_sym\_3}), tổng APPNP đa bước $k\ge 2$ (\cs{ppr\_sym\_ge2}), bước đi ngẫu nhiên 2-hop (\cs{p\_rw\_2}), tổng PPR-rw $k\ge 2$ (\cs{ppr\_rw\_ge2}), Adamic--Adar 2-hop (\cs{aa\_2hop}), và cầu nối \cs{qr\_to\_any\_2hop}.
+\item \emph{2 kênh có hướng và cộng tác:} cầu nối \cs{any\_to\_qr\_2hop} và lọc cộng tác 3-hop theo quan hệ (\cs{rel\_3hop\_collab}).
+\item \emph{2 kênh đồng đẳng Text-KNN:} sao chép cạnh từ láng giềng ngữ nghĩa của truy vấn (\cs{sim\_q}) và của ứng viên (\cs{sim\_a}).
+\end{itemize}
+Nhằm loại bỏ nhiễu hub sai kiểu trong xếp hạng toàn bộ không lọc kiểu, các kênh vô hướng được nhân với cổng tương thích kiểu thực thể $P_{\mathrm{type}}(q_r,v)=\max\big(\mathbb{I}[c_{\mathrm{LOO}}(q_r,v)>0],\,(S_{\mathrm{text}}\,\mathbb{I}[c_{\mathrm{train}}(q_r)>0])_v\big)\in[0,1]$. Điểm cấu trúc đơn điệu không âm được tính qua \cs{NeuralMetapathScorer}:
+\begin{equation}
+s_{\mathrm{pair}}(q_e,q_r,v)=\sum_{c=1}^{11}\mathrm{softplus}(w_{q_r,c})\,\log\!\big(1+e^{\alpha_{q_r,c}}f_c(q_e,q_r,v)\big),
+\end{equation}
+và được cộng vào điểm giải mã ở Giai đoạn~3 với hệ số $\gamma_{\mathrm{pair}}$: $s(e,r,o)=s_{\mathrm{cplx}}+s_{\mathrm{rot}}+s_{\mathrm{slot}}+\gamma_{\mathrm{pair}}s_{\mathrm{pair}}$.
+
+\subsection{Nhánh khởi đầu lạnh song phương}\label{sec:cold}
+Nhánh lạnh tính biểu diễn của $v$ như thể $v$ có bậc 0, dùng \emph{chung} mọi tham số với luồng chính:
+\begin{align}
+z^{c}_v&=\sqrt{d}\,(t^{u}_v+\mathrm{hom}_v),\qquad h^{\mathrm{ppr},c}_v=z^{c}_v,\\
+h^{(\ell),c}_v&=\mathrm{LN}^{(\ell)}\!\left(h^{(\ell-1),c}_v+\mathrm{GELU}\big(W_0^{(\ell)}\mathrm{Drop}(h^{(\ell-1),c}_v)+b_0^{(\ell)}\big)\right),
+\end{align}
+và $h^{\mathrm{cold}}_v$ được ghép bằng cùng cổng $\beta$, $\mathrm{LN}$, $\lambda_{\mathrm{sem}}$ như~\eqref{eq:hv}, cũng như $H^{\mathrm{rot}}_{\mathrm{cold}}=W_{\mathrm{rot}}H_{\mathrm{cold}}$.
+
+\begin{proposition}\label{prop:inv}
+Ở chế độ suy luận (tắt dropout), mọi nút $v$ có $\degtr(v)=0$ thỏa $H_{\mathrm{full}}[v]\equiv H_{\mathrm{cold}}[v]$ và $H^{\mathrm{rot}}_{\mathrm{full}}[v]\equiv H^{\mathrm{rot}}_{\mathrm{cold}}[v]$.
+\end{proposition}
+\begin{proof}
+Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ nên $z_v=\sqrt{d}\,(t^u_v+\mathrm{hom}_v)=z^c_v$, đồng thời mặt nạ bậc triệt tiêu $E_{\mathrm{id}}[v]$ và $E_{\mathrm{rot}}[v]$. Hàng và cột $v$ của $A_{\mathrm{tr}}$ bằng 0 nên $\tilde{A}_{vv}=1$, $\tilde{A}_{vu}=0$ ($u\neq v$), suy ra $h^{\mathrm{ppr}}_v=z^c_v=h^{\mathrm{ppr},c}_v$. Không có cạnh tới $v$ nên tổng thông điệp R-GCN ở mọi tầng bằng 0 và $h^{\mathrm{rgcn}}_v=h^{\mathrm{rgcn},c}_v$. Dùng chung cổng $\beta$, $\mathrm{LN}$, $\lambda_{\mathrm{sem}}$ và $W_{\mathrm{rot}}$ kéo theo $H_{\mathrm{full}}[v]=H_{\mathrm{sem}}[v]=H_{\mathrm{cold}}[v]$ và $H^{\mathrm{rot}}_{\mathrm{full}}[v]=H^{\mathrm{rot}}_{\mathrm{cold}}[v]$.
+\end{proof}
+
+\subsection{Huấn luyện phân cấp bốn giai đoạn}\label{sec:training}
+Để loại bỏ xung đột gradient và hiện tượng bộ ghép cấu trúc bị hỏng do $E_{\mathrm{id}}$ học thuộc cạnh huấn luyện, \FLpp{} v2 tách thành bốn giai đoạn (Hộp~1):
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Giai đoạn 1A (căn chỉnh OOF):} Chỉ cập nhật hai phễu dư trên 3 bảng OOF bằng InfoNCE đối xứng ($\tau=0{,}07$).
+\item \textbf{Giai đoạn 1B (khởi động GNN quy nạp + hiệu chỉnh cấu trúc OOF):} Khóa $E_{\mathrm{id}}=E_{\mathrm{rot}}=0$, huấn luyện GNN và bộ giải mã quy nạp; sau đó hiệu chỉnh \cs{NeuralMetapathScorer} trực tiếp trên logit không học thuộc của GĐ~1B.
+\item \textbf{Giai đoạn 2 (đồng tinh chỉnh truyền dẫn--quy nạp):} Mở khóa $E_{\mathrm{id}}, E_{\mathrm{rot}}$, làm mới GNN định kỳ, áp chuẩn hóa N3 \emph{chỉ} trên $E_{\mathrm{id}}$ và $W^{\mathrm{full}}_{\mathrm{rel}}$ (không bao giờ phạt $H_{\mathrm{sem}}$). Đồng thời tối ưu mất mát lạnh \emph{song phương thực sự}: thay ngẫu nhiên truy vấn bằng $H_{\mathrm{cold}}$ ($\mathcal{L}_{\mathrm{cold},q}$ cho $c_{2q}$) \emph{và} thay đáp án bằng $H_{\mathrm{cold}}$ ($\mathcal{L}_{\mathrm{cold},a}$ cho $c_{2a}$), sửa triệt để lỗi sụp $c_{2a}=0{,}000$ của v1:
+\begin{equation}
+\begin{split}
+\mathcal{L}={}&\mathcal{L}_{\mathrm{main}}+\mathcal{L}_{\mathrm{N3}}+\lambda_{\mathrm{cold},q}\mathcal{L}_{\mathrm{cold},q}\\
+&+\lambda_{\mathrm{cold},a}\mathcal{L}_{\mathrm{cold},a}+\lambda_{\mathrm{align}}\mathrm{MSE}\big(H_{\mathrm{cold}},\mathrm{sg}(H_{\mathrm{sem}})\big).
+\end{split}
+\end{equation}
+\item \textbf{Giai đoạn 3 (chọn trọng số pha trộn):} Quét $\gamma_{\mathrm{pair}}\in\{0{,}0;\,0{,}25;\,0{,}5;\,0{,}75;\,1{,}0;\,1{,}25\}$ theo vector trên tập valid (\textbf{0 bước gradient} trên valid/test).
+\end{itemize}
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
+  title={\sffamily\bfseries\small Hộp 1. Huấn luyện bốn giai đoạn của \FLpp{} v2},colbacktitle=accent!15,coltitle=black,fontupper=\footnotesize]
+\label{alg:train}
+\textbf{Vào:} $\Etr$; 3 fold OOF; bảng đóng băng $X^{\mathrm{name}}$, $\{X^{\mathrm{gt},(k)}\}_{k=0}^{2}$, $X^{\mathrm{gt,full}}$; CSR của \cs{StructuralPairwiseEngine} và $S_{\mathrm{text}}$.
+\begin{enumerate}[label=\arabic*:,leftmargin=1.6em,itemsep=0pt]
+\item \textbf{1A.} Cập nhật \emph{chỉ} hai phễu dư bằng $\mathcal{L}_{\mathrm{NCE}}$ đối xứng ($\tau{=}0{,}07$) luân phiên qua 3 bảng OOF.
+\item \textbf{1B.} Khóa $E_{\mathrm{id}}{=}E_{\mathrm{rot}}{=}0$; huấn luyện GNN quy nạp và bộ giải mã trên $X^{\mathrm{gt,full}}$; sau đó hiệu chỉnh bộ máy cấu trúc 11 kênh trên logit OOF của GĐ~1B.
+\item \textbf{2.} Mở khóa $E_{\mathrm{id}},E_{\mathrm{rot}}$ có mặt nạ bậc; tính lại GNN định kỳ, cập nhật $E_{\mathrm{id}},E_{\mathrm{rot}}$ với chuẩn hóa N3, đồng huấn luyện lạnh song phương ($\mathcal{L}_{\mathrm{cold},q}+\mathcal{L}_{\mathrm{cold},a}+\mathcal{L}_{\mathrm{align}}$).
+\item \textbf{3.} Chọn $\gamma_{\mathrm{pair}}$ trên tập valid (0 bước gradient); lưu checkpoint tốt nhất.
+\end{enumerate}
+\end{tcolorbox}
+
+\paragraph{Tối ưu bộ nhớ trên đồ thị lớn} Khi $|\V|>40\,000$ (PrimeKG: 129\,375 đỉnh, 3{,}24 triệu cạnh train), \FLpp{} v2 bật \emph{gradient checkpointing} theo khối tuần tự trong \cs{prepare()} và theo lô con trong \cs{compute\_batch\_loss()}, giữ đỉnh VRAM ở mức 8{,}62~GB trên RTX~4090 (24~GB).

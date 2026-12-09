@@ -1,0 +1,31 @@
+%=====================================================================
+\section{Công trình liên quan}\label{sec:related}
+%=====================================================================
+\subsection{Nhúng đồ thị tri thức và GNN đa quan hệ}
+\paragraph{Nhúng đồ thị tri thức (KGE)} TransE~\cite{transe} mô hình hóa quan hệ như phép tịnh tiến $\mathbf{h}+\mathbf{r}\approx\mathbf{t}$; DistMult~\cite{distmult} dùng tích ba tuyến tính theo đường chéo
+\begin{equation}
+\phi_{\mathrm{DM}}(h,r,t)=\textstyle\sum_{k=1}^{d} h_k\,r_k\,t_k=\langle \mathbf{h},\mathbf{r},\mathbf{t}\rangle;
+\end{equation}
+ComplEx~\cite{complex} và RotatE~\cite{rotate} chuyển sang không gian phức để biểu diễn quan hệ phản đối xứng và hợp thành; ConvE~\cite{conve} dùng tích chập 2D. Ưu điểm thực dụng của DistMult là tính được điểm tới toàn bộ $|\V|$ thực thể bằng một phép nhân ma trận, rất phù hợp với huấn luyện 1-vs-All~\cite{conve}. Nhược điểm chung của nhóm KGE là tính \emph{truyền dẫn}: thực thể không có cạnh huấn luyện chỉ có vector khởi tạo ngẫu nhiên. Bonner và cộng sự chỉ ra rằng trên KG y sinh, KGE có xu hướng xếp các hub lên cao bất kể truy vấn~\cite{bonner_topo}, và việc chọn cách chia dữ liệu có thể đảo thứ tự các mô hình~\cite{bonner_perf}.
+
+\paragraph{GNN đa quan hệ} R-GCN~\cite{rgcn} dùng một ma trận biến đổi cho mỗi quan hệ, với phân rã cơ sở hoặc phân rã đường chéo khối để giới hạn số tham số; CompGCN~\cite{compgcn} chia sẻ tham số qua toán tử hợp thành. APPNP~\cite{appnp} tách bước biến đổi đặc trưng khỏi bước lan truyền kiểu PageRank cá nhân hóa (PPR):
+\begin{equation}
+Z^{(k+1)}=(1-\alpha)\tilde{A}Z^{(k)}+\alpha H^{(0)},
+\end{equation}
+cho phép gom tín hiệu nhiều bước mà không làm mịn quá mức (\emph{over-smoothing}).
+
+\paragraph{Suy luận trên đường đi} NBFNet~\cite{nbfnet} biểu diễn \emph{cặp} nút $(u,v)$ bằng tổng tổng quát hóa của tích các biểu diễn cạnh trên mọi đường đi từ $u$ tới $v$, giải bằng quy hoạch động Bellman--Ford tổng quát với toán tử học được; biểu diễn được điều kiện hóa trên nút nguồn và quan hệ truy vấn nên không cần bảng nhúng nút. BioPathNet~\cite{biopathnet} đưa NBFNet vào KG y sinh với hai điểm mới: (i) một \emph{đồ thị điều hòa nền} (ví dụ mạng tương tác protein) chỉ dùng cho truyền tin, không dùng làm cạnh dương/âm; (ii) lấy mẫu âm theo kiểu thực thể của đáp án. BioPathNet được đánh giá trên chú giải chức năng gen (con đường KEGG), tái định vị thuốc (PrimeKG, theo các phân chia zero-shot của TxGNN~\cite{txgnn}), gây chết tổng hợp và tương tác lncRNA--đích, đồng thời giải thích dự đoán bằng mức quan trọng của đường đi dựa trên gradient. Vì biểu diễn dựa trên đường đi, một thực thể không có cạnh nào trong đồ thị truyền tin không có đường để suy luận; các tác giả nêu suy luận quy nạp hoàn toàn là hướng mở.
+
+\subsection{Kết hợp mô hình ngôn ngữ}
+KG-BERT~\cite{kgbert} chấm điểm từng bộ ba bằng BERT nên chi phí $O(|\V|)$ lượt suy luận cho mỗi truy vấn, không khả thi cho xếp hạng toàn bộ trên đồ thị lớn. Hướng phổ biến hơn là dùng nhúng văn bản cố định làm đặc trưng nút: BioBLP~\cite{bioblp} cho thấy bộ mã hóa thuộc tính chủ yếu có lợi cho thực thể bậc thấp; Nadkarni và cộng sự~\cite{nadkarni} cho thấy mô hình ngôn ngữ và KGE bổ sung cho nhau. Các bộ mã hóa thường dùng gồm BioBERT~\cite{biobert}, PubMedBERT~\cite{pubmedbert}, BERT~\cite{bert}, Flan-T5~\cite{flant5} và các mô hình nhúng câu lớn hơn như Qwen3-Embedding~\cite{qwen3emb}.
+
+\paragraph{FuseLinker} FuseLinker~\cite{fuselinker} kết hợp ba nguồn: nhúng văn bản tiền huấn luyện của nhiều LLM (từ PubMedBERT tới các mô hình họ LLaMA), nhúng Poincaré nhằm mã hóa tri thức miền dạng phân cấp, và bộ mã hóa GNN. Công trình đánh giá trên KEGG50k, Hetionet, SuppKG và ADInt. Như trình bày ở Mục~\ref{sec:audit}, quy trình công bố có rò rỉ cạnh kiểm tra vào đồ thị truyền tin, đánh giá trên 20 mẫu âm không ràng buộc kiểu, và các tệp nhúng Poincaré suy biến.
+
+\paragraph{KLaR} KLaR~\cite{klar} trích đồ thị con $k$-hop quanh mỗi thực thể, mã hóa bằng GNN chú ý cộng theo quan hệ; song song, lấy mẫu các bước đi ngẫu nhiên có độ dài giới hạn, chuyển thành câu theo khuôn mẫu và mã hóa bằng một mô hình nhúng câu đóng băng (Qwen3-Embedding 0,6B trong bài gốc). Hai biểu diễn được căn chỉnh bằng InfoNCE và trộn bằng cổng; bộ giải mã là hỗn hợp chuyên gia thưa theo quan hệ (64 chuyên gia, chọn top-$K$). Hàm mất mát gồm mất mát xếp hạng biên trên 128 mẫu âm mỗi bộ ba dương, mất mát căn chỉnh và điều chuẩn cân bằng tải chuyên gia. KLaR được đánh giá trên PharmKG, Hetionet và DTINet.
+
+\subsection{Tiền huấn luyện tự giám sát trên KG}
+LukePi~\cite{lukepi} tiền huấn luyện GNN trên KG y sinh bằng hai nhiệm vụ tự giám sát: phân loại bậc nút (tín hiệu cấu trúc) và khôi phục cạnh (tín hiệu ngữ nghĩa), với giả thuyết rằng tri thức chung giữa các loại tương tác giúp học biểu diễn tốt hơn khi nhãn khan hiếm. LukePi được đánh giá trên dự đoán gây chết tổng hợp và tương tác thuốc--đích, ở cả kịch bản dịch chuyển phân phối và ít dữ liệu. Ý tưởng dùng bậc nút làm tín hiệu cấu trúc gần với cổng nhận thức bậc của chúng tôi (Mục~\ref{sec:input}), nhưng ở đây bậc được dùng để điều tiết đầu vào thay vì làm nhiệm vụ tiền huấn luyện.
+
+\subsection{Giao thức đánh giá và baseline không học}
+Trong dự đoán liên kết y sinh, các đặc trưng đường đi như DWPC của Hetionet/Rephetio~\cite{hetionet}, Adamic--Adar~\cite{adamicadar} và PPR~\cite{pagerank} thường là đối thủ mạnh. TxGNN~\cite{txgnn} đề xuất đánh giá zero-shot theo bệnh. Chúng tôi luôn đặt mô hình cạnh các baseline không học và một baseline độ phổ biến, kể cả trong kiểm chứng theo thời gian. Bảng~\ref{S-tab:related} so sánh các thiết kế chính.
+
