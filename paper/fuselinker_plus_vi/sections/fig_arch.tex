@@ -1,4 +1,4 @@
-% Hình 4 — kiến trúc FuseLinker++ v2 (khớp fuselinker_v2/model.py & fuselinker_v2/structural.py)
+% Hình 4 — kiến trúc FuseLinker++ \FLpp{} (khớp fuselinker_v2/model.py & fuselinker_v2/structural.py)
 % Bố cục dọc: luồng chính bên trái, nhánh khởi đầu lạnh song phương bên phải.
 \begin{figure*}[t]
 \centering
@@ -132,7 +132,7 @@
 \end{scope}
 %================ lịch huấn luyện 4 giai đoạn + chú giải (góc trên phải)
 \node[base,draw=klar!60,fill=white,align=left,text width=6.1cm,anchor=north west,inner sep=4pt] (sched) at (10.55,1.15)
-  {{\ttl Bốn giai đoạn huấn luyện (FL++ v2)}\\[2pt]
+  {{\ttl Bốn giai đoạn huấn luyện (FL++ \FLpp{})}\\[2pt]
   \begin{tabular}{@{}l@{\enspace}l@{}}
   \textbf{1A} & chỉ học phễu dư bằng $\mathcal{L}_{\mathrm{NCE}}$ trên 3 bảng OOF\\
   \textbf{1B} & khởi động GNN quy nạp ($E_{\mathrm{id}}{=}E_{\mathrm{rot}}{=}0$)\\
@@ -148,5 +148,5 @@
 \draw[share] ([shift={(1.75,-0.55)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{dùng chung};
 \draw[nce] ([shift={(3.3,-0.55)}]sched.south west)--++(0.45,0) node[right,font=\sffamily\tiny]{căn chỉnh InfoNCE};
 \end{tikzpicture}}
-\caption{Kiến trúc \FLpp{} v2, khớp với cài đặt trong \texttt{fuselinker\_v2}. Hai bảng nhúng 768 chiều được chuẩn hoá z-score và đóng băng; hai mạng phễu có phần dư (\texttt{ResidualFunnelProjector}) thích nghi miền và được căn chỉnh bằng InfoNCE ở GĐ~1A. Cổng nhận thức bậc kết hợp ngữ cảnh láng giềng ngữ nghĩa \texttt{Text-KNN} ($S_{\mathrm{text}}$). Hai nhánh đồ thị song song (APPNP tầm xa không tham số, R-GCN 2 tầng dư phân rã khối có cân bằng quan hệ) được dung hợp tạo $H_{\mathrm{sem}}$, sau đó cộng phần dư truyền dẫn có mặt nạ bậc ($E_{\mathrm{id}}, E_{\mathrm{rot}}$) để chấm điểm bằng bộ giải mã hai hình học nghịch đảo (ComplEx + Euclid RotatE + Text-Slot) và kết hợp với bộ máy cấu trúc 11 kênh LOO (cổng $P_{\mathrm{type}}$) ở GĐ~3.}\label{fig:arch}
+\caption{Kiến trúc \FLpp{}, khớp với cài đặt trong \texttt{fuselinker\_v2}. Hai bảng nhúng 768 chiều được chuẩn hoá z-score và đóng băng; hai mạng phễu có phần dư (\texttt{ResidualFunnelProjector}) thích nghi miền và được căn chỉnh bằng InfoNCE ở GĐ~1A. Cổng nhận thức bậc kết hợp ngữ cảnh láng giềng ngữ nghĩa \texttt{Text-KNN} ($S_{\mathrm{text}}$). Hai nhánh đồ thị song song (APPNP tầm xa không tham số, R-GCN 2 tầng dư phân rã khối có cân bằng quan hệ) được dung hợp tạo $H_{\mathrm{sem}}$, sau đó cộng phần dư truyền dẫn có mặt nạ bậc ($E_{\mathrm{id}}, E_{\mathrm{rot}}$) để chấm điểm bằng bộ giải mã hai hình học nghịch đảo (ComplEx + Euclid RotatE + Text-Slot) và kết hợp với bộ máy cấu trúc 11 kênh LOO (cổng $P_{\mathrm{type}}$) ở GĐ~3.}\label{fig:arch}
 \end{figure*}

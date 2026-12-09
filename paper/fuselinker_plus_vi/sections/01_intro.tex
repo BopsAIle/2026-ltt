@@ -17,7 +17,7 @@ Bài báo này xuất phát từ một nỗ lực \emph{tái lập} FuseLinker. 
 \node[stage] (a) at (0,0) {\textbf{Kiểm toán}\\rò rỉ, mẫu âm,\\Poincaré, chỉ số};
 \node[stage] (b) at (2.75,0) {\textbf{Bộ chuẩn sạch}\\4 KG, kiểm tra\\0/0/0};
 \node[stage] (c) at (5.5,0) {\textbf{Nhúng hai góc nhìn}\\hồ sơ + 1-hop\\3-fold OOF};
-\node[outbox] (d) at (5.5,-1.45) {\textbf{\FLpp{} v2}\\APPNP $\Vert$ R-GCN\\+ 2 hình học + 11 kênh};
+\node[outbox] (d) at (5.5,-1.45) {\textbf{\FLpp{}}\\APPNP $\Vert$ R-GCN\\+ 2 hình học + 11 kênh};
 \node[stage] (e) at (2.75,-1.45) {\textbf{Đánh giá}\\xếp hạng toàn bộ\\$c_1$--$c_4$, Pop};
 \node[outbox] (f) at (0,-1.45) {\textbf{Tình huống}\\KEGG 2020$\to$2026\\không đường ngắn};
 \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
@@ -37,8 +37,8 @@ Bài báo này xuất phát từ một nỗ lực \emph{tái lập} FuseLinker. 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Kiểm toán và bộ chuẩn sạch.} Lượng hóa bốn nhóm sai lệch trong quy trình FuseLinker gốc và xây dựng bốn bộ dữ liệu sạch có kiểm tra rò rỉ tự động (Mục~\ref{sec:audit}).
   \item \textbf{Nhúng hai góc nhìn không rò rỉ.} Tách hồ sơ nội tại của thực thể khỏi ngữ cảnh cấu trúc 1-hop; sinh bảng ngữ cảnh theo cơ chế 3-fold out-of-fold (OOF) để loại lối tắt văn bản, kiểm chứng bằng đo AUC thăm dò và 44 kiểm thử tự động (Mục~\ref{sec:emb}).
-  \item \textbf{Kiến trúc \FLpp{} v2.} Khắc phục sáu nút thắt của phiên bản đầu: chuẩn hóa z-score + mạng phễu dư, ngữ cảnh đồng đẳng \texttt{Text-KNN}, R-GCN 2 tầng dư tiết kiệm $>97\%$ bộ nhớ, bộ giải mã hai hình học (ComplEx + Euclid RotatE), bộ máy cấu trúc 11 kênh LOO có cổng kiểu $P_{\mathrm{type}}$, nhánh khởi đầu lạnh song phương thực sự ($c_{2q}+c_{2a}$) và lịch huấn luyện bốn giai đoạn (Mục~\ref{sec:method}).
-  \item \textbf{Đánh giá có đối chứng.} So sánh trực tiếp với 10 phương pháp KGE/GNN truyền thống, KLaR và Pop trên bốn bộ dữ liệu sạch (gồm PrimeKG 3,24 triệu cạnh huấn luyện) với ba bộ mã hóa; cắt bỏ theo thành phần của v2 (Mục~\ref{sec:exp}).
+  \item \textbf{Kiến trúc \FLpp{}.} Khắc phục sáu nút thắt của phiên bản đầu: chuẩn hóa z-score + mạng phễu dư, ngữ cảnh đồng đẳng \texttt{Text-KNN}, R-GCN 2 tầng dư tiết kiệm $>97\%$ bộ nhớ, bộ giải mã hai hình học (ComplEx + Euclid RotatE), bộ máy cấu trúc 11 kênh LOO có cổng kiểu $P_{\mathrm{type}}$, nhánh khởi đầu lạnh song phương thực sự ($c_{2q}+c_{2a}$) và lịch huấn luyện bốn giai đoạn (Mục~\ref{sec:method}).
+  \item \textbf{Đánh giá có đối chứng.} So sánh trực tiếp với 10 phương pháp KGE/GNN truyền thống, KLaR và Pop trên bốn bộ dữ liệu sạch (gồm PrimeKG 3,24 triệu cạnh huấn luyện) với ba bộ mã hóa; cắt bỏ theo thành phần của \FLpp{} (Mục~\ref{sec:exp}).
   \item \textbf{Hai nghiên cứu tình huống đăng ký trước} trên KEGG: tái phát hiện cạnh được bổ sung sau 2020 và hiệu năng trên các cặp không có đường đi ngắn, so với bảy baseline không học (PageRank cá nhân hóa, DWPC, sao chép theo tên,~\ldots); báo cáo cả các tiêu chí không đạt (Mục~\ref{sec:cs}).
 \end{enumerate}
 

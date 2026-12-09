@@ -115,7 +115,7 @@ Bổ sung cho Mục~\ref{M-sec:exp}: các cấu hình trung gian, phân tách th
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{Các lần chạy phát triển của \FLpp{} v2 trên KEGG50k (PubMedBERT, xếp hạng toàn bộ có lọc). Ba dòng đầu một hạt giống (42); dòng cuối là cấu hình chính, 3 hạt giống. Mô tả suy từ tên tag và ghi chép phát triển; mã nguồn thay đổi giữa các lần chạy nên từng dòng không tái lập được bằng mã hiện tại. Ba cột cuối: MRR theo bậc huấn luyện của nút đáp án.}\label{tab:evolution}
+\caption{Các lần chạy phát triển của \FLpp{} trên KEGG50k (PubMedBERT, xếp hạng toàn bộ có lọc). Ba dòng đầu một hạt giống (42); dòng cuối là cấu hình chính, 3 hạt giống. Mô tả suy từ tên tag và ghi chép phát triển; mã nguồn thay đổi giữa các lần chạy nên từng dòng không tái lập được bằng mã hiện tại. Ba cột cuối: MRR theo bậc huấn luyện của nút đáp án.}\label{tab:evolution}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccccccc}
 \toprule
@@ -126,14 +126,14 @@ KLaR~\cite{klar} & bản mới, cùng đầu vào văn bản & 0,442 $\pm$ 0,005
 v2\_4stage & lịch 4 giai đoạn, chưa dùng bộ máy cấu trúc & 0,564 & 0,477 & 0,729 & 127,0 & 0,103 & 0,403 & 0,699 \\
 v2\_oofpair & + bộ máy cấu trúc hiệu chỉnh trên logit OOF & 0,576 & 0,484 & 0,747 & 105,9 & 0,112 & 0,415 & 0,710 \\
 v2\_ptype & + cổng kiểu $P_{\mathrm{type}}$, N3 $10^{-3}$ & \textbf{0,599} & \textbf{0,515} & 0,759 & \textbf{102,8} & 0,152 & 0,458 & \textbf{0,723} \\
-\rowcolor{flpp!8} \textbf{\FLpp{} v2} & cấu hình chính (3 hạt giống) & 0,595 $\pm$ 0,001 & 0,509 & \textbf{0,761} & 104,0 & \textbf{0,168} & \textbf{0,464} & 0,713 \\
+\rowcolor{flpp!8} \textbf{\FLpp{}} & cấu hình chính (3 hạt giống) & 0,595 $\pm$ 0,001 & 0,509 & \textbf{0,761} & 104,0 & \textbf{0,168} & \textbf{0,464} & 0,713 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{Phân tách theo lát (PubMedBERT, 3 hạt giống; \FLpp{} v2 và KLaR bản mới).}\label{tab:slices_res}
+\caption{Phân tách theo lát (PubMedBERT, 3 hạt giống; \FLpp{} và KLaR bản mới).}\label{tab:slices_res}
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{llcccr}
 \toprule
@@ -141,19 +141,19 @@ Lát ($n$) & Mô hình & MRR & H@1 & H@10 & MR \\
 \midrule
 \multicolumn{6}{l}{\textit{Hetionet\_aligned}} \\
 $c_1$ (112\,384) & KLaR & 0,055 & 0,022 & 0,116 & 1\,066 \\
-& \FLpp{} v2 & \textbf{0,120} & \textbf{0,073} & \textbf{0,207} & \textbf{966} \\
+& \FLpp{} & \textbf{0,120} & \textbf{0,073} & \textbf{0,207} & \textbf{966} \\
 $c_2$ (370) & KLaR & 0,038 & 0,030 & 0,050 & 9\,292 \\
-& \FLpp{} v2 & \textbf{0,097} & \textbf{0,068} & \textbf{0,153} & \textbf{3\,156} \\
+& \FLpp{} & \textbf{0,097} & \textbf{0,068} & \textbf{0,153} & \textbf{3\,156} \\
 $c_3$ (2) & KLaR & 0,000 & 0 & 0 & 7\,126 \\
-& \FLpp{} v2 & 0,000 & 0 & 0 & \textbf{4\,101} \\
+& \FLpp{} & 0,000 & 0 & 0 & \textbf{4\,101} \\
 \midrule
 \multicolumn{6}{l}{\textit{SuppKG v1}} \\
 $c_1$ (64\,116) & KLaR & 0,065 & 0,029 & 0,129 & 1\,342 \\
-& \FLpp{} v2 & \textbf{0,096} & \textbf{0,049} & \textbf{0,186} & \textbf{1\,258} \\
+& \FLpp{} & \textbf{0,096} & \textbf{0,049} & \textbf{0,186} & \textbf{1\,258} \\
 $c_2$ (3\,040) & KLaR & 0,011 & 0,007 & 0,018 & 17\,606 \\
-& \FLpp{} v2 & \textbf{0,059} & \textbf{0,030} & \textbf{0,115} & \textbf{2\,535} \\
+& \FLpp{} & \textbf{0,059} & \textbf{0,030} & \textbf{0,115} & \textbf{2\,535} \\
 $c_3$ (68) & KLaR & \textbf{0,007} & \textbf{0,005} & 0,005 & 8\,586 \\
-& \FLpp{} v2 & 0,005 & 0,000 & \textbf{0,010} & \textbf{5\,120} \\
+& \FLpp{} & 0,005 & 0,000 & \textbf{0,010} & \textbf{5\,120} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -184,11 +184,11 @@ KLaR (đối chiếu) & 0,024 & 0,050 & 0,041 & 0,049 & 0,319 \\
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{Phân tầng theo bậc huấn luyện của nút đáp án (PubMedBERT, 3 hạt giống; \FLpp{} v2 và KLaR bản mới). In đậm: tốt hơn trong cặp.}\label{tab:degree}
+\caption{Phân tầng theo bậc huấn luyện của nút đáp án (PubMedBERT, 3 hạt giống; \FLpp{} và KLaR bản mới). In đậm: tốt hơn trong cặp.}\label{tab:degree}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{llcccccccc}
 \toprule
-& & \multicolumn{4}{c}{KLaR} & \multicolumn{4}{c}{\FLpp{} v2} \\
+& & \multicolumn{4}{c}{KLaR} & \multicolumn{4}{c}{\FLpp{}} \\
 \cmidrule(lr){3-6}\cmidrule(lr){7-10}
 Bộ dữ liệu & Nhóm bậc (số truy vấn) & MRR & H@1 & H@10 & MR & MRR & H@1 & H@10 & MR \\
 \midrule
@@ -235,22 +235,22 @@ một giai đoạn & 0,427 / 0,095 & 0,422 / 0,091 \\
 \end{tabular}
 \end{table}
 
-\paragraph{PrimeKG dưới giao thức 100 mẫu âm} Bảng~\ref{tab:sampled} cho thấy giao thức mẫu âm thu hẹp khoảng cách $c_4$ giữa \FLpp{} v2 và KLaR (0,602 so với 0,544 với PubMedBERT, tỷ lệ $1{,}1\times$), trong khi xếp hạng toàn bộ cho 0,353 so với 0,176 ($2\times$). Giao thức này còn thổi phồng các lát quy nạp: $c_2$ của v2 lên 0,83--0,88 (0,18 khi xếp hạng toàn bộ) và $c_3$ (22 cạnh) đạt 0,95--1,00, vì phần lớn mẫu âm là nút đã thấy, dễ phân biệt với đáp án là nút mới.
+\paragraph{PrimeKG dưới giao thức 100 mẫu âm} Bảng~\ref{tab:sampled} cho thấy giao thức mẫu âm thu hẹp khoảng cách $c_4$ giữa \FLpp{} và KLaR (0,602 so với 0,544 với PubMedBERT, tỷ lệ $1{,}1\times$), trong khi xếp hạng toàn bộ cho 0,353 so với 0,176 ($2\times$). Giao thức này còn thổi phồng các lát quy nạp: $c_2$ của \FLpp{} lên 0,83--0,88 (0,18 khi xếp hạng toàn bộ) và $c_3$ (22 cạnh) đạt 0,95--1,00, vì phần lớn mẫu âm là nút đã thấy, dễ phân biệt với đáp án là nút mới.
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{PrimeKG, 100 mẫu âm ngẫu nhiên (hạt giống 42, MRR; cùng tập con 50\,000 cạnh test, cùng mẫu âm cho cả hai mô hình). KLaR chạy 600 bước, \FLpp{} v2 chạy 1\,200 bước. Cột cuối: MRR $c_4$ dưới xếp hạng toàn bộ có lọc, để đối chiếu.}\label{tab:sampled}
+\caption{PrimeKG, 100 mẫu âm ngẫu nhiên (hạt giống 42, MRR; cùng tập con 50\,000 cạnh test, cùng mẫu âm cho cả hai mô hình). KLaR chạy 600 bước, \FLpp{} chạy 1\,200 bước. Cột cuối: MRR $c_4$ dưới xếp hạng toàn bộ có lọc, để đối chiếu.}\label{tab:sampled}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccccc}
 \toprule
 Bộ mã hóa & Mô hình & $c_4$ & H@10 & $c_2$ & $c_3$ & $c_4$ toàn bộ \\
 \midrule
 \multirow{2}{*}{PubMedBERT} & KLaR & 0,544 & 0,818 & 0,439 & 0,879 & 0,176 \\
-& \FLpp{} v2 & 0,602 & 0,830 & 0,879 & 1,000 & 0,353 \\
+& \FLpp{} & 0,602 & 0,830 & 0,879 & 1,000 & 0,353 \\
 \multirow{2}{*}{BERT Base} & KLaR & 0,543 & 0,818 & 0,361 & 0,924 & 0,197 \\
-& \FLpp{} v2 & 0,596 & 0,828 & 0,831 & 1,000 & 0,346 \\
+& \FLpp{} & 0,596 & 0,828 & 0,831 & 1,000 & 0,346 \\
 \multirow{2}{*}{Flan-T5} & KLaR & 0,542 & 0,818 & 0,323 & 0,765 & 0,179 \\
-& \FLpp{} v2 & 0,596 & 0,828 & 0,843 & 0,947 & 0,342 \\
+& \FLpp{} & 0,596 & 0,828 & 0,843 & 0,947 & 0,342 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -276,7 +276,7 @@ Tập & Số cạnh & Định nghĩa \\
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{Mô hình đơn trên cạnh KEGG mới (\cs{typed=1}, MRR trung bình 3 hạt giống; \FLpp{} v2 và KLaR bản mới). Cột cuối: \FLpp{} trừ baseline không học tốt nhất (kể cả 9 DWPC) [CI95]; $^\ast$ so với DWPC dg--pg--pg (0,023).}\label{tab:cs3single}
+\caption{Mô hình đơn trên cạnh KEGG mới (\cs{typed=1}, MRR trung bình 3 hạt giống; \FLpp{} và KLaR bản mới). Cột cuối: \FLpp{} trừ baseline không học tốt nhất (kể cả 9 DWPC) [CI95]; $^\ast$ so với DWPC dg--pg--pg (0,023).}\label{tab:cs3single}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccccc}
 \toprule
@@ -297,7 +297,7 @@ Tập & Truy vấn & \FLpp & KLaR & Pop & nncopy & PPR & PPR-rw & \FLpp$-$KLaR &
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{563 cạnh bệnh--gen sạch sau khi loại rò rỉ đồng nghĩa (\cs{typed=1}, MRR, \FLpp{} v2).}\label{tab:synleak}
+\caption{563 cạnh bệnh--gen sạch sau khi loại rò rỉ đồng nghĩa (\cs{typed=1}, MRR, \FLpp{}).}\label{tab:synleak}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
 \toprule
@@ -326,11 +326,11 @@ N gộp & 3\,332 & 11,3\% (378) & 88,7\% (2\,954) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Ảnh hưởng của ràng buộc kiểu trong nghiên cứu tái phát hiện} Bảng~\ref{tab:typed} so sánh ba chế độ: \cs{typed=0} (mọi đỉnh), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (cùng ô quan hệ--chiều). Ở \cs{typed=0}, PPR đẩy các nút sai loại lên đầu và gần như sụp đổ, tạo lợi thế giả cho \FLpp; ở \cs{typed=2}, PPR-rw và PPR mạnh lên và hòa với \FLpp{} v2 trên hai ô này. Vì vậy chúng tôi dùng \cs{typed=1} cho nghiên cứu ở Mục~\ref{M-sec:cs3} và \cs{typed=2} cho Mục~\ref{M-sec:cs7}.
+\paragraph{Ảnh hưởng của ràng buộc kiểu trong nghiên cứu tái phát hiện} Bảng~\ref{tab:typed} so sánh ba chế độ: \cs{typed=0} (mọi đỉnh), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (cùng ô quan hệ--chiều). Ở \cs{typed=0}, PPR đẩy các nút sai loại lên đầu và gần như sụp đổ, tạo lợi thế giả cho \FLpp; ở \cs{typed=2}, PPR-rw và PPR mạnh lên và hòa với \FLpp{} trên hai ô này. Vì vậy chúng tôi dùng \cs{typed=1} cho nghiên cứu ở Mục~\ref{M-sec:cs3} và \cs{typed=2} cho Mục~\ref{M-sec:cs7}.
 
 \begin{table}[H]
 \centering\scriptsize
-\caption{Ảnh hưởng của chế độ ràng buộc kiểu (MRR, mô hình đơn, \FLpp{} v2).}\label{tab:typed}
+\caption{Ảnh hưởng của chế độ ràng buộc kiểu (MRR, mô hình đơn, \FLpp{}).}\label{tab:typed}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lccccl}
 \toprule

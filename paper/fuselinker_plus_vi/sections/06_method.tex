@@ -1,7 +1,7 @@
 %=====================================================================
-\section{Phương pháp \FLpp{} v2}\label{sec:method}
+\section{Phương pháp \FLpp{}}\label{sec:method}
 %=====================================================================
-\FLpp{} v2 được thiết kế để khắc phục toàn bộ sáu điểm nghẽn kiến trúc và huấn luyện của phiên bản đầu (\FLpp{} v1): chuẩn hóa min--max làm sập các chiều BERT do chiều dị thường, bộ giải mã DistMult đối xứng không phân biệt hướng quan hệ và dễ quá khớp hub, biểu diễn nút đơn không giữ được đường đi thưa, nhánh lạnh chỉ tối ưu chiều truy vấn ($c_{2q}$) khiến chiều đáp án ($c_{2a}$) sụp về 0, và xung đột giữa đồng huấn luyện tham số ID với bộ máy cấu trúc. Hình~\ref{fig:arch} trình bày kiến trúc tổng thể theo bảy bước: luồng chính (bên trái), nhánh khởi đầu lạnh song phương và bộ máy cấu trúc 11 kênh (bên phải).
+\FLpp{} được thiết kế để khắc phục toàn bộ sáu điểm nghẽn kiến trúc và huấn luyện của thiết kế tiền nhiệm: chuẩn hóa min--max làm sập các chiều BERT do chiều dị thường, bộ giải mã DistMult đối xứng không phân biệt hướng quan hệ và dễ quá khớp hub, biểu diễn nút đơn không giữ được đường đi thưa, nhánh lạnh chỉ tối ưu chiều truy vấn ($c_{2q}$) khiến chiều đáp án ($c_{2a}$) sụp về 0, và xung đột giữa đồng huấn luyện tham số ID với bộ máy cấu trúc. Hình~\ref{fig:arch} trình bày kiến trúc tổng thể theo bảy bước: luồng chính (bên trái), nhánh khởi đầu lạnh song phương và bộ máy cấu trúc 11 kênh (bên phải).
 
 \input{sections/fig_arch}
 
@@ -40,7 +40,7 @@ với $K=10$, $\alpha=0{,}15$. Nhánh này không có tham số, gom tín hiệu
 \begin{equation}\label{eq:relbal}
 \tilde{A}^r_{vu}=\alpha_{\mathrm{rel}}\frac{1}{k(v)\,d_r(v)}+(1-\alpha_{\mathrm{rel}})\frac{1}{d(v)},\qquad\alpha_{\mathrm{rel}}=0{,}5.
 \end{equation}
-Trong \FLpp{} v2, nhánh R-GCN gồm $L=2$ tầng dư với kết nối tắt, LayerNorm và hàm kích hoạt GELU (1 tầng trên PrimeKG):
+Trong \FLpp{}, nhánh R-GCN gồm $L=2$ tầng dư với kết nối tắt, LayerNorm và hàm kích hoạt GELU (1 tầng trên PrimeKG):
 \begin{equation}
 \begin{split}
 h^{(\ell)}_v=\mathrm{LN}^{(\ell)}\!\Big(&h^{(\ell-1)}_v+\mathrm{GELU}\big(W_0^{(\ell)}\mathrm{Drop}(h^{(\ell-1)}_v)+b_0^{(\ell)}\\
@@ -60,7 +60,7 @@ H_{\mathrm{full}}=H_{\mathrm{sem}}+\mathbb{I}[\degtr>0]\odot E_{\mathrm{id}}.
 \end{equation}
 
 \subsection{Bộ giải mã hai hình học có quan hệ nghịch đảo và đầu Text-Slot}\label{sec:decoder}
-Thay cho DistMult đối xứng $[|\R|,d]$ của v1, \FLpp{} v2 dùng bộ giải mã có quan hệ nghịch đảo $[2|\R|,d]$ kết hợp hai hình học bổ trợ nhau và một đầu tương thích kiểu văn bản:
+Thay cho DistMult đối xứng $[|\R|,d]$ của v1, \FLpp{} dùng bộ giải mã có quan hệ nghịch đảo $[2|\R|,d]$ kết hợp hai hình học bổ trợ nhau và một đầu tương thích kiểu văn bản:
 \begin{enumerate}[leftmargin=1.4em]
 \item \textbf{ComplEx song tuyến nghịch đảo:} Dùng tích vô hướng phức $\mathrm{Cplx}(h_e,w_r)=\big[\mathrm{Re}(h_e)\odot\mathrm{Re}(w_r)-\mathrm{Im}(h_e)\odot\mathrm{Im}(w_r);\;\mathrm{Re}(h_e)\odot\mathrm{Im}(w_r)+\mathrm{Im}(h_e)\odot\mathrm{Re}(w_r)\big]$ cho cả biểu diễn đầy đủ và quy nạp thuần túy:
 \begin{equation}
@@ -79,7 +79,7 @@ tính nhanh gấp $10\times$ \cs{torch.cdist} nhờ khai triển GEMM cuBLAS $\|
 \end{enumerate}
 
 \subsection{Bộ máy cấu trúc 11 kênh LOO và cổng kiểu $P_{\mathrm{type}}$}\label{sec:pairwise}
-Để giữ chính xác tín hiệu đường đi đa bước bị mất khi nén thành một vector nút, \FLpp{} v2 bổ sung bộ máy \cs{StructuralPairwiseEngine} xây dựng hoàn toàn trên CSR của $\Etr$ và $S_{\mathrm{text}}$ (0 rò rỉ tập valid/test). Với mỗi truy vấn $(q_e,q_r)$ và đáp án mục tiêu $a$ khi huấn luyện, phép trừ bậc 2 \emph{leave-target-out} (LOO) loại bỏ chính xác cạnh $(q_e,q_r,a)$ để không rò rỉ 1-hop. Bộ máy trích xuất 11 kênh bằng chứng không âm ($f_c\ge 0$):
+Để giữ chính xác tín hiệu đường đi đa bước bị mất khi nén thành một vector nút, \FLpp{} bổ sung bộ máy \cs{StructuralPairwiseEngine} xây dựng hoàn toàn trên CSR của $\Etr$ và $S_{\mathrm{text}}$ (0 rò rỉ tập valid/test). Với mỗi truy vấn $(q_e,q_r)$ và đáp án mục tiêu $a$ khi huấn luyện, phép trừ bậc 2 \emph{leave-target-out} (LOO) loại bỏ chính xác cạnh $(q_e,q_r,a)$ để không rò rỉ 1-hop. Bộ máy trích xuất 11 kênh bằng chứng không âm ($f_c\ge 0$):
 \begin{itemize}[leftmargin=1.2em]
 \item \emph{7 kênh tô-pô vô hướng (qua cổng $P_{\mathrm{type}}$):} bước đi chuẩn hóa đối xứng 2-hop (\cs{p\_sym\_2}), 3-hop (\cs{p\_sym\_3}), tổng APPNP đa bước $k\ge 2$ (\cs{ppr\_sym\_ge2}), bước đi ngẫu nhiên 2-hop (\cs{p\_rw\_2}), tổng PPR-rw $k\ge 2$ (\cs{ppr\_rw\_ge2}), Adamic--Adar 2-hop (\cs{aa\_2hop}), và cầu nối \cs{qr\_to\_any\_2hop}.
 \item \emph{2 kênh có hướng và cộng tác:} cầu nối \cs{any\_to\_qr\_2hop} và lọc cộng tác 3-hop theo quan hệ (\cs{rel\_3hop\_collab}).
@@ -107,7 +107,7 @@ Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ nên $z_v=\sqrt{d}\,(t^u_v+\m
 \end{proof}
 
 \subsection{Huấn luyện phân cấp bốn giai đoạn}\label{sec:training}
-Để loại bỏ xung đột gradient và hiện tượng bộ ghép cấu trúc bị hỏng do $E_{\mathrm{id}}$ học thuộc cạnh huấn luyện, \FLpp{} v2 tách thành bốn giai đoạn (Hộp~1):
+Để loại bỏ xung đột gradient và hiện tượng bộ ghép cấu trúc bị hỏng do $E_{\mathrm{id}}$ học thuộc cạnh huấn luyện, \FLpp{} tách thành bốn giai đoạn (Hộp~1):
 \begin{itemize}[leftmargin=1.2em]
 \item \textbf{Giai đoạn 1A (căn chỉnh OOF):} Chỉ cập nhật hai phễu dư trên 3 bảng OOF bằng InfoNCE đối xứng ($\tau=0{,}07$).
 \item \textbf{Giai đoạn 1B (khởi động GNN quy nạp + hiệu chỉnh cấu trúc OOF):} Khóa $E_{\mathrm{id}}=E_{\mathrm{rot}}=0$, huấn luyện GNN và bộ giải mã quy nạp; sau đó hiệu chỉnh \cs{NeuralMetapathScorer} trực tiếp trên logit không học thuộc của GĐ~1B.
@@ -122,7 +122,7 @@ Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ nên $z_v=\sqrt{d}\,(t^u_v+\m
 \end{itemize}
 
 \begin{tcolorbox}[enhanced,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
-  title={\sffamily\bfseries\small Hộp 1. Huấn luyện bốn giai đoạn của \FLpp{} v2},colbacktitle=accent!15,coltitle=black,fontupper=\footnotesize]
+  title={\sffamily\bfseries\small Hộp 1. Huấn luyện bốn giai đoạn của \FLpp{}},colbacktitle=accent!15,coltitle=black,fontupper=\footnotesize]
 \label{alg:train}
 \textbf{Vào:} $\Etr$; 3 fold OOF; bảng đóng băng $X^{\mathrm{name}}$, $\{X^{\mathrm{gt},(k)}\}_{k=0}^{2}$, $X^{\mathrm{gt,full}}$; CSR của \cs{StructuralPairwiseEngine} và $S_{\mathrm{text}}$.
 \begin{enumerate}[label=\arabic*:,leftmargin=1.6em,itemsep=0pt]
@@ -133,4 +133,4 @@ Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ nên $z_v=\sqrt{d}\,(t^u_v+\m
 \end{enumerate}
 \end{tcolorbox}
 
-\paragraph{Tối ưu bộ nhớ trên đồ thị lớn} Khi $|\V|>40\,000$ (PrimeKG: 129\,375 đỉnh, 3{,}24 triệu cạnh train), \FLpp{} v2 bật \emph{gradient checkpointing} theo khối tuần tự trong \cs{prepare()} và theo lô con trong \cs{compute\_batch\_loss()}, giữ đỉnh VRAM ở mức 8{,}62~GB trên RTX~4090 (24~GB).
+\paragraph{Tối ưu bộ nhớ trên đồ thị lớn} Khi $|\V|>40\,000$ (PrimeKG: 129\,375 đỉnh, 3{,}24 triệu cạnh train), \FLpp{} bật \emph{gradient checkpointing} theo khối tuần tự trong \cs{prepare()} và theo lô con trong \cs{compute\_batch\_loss()}, giữ đỉnh VRAM ở mức 8{,}62~GB trên RTX~4090 (24~GB).
