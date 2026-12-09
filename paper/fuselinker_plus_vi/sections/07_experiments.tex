@@ -8,17 +8,17 @@ Mọi thí nghiệm chạy trên một GPU NVIDIA RTX 4090 (24~GB) với PyTorch
 \item \textbf{Cùng đầu vào văn bản.} KLaR nhận bảng góc nhìn B đầy đủ (\cs{fp\_graphtext\_rich\_full}) của cùng bộ mã hóa làm đặc trưng văn bản; \FLpp{} nhận cả hai góc nhìn (không dùng Poincaré). Để đối chiếu với bài toán gốc, mô hình FuseLinker gốc (ký hiệu \cs{FuseLinker (gốc)}) chạy trên cùng phân chia sạch và giao thức xếp hạng toàn bộ với nhúng Poincaré gốc (\cs{poincare\_embeddings.npy}) và nhúng tên thực thể từ 3 bộ mã hóa gốc (\cs{*\_pretrained\_embeddings\_768.npy}). KGE và Pop không dùng văn bản.
 \item \textbf{Nhiều hạt giống.} Trên KEGG50k, Hetionet\_aligned và SuppKG~v1, mỗi cặp mô hình $\times$ bộ mã hóa chạy ba hạt giống $\{42,43,44\}$; mỗi KGE chạy ba hạt giống ở cấu hình có MRR valid tốt nhất.
 \item \textbf{Cùng giao thức.} Xếp hạng toàn bộ có lọc trên $\V$ ở cả hai chiều, tách theo $c_1$--$c_4$; checkpoint chọn theo MRR trên valid.
-\item \textbf{Ngân sách ngắn trên PrimeKG.} Một hạt giống (42), tập con 50\,000 cạnh test. KLaR chạy 600 bước tối ưu (6 epoch $\times$ 100 bước, lô 2\,048); \FLpp{} v2 và KGE chạy 1\,200 bước, và thêm một lần 4 epoch. Tầng GNN quan hệ của KLaR được viết lại theo kiểu gom thông điệp trước kèm gradient checkpointing, tương đương toán học, để vừa 24~GB trên 6,48 triệu cạnh có hướng.
+\item \textbf{Ngân sách ngắn trên PrimeKG.} Một hạt giống (42), tập con 50\,000 cạnh test. KLaR chạy 600 bước tối ưu (6 epoch $\times$ 100 bước, lô 2\,048); \FLpp{} v2 và KGE chạy 1\,200 bước. Tầng GNN quan hệ của KLaR được viết lại theo kiểu gom thông điệp trước kèm gradient checkpointing, tương đương toán học, để vừa 24~GB trên 6,48 triệu cạnh có hướng.
 \end{enumerate}
 
 \subsection{Kết quả chính trên bốn bộ dữ liệu và ba bộ mã hóa}\label{sec:main}
 Bảng~\ref{tab:main} là bảng tổng hợp duy nhất cho mọi chỉ số trên $c_4$ và các lát $c_1$--$c_3$. Với mỗi bộ dữ liệu, bảng có hai mốc không phụ thuộc bộ mã hóa (Pop và mô hình KGE/GNN có MRR $c_4$ cao nhất), tiếp theo là FuseLinker gốc (trên KEGG50k, Hetionet\_aligned và SuppKG~v1), KLaR và \FLpp{} v2 với từng bộ mã hóa PubMedBERT, BERT Base và Flan-T5 Base. Hình~\ref{fig:main} tóm tắt MRR $c_4$. Kết quả của cả 10 mô hình KGE/GNN ở Mục~\ref{sec:v2_bench}.
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering\scriptsize
-\caption{Xếp hạng toàn bộ có lọc trên 4 bộ dữ liệu và 3 bộ mã hóa. MRR $c_4$: trung bình $\pm$ độ lệch chuẩn qua 3 hạt giống $\{42,43,44\}$ (mọi dòng KGE và mọi dòng trên KEGG50k, Hetionet\_aligned, SuppKG~v1); các dòng PrimeKG không có $\pm$ chạy một hạt giống (42) trên tập con 50\,000 cạnh test. Ngân sách PrimeKG: 600 bước cho KLaR, 1\,200 bước cho \FLpp{} v2 và KGE; khối ``4 epoch'' chỉ có \FLpp{} v2 và KGE. Pop và KGE không dùng bộ mã hóa văn bản. \textbf{In đậm}: tốt nhất trong mỗi khối bộ dữ liệu (MR: thấp nhất). KEGG50k chỉ có lát truyền dẫn ($c_1=c_4$). Số truy vấn $c_3$ rất nhỏ (Hetionet 2, PrimeKG 22, SuppKG~v1 68) nên cột $c_3$ chỉ mang tính tham khảo.}\label{tab:main}
+\caption{Xếp hạng toàn bộ có lọc trên 4 bộ dữ liệu và 3 bộ mã hóa. MRR $c_4$: trung bình $\pm$ độ lệch chuẩn qua 3 hạt giống $\{42,43,44\}$ (mọi dòng KGE và mọi dòng trên KEGG50k, Hetionet\_aligned, SuppKG~v1); các dòng PrimeKG không có $\pm$ chạy một hạt giống (42) trên tập con 50\,000 cạnh test. Ngân sách PrimeKG: 600 bước cho KLaR, 1\,200 bước cho \FLpp{} v2 và KGE. Pop và KGE không dùng bộ mã hóa văn bản. \textbf{In đậm}: tốt nhất trong mỗi khối bộ dữ liệu (MR: thấp nhất). KEGG50k chỉ có lát truyền dẫn ($c_1=c_4$). Số truy vấn $c_3$ rất nhỏ (Hetionet 2, PrimeKG 22, SuppKG~v1 68) nên cột $c_3$ chỉ mang tính tham khảo.}\label{tab:main}
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{0.97}
+\renewcommand{\arraystretch}{0.94}
 \begin{tabular}{lllcccccccc}
 \toprule
 Bộ dữ liệu & Bộ mã hóa & Mô hình & MRR ($c_4$) & H@1 & H@3 & H@10 & MR & $c_1$ & $c_2$ & $c_3$ \\
@@ -79,18 +79,11 @@ Bộ dữ liệu & Bộ mã hóa & Mô hình & MRR ($c_4$) & H@1 & H@3 & H@10 & 
 \cmidrule(lr){2-11}
  & \multirow{2}{*}{Flan-T5 Base} & KLaR & 0,1791 & 0,112 & 0,193 & 0,318 & 825 & 0,1809 & 0,0023 & 0,0077 \\
  &  & \textcolor{flpp}{\FLpp{} v2} & 0,3417 & 0,262 & 0,369 & 0,498 & 431 & 0,3434 & 0,1659 & 0,2756 \\
-\midrule
-\multirow{5}{*}{\makecell[l]{PrimeKG\\4 epoch}} & -- & Pop (không học) & 0,2123 & 0,171 & 0,223 & 0,286 & 2\,196 & 0,2141 & 0,0359 & 0,0000 \\
- & -- & Analogy (KGE tốt nhất) & 0,3971 $\pm$ 0,0038 & 0,313 & \textbf{0,439} & 0,553 & 1\,116 & 0,4007 & 0,0345 & 0,0000 \\
-\cmidrule(lr){2-11}
- & PubMedBERT & \textcolor{flpp}{\FLpp{} v2} & \textbf{0,4003} & 0,318 & 0,437 & 0,556 & \textbf{363} & \textbf{0,4026} & \textbf{0,1635} & \textbf{0,2740} \\
- & BERT Base & \textcolor{flpp}{\FLpp{} v2} & 0,3995 & 0,316 & 0,436 & \textbf{0,559} & 370 & 0,4020 & 0,1441 & 0,2049 \\
- & Flan-T5 Base & \textcolor{flpp}{\FLpp{} v2} & 0,3999 & \textbf{0,320} & 0,436 & 0,551 & 389 & 0,4025 & 0,1429 & 0,2120 \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\begin{figure*}[t]
+\begin{figure*}[tbp]
 \centering
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=4 by 1,horizontal sep=1.0cm},
@@ -130,65 +123,65 @@ Bộ dữ liệu & Bộ mã hóa & Mô hình & MRR ($c_4$) & H@1 & H@3 & H@10 & 
 \caption{MRR tổng ($c_4$) của KLaR và \FLpp{} v2 trên 12 cặp bộ dữ liệu $\times$ bộ mã hóa, cùng hai mốc không phụ thuộc bộ mã hóa: Pop (nét đứt) và mô hình KGE/GNN tốt nhất (chấm: RGCN, RotatE, RotatE, RGCN 1\,200 bước). \FLpp{} v2 cao nhất ở cả 12 cặp và vượt KGE tốt nhất ở mọi cặp trừ SuppKG~v1, nơi chỉ PubMedBERT ngang RotatE. PrimeKG: KLaR chạy 600 bước, v2 và KGE 1\,200 bước.}\label{fig:main}
 \end{figure*}
 
-\paragraph{Ảnh hưởng của bộ mã hóa} \FLpp{} v2 có MRR $c_4$ cao hơn KLaR ở cả 12 cặp bộ dữ liệu $\times$ bộ mã hóa. Chênh lệch giữa ba bộ mã hóa nhỏ: 0,012 trên KEGG50k (PubMedBERT 0,5954; BERT 0,5836; Flan-T5 0,5832), 0,001 trên Hetionet (0,1191--0,1204, BERT nhỉnh nhất), 0,005 trên SuppKG~v1 (0,0895--0,0945) và 0,011 trên PrimeKG ngân sách ngắn (0,3417--0,3529); ở 4 epoch, ba bộ mã hóa gần như trùng nhau (0,3995--0,4003). PubMedBERT tốt nhất trên ba trong bốn bộ, nhưng lợi thế của mô hình ngôn ngữ chuyên ngành nhỏ: kiến trúc, chứ không phải bộ mã hóa, quyết định phần lớn kết quả. KLaR cũng ít nhạy với bộ mã hóa (chênh lệch $\le0{,}009$ trên ba bộ đầu), trừ PrimeKG, nơi BERT (0,1970) cao hơn PubMedBERT (0,1759).
+\paragraph{Ảnh hưởng của bộ mã hóa} \FLpp{} v2 có MRR $c_4$ cao hơn KLaR ở cả 12 cặp bộ dữ liệu $\times$ bộ mã hóa. Chênh lệch giữa ba bộ mã hóa nhỏ: 0,012 trên KEGG50k (PubMedBERT 0,5954; BERT 0,5836; Flan-T5 0,5832), 0,001 trên Hetionet (0,1191--0,1204, BERT nhỉnh nhất), 0,005 trên SuppKG~v1 (0,0895--0,0945) và 0,011 trên PrimeKG ngân sách ngắn (0,3417--0,3529). PubMedBERT tốt nhất trên ba trong bốn bộ, nhưng lợi thế của mô hình ngôn ngữ chuyên ngành nhỏ: kiến trúc, chứ không phải bộ mã hóa, quyết định phần lớn kết quả. KLaR cũng ít nhạy với bộ mã hóa (chênh lệch $\le0{,}009$ trên ba bộ đầu), trừ PrimeKG, nơi BERT (0,1970) cao hơn PubMedBERT (0,1759).
 
 \paragraph{So với KLaR} \FLpp{} v2 vượt KLaR ở cả 12 cặp: +0,150--0,154 trên KEGG50k, khoảng $2{,}2\times$ trên Hetionet, +0,028--0,032 trên SuppKG~v1 và +0,149--0,177 trên PrimeKG (ngân sách của v2 gấp đôi KLaR trên bộ này). MR của v2 cũng thấp hơn KLaR trên cả bốn bộ (ví dụ KEGG50k 104 so với 173; SuppKG~v1 1\,320 so với 2\,085). Khoảng cách lớn nhất ở lát $c_2$: KLaR đạt 0,038--0,046 trên Hetionet, 0,003--0,011 trên SuppKG~v1 và 0,001--0,007 trên PrimeKG, trong khi \FLpp{} v2 đạt 0,085--0,097, 0,049--0,060 và 0,156--0,184.
 
-\paragraph{So với Pop và KGE} Mốc Pop cho thấy quy mô thật của các cải thiện. KLaR chỉ ngang Pop trên SuppKG~v1 (0,062 so với 0,061), thấp hơn Pop trên PrimeKG ở 600 bước (0,176--0,197 so với 0,212) và thấp hơn Pop trên $c_2$ của Hetionet (0,038--0,046 so với 0,077). \FLpp{} v2 vượt Pop trên cả bốn bộ với mọi bộ mã hóa ($3{,}2\times$ trên Hetionet; +0,029--0,034 trên SuppKG~v1; +0,129--0,141 trên PrimeKG). So với mô hình KGE/GNN tốt nhất, v2 vượt ở KEGG50k (+0,003--0,015 so với RGCN 0,5804 $\pm$ 0,0038; với BERT và Flan-T5 chênh lệch nằm trong một độ lệch chuẩn của RGCN), Hetionet (+0,017--0,018 so với RotatE) và PrimeKG ngân sách ngắn (+0,063--0,075 so với RGCN). Trên SuppKG~v1, chỉ PubMedBERT ngang RotatE (0,0945 so với 0,0939), còn BERT (0,0916) và Flan-T5 (0,0895) thấp hơn; RotatE cũng có Hits@1 và $c_1$ cao hơn, còn v2 hơn ở Hits@10, MR và $c_2$. Ở PrimeKG 4 epoch, v2 (0,3995--0,4003, một hạt giống) chỉ hơn Analogy (0,3971 $\pm$ 0,0038) trong phạm vi một độ lệch chuẩn, nhưng có MR thấp hơn khoảng ba lần (363--389 so với 1\,116) và $c_2$ cao gấp 4--5 lần.
+\paragraph{So với Pop và KGE} Mốc Pop cho thấy quy mô thật của các cải thiện. KLaR chỉ ngang Pop trên SuppKG~v1 (0,062 so với 0,061), thấp hơn Pop trên PrimeKG ở 600 bước (0,176--0,197 so với 0,212) và thấp hơn Pop trên $c_2$ của Hetionet (0,038--0,046 so với 0,077). \FLpp{} v2 vượt Pop trên cả bốn bộ với mọi bộ mã hóa ($3{,}2\times$ trên Hetionet; +0,029--0,034 trên SuppKG~v1; +0,129--0,141 trên PrimeKG). So với mô hình KGE/GNN tốt nhất, v2 vượt ở KEGG50k (+0,003--0,015 so với RGCN 0,5804 $\pm$ 0,0038; với BERT và Flan-T5 chênh lệch nằm trong một độ lệch chuẩn của RGCN), Hetionet (+0,017--0,018 so với RotatE) và PrimeKG ngân sách ngắn (+0,063--0,075 so với RGCN). Trên SuppKG~v1, chỉ PubMedBERT ngang RotatE (0,0945 so với 0,0939), còn BERT (0,0916) và Flan-T5 (0,0895) thấp hơn; RotatE cũng có Hits@1 và $c_1$ cao hơn, còn v2 hơn ở Hits@10, MR và $c_2$.
 
 \subsection{Mở rộng lên PrimeKG}\label{sec:primekg}
-Hai khối cuối của Bảng~\ref{tab:main} báo cáo kết quả trên 129\,375 ứng viên của PrimeKG (một hạt giống, tập con 50\,000 cạnh test). Ở 600 bước, KLaR đạt 0,176--0,197, thấp hơn Pop (0,212); khoảng cách đến chủ yếu từ quan hệ \cs{anatomy\_protein\_present}, nơi độ phổ biến của đáp án gần như quyết định thứ hạng. Với ngân sách 1\,200 bước, \FLpp{} v2 đạt 0,342--0,353 trên cả ba bộ mã hóa, vượt Pop (+0,129--0,141) và RGCN (0,278), và đạt $c_3$ 0,208--0,315 (chỉ 22 truy vấn). Huấn luyện 4 epoch nâng $c_4$ lên 0,3995--0,4003 nhưng giảm $c_2$ (0,143--0,164) và $c_{2a}$ (Bảng~\ref{tab:v2_cold}). Thời gian huấn luyện ở 1\,200 bước là 239--377~s với đỉnh VRAM $8{,}62$~GB, so với 2\,142~s của KLaR (PubMedBERT, 600 bước).
+Khối cuối của Bảng~\ref{tab:main} báo cáo kết quả trên 129\,375 ứng viên của PrimeKG (một hạt giống, tập con 50\,000 cạnh test). Ở 600 bước, KLaR đạt 0,176--0,197, thấp hơn Pop (0,212); khoảng cách đến chủ yếu từ quan hệ \cs{anatomy\_protein\_present}, nơi độ phổ biến của đáp án gần như quyết định thứ hạng. Với ngân sách 1\,200 bước, \FLpp{} v2 đạt 0,342--0,353 trên cả ba bộ mã hóa, vượt Pop (+0,129--0,141) và RGCN (0,278), và đạt $c_3$ 0,208--0,315 (chỉ 22 truy vấn). Thời gian huấn luyện ở 1\,200 bước là 239--377~s với đỉnh VRAM $8{,}62$~GB, so với 2\,142~s của KLaR (PubMedBERT, 600 bước).
 
 \subsection{Đối chuẩn với 10 mô hình KGE/GNN truyền thống}\label{sec:v2_bench}
 Bảng~\ref{tab:kge_full} so sánh \FLpp{} v2 (ba bộ mã hóa) với 10 mô hình KGE/GNN truyền thống (\cs{RGCN}, \cs{Analogy}, \cs{ComplEx}, \cs{RotatE}, \cs{DistMult}, \cs{TransE}, \cs{RESCAL}, \cs{ConvE}, \cs{ProjE}, \cs{TransR}) trên cùng phân chia và cùng giao thức xếp hạng toàn bộ có lọc. Mỗi mô hình KGE dùng cấu hình siêu tham số có MRR valid tốt nhất ở hạt giống 42, rồi chạy lại với hạt giống 43 và 44. Pop và KLaR không lặp lại ở đây (xem Bảng~\ref{tab:main}). Bảng~\ref{tab:v2_cold} tách lát $c_2$ theo chiều: $c_{2q}$ (nút truy vấn mới, đáp án đã thấy) và $c_{2a}$ (nút truy vấn đã thấy, đáp án mới).
 
-\begin{table*}[t]
+\begin{table*}[tbp]
 \centering\scriptsize
-\caption{\FLpp{} v2 với ba bộ mã hóa so với 10 mô hình KGE/GNN truyền thống (MRR, xếp hạng toàn bộ có lọc; KGE: trung bình 3 hạt giống). \textbf{In đậm}: tốt nhất toàn cột; \underline{gạch chân}: tốt nhất trong nhóm KGE/GNN. KEGG50k chỉ có lát truyền dẫn nên cột thứ hai là Hits@10. RGCN và TransR không chạy ở PrimeKG 4 epoch do chi phí thời gian. Sắp xếp theo MRR trên KEGG50k.}\label{tab:kge_full}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccccccccc}
+\caption{\FLpp{} v2 với ba bộ mã hóa so với 10 mô hình KGE/GNN truyền thống (MRR, xếp hạng toàn bộ có lọc; KGE: trung bình 3 hạt giống). \textbf{In đậm}: tốt nhất toàn cột; \underline{gạch chân}: tốt nhất trong nhóm KGE/GNN. KEGG50k chỉ có lát truyền dẫn nên cột thứ hai là Hits@10. Sắp xếp theo MRR trên KEGG50k.}\label{tab:kge_full}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccccccc}
 \toprule
-& \multicolumn{2}{c}{KEGG50k} & \multicolumn{2}{c}{Hetionet\_aligned} & \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{PrimeKG (1\,200 b.)} & \multicolumn{2}{c}{PrimeKG (4 ep.)} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
-Mô hình & $c_4$ MRR & H@10 & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR \\
+& \multicolumn{2}{c}{KEGG50k} & \multicolumn{2}{c}{Hetionet\_aligned} & \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{PrimeKG (1\,200 b.)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Mô hình & $c_4$ MRR & H@10 & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR \\
 \midrule
-RGCN~\cite{rgcn} & \underline{0,5804} & \underline{0,7256} & 0,0857 & 0,0785 & 0,0810 & 0,0428 & \underline{0,2784} & 0,0364 & -- & -- \\
-ComplEx~\cite{complex} & 0,5793 & 0,7194 & 0,0974 & 0,0766 & 0,0785 & 0,0016 & 0,2621 & 0,0408 & 0,3851 & 0,0306 \\
-DistMult~\cite{distmult} & 0,5770 & 0,7161 & 0,0786 & 0,0772 & 0,0717 & 0,0248 & 0,2359 & \underline{0,0411} & 0,3350 & 0,0355 \\
-Analogy & 0,5757 & 0,7169 & 0,0963 & 0,0754 & 0,0766 & 0,0224 & 0,2617 & 0,0409 & \underline{0,3971} & 0,0345 \\
-TransE~\cite{transe} & 0,5648 & 0,7116 & 0,0651 & 0,0475 & 0,0752 & 0,0270 & 0,2326 & 0,0384 & 0,2764 & 0,0288 \\
-RotatE~\cite{rotate} & 0,5605 & 0,7099 & \underline{0,1021} & 0,0694 & \underline{0,0939} & 0,0260 & 0,1749 & 0,0010 & 0,3803 & 0,0124 \\
-RESCAL & 0,5538 & 0,6907 & 0,0848 & \underline{0,0802} & 0,0805 & 0,0366 & 0,1911 & 0,0369 & 0,3322 & 0,0312 \\
-ConvE~\cite{conve} & 0,5317 & 0,6713 & 0,0878 & 0,0714 & 0,0868 & 0,0411 & 0,2117 & 0,0389 & 0,3547 & 0,0292 \\
-TransR & 0,4895 & 0,6298 & 0,0795 & 0,0208 & 0,0747 & 0,0204 & 0,2049 & 0,0297 & -- & -- \\
-ProjE & 0,4836 & 0,6767 & 0,0728 & 0,0771 & 0,0789 & \underline{0,0437} & 0,1926 & 0,0344 & 0,2634 & \underline{0,0394} \\
+RGCN~\cite{rgcn} & \underline{0,5804} & \underline{0,7256} & 0,0857 & 0,0785 & 0,0810 & 0,0428 & \underline{0,2784} & 0,0364 \\
+ComplEx~\cite{complex} & 0,5793 & 0,7194 & 0,0974 & 0,0766 & 0,0785 & 0,0016 & 0,2621 & 0,0408 \\
+DistMult~\cite{distmult} & 0,5770 & 0,7161 & 0,0786 & 0,0772 & 0,0717 & 0,0248 & 0,2359 & \underline{0,0411} \\
+Analogy & 0,5757 & 0,7169 & 0,0963 & 0,0754 & 0,0766 & 0,0224 & 0,2617 & 0,0409 \\
+TransE~\cite{transe} & 0,5648 & 0,7116 & 0,0651 & 0,0475 & 0,0752 & 0,0270 & 0,2326 & 0,0384 \\
+RotatE~\cite{rotate} & 0,5605 & 0,7099 & \underline{0,1021} & 0,0694 & \underline{0,0939} & 0,0260 & 0,1749 & 0,0010 \\
+RESCAL & 0,5538 & 0,6907 & 0,0848 & \underline{0,0802} & 0,0805 & 0,0366 & 0,1911 & 0,0369 \\
+ConvE~\cite{conve} & 0,5317 & 0,6713 & 0,0878 & 0,0714 & 0,0868 & 0,0411 & 0,2117 & 0,0389 \\
+TransR & 0,4895 & 0,6298 & 0,0795 & 0,0208 & 0,0747 & 0,0204 & 0,2049 & 0,0297 \\
+ProjE & 0,4836 & 0,6767 & 0,0728 & 0,0771 & 0,0789 & \underline{0,0437} & 0,1926 & 0,0344 \\
 \midrule
 \rowcolor{accentlight}
-\FLpp{} v2 (PubMedBERT) & \textbf{0,5954} & \textbf{0,7614} & 0,1196 & \textbf{0,0966} & \textbf{0,0945} & \textbf{0,0595} & \textbf{0,3529} & \textbf{0,1836} & \textbf{0,4003} & \textbf{0,1635} \\
+\FLpp{} v2 (PubMedBERT) & \textbf{0,5954} & \textbf{0,7614} & 0,1196 & \textbf{0,0966} & \textbf{0,0945} & \textbf{0,0595} & \textbf{0,3529} & \textbf{0,1836} \\
 \rowcolor{accentlight}
-\FLpp{} v2 (BERT Base) & 0,5836 & 0,7434 & \textbf{0,1204} & 0,0936 & 0,0916 & 0,0496 & 0,3457 & 0,1555 & 0,3995 & 0,1441 \\
+\FLpp{} v2 (BERT Base) & 0,5836 & 0,7434 & \textbf{0,1204} & 0,0936 & 0,0916 & 0,0496 & 0,3457 & 0,1555 \\
 \rowcolor{accentlight}
-\FLpp{} v2 (Flan-T5 Base) & 0,5832 & 0,7457 & 0,1191 & 0,0846 & 0,0895 & 0,0490 & 0,3417 & 0,1659 & 0,3999 & 0,1429 \\
+\FLpp{} v2 (Flan-T5 Base) & 0,5832 & 0,7457 & 0,1191 & 0,0846 & 0,0895 & 0,0490 & 0,3417 & 0,1659 \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\begin{table}[t]
+\begin{table}[tbp]
 \centering\scriptsize
-\caption{Lát $c_2$ tách theo chiều (MRR): $c_{2q}$ = nút truy vấn mới, $c_{2a}$ = nút đáp án mới. PMB: PubMedBERT. Số truy vấn mỗi chiều: Hetionet 185, SuppKG~v1 1\,520, PrimeKG 485. \textsuperscript{a}RotatE (Hetionet, SuppKG~v1), RGCN (PrimeKG 1\,200 bước), Analogy (PrimeKG 4 epoch); cả 10 KGE đều có $c_{2a}\le 0{,}0001$. KLaR không lưu hạng từng truy vấn nên không tách được; $c_2$ gộp của KLaR ở Bảng~\ref{tab:main}.}\label{tab:v2_cold}
-\setlength{\tabcolsep}{1.6pt}
-\begin{tabular}{lcccccccc}
+\caption{Lát $c_2$ tách theo chiều (MRR): $c_{2q}$ = nút truy vấn mới, $c_{2a}$ = nút đáp án mới. PMB: PubMedBERT. Số truy vấn mỗi chiều: Hetionet 185, SuppKG~v1 1\,520, PrimeKG 485. \textsuperscript{a}RotatE (Hetionet, SuppKG~v1), RGCN (PrimeKG 1\,200 bước); cả 10 KGE đều có $c_{2a}\le 0{,}0001$. KLaR không lưu hạng từng truy vấn nên không tách được; $c_2$ gộp của KLaR ở Bảng~\ref{tab:main}.}\label{tab:v2_cold}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lcccccc}
 \toprule
-& \multicolumn{2}{c}{Hetionet} & \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{\makecell{PrimeKG\\1\,200 bước}} & \multicolumn{2}{c}{\makecell{PrimeKG\\4 epoch}} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-Mô hình & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ \\
+& \multicolumn{2}{c}{Hetionet} & \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{PrimeKG (1\,200 b.)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Mô hình & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ \\
 \midrule
-Pop & 0,154 & 0,000 & 0,092 & 0,000 & 0,072 & 0,000 & -- & -- \\
-KGE tốt nhất\textsuperscript{a} & 0,139 & 0,000 & 0,052 & 0,000 & 0,073 & 0,000 & 0,069 & 0,000 \\
+Pop & 0,154 & 0,000 & 0,092 & 0,000 & 0,072 & 0,000 \\
+KGE tốt nhất\textsuperscript{a} & 0,139 & 0,000 & 0,052 & 0,000 & 0,073 & 0,000 \\
 \midrule
-\FLpp{} v2 (PMB) & \textbf{0,183} & \textbf{0,010} & \textbf{0,112} & \textbf{0,007} & \textbf{0,242} & \textbf{0,126} & \textbf{0,249} & \textbf{0,078} \\
-\FLpp{} v2 (BERT) & 0,177 & \textbf{0,010} & 0,097 & 0,002 & 0,202 & 0,109 & 0,237 & 0,051 \\
-\FLpp{} v2 (Flan-T5) & 0,163 & 0,006 & 0,095 & 0,003 & 0,209 & 0,123 & 0,226 & 0,060 \\
+\FLpp{} v2 (PMB) & \textbf{0,183} & \textbf{0,010} & \textbf{0,112} & \textbf{0,007} & \textbf{0,242} & \textbf{0,126} \\
+\FLpp{} v2 (BERT) & 0,177 & \textbf{0,010} & 0,097 & 0,002 & 0,202 & 0,109 \\
+\FLpp{} v2 (Flan-T5) & 0,163 & 0,006 & 0,095 & 0,003 & 0,209 & 0,123 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -197,7 +190,7 @@ KGE tốt nhất\textsuperscript{a} & 0,139 & 0,000 & 0,052 & 0,000 & 0,073 & 0,
 \begin{enumerate}[leftmargin=1.4em]
 \item \textbf{KEGG50k:} \FLpp{} v2 đạt $0{,}5954\pm0{,}0013$ với PubMedBERT (xếp hạng SLOT $0{,}6058\pm0{,}0007$), 0,5836 với BERT và 0,5832 với Flan-T5, cao hơn mọi mô hình KGE/GNN (RGCN $0{,}5804\pm0{,}0038$, ComplEx $0{,}5793$). MR giảm còn 104 so với 235 của RGCN, và mỗi lần chạy mất khoảng 144~s so với 5\,166~s của RGCN.
 \item \textbf{Hetionet và SuppKG~v1:} nhờ bộ giải mã Euclid RotatE với phần dư bị chặn ($E_{\mathrm{id}}{=}0$) và cổng kiểu $P_{\mathrm{type}}$, \FLpp{} v2 vượt RotatE 17--18\% trên Hetionet với cả ba bộ mã hóa. Trên SuppKG~v1, v2 chỉ ngang RotatE (PubMedBERT $0{,}0945$ so với $0{,}0939$) và thấp hơn RotatE với BERT, Flan-T5.
-\item \textbf{PrimeKG:} ở ngân sách 1\,200 bước, \FLpp{} v2 đạt $0{,}3417$--$0{,}3529$ (+0,063--0,075 so với RGCN). Ở 4 epoch, v2 đạt $0{,}3995$--$0{,}4003$, ngang Analogy ($0{,}3971$) nhưng MR thấp hơn khoảng ba lần.
+\item \textbf{PrimeKG:} ở ngân sách 1\,200 bước, \FLpp{} v2 đạt $0{,}3417$--$0{,}3529$ (+0,063--0,075 so với RGCN) và MR thấp hơn hơn hai lần (395 so với 896).
 \item \textbf{Chiều đáp án mới $c_{2a}$:} cả 10 mô hình KGE gần như bằng 0 ở chiều này, vì nút đáp án chưa thấy không có nhúng được huấn luyện. Đồng huấn luyện lạnh song phương đưa $c_{2a}$ trên PrimeKG lên 0,109--0,126 (1\,200 bước) với cả ba bộ mã hóa. Trên Hetionet và SuppKG~v1, $c_{2a}$ của v2 vẫn thấp ($\le0{,}010$), và lợi thế của v2 trên $c_2$ ở hai bộ này chủ yếu đến từ chiều $c_{2q}$ (Hetionet 0,163--0,183 so với 0,139 của RotatE; SuppKG~v1 0,095--0,112 so với 0,052).
 \end{enumerate}
 
