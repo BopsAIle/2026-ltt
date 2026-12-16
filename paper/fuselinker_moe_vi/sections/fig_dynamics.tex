@@ -45,27 +45,19 @@
   (0.00,0.0000) (0.20,0.0138) (0.40,0.0235) (0.65,0.0302) (0.90,0.0339) (1.25,0.0368) (1.65,0.0386) (2.15,0.0389) (2.75,0.0383) (3.50,0.0370) (4.50,0.0349)};
 \addlegendentry{Het valid}
 
-% (c) Parameter Efficiency Pareto (Params vs MRR)
-\nextgroupplot[title={(c) Biên Pareto Tham số -- MRR},
+% (c) Parameter Efficiency (Params vs MRR)
+\nextgroupplot[title={(c) Tham số -- MRR của \FLmoe{}},
   xmode=log,xlabel={Số tham số khả huấn (triệu)},ylabel={MRR ($c_4$)},
-  xmin=6,xmax=165,ymin=0.02,ymax=0.69,
-  xtick={10,20,40,80,140},xticklabels={10,20,40,80,140},
+  xmin=6,xmax=55,ymin=0.02,ymax=0.69,
+  xtick={8,10,16,24,36},xticklabels={8,10,16,24,36},
   legend style={font=\tiny,at={(0.97,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9}]
-% KEGG50k: FL-MoE (10.71M, 0.6009) vs PrismLink (20.86M, 0.5954)
-\addplot[flpp,only marks,mark=*,mark size=2.4pt] coordinates {(10.71,0.6009) (9.32,0.1207) (16.66,0.1055) (34.05,0.2928)};
+\addplot[flpp,only marks,mark=*,mark size=2.6pt] coordinates {(10.71,0.6009) (9.32,0.1207) (16.66,0.1055) (34.05,0.2928)};
 \addlegendentry{\FLmoe{}}
-\addplot[accent,only marks,mark=triangle*,mark size=2.6pt] coordinates {(20.86,0.5954) (24.83,0.1196) (44.34,0.0945) (136.76,0.3529)};
-\addlegendentry{\Prism{}}
-% Connect matched dataset pairs
-\addplot[klar,densely dotted,thin,forget plot] coordinates {(10.71,0.6009) (20.86,0.5954)};
-\addplot[klar,densely dotted,thin,forget plot] coordinates {(9.32,0.1207) (24.83,0.1196)};
-\addplot[klar,densely dotted,thin,forget plot] coordinates {(16.66,0.1055) (44.34,0.0945)};
-\addplot[klar,densely dotted,thin,forget plot] coordinates {(34.05,0.2928) (136.76,0.3529)};
-\node[font=\tiny\sffamily,anchor=south] at (axis cs:14.5,0.606) {KEGG50k ($-48{,}7\%$)};
-\node[font=\tiny\sffamily,anchor=south] at (axis cs:64,0.362) {PrimeKG ($-75{,}1\%$)};
-\node[font=\tiny\sffamily,anchor=west] at (axis cs:46,0.095) {SuppKG ($-62{,}4\%$)};
-\node[font=\tiny\sffamily,anchor=south] at (axis cs:15.5,0.130) {Hetionet ($-62{,}5\%$)};
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:11.3,0.6009) {KEGG50k ($10{,}71$M)};
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:9.9,0.138) {Hetionet ($9{,}32$M)};
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:17.5,0.1055) {SuppKG ($16{,}66$M)};
+\node[font=\tiny\sffamily,anchor=south] at (axis cs:34.05,0.312) {PrimeKG ($34{,}05$M)};
 \end{groupplot}
 \end{tikzpicture}
-\caption{(a) Đường cong hội tụ Bước 1; (b) Độ nhạy hệ số trộn $\beta$ ở Bước 2b cho thấy cực đại valid và test trùng khít ($0{,}65$ trên KEGG50k; $2{,}15$ trên Hetionet); (c) Đối chiếu số tham số khả huấn và MRR giữa \FLmoe{} và \Prism{}.}\label{fig:dynamics}
+\caption{(a) Đường cong hội tụ Bước 1; (b) Độ nhạy hệ số trộn $\beta$ ở Bước 2b cho thấy cực đại valid và test trùng khít ($0{,}65$ trên KEGG50k; $2{,}15$ trên Hetionet); (c) Tương quan giữa số tham số khả huấn và MRR ($c_4$) của \FLmoe{} trên bốn KG.}\label{fig:dynamics}
 \end{figure*}

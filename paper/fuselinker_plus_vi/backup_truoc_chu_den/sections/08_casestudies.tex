@@ -1,0 +1,142 @@
+%=====================================================================
+\section{Nghiên cứu tình huống trên KEGG}\label{sec:cs}
+%=====================================================================
+Các thí nghiệm ở Mục~\ref{sec:exp} dùng phân chia ngẫu nhiên. Câu hỏi thực tế hơn là: một mô hình chỉ được huấn luyện trên ảnh chụp lịch sử của KG có giúp ưu tiên những liên kết mà các nhà biên soạn \emph{bổ sung về sau} không, và nó bổ sung gì cho các heuristic đồ thị? Hai nghiên cứu dưới đây dùng lại các checkpoint KEGG50k (PubMedBERT, 3 hạt giống, MRR test 0,488/0,494/0,490; chỉ huấn luyện trên 57\,080 cạnh train) mà không huấn luyện lại.
+
+\paragraph{Đối thủ} Ngoài KLaR (3 checkpoint, MRR test 0,327/0,302/0,328), có bảy baseline không học: \emph{Pop}; số hàng xóm chung (\emph{PC}) và Adamic--Adar (\emph{AA})~\cite{adamicadar}; \emph{PPR} dùng đúng toán tử APPNP của \FLpp{} ($\alpha=0{,}15$, $K=10$); PPR bước ngẫu nhiên cổ điển (\emph{PPR-rw}, $P=D^{-1}A$, $K=20$)~\cite{pagerank}; \emph{nncopy}, mượn cạnh cùng quan hệ của 10 nút có hồ sơ tên (góc nhìn A, PubMedBERT) gần nhất theo cosine; và \emph{DWPC} kiểu Rephetio~\cite{hetionet} với 9 metapath mỗi quan hệ, hệ số giảm 0,4. Mọi đặc trưng đồ thị chỉ dùng đồ thị train. Khoảng tin cậy 95\% (CI) tính bằng bootstrap theo thực thể truy vấn.
+
+\paragraph{Bối cảnh} Cả hai nghiên cứu là các lần thử cuối trong một chuỗi bảy nghiên cứu tình huống. Các lần thử khác (trên PrimeKG, SuppKG, Hetionet) phần lớn không đạt tiêu chí và được thảo luận ở Mục~\ref{sec:discussion}.
+
+%---------------------------------------------------------------------
+\subsection{Tái phát hiện cạnh KEGG được bổ sung sau năm 2020}\label{sec:cs3}
+%---------------------------------------------------------------------
+\paragraph{Xác định niên đại KEGG50k} KEGG50k không công bố ngày chụp. Đối chiếu hai mã thực thể mới nhất (D11095, H02194) với các bản lưu KEGG MEDICUS cho thấy bản 2017-12-15 còn thiếu 44 thuốc và 205 bệnh của KEGG50k, còn bản 2020-08-04 đã phủ gần hết. Vậy KEGG50k được dựng giữa 2017-12 và 2020-08 (nhiều khả năng 2018). Trong phạm vi đỉnh của nó, KEGG50k chứa 99,7\% cạnh bệnh--gen và 98,9\% cạnh thuốc--bệnh có ở cả hai mốc, tức nó không phải một mẫu thưa ngẫu nhiên. Do đó một cạnh có trong KEGG REST (truy vấn 2026-12-02) nhưng vắng ở KEGG50k và ở bản 2020-08-04 gần như chắc chắn được bổ sung sau.
+
+\paragraph{Các tập cạnh mới} Một cạnh mới phải có hai đầu thuộc 16\,201 đỉnh của KEGG50k và vắng hoàn toàn khỏi train/valid/test. Bảng~\ref{S-tab:cs3sets} liệt kê các tập. Hai tập chính là \cs{ded\_clean} và \cs{dg\_strict}. Trong số 583 thuốc có cạnh mới, 341 chưa từng có chỉ định nào trong KEGG50k; 479/1\,016 cạnh bệnh--gen mới nối tới gen chưa có cạnh bệnh nào trong train. Nhiều cạnh thuốc--bệnh là KEGG cập nhật chỉ định đã lưu hành, nên chúng tôi gọi đây là \emph{tái phát hiện} chứ không phải khám phá mới; tập \cs{dg\_dated$\ge$2019} (cạnh có bài báo gốc sớm nhất từ 2019) là đại diện gần nhất cho khám phá sinh học mới.
+
+
+\paragraph{Giao thức} Xếp hạng toàn bộ có lọc trong các đỉnh \emph{cùng loại} với đáp án (\cs{typed=1}: 1\,873 bệnh, 4\,670 thuốc hoặc 8\,881 gen), lọc mọi bộ ba đã biết trong KEGG50k và KEGG 2026 trừ đáp án. Giao thức cùng loại được dùng cho mọi mô hình vì không có nó PPR đẩy các con đường sai loại lên đầu, khiến so sánh thiên vị cho \FLpp{} (Bảng~\ref{S-tab:typed}). CI dùng 10\,000 lần bootstrap.
+
+\paragraph{Bộ xếp hạng lai} Để kiểm tra \FLpp{} có mang tín hiệu \emph{độc lập} với mọi đặc trưng đồ thị + văn bản không học hay không, chúng tôi khớp một hồi quy logit có điều kiện (L2 $=10^{-2}$, trên mọi ứng viên cùng loại) trên cạnh valid+test của KEGG50k (167 thuốc--bệnh, 439 bệnh--gen; tách biệt hoàn toàn khỏi cạnh 2026):
+\begin{itemize}
+\item \textbf{S1}: $\log$Pop, $\log$bậc, PPR, PPR-rw, 9 DWPC, nncopy (và cờ nncopy$>0$);
+\item \textbf{S1+KLaR}: S1 thêm điểm KLaR chuẩn hóa;
+\item \textbf{S2}: S1 thêm điểm DistMult chuẩn hóa $z$ của \FLpp{} (một bộ lai cho mỗi hạt giống, lấy trung bình nghịch đảo hạng).
+\end{itemize}
+Kiểm định 2-fold valid$\leftrightarrow$test trước khi chấm cạnh 2026 cho S2$-$S1 bằng +0,011 (không ý nghĩa, $n=167$), +0,030, +0,026 và +0,038 (CI $>0$).
+
+\paragraph{Tiêu chí đăng ký trước} Trên bốn ô chính (\cs{ded\_clean}, \cs{dg\_strict} $\times$ hai chiều): \textbf{G} -- \FLpp{} vượt DWPC tốt nhất với CI $>0$; \textbf{C1} -- S2 vượt S1 với CI $>0$ ở ít nhất 3/4 ô và không ô nào âm có ý nghĩa; \textbf{C2} -- S2 vượt mọi mô hình đơn với CI $>0$ ở ít nhất 3/4 ô; \textbf{C3} -- hạt giống tệ nhất của \FLpp{} vẫn giữ S2$-$S1 $>0$ ở các ô đạt C1.
+
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Bộ xếp hạng lai trên 8 ô cạnh KEGG mới (\cs{typed=1}, MRR; CI95 từ 10\,000 lần bootstrap theo thực thể truy vấn). Bốn dòng đầu là các ô chính.}\label{tab:cs3a4}
+\begin{tabular}{llcccccc}
+\toprule
+Tập & Truy vấn & \FLpp & S1 & S1+KLaR & S2 & S2$-$S1 [CI95] & S2$-$(S1+KLaR) [CI95] \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & 0,150 & 0,156 & 0,158 & \textbf{0,170} & +0,014 [+0,006, +0,022] & +0,013 [+0,005, +0,021] \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & \textbf{0,067} & 0,064 & 0,064 & \textbf{0,067} & +0,003 [$-$0,003, +0,009] & +0,003 [$-$0,003, +0,008] \\
+\cs{dg\_strict} & bệnh$\to$?gen & 0,070 & 0,067 & 0,067 & \textbf{0,081} & +0,014 [+0,007, +0,021] & +0,013 [+0,007, +0,020] \\
+\cs{dg\_strict} & gen$\to$?bệnh & 0,201 & 0,206 & 0,210 & \textbf{0,233} & +0,027 [+0,017, +0,037] & +0,023 [+0,014, +0,033] \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & 0,258 & 0,285 & 0,286 & \textbf{0,295} & +0,010 [+0,002, +0,018] & +0,009 [+0,002, +0,016] \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & 0,078 & 0,079 & 0,080 & \textbf{0,086} & +0,007 [+0,002, +0,012] & +0,006 [+0,002, +0,011] \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & 0,018 & 0,023 & 0,021 & \textbf{0,028} & +0,005 [$-$0,004, +0,015] & +0,007 [+0,001, +0,015] \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & 0,129 & 0,123 & 0,124 & \textbf{0,137} & +0,014 [$-$0,007, +0,034] & +0,014 [$-$0,005, +0,033] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Kết quả mô hình đơn (Bảng~\ref{S-tab:cs3single})} \FLpp{} vượt KLaR ở cả 8 ô với CI $>0$ (+0,010 đến +0,127; kể cả khi so hạt giống tệ nhất của \FLpp{} với hạt giống tốt nhất của KLaR trên bốn ô chính). \FLpp{} vượt DWPC tốt nhất ở cả bốn ô chính (+0,053, +0,014, +0,027, +0,091; mọi CI $>0$), nên \textbf{tiêu chí G đạt}. Nhưng so với các baseline không học mạnh nhất (PPR-rw, nncopy), \FLpp{} chỉ thắng có ý nghĩa ở 4/8 ô (hai ô chính bệnh$\to$?thuốc, bệnh$\to$?gen và hai ô \cs{ded\_strict}); các ô còn lại hòa.
+
+\paragraph{Kết quả bộ lai (Bảng~\ref{tab:cs3a4})}
+\begin{itemize}
+\item \textbf{C1 đạt.} S2 vượt S1 có ý nghĩa ở 3/4 ô chính (+0,014; +0,014; +0,027); ô còn lại không âm (+0,003). So với \FLpp{} đơn lẻ, S2 nâng MRR khoảng 14--16\% ở ba ô đó.
+\item \textbf{C3 đạt.} Hạt giống tệ nhất vẫn dương ở cả ba ô đạt C1 (+0,010; +0,012; +0,025).
+\item \textbf{C2 không đạt chặt.} S2 vượt mọi mô hình đơn có ý nghĩa ở 2/4 ô (+0,021 [+0,010, +0,033] và +0,032 [+0,021, +0,044]), sát biên ở \cs{dg\_strict} bệnh$\to$?gen (+0,010 [$-$0,0002, +0,021]) và hòa ở \cs{ded\_clean} bệnh$\to$?thuốc ($-$0,0004).
+\item \textbf{Tín hiệu riêng của \FLpp.} Thêm KLaR thay vì \FLpp{} không mang lại gì: S1+KLaR $\approx$ S1 ($\Delta\le0{,}003$, mọi CI chứa 0), và S2 vượt S1+KLaR có ý nghĩa ở 6/8 ô. Trong S2, hệ số chuẩn hóa của đặc trưng \FLpp{} lớn nhất (0,8--1,6, so với $\le0{,}66$ của mọi đặc trưng khác); ngay cả bộ lai tối giản \FLpp{} + PPR-rw cũng vượt \FLpp{} đơn lẻ có ý nghĩa ở 4/8 ô.
+\end{itemize}
+
+\paragraph{Kiểm soát độ phổ biến} Để loại khả năng \FLpp{} chỉ thắng nhờ xếp hub lên đầu, chúng tôi tính AUROC trên các cặp dương--âm bị ép cùng thập phân vị bậc. \FLpp{} đứng đầu các mô hình đơn ở 7/8 ô; ví dụ \cs{ded\_clean} thuốc$\to$?bệnh: PPR-rw 0,855, \FLpp{} 0,893--0,915, S2 0,912--0,918; \cs{dg\_strict} gen$\to$?bệnh: PPR-rw 0,779, \FLpp{} 0,842--0,861.
+
+\paragraph{Rò rỉ qua tên đồng nghĩa của gen} Hồ sơ gen lấy từ NCBI bản 2026, và một số gen đã được gắn đồng nghĩa là mã phân nhóm bệnh mới, ví dụ CD151 có ``EBS7'' (epidermolysis bullosa simplex 7), FTH1 có ``NBIA9'', KIF1C có ``SPG58''. Một bộ dò tự động gắn cờ cạnh khi gen có đồng nghĩa dạng $\langle$mã họ bệnh$\rangle\langle$số$\rangle$ trùng tên viết tắt của bệnh đích (kiểm tra thủ công 15/15 cạnh ngẫu nhiên đều đúng). Kết quả: 0/1\,103 cạnh thuốc--bệnh (hồ sơ thuốc chỉ có tên hóa dược), nhưng 453/1\,016 cạnh bệnh--gen (45\%) và 201/275 cạnh \cs{dg$\ge$2019} (73\%). Rò rỉ này giúp mọi mô hình dùng văn bản: trên 453 cạnh bị gắn cờ, nncopy đạt 0,230, ngang \FLpp{} (0,227). Trên 563 cạnh bệnh--gen sạch (Bảng~\ref{S-tab:synleak}), S2 vẫn vượt S1 ở cả hai chiều, và ở chiều bệnh$\to$?gen \FLpp{} đơn lẻ vượt PPR với CI $>0$.
+
+
+\paragraph{Ví dụ} (1) \emph{Gatifloxacin $\to$ viêm bờ mi.} Ở mốc 2018, thuốc nhỏ mắt kháng sinh gatifloxacin chỉ có một chỉ định (viêm kết mạc do vi khuẩn) và hầu như không có đường ngắn tới viêm bờ mi. PPR, DWPC và nncopy xếp viêm bờ mi ở hạng 250--312, KLaR ở hạng 8, \FLpp{} ở hạng 1--2 trong 1\,873 bệnh. (2) \emph{Viêm kết mạc do vi khuẩn $\to$ levofloxacin.} Ở mốc 2018, chỉ định này gắn cho gatifloxacin cùng họ fluoroquinolone; \FLpp{} xếp levofloxacin ở hạng 1--2 trong 4\,670 thuốc, các baseline không học ở hạng 114--124.
+
+\paragraph{Diễn giải} Kết luận được dữ liệu ủng hộ là: \FLpp{} mang tín hiệu mà PPR, DWPC, nncopy và KLaR không có, và tín hiệu này cải thiện một bộ xếp hạng lai khi tái phát hiện cạnh KEGG mới. Mức cải thiện tuyệt đối khiêm tốn (+0,01 đến +0,03 MRR), C2 không đạt chặt, ô bệnh$\to$?thuốc không cải thiện thêm, và tập ``khoa học mới'' chỉ còn 74 cạnh sạch sau khi lọc đồng nghĩa, không đủ cỡ mẫu để kết luận riêng.
+
+%---------------------------------------------------------------------
+\subsection{Cặp truy vấn--đáp án không có đường đi ngắn}\label{sec:cs7}
+%---------------------------------------------------------------------
+\paragraph{Động cơ và nguồn gốc giả thuyết} Ở nghiên cứu trên, khi đứng một mình \FLpp{} thường chỉ ngang PPR. PC, AA, PPR và DWPC đều dựa trên đường đi ngắn giữa truy vấn $q$ và đáp án $a$; khi không có đường ngắn, chúng gần như mất tín hiệu. Trong một phân tích khám phá trên \emph{tập test} KEGG50k, PPR thắng \FLpp{} trên toàn bộ (0,527 so với 0,499), nhưng trên lát ``sạch và không có đường hai bước'' ($n=2\,754$) \FLpp{} đạt 0,371 so với nncopy 0,344 (+0,027). Vì lát này được chọn \emph{sau} khi nhìn dữ liệu test, con số đó không được dùng làm bằng chứng. Giả thuyết được đăng ký trước (2026-12-06) rồi kiểm tra trên hai tập chưa từng được cắt lát theo đường đi.
+
+\begin{keybox}[Giả thuyết H (đăng ký trước)]
+Khi đáp án $a$ không có đường đi độ dài $\le2$ tới truy vấn $q$ (mọi quan hệ, vô hướng) trong đồ thị train của KEGG50k, \FLpp{} xếp hạng $a$ tốt hơn mọi baseline không học và KLaR.
+\end{keybox}
+
+\paragraph{Định nghĩa} Với $A$ là ma trận kề nhị phân vô hướng dựng từ $\Etr$ (mọi quan hệ), cặp $(q,a)$ thuộc lát ``không có đường $\le2$'' khi
+\begin{equation}
+A_{qa}=0\quad\text{và}\quad(A^2)_{qa}=0,
+\end{equation}
+tức không có cạnh trực tiếp và không có hàng xóm chung; đường đi ngắn nhất (nếu có) phải qua ít nhất hai nút trung gian. Trên tập valid, thêm bộ lọc ``sạch từ vựng'': tên lõi của $a$ (phần trước ngoặc, chữ thường, $\ge3$ ký tự) không xuất hiện như một từ độc lập trong hồ sơ văn bản của $q$ và ngược lại (loại 1,2\% số dòng).
+
+\paragraph{Dữ liệu xác nhận} \textbf{V}: tập valid KEGG50k (3\,000 bộ ba $\times$ 2 chiều). \textbf{N}: các cạnh KEGG mới của Mục~\ref{sec:cs3}, gồm \cs{ded\_clean} và 563 cạnh bệnh--gen sạch. Lát không có đường $\le2$ chiếm 51,4\% của V và 88,7\% của N (Bảng~\ref{S-tab:cs7data}): phần lớn cạnh được bổ sung về sau nối các thực thể nằm xa nhau trong đồ thị cũ, đúng vùng mà heuristic cục bộ yếu nhất.
+
+
+\paragraph{Giao thức và tiêu chí} Xếp hạng theo ``ô'' (\cs{typed=2}): ứng viên là các nút từng điền vào vị trí $(r,\text{chiều})$ trong train cùng đáp án; xếp hạng có lọc, hòa tính nửa hạng, baseline phá hòa bằng Pop. Mỗi tiêu chí đạt khi (i) $\Delta=\mathrm{MRR}_{\FLpp}-\mathrm{MRR}_{\text{baseline mạnh nhất}}>0$, (ii) cận dưới CI95 $>0$ (bootstrap 2\,000 lần theo thực thể truy vấn) và (iii) hạt giống tệ nhất của \FLpp{} vẫn hơn baseline mạnh nhất. \textbf{P1}: V, lát không đường và sạch từ vựng. \textbf{P2}: N, lát không đường. \textbf{P3} (đối chứng): lát có đường, \FLpp{} không cần thắng. Nghiên cứu đạt chỉ khi P1 và P2 cùng đạt; kết quả theo từng ô chỉ để mô tả; không được thêm lát hay ngưỡng sau khi nhìn V hoặc N.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Kết quả theo lát đường đi (giao thức ô, MRR). Dòng test chạy cùng giao thức với P1 trên tập đã sinh giả thuyết nên chỉ để đối chiếu; tệp hạng của test không có AA.}\label{tab:cs7}
+\begin{tabular}{lrcccccccl}
+\toprule
+Lát & $n$ & \FLpp & PPR & PPR-rw & nncopy & KLaR & Pop & PC & $\Delta$ so với mạnh nhất [CI95] \\
+\midrule
+\rowcolor{flpp!8}\textbf{P1}: V, không đường, sạch & 3\,076 & \textbf{0,397} & 0,362 & 0,309 & 0,355 & 0,257 & 0,060 & 0,036 & +0,035 [+0,021, +0,049] \\
+\quad chiều đoán đầu & 1\,538 & 0,469 & 0,439 & 0,361 & \textbf{0,535} & 0,306 & 0,055 & 0,045 & $-$0,066 [$-$0,092, $-$0,041] \\
+\quad chiều đoán đuôi & 1\,538 & \textbf{0,325} & 0,285 & 0,258 & 0,175 & 0,208 & 0,064 & 0,026 & +0,040 [+0,021, +0,060] \\
+\rowcolor{flpp!8}\textbf{P2}: N, không đường & 2\,954 & \textbf{0,093} & 0,077 & 0,085 & 0,061 & 0,058 & 0,028 & 0,020 & +0,008 [+0,001, +0,016] \\
+\midrule
+P3: V, có đường & 2\,914 & 0,581 & \textbf{0,671} & 0,564 & 0,388 & 0,371 & 0,084 & 0,419 & $-$0,090 [$-$0,114, $-$0,070] \\
+P3: N, có đường & 378 & 0,322 & \textbf{0,422} & 0,399 & 0,149 & 0,125 & 0,021 & 0,356 & $-$0,100 [$-$0,150, $-$0,054] \\
+V toàn bộ & 6\,000 & 0,486 & \textbf{0,511} & 0,433 & 0,371 & 0,312 & 0,071 & 0,222 & $-$0,025 [$-$0,041, $-$0,011] \\
+\midrule
+Test, không đường, sạch & 3\,020 & \textbf{0,405} & 0,366 & 0,313 & 0,362 & 0,265 & 0,053 & 0,034 & +0,039 [+0,026, +0,053] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\columnwidth,height=6.6cm,xmin=-0.16,xmax=0.075,ymin=0.4,ymax=11.6,
+  ytick={1,...,11},axis lines*=left,
+  yticklabels={N có đường (P3),N bệnh--gen đoán đuôi,N bệnh--gen đoán đầu,N thuốc--bệnh đoán đuôi,N thuốc--bệnh đoán đầu,\textbf{P2: N không đường},V toàn bộ,V có đường (P3),V đoán đầu,V đoán đuôi,\textbf{P1: V không đường}},
+  y tick label style={font=\tiny\sffamily},x tick label style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma},
+  xlabel={$\Delta$MRR (\FLpp{} $-$ baseline mạnh nhất), CI95},xlabel style={font=\scriptsize},
+  extra x ticks={0},extra x tick style={grid=major,major grid style={klar,densely dashed},tick label style={opacity=0}}]
+\addplot[only marks,mark=*,mark size=1.8pt,color=flpp,error bars/.cd,x dir=both,x explicit,error bar style={thick,flpp}]
+  coordinates {(0.035,11) +- (0.014,0) (0.040,10) +- (0.0195,0) (0.008,6) +- (0.0074,0)};
+\addplot[only marks,mark=square*,mark size=1.6pt,color=klar,error bars/.cd,x dir=both,x explicit,error bar style={thick,klar}]
+  coordinates {(-0.066,9) += (0.025,0) -= (0.026,0) (-0.090,8) += (0.020,0) -= (0.024,0) (-0.025,7) += (0.014,0) -= (0.016,0) (-0.100,1) += (0.046,0) -= (0.050,0)};
+\addplot[only marks,mark=o,mark size=1.6pt,color=accent,error bars/.cd,x dir=both,x explicit,error bar style={accent}]
+  coordinates {(0.0067,5) += (0.0116,0) -= (0.0112,0) (-0.0014,4) += (0.0136,0) -= (0.0145,0) (0.0132,3) += (0.0223,0) -= (0.0194,0) (0.0088,2) += (0.0171,0) -= (0.0169,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Biểu đồ rừng cho nghiên cứu ``không đường ngắn''. Đỏ: tiêu chí chính (đạt); xám: đối chứng và lát $\Delta<0$; xanh: các ô mô tả trên N (không ô nào đạt ý nghĩa khi đứng riêng).}\label{fig:forest}
+\end{figure}
+
+\paragraph{Kết quả (Bảng~\ref{tab:cs7}, Hình~\ref{fig:forest})} \textbf{P1 đạt}: \FLpp{} 0,397 so với PPR 0,362 ($\Delta=+0{,}035$, CI [+0,021, +0,049], hạt giống tệ nhất +0,034; thắng 1\,497 dòng, thua 1\,019 dòng). PC và AA rơi xuống 0,036, dưới cả Pop (0,060), đúng như dự đoán ``mù cấu trúc''. \textbf{P2 đạt nhưng sát ngưỡng}: 0,093 so với PPR-rw 0,085 ($\Delta=+0{,}008$, cận dưới CI chỉ +0,0007, hạt giống tệ nhất +0,005). Đối chứng P3 lặp lại trên cả hai tập: khi có đường ngắn, PPR thắng \FLpp{} khoảng 0,09--0,10. Trên toàn bộ V (không cắt lát), PPR cũng thắng. Chạy cùng giao thức trên tập test cho kết quả tương tự P1 (+0,039).
+
+Kết quả không đồng đều. Trên V, toàn bộ phần thắng đến từ chiều đoán đuôi; ở chiều đoán đầu nncopy thắng \FLpp. Trên N, \FLpp{} đứng đầu ở 3/4 ô (bệnh$\to$?thuốc +0,007; gen$\to$?bệnh +0,013; bệnh$\to$?gen +0,009 so với nncopy) và thua sát ở ô thuốc$\to$?bệnh ($-$0,001 so với PPR-rw), nhưng không ô nào có CI tách khỏi 0 khi đứng riêng. So với DWPC (giao thức \cs{typed=1}, chọn metapath tốt nhất ngay trên dữ liệu đánh giá, tức có lợi cho baseline), \FLpp{} cao hơn trên cả hai tập con (0,099 so với 0,077 và 0,071 so với 0,043; chưa có CI).
+
+\paragraph{Ví dụ} Trong V, con đường \emph{Glyoxylate and dicarboxylate metabolism} và gen \emph{MDH1} không có gen chung; đường ngắn nhất dài ba bước (qua ACO1 và chu trình TCA). \FLpp{} xếp MDH1 hạng 1, PPR hạng 34, nncopy hạng 1\,694. Ngược lại, \emph{Colorectal cancer} và \emph{AXIN1} nối nhau qua một mạng Wnt; PPR xếp hạng 2, \FLpp{} hạng 23.
+
+\begin{keybox}[Phạm vi kết luận]
+\textbf{Được phép:} khi đáp án không có đường đi độ dài $\le2$ tới truy vấn trong đồ thị train, \FLpp{} xếp hạng đáp án tốt hơn PPR, DWPC, nncopy và KLaR, được xác nhận trên tập valid KEGG50k và (sát ngưỡng) trên cạnh KEGG bổ sung về sau; khi có đường ngắn, PPR mạnh hơn.\\[2pt]
+\textbf{Không được phép:} ``\FLpp{} vượt PPR trên KEGG50k'' (sai trên toàn bộ V); ``\FLpp{} thắng ở mọi quan hệ và mọi chiều'' (sai ở chiều đoán đầu của V); ``một bộ định tuyến chọn PPR khi có đường và \FLpp{} khi không có đường sẽ cải thiện dự đoán'' (không khả thi, vì muốn biết cặp $(q,a)$ có đường ngắn hay không phải biết trước $a$).
+\end{keybox}
+
+\paragraph{Diễn giải} \FLpp{} và lan truyền đồ thị bổ sung cho nhau: khi có đường ngắn, PPR đủ tín hiệu; khi không có, biểu diễn văn bản kết hợp đồ thị đã học mang tín hiệu mà heuristic cục bộ không có. Điều này cũng gợi ý một giới hạn tự nhiên của các mô hình dựa trên đường đi như BioPathNet~\cite{biopathnet}, vốn suy luận từ các đường nối $q$ với $a$; chúng tôi chưa kiểm tra trực tiếp giả thuyết này.

@@ -1,0 +1,30 @@
+%=====================================================================
+\section{Thảo luận, hạn chế và kết luận}\label{sec:discussion}
+%=====================================================================
+\subsection{Trả lời các câu hỏi nghiên cứu}
+\paragraph{Q1 -- Khoảng cách tới mốc sàn} Khi loại rò rỉ và xếp hạng toàn bộ, MRR của mọi mô hình trên Hetionet và SuppKG~v1 chỉ còn khoảng 0,05--0,065. Mức cải thiện của \FLpp{} so với KLaR lớn trên KEGG50k, nhưng trên SuppKG~v1 \FLpp{} chỉ ngang baseline Pop và trên PrimeKG (ngân sách ngắn) thấp hơn nó. Các bảng so sánh dự đoán liên kết y sinh nên luôn kèm một mốc như vậy; không có nó, các mức tăng tương đối 12--26\% trên SuppKG~v1 dễ bị đọc nhầm thành tín hiệu học được.
+
+\paragraph{Q2 -- Văn bản về láng giềng} Có thể dùng, nếu văn bản đầu vào khi huấn luyện không chứa cạnh đang được dự đoán. Cơ chế OOF loại lối tắt này (AUC thăm dò tăng giả tạo +0,056 đến +0,118 khi không dùng OOF), và đối chứng bỏ GNN cho thấy mô hình không chỉ đọc văn bản.
+
+\paragraph{Q3 -- Kiến trúc gọn} \FLpp{} vượt KLaR trên cả 12 cặp mà không cần hỗn hợp chuyên gia. Phần lớn mức tăng đến từ huấn luyện 1-vs-All trên toàn đồ thị (được \cs{CompactRelationGraph} làm khả thi) và cổng nhánh; nhánh lạnh và đóng băng nhúng chủ yếu bảo vệ lát $c_2$, đổi lại một phần $c_4$.
+
+\paragraph{Q4 -- Giá trị ngoài phân chia ngẫu nhiên} Trên KEGG, điểm của \FLpp{} cải thiện một bộ xếp hạng lai mạnh khi tái phát hiện cạnh mới, còn KLaR thì không; và \FLpp{} có ưu thế đúng ở vùng không có đường ngắn, nơi chiếm gần 90\% cạnh KEGG được bổ sung sau 2020.
+
+\subsection{Hạn chế}
+\begin{itemize}
+\item \textbf{Lát $c_2$ cần tách theo chiều.} Trên PrimeKG, phân tích bổ sung cho thấy ưu thế của \FLpp{} chỉ có ở chiều ``cho nút mới, tìm nút đã biết'' (0,271 so với Pop 0,074), nhưng ở chiều này baseline nncopy còn cao hơn (0,411); ở chiều ngược lại \FLpp{} thấp hơn một baseline chỉ dùng văn bản (0,011 so với 0,078). Trên Hetionet và SuppKG, Pop đạt 0,154 và 0,092 khi đáp án là nút đã biết và 0 khi đáp án là nút mới. Do đó các con số $c_2$ ở Bảng~\ref{tab:main}--\ref{tab:primekg} không nên đọc là năng lực quy nạp tổng quát.
+\item \textbf{Rò rỉ văn bản còn sót.} Hồ sơ thuốc của PrimeKG chứa trường chỉ định, mô tả và cơ chế của DrugBank, tức có thể chứa đáp án cho quan hệ chỉ định. Trên KEGG, hồ sơ gen chứa đồng nghĩa là mã bệnh mới (đã xử lý ở Mục~\ref{sec:cs3}). Cần làm sạch các trường này trước khi đánh giá quy nạp.
+\item \textbf{Các nghiên cứu tình huống không đạt.} Trong chuỗi bảy nghiên cứu tình huống, hai nghiên cứu trình bày ở đây là các nghiên cứu đạt tiêu chí. Các lần thử khác không đạt: trên Hetionet, DWPC ba bước không học vượt \FLpp{} khi dự đoán quan hệ hợp chất--gen mới sau 2018; trên PrimeKG, PPR vượt \FLpp{} khi gắn bệnh mới vào gen; trên một bài toán tái định vị cụ thể, \FLpp{} không vượt Adamic--Adar và PPR. Nghiên cứu ``không đường ngắn'' là lần thử thứ bảy; giả thuyết của nó đến từ một quan sát khám phá.
+\item \textbf{Hạng trung bình.} Mất mát 1-vs-All tối ưu nhóm đầu bảng xếp hạng; trên Hetionet và SuppKG, MR của \FLpp{} kém KLaR ở lát $c_1$ và nhóm bậc trung bình/cao.
+\item \textbf{Phạm vi.} Hai nghiên cứu tình huống chỉ dùng KEGG và PubMedBERT. Thí nghiệm PrimeKG có một hạt giống, ngân sách 600 bước và tập con 50\,000 cạnh test. Lát $c_3$ vẫn rất khó (MRR 0,001 trên SuppKG~v1). KEGG50k gốc có 1\,398/12\,004 cạnh thuốc--gen trỏ tới mã gen bị cắt mất chữ số cuối (ví dụ HSA:1133 thành HSA:113), hiện diện trong đồ thị train của mọi mô hình.
+\item \textbf{Chọn checkpoint.} Checkpoint được chọn theo MRR trên toàn bộ tập valid, nên P1 có thể hơi lạc quan cho các mô hình học; P2 và các cạnh KEGG mới không bị ảnh hưởng.
+\item \textbf{Chưa so trực tiếp với BioPathNet và LukePi.} Hai công trình này được dùng làm bối cảnh; chúng tôi chưa chạy chúng trên các bộ chuẩn sạch.
+\end{itemize}
+
+\subsection{Hướng tiếp theo}
+(1) Khôi phục 1\,398 mã gen bị cắt của KEGG50k và loại mã phân nhóm bệnh khỏi đồng nghĩa gen, rồi đánh giá lại trên toàn đồ thị. (2) Huấn luyện PrimeKG đến hội tụ với nhiều hạt giống trên toàn bộ tập test. (3) Báo cáo $c_2$ theo từng chiều và làm sạch hồ sơ thuốc của PrimeKG. (4) Bổ sung biểu diễn phân tử (SMILES, trình tự protein) cho góc nhìn A để cải thiện $c_3$. (5) Kiểm chứng giả thuyết ``không đường ngắn'' trên Hetionet và PrimeKG, so trực tiếp với một mô hình dựa trên đường đi như BioPathNet, và tìm tín hiệu chỉ phụ thuộc truy vấn để kết hợp \FLpp{} với lan truyền đồ thị khi dự đoán thực tế.
+
+\subsection{Kết luận}
+Chúng tôi chỉ ra rằng giao thức đánh giá của FuseLinker gốc phóng đại hiệu năng do rò rỉ đồ thị và mẫu âm sai kiểu, xây dựng bốn bộ chuẩn sạch và đề xuất \FLpp{}: nhúng văn bản hai góc nhìn sinh theo OOF, hai nhánh đồ thị song song với cài đặt R-GCN tiết kiệm bộ nhớ, nhánh khởi đầu lạnh có tính bất biến, và huấn luyện ba giai đoạn với mục tiêu 1-vs-All. Dưới xếp hạng toàn bộ có lọc, \FLpp{} vượt KLaR trên mọi cặp bộ dữ liệu $\times$ bộ mã hóa, với mức cải thiện rõ nhất trên KEGG50k; trên các bộ dày và nhiễu hơn, khoảng cách tới baseline độ phổ biến nhỏ hoặc âm. Hai nghiên cứu tình huống đăng ký trước cho thấy \FLpp{} mang tín hiệu mà PPR, DWPC, nncopy và KLaR không có: nó cải thiện bộ xếp hạng lai khi tái phát hiện cạnh KEGG mới, và vượt mọi baseline trên các cặp không có đường đi ngắn, vùng chiếm gần 90\% cạnh KEGG được bổ sung sau 2020.
+
+\paragraph{Tính tái lập} Mã nguồn, cấu hình và lệnh chạy cho mọi bảng (gồm \cs{fuselinker\_plus/run\_best.sh}, \cs{case-study/kegg50k/} và \cs{case-study/nopath\_cs7/}) đi kèm bài báo; siêu tham số đầy đủ ở Phụ lục~\ref{app:hp}.

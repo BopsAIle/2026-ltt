@@ -1,0 +1,11 @@
+{
+    "PATHWAY_GENE": "Which pathway includes the gene {}?",
+    "DRUG_TARGET_GENE": "Which drug targets the product of the gene {}?",
+    "NETWORK_GENE": "Which network includes the gene {}?",
+    "DISEASE_GENE": "Which disease is associated with the gene {}?",
+    "DRUG_EFFICACY_DISEASE": "Which drug is used to treat {}?",
+    "DISEASE_PATHWAY": "Which disease involves the pathway {}?",
+    "DRUG_TARGET_PATHWAY": "Which drug has a target in the pathway {}?",
+    "NETWORK_PATHWAY": "Which network is part of the pathway {}?",
+    "DISEASE_NETWORK": "Which disease perturbs the network {}?"
+}

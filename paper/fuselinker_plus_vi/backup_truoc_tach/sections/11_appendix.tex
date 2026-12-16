@@ -1,0 +1,107 @@
+%=====================================================================
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Siêu tham số}\label{app:hp}
+\begin{table}[h]
+\centering\scriptsize
+\caption{Siêu tham số của \FLpp{} (cấu hình cuối).}\label{tab:hp}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X}
+\toprule
+Thành phần & Giá trị \\
+\midrule
+Mạng phễu & $768\to512\to384$, dropout 0,2, chuẩn hóa L2; nhúng gốc đóng băng \\
+\rowcolor{rowgray} R-GCN & 24 khối $16\times16$ (6\,144 tham số/quan hệ), $\alpha_{\mathrm{rel}}=0{,}5$ \\
+APPNP & $K=10$, $\alpha=0{,}15$, đồ thị vô hướng, vòng tự nối \\
+\rowcolor{rowgray} Cổng / phần dư & cổng bậc bật; phần dư cấu trúc khởi tạo 0 \\
+1A (InfoNCE, $\tau=0{,}1$) & 800 / 1\,000 / 1\,500 / 1\,000 vòng (KEGG50k / Hetionet / SuppKG / PrimeKG) \\
+\rowcolor{rowgray} 1B & 300 / 600 / 600 / 600 vòng \\
+2 (1-vs-All) & 12 epoch (PrimeKG: 6 epoch, $\le$100 bước/epoch); lô 4\,096 (PrimeKG 2\,048); lr 0,002, cosine; weight decay $10^{-4}$; \cs{drop\_edge} 0,15; cắt gradient 1,0 \\
+\rowcolor{rowgray} Mất mát & làm mịn nhãn 0,05; $\lambda_{\mathrm{cold}}=0{,}35$; $\lambda_{\mathrm{align}}=0{,}5$; $p_{\mathrm{cold}}=0{,}2$ \\
+Phần cứng & 1 GPU 24~GB (RTX 4090) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Lệnh tái lập}
+\begin{notebox}[Lệnh chính]
+\ttfamily\scriptsize
+python3 -m unittest discover -s tests/fuselinker\_plus/embeddings -t .\\
+python3 -m fuselinker\_plus.embeddings.build --data hetionet\_aligned --encoder pubmedbert\\
+bash fuselinker\_plus/run\_best.sh kegg50k pubmedbert 42 0\\
+python case-study/kegg50k/scripts/score\_new\_edges.py --set ded\_clean --typed 1\\
+python case-study/kegg50k/scripts/a4\_stack.py --mode final\\
+python case-study/kegg50k/scripts/a4\_synleak.py\\
+python case-study/nopath\_cs7/scripts/cs7\_eval.py
+\end{notebox}
+
+\section{Số liệu bổ sung}\label{app:extra}
+\paragraph{Cắt bỏ theo mô-đun với hai bộ mã hóa còn lại} Bảng~\ref{tab:abl_enc} cho thấy cùng xu hướng với PubMedBERT: bỏ cổng nhánh gây thiệt hại lớn nhất trên KEGG50k, huấn luyện một giai đoạn giảm mạnh, mở khóa bảng nhúng tăng $c_4$ nhưng giảm $c_2$ trên Hetionet, và bỏ nhánh lạnh làm $c_2$ trên Hetionet giảm rõ.
+
+\begin{table}[h]
+\centering\scriptsize
+\caption{Cắt bỏ theo mô-đun với BERT Base và Flan-T5 Base (3 hạt giống, MRR): KEGG50k $c_4$ / Hetionet $c_2$.}\label{tab:abl_enc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+Cấu hình & BERT Base & Flan-T5 Base \\
+\midrule
+\FLpp & 0,471 / 0,092 & 0,464 / 0,090 \\
+bỏ cổng bậc & 0,466 / 0,091 & 0,462 / 0,089 \\
+không đóng băng & 0,491 / 0,085 & 0,493 / 0,087 \\
+bỏ phần dư cấu trúc & 0,464 / 0,091 & 0,455 / 0,091 \\
+bỏ APPNP & 0,445 / 0,088 & 0,436 / 0,090 \\
+bỏ R-GCN & 0,455 / 0,090 & 0,451 / 0,091 \\
+bỏ cân bằng quan hệ & 0,471 / 0,092 & 0,464 / 0,089 \\
+bỏ cổng nhánh + phần dư & 0,410 / 0,088 & 0,409 / 0,092 \\
+bỏ $\mathcal{L}_{\mathrm{cold}},\mathcal{L}_{\mathrm{align}}$ & 0,466 / 0,070 & 0,460 / 0,068 \\
+bỏ 1A + nhánh lạnh & 0,446 / 0,063 & 0,443 / 0,077 \\
+chỉ giai đoạn 2 & 0,441 / 0,092 & 0,439 / 0,093 \\
+1B + 2 & 0,447 / 0,087 & 0,441 / 0,092 \\
+1A + 1B (che cạnh) + 2 & 0,472 / 0,087 & 0,461 / 0,092 \\
+một giai đoạn & 0,427 / 0,095 & 0,422 / 0,091 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{PrimeKG dưới giao thức 100 mẫu âm} Bảng~\ref{tab:sampled} cho thấy giao thức mẫu âm thu hẹp khoảng cách $c_4$ (0,544 so với 0,518 với PubMedBERT), trong khi xếp hạng toàn bộ cho 0,196 so với 0,127.
+
+\begin{table}[h]
+\centering\scriptsize
+\caption{PrimeKG, 100 mẫu âm ngẫu nhiên (hạt giống 42, MRR).}\label{tab:sampled}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccc}
+\toprule
+Bộ mã hóa & Mô hình & $c_4$ & H@10 & $c_2$ & $c_3$ \\
+\midrule
+\multirow{2}{*}{PubMedBERT} & KLaR & 0,518 & 0,808 & 0,579 & 0,392 \\
+& \FLpp & 0,544 & 0,818 & 0,847 & 0,955 \\
+\multirow{2}{*}{BERT Base} & KLaR & 0,508 & 0,803 & 0,575 & 0,549 \\
+& \FLpp & 0,532 & 0,813 & 0,814 & 0,913 \\
+\multirow{2}{*}{Flan-T5} & KLaR & 0,508 & 0,800 & 0,428 & 0,733 \\
+& \FLpp & 0,533 & 0,814 & 0,824 & 0,947 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ảnh hưởng của ràng buộc kiểu trong nghiên cứu tái phát hiện} Bảng~\ref{tab:typed} so sánh ba chế độ: \cs{typed=0} (mọi đỉnh), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (cùng ô quan hệ--chiều). Ở \cs{typed=0}, PPR đẩy các nút sai loại lên đầu và gần như sụp đổ, tạo lợi thế giả cho \FLpp; ở \cs{typed=2}, PPR-rw và PPR vượt \FLpp{} trên hai ô này. Vì vậy chúng tôi dùng \cs{typed=1} cho nghiên cứu ở Mục~\ref{sec:cs3} và \cs{typed=2} cho Mục~\ref{sec:cs7}.
+
+\begin{table}[h]
+\centering\scriptsize
+\caption{Ảnh hưởng của chế độ ràng buộc kiểu (MRR, mô hình đơn).}\label{tab:typed}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccl}
+\toprule
+Ô / typed & \FLpp & PPR & PPR-rw & nncopy & \FLpp$-$tốt nhất [CI95] \\
+\midrule
+\multicolumn{6}{l}{\textit{\cs{ded\_clean} thuốc$\to$?bệnh}} \\
+0 & 0,141 & 0,010 & 0,012 & 0,076 & +0,053 [+0,036, +0,071] \\
+1 & 0,150 & 0,115 & 0,147 & 0,076 & +0,003 [$-$0,012, +0,017] \\
+2 & 0,154 & 0,157 & 0,167 & 0,076 & $-$0,014 [$-$0,029, +0,001] \\
+\midrule
+\multicolumn{6}{l}{\textit{\cs{dg\_strict} bệnh$\to$?gen}} \\
+0 & 0,065 & 0,014 & 0,009 & 0,043 & +0,023 [+0,008, +0,038] \\
+1 & 0,070 & 0,053 & 0,046 & 0,043 & +0,018 [+0,005, +0,031] \\
+2 & 0,076 & 0,086 & 0,057 & 0,043 & $-$0,010 [$-$0,031, +0,008] \\
+\bottomrule
+\end{tabular}
+\end{table}

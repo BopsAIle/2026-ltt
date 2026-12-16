@@ -1,7 +1,7 @@
 %=====================================================================
 % Muc 3 -- Phuong phap FuseLinker-MoE
 %=====================================================================
-\FLmoe{} tiếp nhận đồ thị huấn luyện cùng hai biểu diễn văn bản của mỗi thực thể và tổ chức quá trình suy luận thành ba chuyên gia bổ trợ trên một bộ mã hóa chung duy nhất (Hình~\ref{fig:arch}). So với kiến trúc tiền nhiệm \Prism{}, \FLmoe{} lược bỏ hoàn toàn giai đoạn tiền huấn luyện InfoNCE (Giai đoạn 1A), phễu dư đa tầng (\cs{ResidualFunnelProjector}), bộ tìm kiếm Text-KNN ở đầu vào, nhánh truyền tin song song APPNP, bảng phần dư định danh $E_{\mathrm{id}}$ của ComplEx, đầu giải mã \cs{Text-Slot}, chuẩn hóa N3 và mất mát căn chỉnh MSE; đồng thời rút gọn bộ máy tín hiệu đường đi từ 11 xuống 4 kênh và hợp nhất quy trình huấn luyện còn hai bước.
+\FLmoe{} tiếp nhận đồ thị huấn luyện cùng hai biểu diễn văn bản của mỗi thực thể và tổ chức quá trình suy luận thành ba chuyên gia bổ trợ trên một bộ mã hóa chung duy nhất (Hình~\ref{fig:arch}), với quy trình huấn luyện hai bước gọn nhẹ.
 
 \input{sections/fig_arch}
 
@@ -91,7 +91,7 @@ s_{\mathrm{neural}}(q_e,q_r,v) &= 2\big(\pi_0 s_{\mathrm{ind}}(q_e,q_r,v) + \pi_
 \end{align}
 với $z_{\mathrm{rt}}=[e_{q_r};\,\log(1+\degtr(q_e));\,c_q]$. Hệ số nhân $2{,}0$ bảo toàn biên độ tổng logit tương đương $s_{\mathrm{ind}}+s_{\mathrm{rot}}$ tại điểm cân bằng $\pi=(0{,}5,0{,}5)$ cho hàm mất mát softmax 1-vs-All, trong khi biên dưới $\pi_{\min}$ kết hợp điều chuẩn cân bằng KL ngăn ngừa hiện tượng bảng $E_{\mathrm{rot}}$ học thuộc cạnh huấn luyện quá nhanh làm đói gradient nhánh quy nạp \cs{Sem-ComplEx}.
 
-\paragraph{Chuyên gia 3: Path-4Ch và bù đường đi láng giềng ngữ nghĩa cho nút bậc 0} Thay cho 11 kênh ở \Prism{}, \FLmoe{} chắt lọc đúng 4 kênh \emph{leave-target-out} (khử chính xác cạnh mục tiêu $(q_e,q_r,a)$ trên CSR lúc huấn luyện):
+\paragraph{Chuyên gia 3: Path-4Ch và bù đường đi láng giềng ngữ nghĩa cho nút bậc 0} \FLmoe{} sử dụng đúng 4 kênh \emph{leave-target-out} (khử chính xác cạnh mục tiêu $(q_e,q_r,a)$ trên CSR lúc huấn luyện):
 \begin{enumerate}[leftmargin=1.4em]
   \item \cs{aa\_2hop}: tổng trọng số Adamic--Adar qua láng giềng chung 2 bước (nhân cổng tương thích kiểu $P_{\mathrm{type}}$).
   \item \cs{ppr\_sym}: PageRank cá nhân hóa chuẩn hóa đối xứng từ $k=2\dots 6$ bước, $\alpha=0{,}15$, trừ ma trận hạng 2 của cạnh mục tiêu ở mọi bước (nhân $P_{\mathrm{type}}$).
@@ -114,7 +114,7 @@ trong đó $s^{\mathrm{seen}}_{\mathrm{path}}(q_e,q_r,w)=\mathbb{I}[\degtr(w)>0]
 \input{sections/fig_path_loo}
 
 %---------------------------------------------------------------------
-\subsection{Huấn luyện hai bước và so sánh tham số}\label{sec:training}
+\subsection{Huấn luyện hai bước và quy mô tham số}\label{sec:training}
 Tập cạnh huấn luyện được mở rộng đối xứng thành $2|\Etr|$ truy vấn có hướng $\mathcal{Q}_{\mathrm{tr}}=\{(h,r,t),(t,r+|\R|,h):(h,r,t)\in\Etr\}$ và phân hoạch theo 3 fold $\mathcal{Q}_{\mathrm{tr}}^{(0)},\mathcal{Q}_{\mathrm{tr}}^{(1)},\mathcal{Q}_{\mathrm{tr}}^{(2)}$. \FLmoe{} huấn luyện theo đúng hai bước:
 \begin{itemize}[leftmargin=1.2em]
   \item \textbf{Bước 1 (Neural MoE End-to-End):} Ở mỗi epoch $e$, mô hình nạp bảng $x^{\mathrm{gt},((e-1)\bmod 3)}$ (ẩn xoay vòng $1/3$ cạnh láng giềng trong văn bản) và lấy mẫu mini-batch $\mathcal{B}\subset\mathcal{Q}_{\mathrm{tr}}$ trên toàn đồ thị. Hàm mục tiêu Bước 1 tối ưu đồng thời bộ mã hóa chung, Chuyên gia 1, Chuyên gia 2 và Bộ định tuyến bằng Adam/AdamW~\cite{adamw}:
@@ -129,21 +129,20 @@ Tập cạnh huấn luyện được mở rộng đối xứng thành $2|\Etr|$ 
   \textbf{Bước 2b} quét lưới $\beta\in\{0{,}20,0{,}40,0{,}65,0{,}90,1{,}25,1{,}65,2{,}15,2{,}75,3{,}50,4{,}50\}$ trên tập valid (0 bước gradient trên valid/test).
 \end{itemize}
 
-Bảng~\ref{tab:params} đối chiếu số tham số khả huấn giữa \Prism{} và \FLmoe{} ở cả hai chế độ: (i)~\emph{cùng chiều ẩn $d=512, L=2$} để tách riêng hiệu quả cắt tỉa kiến trúc thuần túy (giảm nhất quán \textbf{48,6\%--49,3\%} tổng tham số trên cả bốn KG do loại bỏ $E_{\mathrm{id}}$, APPNP, phễu dư và rút 11 xuống 4 kênh), và (ii)~\emph{cấu hình preset triển khai} ($d=512/384/384/256$), đạt mức cắt giảm tổng cộng \textbf{48,7\%--75,1\%} (riêng tham số quy nạp giảm 43,5\%--78,3\% và Path Expert giảm 61,6\%--63,0\%).
+Bảng~\ref{tab:params} tổng hợp số tham số khả huấn của \FLmoe{} ở cả hai chế độ: (i)~\emph{cùng chiều ẩn $d=512, L=2$} và (ii)~\emph{cấu hình preset triển khai} ($d=512/384/384/256$).
 
 \begin{table}[t]
 \centering\scriptsize
-\caption{So sánh số tham số khả huấn giữa nguyên mẫu \Prism{} ($d{=}512$) và \FLmoe{} ở cùng chiều ẩn $d{=}512$ cũng như cấu hình preset triển khai.}\label{tab:params}
-\setlength{\tabcolsep}{1.5pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrrr}
+\caption{Số tham số khả huấn của \FLmoe{} ở chiều ẩn chuẩn $d{=}512$ và cấu hình preset triển khai.}\label{tab:params}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
 \toprule
-Bộ DL & \Prism{} ($512$) & \FLmoe{} ($512$) & $\Delta_{512}$ & \FLmoe{} (preset $d$) & $\Delta_{\mathrm{preset}}$ & $\Delta_{\mathrm{Path}}$ \\
+Bộ DL & \FLmoe{} ($512$) & \FLmoe{} (preset $d$) \\
 \midrule
-KEGG50k & 20\,863\,095 & 10\,710\,336 & $-$48,7\% & 10\,710\,336 ($512$) & $-$48,7\% & $-$61,6\% \\
-Hetionet & 24\,827\,279 & 12\,757\,096 & $-$48,6\% & 9\,322\,600 ($384$) & $-$62,5\% & $-$62,2\% \\
-SuppKG & 44\,340\,763 & 22\,546\,172 & $-$49,2\% & 16\,664\,444 ($384$) & $-$62,4\% & $-$62,4\% \\
-PrimeKG & 136\,762\,933 & 69\,377\,362 & $-$49,3\% & 34\,050\,642 ($256$) & $-$75,1\% & $-$63,0\% \\
+KEGG50k & 10\,710\,336 & 10\,710\,336 ($512$) \\
+Hetionet & 12\,757\,096 & 9\,322\,600 ($384$) \\
+SuppKG & 22\,546\,172 & 16\,664\,444 ($384$) \\
+PrimeKG & 69\,377\,362 & 34\,050\,642 ($256$) \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}

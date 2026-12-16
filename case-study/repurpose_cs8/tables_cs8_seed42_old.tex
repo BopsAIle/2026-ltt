@@ -1,0 +1,71 @@
+% Case study 8 — tái định vị thuốc trên Hetionet theo kiểu FuseLinker (Sorafenib / Parkinson).
+% Sinh từ case-study/repurpose_cs8 (checkpoint hetionet_aligned pubmedbert seed 42, MRR test 0,1201 = bảng chính).
+% Cần \usepackage{booktabs}. \FLpp{} là macro tên mô hình trong bài.
+
+\begin{table*}[t]
+\centering\small
+\caption{Tái định vị thuốc trên Hetionet với \FLpp{} (quan hệ CtD, chỉ dùng đồ thị train). Các cạnh CtD đã có trong train bị loại khỏi danh sách ứng viên; mọi ứng viên trong bảng đều \emph{không} có trong bất kỳ tập nào (train/valid/test), trừ Memantine (cạnh valid bị giữ lại). Bằng chứng: thử nghiệm can thiệp trên ClinicalTrials.gov có thuốc trong danh sách can thiệp và bệnh trong danh sách bệnh/tiêu đề (tra 2026-12-10), hoặc bài báo (PMID) khi không có thử nghiệm đăng ký. ``Liên quan'': bằng chứng thuộc một bệnh gần, không đúng khái niệm Disease Ontology.}\label{tab:cs8}
+\begin{tabular}{rllll@{\hskip 14pt}rllll}
+\toprule
+\multicolumn{5}{c}{\textbf{(a) Bệnh có thể điều trị bằng Imatinib}} & \multicolumn{5}{c}{\textbf{(b) Thuốc cho bệnh Alzheimer}}\\
+\cmidrule(r){1-5}\cmidrule(l){6-10}
+ & Bệnh dự đoán & Bằng chứng & Pha & NCT / PMID & & Thuốc dự đoán & Bằng chứng & Pha & NCT / PMID\\
+\midrule
+1 & Melanoma & Thử nghiệm & 2 & NCT00027586 & 1 & Amantadine & Chưa có & -- & -- \\
+2 & Hypertension$^{\dagger}$ & Liên quan (PAH) & 3 & NCT00902174 & 2 & Physostigmine & Thử nghiệm (văn liệu) & -- & 6347034 \\
+3 & Malignant glioma & Thử nghiệm & 2 & NCT00010049 & 3 & Gabapentin & Thử nghiệm (kích động) & 4 & NCT03082755 \\
+4 & Sarcoma (GIST) & Thử nghiệm & 3 & NCT00367861 & 4 & Sertraline & Thử nghiệm (trầm cảm) & 3 & NCT00086138 \\
+5 & Brain cancer & Thử nghiệm & 3 & NCT00154375 & 5 & Memantine$^{\ddagger}$ & Thuốc đã duyệt & 4 & NCT00862940 \\
+6 & PNS neoplasm (MPNST) & Thử nghiệm & 2/3 & NCT00427583 & 6 & Citalopram & Thử nghiệm (kích động) & 3 & NCT00898807 \\
+7 & Kidney cancer & Thử nghiệm & 2 & NCT00193258 & 7 & Topiramate & Văn liệu (RCT, hành vi) & -- & 20075646 \\
+8 & Skin cancer (DFSP) & Thử nghiệm & 2 & NCT00085475 & 8 & Zidovudine & Chưa có & -- & -- \\
+9 & Breast cancer & Thử nghiệm & 2 & NCT00045188 & 9 & Pramipexole & Liên quan (đồng phân R) & 2 & NCT01388478 \\
+10 & Anemia (hồng cầu liềm) & Thử nghiệm & 2 & NCT03997903 & 10 & Metformin & Thử nghiệm & 2/3 & NCT04098666 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{\dagger}$Thử nghiệm IMPRES trên tăng áp động mạch phổi, không phải tăng huyết áp hệ thống. $^{\ddagger}$Cạnh valid của Hetionet (tái phát hiện, không phải phát hiện mới). Hai cạnh held-out khác của Alzheimer: Rivastigmine hạng 15, Galantamine hạng 336 (trên 1\,523 thuốc).
+\end{table*}
+
+\begin{table}[t]
+\centering\small
+\caption{Đối chiếu với case study Sorafenib của FuseLinker: 10 bệnh \FLpp{} xếp đầu cho Sorafenib sau khi loại hai cạnh train (ung thư thận, ung thư tuyến giáp). Cả 10 đều có thử nghiệm can thiệp (pha 2--3). Cạnh test duy nhất (ung thư gan, thuốc đã duyệt) đứng hạng 18/134.}\label{tab:cs8sora}
+\begin{tabular}{rllr}
+\toprule
+ & Bệnh dự đoán & NCT & Pha\\
+\midrule
+1 & Ovarian cancer & NCT00096200 & 2\\
+2 & Pancreatic cancer & NCT00541021 & 3\\
+3 & Lung cancer (NSCLC) & NCT00300885 & 3\\
+4 & Melanoma & NCT00111007 & 3\\
+5 & Prostate cancer & NCT00093457 & 2\\
+6 & Skin cancer (melanoma da) & NCT00110019 & 3\\
+7 & Colon cancer & NCT00326495 & 2\\
+8 & Testicular cancer & NCT00772694 & 2\\
+9 & Urinary bladder cancer & NCT00112671 & 2\\
+10 & Bone cancer (osteosarcoma) & NCT00889057 & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\caption{Tỷ lệ trúng bằng chứng thử nghiệm của top-10 so với ngẫu nhiên và so với Pop (xếp theo số cạnh CtD trong train), cho \emph{mọi} truy vấn đã thử (kể cả truy vấn kém). ``Trúng'' = có ít nhất một thử nghiệm can thiệp trên ClinicalTrials.gov khớp chặt thuốc--bệnh, chấm tự động như nhau cho mọi phương pháp. Tỷ lệ nền: toàn bộ bệnh ứng viên (chế độ thuốc) hoặc mẫu ngẫu nhiên 80 thuốc ngoài top-20 (chế độ bệnh). $p$: siêu bội (chế độ thuốc) hoặc nhị thức (chế độ bệnh), một phía, so với chọn 10 ngẫu nhiên.}\label{tab:cs8sum}
+\begin{tabular}{llrccccl}
+\toprule
+Truy vấn & Chế độ & \#ứng viên & \FLpp{} P@10 & Tỷ lệ nền & Pop P@10 & $p$ & Cạnh held-out (hạng)\\
+\midrule
+Sorafenib & thuốc$\to$bệnh & 134 & 10/10 & 0,29 & 4/10 & $2\times10^{-6}$ & ung thư gan (18)\\
+Imatinib & thuốc$\to$bệnh & 135 & 10/10 & 0,30 & 4/10 & $3\times10^{-6}$ & --\\
+Thalidomide & thuốc$\to$bệnh & 135 & 9/10 & 0,30 & 7/10 & $9\times10^{-5}$ & phong (38)\\
+Sildenafil & thuốc$\to$bệnh & 136 & 8/10$^{*}$ & 0,21 & 6/10 & $6\times10^{-5}$ & --\\
+Sirolimus & thuốc$\to$bệnh & 136 & 9/10 & 0,43 & 6/10 & $2\times10^{-3}$ & --\\
+Metformin & thuốc$\to$bệnh & 133 & 10/10 & 0,52 & 10/10 & $1\times10^{-3}$ & --\\
+Atorvastatin & thuốc$\to$bệnh & 134 & 7/10 & 0,37 & 8/10 & 0,03 & --\\
+Valproic acid & thuốc$\to$bệnh & 134 & 5/10 & 0,27 & 4/10 & 0,09 & --\\
+\midrule
+Alzheimer's disease & bệnh$\to$thuốc & 1\,523 & 6/10 & 0,14 & 1/10 & $9\times10^{-4}$ & Memantine (5), Rivastigmine (15), Galantamine (336)\\
+Multiple sclerosis & bệnh$\to$thuốc & 1\,514 & 3/10 & 0,07 & 1/10 & 0,03 & Fingolimod (366)\\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{*}$Khi đọc tay, 3/8 thử nghiệm của Sildenafil là điều trị rối loạn cương ở bệnh nhân có bệnh đó (ĐTĐ type 2, ung thư tiền liệt tuyến) hoặc tăng áp phổi kèm xơ cứng bì, nên số trúng thực chất thấp hơn. Với Alzheimer, đọc tay cho 7/10 có bằng chứng (thêm 2 thử nghiệm trước thời ClinicalTrials.gov tìm qua PubMed) và 1 liên quan.
+\end{table*}

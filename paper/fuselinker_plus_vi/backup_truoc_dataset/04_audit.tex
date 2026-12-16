@@ -1,0 +1,84 @@
+%=====================================================================
+\section{Kiểm toán dữ liệu và bộ chuẩn sạch}\label{sec:audit}
+%=====================================================================
+Một mô hình phức tạp có thể đạt hiệu năng cao giả tạo nếu đồ thị truyền tin chứa cạnh kiểm tra hoặc nếu giao thức đánh giá dùng mẫu âm tầm thường. Trước khi thiết kế mô hình, chúng tôi kiểm toán các tệp chia dữ liệu, ma trận nhúng và mã đánh giá công bố của FuseLinker. Bảng~\ref{tab:audit} và Hình~\ref{fig:audit} tóm tắt bốn nhóm sai lệch.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=0.9cm},
+  width=3.4cm,height=3.7cm,ybar,/pgf/bar width=8pt,ymin=0,
+  tick label style={font=\tiny},label style={font=\scriptsize},title style={font=\scriptsize\bfseries,yshift=-3pt},
+  xtick=data,x tick label style={align=center,font=\tiny},
+  nodes near coords,every node near coord/.append style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=3,/pgf/number format/use comma},
+  /pgf/number format/use comma,axis lines*=left,enlarge x limits=0.45]
+\nextgroupplot[title={(a) Rò rỉ đồ thị},symbolic x coords={leak,clean},xticklabels={có cạnh\\test,B0\\sạch},ymax=1.15,ylabel={MRR}]
+\addplot[fill=flpp!70,draw=flpp] coordinates {(leak,0.997) (clean,0.271)};
+\nextgroupplot[title={(b) 20 mẫu âm},symbolic x coords={s20,full},xticklabels={kiểu+bậc\\20 âm,Pop\\toàn bộ},ymax=0.7]
+\addplot[fill=pop!70,draw=pop] coordinates {(s20,0.598) (full,0.071)};
+\nextgroupplot[title={(c) Poincaré},symbolic x coords={K,H,S,A},xticklabels={KEGG,Het.,Supp.,ADInt},ymax=135,ylabel={\# vector khác nhau},enlarge x limits=0.2,/pgf/bar width=6pt,
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=0}]
+\addplot[fill=klar!60,draw=klar] coordinates {(K,41) (H,38) (S,89) (A,112)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Ba phát hiện định lượng trên quy trình FuseLinker gốc: (a) baseline chỉ đọc lân cận trên đồ thị có cạnh test so với mô hình gốc trên đồ thị sạch (KEGG50k); (b) cùng một tín hiệu tầm thường dưới hai giao thức; (c) số vector Poincaré phân biệt trên 16--162 nghìn đỉnh.}\label{fig:audit}
+\end{figure}
+
+\subsection{Rò rỉ đồ thị và giao thức 20 mẫu âm}
+Trên KEGG50k, quy trình gốc mắc đồng thời hai lỗi. Thứ nhất, đồ thị truyền tin của GNN không được cách ly khỏi $\Ete$, nên phần lớn bộ ba kiểm tra trở thành láng giềng trực tiếp: một baseline chỉ đọc lân cận trên đồ thị này đạt MRR 0,997, trong khi chính mô hình gốc chạy trên đồ thị sạch (ký hiệu B0) chỉ đạt 0,271. Thứ hai, 20 mẫu âm được lấy ngẫu nhiên từ toàn bộ 16\,201 đỉnh mà không ràng buộc kiểu; 73,8\% mẫu âm sai kiểu thực thể (ví dụ một hợp chất làm ứng viên cho câu hỏi về bệnh). Vì vậy một quy tắc chỉ dựa vào kiểu và bậc đã đạt 0,598 MRR, trong khi năng lực tương ứng dưới xếp hạng toàn bộ chỉ là 0,071.
+
+\subsection{Rò rỉ cạnh đảo chiều trên SuppKG gốc}
+SuppKG gốc~\cite{suppkg} (43\,474 đỉnh, 305\,986 bộ ba) được chia ngẫu nhiên 80/10/10 theo cạnh có hướng. Hai quan hệ chiếm 49\% số cạnh, \cs{COEXISTS\_WITH} và \cs{INTERACTS\_WITH}, có tính đối xứng nhưng được lưu thành hai chiều $(u,r,v)$ và $(v,r,u)$. Kết quả là 39,3\% bộ ba test có bản đảo chiều nằm sẵn trong train, và 51,9\% nếu tính cả các cặp đỉnh trùng qua quan hệ khác. Nhờ kẽ hở này, baseline Pop đạt 0,414 MRR trên bản gốc, rồi rơi xuống 0,061 khi đồ thị được làm sạch.
+
+\subsection{ADInt và lý do loại bỏ}
+ADInt (162\,212 đỉnh, 1\,294\,814 dòng) có ba khuyết tật không thể khắc phục ở mức hậu xử lý: (i) chỉ có 949\,787 bộ ba phân biệt (26,6\% dòng trùng); 34,3\% bộ ba valid/test xuất hiện nguyên văn trong train, 52,8\% nếu tính cả bản đảo chiều và 56,6\% ở mức cặp đỉnh; (ii) mọi tệp nhúng đi kèm có 196\,617 hàng cho 162\,212 đỉnh, và bộ phân loại kiểu nút trên nhúng văn bản chỉ đạt độ chính xác khoảng 0,50, ngang mức xáo trộn; (iii) khoảng 77,6\% đỉnh chỉ có mã CUI trơn, không kèm kiểu và không có tệp tên. Chúng tôi loại ADInt và thay bằng PrimeKG.
+
+\subsection{Nhúng Poincaré suy biến và lệch chỉ số}
+Ma trận \cs{poincare\_embeddings.npy} của KEGG50k chỉ chứa 41 vector phân biệt; các cụm lớn nhất trùng với kiểu thực thể (6\,476 gen dùng chung một vector). Trên Hetionet chỉ có 38 vector phân biệt và 91\% đỉnh (18\,107) dùng chung một vector; SuppKG có 89 vector, khớp đúng 89 kiểu ngữ nghĩa UMLS; ADInt có 112. Như vậy nhúng Poincaré thực chất là một bảng tra kiểu thực thể. Ngoài ra, bộ phân loại kiểu trên nhúng PubMedBERT của Hetionet nhận diện đúng loại \emph{Compound} chỉ 6--7\% (KEGG50k: 89--99\%), cho thấy tệp nhúng 2024 lệch thứ tự hàng so với chỉ số thực thể. Chúng tôi loại nhúng Poincaré khỏi mọi cấu hình, kể cả KLaR, và dựng lại chỉ số cho Hetionet.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Bốn nhóm sai lệch trong quy trình FuseLinker gốc và cách khắc phục.}\label{tab:audit}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+Hạng mục & Bằng chứng & Khắc phục \\
+\midrule
+Rò rỉ đồ thị & Baseline chỉ đọc lân cận trên đồ thị có cạnh test: MRR 0,997 trên KEGG50k (mô hình gốc trên đồ thị sạch: 0,271). SuppKG gốc: 39,3\% bộ ba test có bản đảo chiều trong train (51,9\% nếu tính cùng cặp đỉnh); Pop đạt 0,414 và còn 0,061 sau khi làm sạch. ADInt: 52,8\% bộ ba valid/test trùng hoặc đảo chiều với train. & Chia theo cặp đỉnh không thứ tự; hợp nhất quan hệ đối xứng; kiểm tra 0 trùng / 0 đảo chiều / 0 cùng cặp. \\
+\rowcolor{rowgray} Giao thức xếp hạng & 73,8\% trong 20 mẫu âm sai kiểu; quy tắc kiểu+bậc đạt 0,598 (20 âm) so với 0,071 (toàn bộ). & Xếp hạng toàn bộ có lọc; báo cáo theo $c_1$--$c_4$; luôn kèm Pop. \\
+Nhúng Poincaré & 41 (KEGG50k), 38 (Hetionet), 89 (SuppKG), 112 (ADInt) vector phân biệt; trên Hetionet 91\% đỉnh dùng chung một vector. & Loại khỏi mọi cấu hình, kể cả KLaR. \\
+\rowcolor{rowgray} Lệch chỉ số & Hetionet: tệp nhúng 2024 lệch thứ tự hàng (nhận diện đúng Compound 6--7\%). ADInt: 196\,617 hàng nhúng cho 162\,212 đỉnh; 26,6\% dòng trùng. & Dựng lại chỉ số cho Hetionet; loại ADInt, thay bằng PrimeKG. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Bốn bộ dữ liệu sạch. Phân bố $c_1/c_2/c_3$ tính theo truy vấn kiểm tra (hai chiều mỗi cạnh).}\label{tab:data}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}*{4}{>{\raggedright\arraybackslash}X}}
+\toprule
+& \textbf{KEGG50k} & \textbf{Hetionet\_aligned} & \textbf{SuppKG v1} & \textbf{PrimeKG} \\
+\midrule
+Nguồn & KEGG, biên soạn thủ công~\cite{kegg50k} & 29 CSDL, lọc 3 loại~\cite{hetionet} & SemRep + iDISK~\cite{suppkg,semrep,idisk} & 20 nguồn~\cite{primekg} \\
+\rowcolor{rowgray} $|\V|$ (số kiểu) & 16\,201 (5) & 19\,930 (3) & 38\,915 (126 tổ hợp) & 129\,375 (10) \\
+$|\R|$ & 9 (lược đồ chặt) & 13 (chặt) & 15 (lỏng) & 30 (khử chiều ngược) \\
+\rowcolor{rowgray} Số cạnh & 63\,080 & 562\,106 & 335\,883 & 4\,050\,064 \\
+Train / valid / test & 57\,080 / 3\,000 / 3\,000 & 449\,520 / 56\,208 / 56\,378 & 268\,692 / 33\,579 / 33\,612 & 3\,240\,037 / 405\,009 / 405\,018 \\
+\rowcolor{rowgray} Bậc trung bình / trung vị & 7,8 / 3 & 56,4 / 18 & -- & -- \\
+Truy vấn test & 6\,000 & 112\,756 & 67\,224 & 100\,000$^\ast$ \\
+\rowcolor{rowgray} $c_1/c_2/c_3$ & 6\,000 / 0 / 0 & 112\,384 / 370 / 2 & 64\,116 / 3\,040 / 68 & 99\,008 / 970 / 22 \\
+Kiểm tra rò rỉ (trùng/ngược/cặp) & 0 / 0 / 0 & 0 / 0,5\% / 1,09\%$^\dagger$ & 0 / 0 / 0 & 0 / 0 / 0 \\
+\bottomrule
+\multicolumn{5}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^\ast$ Tập con 50\,000 cạnh test, dùng chung cho mọi mô hình. \quad $^\dagger$ Gr>G (hai gen điều hòa lẫn nhau) và cùng cặp đỉnh qua quan hệ khác (chủ yếu DaG/DuG/DdG); không phải bản sao cạnh test.}
+\end{tabularx}
+\end{table*}
+
+\subsection{Bốn bộ chuẩn sạch}
+Bốn bộ dữ liệu được chọn để phủ bốn trục: quy mô (16 nghìn tới 129 nghìn đỉnh), nguồn gốc (biên soạn thủ công so với trích xuất tự động từ văn bản), chế độ (hoàn toàn truyền dẫn so với có nút mới) và khả năng kiểm chứng theo thời gian (Bảng~\ref{tab:data}).
+
+\paragraph{KEGG50k} Bộ dữ liệu của Mohamed và cộng sự~\cite{kegg50k} gồm 16\,201 thực thể thuộc 5 loại: 8\,881 gen (54,8\%), 4\,670 thuốc (28,8\%), 1\,873 bệnh (11,6\%), 448 mạng rối loạn (2,8\%) và 329 con đường (2,0\%), nối bởi 9 quan hệ có lược đồ chặt (mỗi quan hệ nối đúng một cặp loại). Hai quan hệ lớn nhất là \cs{PATHWAY\_GENE} (44,6\%) và \cs{DRUG\_TARGET\_GENE} (19,0\%); quan hệ có giá trị lâm sàng trực tiếp \cs{DRUG\_EFFICACY\_DISEASE} chỉ chiếm 3,4\%. Đồ thị lệch bậc mạnh: 60,7\% đỉnh có không quá 3 cạnh, trong khi 20 đỉnh bậc cao nhất đều là con đường (dẫn đầu là \emph{hsa04080} với 2\,169 cạnh). Ba quan hệ nối tới con đường có lối tắt hai bước hợp lệ qua một gen trung gian ($X\to\text{gen}\leftarrow P$) cho 86,5--100\% cạnh, tổng cộng 17,5\% tập test. Mọi đỉnh test đều có trong train (100\% $c_1$), nhưng 20,1\% bộ ba test chứa nút bậc $\le2$. KEGG50k vừa là chuẩn lõi cho nghiên cứu kiến trúc, vừa là ảnh chụp lịch sử cho kiểm chứng theo thời gian (Mục~\ref{sec:cs3}).
+
+\paragraph{Hetionet\_aligned} Hetionet v1.0~\cite{hetionet} gồm 45\,158 đỉnh thuộc 11 loại và 2,25 triệu cạnh thuộc 24 quan hệ. Theo bài toán của FuseLinker, đồ thị được lọc giữ 3 loại: 18\,270 gen (91,7\%), 1\,524 hợp chất (7,6\%) và 136 bệnh (0,7\%), với 13 quan hệ và 562\,106 cạnh. Chúng tôi dựng lại từ điển thực thể và bảng đặc trưng để khớp hoàn toàn với chỉ số. Đồ thị dày gấp khoảng 7 lần KEGG50k; hai hub lớn nhất là UBC (8\,791 cạnh) và APP (1\,989 cạnh). Ba quan hệ gen--gen chiếm 84,4\% số cạnh (Gr>G 47,3\%, GiG 26,2\%, GcG 11,0\%), trong khi hai quan hệ điều trị CtD (755 cạnh) và CpD (390 cạnh) chỉ chiếm 0,2\%. Có 287 đỉnh chỉ xuất hiện ở valid/test, tạo 370 truy vấn $c_2$ và 2 truy vấn $c_3$.
+
+\paragraph{SuppKG v1} Nguồn là tệp \cs{supp\_kg.json} của SuppKG~\cite{suppkg}, trích xuất bằng SemRep~\cite{semrep} kèm bộ lọc độ tin cậy BERT từ 1,24 triệu câu thuộc 326 nghìn tóm tắt PubMed, tích hợp với iDISK~\cite{idisk}. Chúng tôi dựng lại theo sáu quy tắc: (1) giữ 15 vị từ SemRep của bài toán chuẩn; (2) mỗi CUI là một đỉnh, thay vì tách theo kiểu ngữ nghĩa; (3) loại 89 vòng tự nối; (4) hai quan hệ đối xứng chỉ lưu một chiều theo thứ tự CUI; (5) chia 80/10/10 theo cặp đỉnh không thứ tự; (6) giữ lại 2\,877 đỉnh chỉ xuất hiện ngoài train (1\,478 đỉnh mới trong test, tạo 3\,040 truy vấn $c_2$ và 68 truy vấn $c_3$; 1\,379 trong số đó chỉ có đúng một cạnh). SuppKG~v1 phản ánh độ nhiễu tự nhiên của KG trích xuất tự động: lược đồ lỏng (126 tổ hợp kiểu), 56\% cạnh test chạm vào nhóm 1\% hub (bậc $\ge 225$, như \emph{extract}, \emph{disease}, \emph{patient}), 289 đỉnh chia sẻ 115 tên ngắn, và 24,9\% cạnh \cs{TREATS} trong test có đuôi là sinh vật hoặc người do lỗi trích xuất câu.
+
+\paragraph{PrimeKG} PrimeKG~\cite{primekg} gồm 129\,375 thực thể thuộc 10 loại (gen, thuốc, bệnh, kiểu hình, quá trình sinh học, chức năng phân tử, thành phần tế bào, giải phẫu, con đường, phơi nhiễm) và 30 quan hệ. Tệp gốc lưu mọi cạnh ở cả hai chiều (8\,100\,498 dòng); chúng tôi chuẩn hóa mỗi quan hệ về một hướng, loại vòng tự nối, còn 4\,050\,064 cạnh duy nhất, rồi chia theo cặp đỉnh không thứ tự. Để đánh giá trên 129\,375 ứng viên trong giới hạn tính toán, mọi mô hình dùng chung tập con 25\,000 cạnh valid và 50\,000 cạnh test.

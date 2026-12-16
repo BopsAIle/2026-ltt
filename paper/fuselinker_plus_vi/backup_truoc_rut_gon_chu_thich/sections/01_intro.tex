@@ -1,0 +1,37 @@
+%=====================================================================
+\section{Giới thiệu}\label{sec:intro}
+%=====================================================================
+Đồ thị tri thức (knowledge graph, KG) y sinh như KEGG~\cite{kegg50k,kegg}, Hetionet~\cite{hetionet}, SuppKG~\cite{suppkg} và PrimeKG~\cite{primekg} hợp nhất tri thức rải rác trong hàng chục cơ sở dữ liệu thành các bộ ba $(h,r,t)$ nối gen, thuốc, bệnh, con đường sinh học và kiểu hình. Dự đoán các bộ ba còn thiếu, hay \emph{dự đoán liên kết}, giúp thu hẹp không gian giả thuyết cho tái định vị thuốc~\cite{repurposing}, dự đoán tương tác thuốc--đích và chú giải chức năng gen~\cite{biopathnet}. So với KG tổng quát như Freebase hay WordNet, KG y sinh có ba đặc thù gây khó cho mô hình học: (i) phân bố bậc đuôi dài, trong đó vài nút trung tâm (\emph{hub}) có hàng nghìn cạnh còn phần lớn nút chỉ có một đến ba cạnh; (ii) mật độ chênh lệch mạnh giữa các loại quan hệ, ví dụ trên Hetionet ba quan hệ gen--gen chiếm 84,4\% số cạnh còn quan hệ điều trị chỉ chiếm 0,2\%; và (iii) đồ thị liên tục được bổ sung thực thể mới chưa có cạnh nào, tức bài toán \emph{khởi đầu lạnh}.
+
+Ba dòng phương pháp chính đã được đề xuất cho bài toán này. Dòng thứ nhất kết hợp GNN với biểu diễn từ mô hình ngôn ngữ tiền huấn luyện. FuseLinker~\cite{fuselinker} ghép nhúng văn bản của LLM, nhúng hình học Poincaré và bộ mã hóa đồ thị; KLaR~\cite{klar} dùng GNN chú ý theo quan hệ, bước đi ngẫu nhiên được văn bản hóa và bộ giải mã hỗn hợp chuyên gia thưa. Dòng thứ hai học biểu diễn \emph{theo cặp nút} trên đường đi: BioPathNet~\cite{biopathnet} mở rộng NBFNet~\cite{nbfnet} với đồ thị điều hòa nền và cho phép truy vết đường đi giải thích dự đoán. Dòng thứ ba tiền huấn luyện tự giám sát GNN trên KG để dùng cho nhiều loại tương tác, như LukePi~\cite{lukepi} với hai nhiệm vụ phân loại bậc nút và khôi phục cạnh. Cả ba dòng đều báo cáo cải thiện so với nhúng KG cổ điển, nhưng giao thức đánh giá giữa các công trình khác nhau đáng kể: số mẫu âm, cách lọc, cách chia dữ liệu và việc có hay không baseline không học.
+
+Nghiên cứu của chúng tôi bắt đầu từ việc triển khai lại FuseLinker và KLaR trên cùng một giao thức đánh giá thống nhất: đồ thị truyền tin chỉ gồm cạnh huấn luyện, và mỗi đáp án được xếp hạng trên toàn bộ tập thực thể cùng kiểu. Trong thiết lập này, chúng tôi nhận thấy một số hạn chế của hai mô hình. Với FuseLinker: (i) biểu diễn văn bản chỉ lấy từ mô tả của chính thực thể, chưa khai thác ngữ cảnh từ các thực thể lân cận; (ii) nhúng Poincaré dùng để mã hóa tri thức miền chủ yếu phân biệt theo kiểu thực thể, nên bổ sung ít thông tin riêng cho từng thực thể; và (iii) trên các đồ thị có mật độ quan hệ chênh lệch lớn như Hetionet và SuppKG, mô hình chưa vượt được một baseline chỉ dựa trên độ phổ biến của thực thể. Với KLaR: (i) chưa có cơ chế suy luận riêng cho thực thể bậc 0, tức thực thể chưa có cạnh nào trong đồ thị huấn luyện; (ii) mô hình được huấn luyện bằng mẫu âm lấy cục bộ, trong khi lúc sử dụng phải xếp hạng trên toàn bộ tập thực thể; và (iii) thiếu cơ chế lan truyền tầm xa có cân bằng giữa các quan hệ có mật độ chênh lệch lớn. \FLpp{} được thiết kế để khắc phục các hạn chế này. Hình~\ref{fig:overview} tóm tắt quy trình nghiên cứu.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\scriptsize},
+  stage/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,minimum width=2.25cm,minimum height=0.9cm,text width=2.15cm},
+  outbox/.style={draw=flpp!70,fill=flpp!6,rounded corners=2pt,align=center,minimum width=2.25cm,minimum height=0.9cm,text width=2.15cm},
+  arr/.style={-{Stealth[length=4pt]},thick,accent}]
+\node[stage] (a) at (0,0) {\textbf{Dữ liệu}\\KEGG50k, Hetionet,\\SuppKG, PrimeKG};
+\node[stage] (b) at (2.75,0) {\textbf{Giao thức}\\đồ thị chỉ gồm cạnh\\train, chia theo cặp đỉnh};
+\node[stage] (c) at (5.5,0) {\textbf{Nhúng hai góc nhìn}\\hồ sơ + 1-hop\\3-fold OOF};
+\node[outbox] (d) at (5.5,-1.45) {\textbf{\FLpp{}}\\APPNP $\Vert$ R-GCN\\+ 2 hình học + 11 kênh};
+\node[stage] (e) at (2.75,-1.45) {\textbf{Đánh giá}\\xếp hạng toàn bộ\\$c_1$--$c_4$, Pop};
+\node[outbox] (f) at (0,-1.45) {\textbf{Tình huống}\\KEGG 2020$\to$2026\\tái định vị thuốc};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+\end{tikzpicture}
+\caption{Quy trình nghiên cứu. Ô xanh: hạ tầng dữ liệu và đánh giá; ô đỏ: mô hình và kiểm chứng ứng dụng.}\label{fig:overview}
+\end{figure}
+
+\paragraph{Đóng góp}
+Trong nghiên cứu này, chúng tôi đề xuất \FLpp{}, mô hình dự đoán liên kết trên KG y sinh nhìn mỗi thực thể qua nhiều góc nhìn bổ trợ. Với mỗi thực thể, \FLpp{} xây dựng hai biểu diễn văn bản từ một mô hình ngôn ngữ tiền huấn luyện được giữ cố định: hồ sơ nội tại từ tên và mô tả, và ngữ cảnh tổng hợp từ các thực thể lân cận 1-hop, được sinh theo cơ chế out-of-fold để văn bản đầu vào không chứa sẵn đáp án. Hai biểu diễn này được đưa qua hai nhánh đồ thị song song: nhánh APPNP lan truyền tín hiệu tầm xa, và nhánh R-GCN nắm bắt quan hệ tầm gần theo từng loại quan hệ với cơ chế cân bằng giữa quan hệ dày và thưa. Bộ giải mã kết hợp ComplEx và RotatE để biểu diễn cả quan hệ đối xứng lẫn có hướng, và điểm của nó được cộng với một bộ máy tín hiệu cấu trúc tường minh gồm 11 kênh tính trực tiếp trên đồ thị huấn luyện. Cuối cùng, một nhánh khởi đầu lạnh dùng chung tham số với luồng chính cho phép mô hình suy luận cho thực thể chưa có cạnh nào, dù ở vị trí truy vấn hay đáp án.
+
+Các đóng góp chính được tóm tắt như sau:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kết hợp văn bản và đồ thị theo nhiều góc nhìn, không rò rỉ đáp án.} Thay vì chỉ dùng mô tả của từng thực thể, \FLpp{} bổ sung góc nhìn ngữ cảnh lân cận và sinh nó theo cơ chế 3-fold out-of-fold, nên mô hình tận dụng được thông tin láng giềng mà không học lối tắt ``tên đáp án nằm sẵn trong đầu vào''. Hai nhánh lan truyền song song nắm bắt đồng thời quan hệ tầm gần và tầm xa, có cân bằng giữa các loại quan hệ có mật độ chênh lệch lớn.
+  \item \textbf{Kết hợp biểu diễn học được với tín hiệu cấu trúc tường minh.} Bộ giải mã hai hình học được bổ sung bộ máy 11 kênh tín hiệu cấu trúc (bước đi nhiều bước, PageRank cá nhân hóa, lọc cộng tác theo quan hệ, sao chép cạnh từ thực thể tương tự), kết hợp qua cổng tương thích kiểu thực thể. Cách làm này giữ lại tín hiệu đường đi nhiều bước vốn bị mất khi nén mỗi thực thể thành một vector.
+  \item \textbf{Suy luận cho thực thể mới ở cả hai vị trí.} Nhánh khởi đầu lạnh song phương tính biểu diễn của thực thể như thể nó chưa có cạnh nào và được tối ưu cho cả hai chiều, nên \FLpp{} dự đoán được cả khi thực thể mới là truy vấn lẫn khi nó là đáp án, trường hợp mà các mô hình nhúng KG truyền thống gần như không xử lý được.
+  \item \textbf{Đánh giá toàn diện và kiểm chứng ứng dụng.} Thực nghiệm trên bốn KG y sinh (KEGG50k, Hetionet, SuppKG, PrimeKG) với ba mô hình ngôn ngữ cho thấy \FLpp{} đạt MRR cao nhất so với FuseLinker, KLaR và 10 mô hình KGE/GNN, trong khi chỉ dùng các mô hình ngôn ngữ cỡ BERT được giữ cố định, không tinh chỉnh. Nghiên cứu tình huống cho thấy mô hình xếp hạng tốt các liên kết được bổ sung vào phiên bản KEGG cập nhật, và nhiều ứng viên tái định vị thuốc được xếp hạng cao trùng với các thử nghiệm lâm sàng đã ghi nhận.
+\end{itemize}

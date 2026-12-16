@@ -50,35 +50,3 @@ Nhúng Poincaré & 41 (KEGG50k), 38 (Hetionet), 89 (SuppKG), 112 (ADInt) vector 
 \bottomrule
 \end{tabularx}
 \end{table*}
-
-\begin{table*}[t]
-\centering\footnotesize
-\caption{Bốn bộ dữ liệu sạch. Phân bố $c_1/c_2/c_3$ tính theo truy vấn kiểm tra (hai chiều mỗi cạnh).}\label{tab:data}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}*{4}{>{\raggedright\arraybackslash}X}}
-\toprule
-& \textbf{KEGG50k} & \textbf{Hetionet\_aligned} & \textbf{SuppKG v1} & \textbf{PrimeKG} \\
-\midrule
-Nguồn & KEGG, biên soạn thủ công~\cite{kegg50k} & 29 CSDL, lọc 3 loại~\cite{hetionet} & SemRep + iDISK~\cite{suppkg,semrep,idisk} & 20 nguồn~\cite{primekg} \\
-\rowcolor{rowgray} $|\V|$ (số kiểu) & 16\,201 (5) & 19\,930 (3) & 38\,915 (126 tổ hợp) & 129\,375 (10) \\
-$|\R|$ & 9 (lược đồ chặt) & 13 (chặt) & 15 (lỏng) & 30 (khử chiều ngược) \\
-\rowcolor{rowgray} Số cạnh & 63\,080 & 562\,106 & 335\,883 & 4\,050\,064 \\
-Train / valid / test & 57\,080 / 3\,000 / 3\,000 & 449\,520 / 56\,208 / 56\,378 & 268\,692 / 33\,579 / 33\,612 & 3\,240\,037 / 405\,009 / 405\,018 \\
-\rowcolor{rowgray} Bậc trung bình / trung vị & 7,8 / 3 & 56,4 / 18 & -- & -- \\
-Truy vấn test & 6\,000 & 112\,756 & 67\,224 & 100\,000$^\ast$ \\
-\rowcolor{rowgray} $c_1/c_2/c_3$ & 6\,000 / 0 / 0 & 112\,384 / 370 / 2 & 64\,116 / 3\,040 / 68 & 99\,008 / 970 / 22 \\
-Kiểm tra rò rỉ (trùng/ngược/cặp) & 0 / 0 / 0 & 0 / 0,5\% / 1,09\%$^\dagger$ & 0 / 0 / 0 & 0 / 0 / 0 \\
-\bottomrule
-\multicolumn{5}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^\ast$ Tập con 50\,000 cạnh test, dùng chung cho mọi mô hình. \quad $^\dagger$ Gr>G (hai gen điều hòa lẫn nhau) và cùng cặp đỉnh qua quan hệ khác (chủ yếu DaG/DuG/DdG); không phải bản sao cạnh test.}
-\end{tabularx}
-\end{table*}
-
-\subsection{Bốn bộ chuẩn sạch}
-Bốn bộ dữ liệu được chọn để phủ bốn trục: quy mô (16 nghìn tới 129 nghìn đỉnh), nguồn gốc (biên soạn thủ công so với trích xuất tự động từ văn bản), chế độ (hoàn toàn truyền dẫn so với có nút mới) và khả năng kiểm chứng theo thời gian (Bảng~\ref{tab:data}).
-
-\paragraph{KEGG50k} Bộ dữ liệu của Mohamed và cộng sự~\cite{kegg50k} gồm 16\,201 thực thể thuộc 5 loại: 8\,881 gen (54,8\%), 4\,670 thuốc (28,8\%), 1\,873 bệnh (11,6\%), 448 mạng rối loạn (2,8\%) và 329 con đường (2,0\%), nối bởi 9 quan hệ có lược đồ chặt (mỗi quan hệ nối đúng một cặp loại). Hai quan hệ lớn nhất là \cs{PATHWAY\_GENE} (44,6\%) và \cs{DRUG\_TARGET\_GENE} (19,0\%); quan hệ có giá trị lâm sàng trực tiếp \cs{DRUG\_EFFICACY\_DISEASE} chỉ chiếm 3,4\%. Đồ thị lệch bậc mạnh: 60,7\% đỉnh có không quá 3 cạnh, trong khi 20 đỉnh bậc cao nhất đều là con đường (dẫn đầu là \emph{hsa04080} với 2\,169 cạnh). Ba quan hệ nối tới con đường có lối tắt hai bước hợp lệ qua một gen trung gian ($X\to\text{gen}\leftarrow P$) cho 86,5--100\% cạnh, tổng cộng 17,5\% tập test. Mọi đỉnh test đều có trong train (100\% $c_1$), nhưng 20,1\% bộ ba test chứa nút bậc $\le2$. KEGG50k vừa là chuẩn lõi cho nghiên cứu kiến trúc, vừa là ảnh chụp lịch sử cho kiểm chứng theo thời gian (Mục~\ref{sec:cs3}).
-
-\paragraph{Hetionet\_aligned} Hetionet v1.0~\cite{hetionet} gồm 45\,158 đỉnh thuộc 11 loại và 2,25 triệu cạnh thuộc 24 quan hệ. Theo bài toán của FuseLinker, đồ thị được lọc giữ 3 loại: 18\,270 gen (91,7\%), 1\,524 hợp chất (7,6\%) và 136 bệnh (0,7\%), với 13 quan hệ và 562\,106 cạnh. Chúng tôi dựng lại từ điển thực thể và bảng đặc trưng để khớp hoàn toàn với chỉ số. Đồ thị dày gấp khoảng 7 lần KEGG50k; hai hub lớn nhất là UBC (8\,791 cạnh) và APP (1\,989 cạnh). Ba quan hệ gen--gen chiếm 84,4\% số cạnh (Gr>G 47,3\%, GiG 26,2\%, GcG 11,0\%), trong khi hai quan hệ điều trị CtD (755 cạnh) và CpD (390 cạnh) chỉ chiếm 0,2\%. Có 287 đỉnh chỉ xuất hiện ở valid/test, tạo 370 truy vấn $c_2$ và 2 truy vấn $c_3$.
-
-\paragraph{SuppKG v1} Nguồn là tệp \cs{supp\_kg.json} của SuppKG~\cite{suppkg}, trích xuất bằng SemRep~\cite{semrep} kèm bộ lọc độ tin cậy BERT từ 1,24 triệu câu thuộc 326 nghìn tóm tắt PubMed, tích hợp với iDISK~\cite{idisk}. Chúng tôi dựng lại theo sáu quy tắc: (1) giữ 15 vị từ SemRep của bài toán chuẩn; (2) mỗi CUI là một đỉnh, thay vì tách theo kiểu ngữ nghĩa; (3) loại 89 vòng tự nối; (4) hai quan hệ đối xứng chỉ lưu một chiều theo thứ tự CUI; (5) chia 80/10/10 theo cặp đỉnh không thứ tự; (6) giữ lại 2\,877 đỉnh chỉ xuất hiện ngoài train (1\,478 đỉnh mới trong test, tạo 3\,040 truy vấn $c_2$ và 68 truy vấn $c_3$; 1\,379 trong số đó chỉ có đúng một cạnh). SuppKG~v1 phản ánh độ nhiễu tự nhiên của KG trích xuất tự động: lược đồ lỏng (126 tổ hợp kiểu), 56\% cạnh test chạm vào nhóm 1\% hub (bậc $\ge 225$, như \emph{extract}, \emph{disease}, \emph{patient}), 289 đỉnh chia sẻ 115 tên ngắn, và 24,9\% cạnh \cs{TREATS} trong test có đuôi là sinh vật hoặc người do lỗi trích xuất câu.
-
-\paragraph{PrimeKG} PrimeKG~\cite{primekg} gồm 129\,375 thực thể thuộc 10 loại (gen, thuốc, bệnh, kiểu hình, quá trình sinh học, chức năng phân tử, thành phần tế bào, giải phẫu, con đường, phơi nhiễm) và 30 quan hệ. Tệp gốc lưu mọi cạnh ở cả hai chiều (8\,100\,498 dòng); chúng tôi chuẩn hóa mỗi quan hệ về một hướng, loại vòng tự nối, còn 4\,050\,064 cạnh duy nhất, rồi chia theo cặp đỉnh không thứ tự. Để đánh giá trên 129\,375 ứng viên trong giới hạn tính toán, mọi mô hình dùng chung tập con 25\,000 cạnh valid và 50\,000 cạnh test.

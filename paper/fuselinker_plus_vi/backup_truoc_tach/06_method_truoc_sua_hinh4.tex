@@ -1,0 +1,188 @@
+%=====================================================================
+\section{Phương pháp \FLpp}\label{sec:method}
+%=====================================================================
+\FLpp{} được phát triển theo nguyên tắc từng bước: mỗi thành phần xuất phát từ một nút thắt đo được của mô hình trước đó (Bảng~\ref{S-tab:bottlenecks}). Hình~\ref{fig:arch} trình bày kiến trúc tổng thể gồm luồng chính (phía trên) và nhánh khởi đầu lạnh dùng chung tham số (phía dưới).
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  every node/.style={font=\sffamily\scriptsize},
+  inp/.style={draw=klar,fill=boxgray,rounded corners=2pt,align=center,text width=1.75cm,minimum height=0.75cm,inner sep=2pt},
+  blk/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,text width=2.05cm,minimum height=0.85cm,inner sep=2pt},
+  hot/.style={draw=flpp!80,fill=flpp!7,rounded corners=2pt,align=center,text width=2.05cm,minimum height=0.85cm,inner sep=2pt},
+  arr/.style={-{Stealth[length=4pt]},thick,accent},
+  carr/.style={-{Stealth[length=4pt]},thick,flpp!80},
+  share/.style={densely dashed,thick,okgreen}]
+% --- luồng chính
+\node[inp] (xa) at (0,0.7) {$x^{\mathrm{name}}_v$\\góc nhìn A};
+\node[inp] (xb) at (0,-0.7) {$x^{\mathrm{gt}}_v$\\góc nhìn B\\(fold / full)};
+\node[blk] (fa) at (2.45,0.7) {Funnel$_A$\\$768\!\to\!512\!\to\!384$\\$\to t^{u}_v$};
+\node[blk] (fb) at (2.45,-0.7) {Funnel$_B$\\$768\!\to\!512\!\to\!384$\\$\to g^{u}_v$};
+\node[blk,text width=2.45cm,minimum height=2.2cm] (gate) at (5.3,0) {\textbf{Cổng bậc}\\[3pt]$\gamma^{\mathrm{eff}}_v=\gamma_v\cdot\mathbb{I}[\mathrm{deg}_{\mathrm{tr}}{>}0]$\\[3pt]+ phần dư cấu trúc\\$e^{\mathrm{struct}}_v$ (có mặt nạ)\\[3pt]$\to z_v$};
+\node[blk] (appnp) at (8.3,0.75) {\textbf{APPNP}\\$K{=}10$, $\alpha{=}0{,}15$\\$\to h^{\mathrm{ppr}}_v$};
+\node[blk] (rgcn) at (8.3,-0.75) {\textbf{Compact R-GCN}\\24 khối $16{\times}16$\\cân bằng quan hệ\\$\to h^{\mathrm{rgcn}}_v$};
+\node[hot,minimum height=2.2cm] (bg) at (11.05,0) {\textbf{Cổng nhánh} $\beta_v$\\[3pt]$+\,z_v$, LayerNorm\\[3pt]$\to h_v$};
+\node[blk] (dm) at (13.75,0) {\textbf{DistMult}\\$(h_s\odot w_r)H^{\top}$\\1-vs-All trên $\V$};
+\node[draw=flpp!80,fill=white,rounded corners=2pt,align=left,text width=2.2cm,inner sep=3pt] (loss) at (16.35,-1.0) {\textbf{Giai đoạn 2}\\$\mathcal{L}=\mathcal{L}_{\mathrm{main}}$\\$\;+0{,}35\,\mathcal{L}_{\mathrm{cold}}$\\$\;+0{,}5\,\mathcal{L}_{\mathrm{align}}$};
+% --- nhánh lạnh
+\node[hot] (zc) at (5.3,-2.85) {$z^{c}_v=\sqrt{d}\,t^{u}_v$\\(giả lập bậc 0)};
+\node[hot,text width=2.45cm] (bc) at (8.3,-2.85) {$h^{\mathrm{ppr},c}_v=z^c_v$\\[2pt]$h^{\mathrm{rgcn},c}_v=\mathrm{ReLU}(W_0 z^c_v+b_0)$};
+\node[hot] (hc) at (11.05,-2.85) {$\beta$, LN dùng chung\\$\to h^{c}_v$};
+\node[hot,text width=2.3cm] (mix) at (13.75,-2.85) {$H_{\mathrm{mix}}$: thay $h_v$ bằng $h^c_v$ với xác suất 0,2 (luôn thay nếu bậc 0)};
+% --- mũi tên luồng chính
+\draw[arr] (xa)--(fa); \draw[arr] (xb)--(fb);
+\draw[arr] (fa.east)--(fa.east-|gate.west); \draw[arr] (fb.east)--(fb.east-|gate.west);
+\draw[arr] (gate.east|-appnp)--(appnp); \draw[arr] (gate.east|-rgcn)--(rgcn);
+\draw[arr] (appnp)--(bg.west|-appnp); \draw[arr] (rgcn)--(bg.west|-rgcn);
+\draw[arr] (bg)--(dm);
+\draw[arr] (dm.east)-|(loss.north);
+\draw[arr,rounded corners=3pt] (gate.south)--(5.3,-1.6)-|(10.45,-1.1);
+\node[font=\tiny\sffamily,text=accent,fill=white,inner sep=1pt] at (6.55,-1.6) {phần dư $+z_v$};
+% --- mũi tên nhánh lạnh: vòng ra ngoài bên trái, không cắt luồng chính
+\draw[carr,rounded corners=4pt] (fa.north)--(2.45,1.55)--(-1.2,1.55)--(-1.2,-2.85)--(zc.west);
+\node[font=\tiny\sffamily,text=flpp!80,fill=white,inner sep=1pt,rotate=90] at (-1.2,-1.6) {$t^{u}_v$ (chỉ góc nhìn A)};
+\draw[carr] (zc)--(bc); \draw[carr] (bc)--(hc); \draw[carr] (hc)--(mix);
+\draw[carr] (mix.east)-|(loss.south);
+\draw[share] (rgcn.south)--(bc.north) node[pos=0.72,right,font=\tiny\sffamily,okgreen]{$W_0,b_0$ chung};
+\draw[share] (bg.south)--(hc.north) node[pos=0.72,right,font=\tiny\sffamily,okgreen]{$W_\beta$, LN chung};
+% --- nền
+\begin{scope}[on background layer]
+\node[fit=(xa)(xb)(gate)(appnp)(rgcn)(bg)(dm),fill=accent!3,draw=accent!25,rounded corners=3pt,inner sep=5pt,label={[font=\sffamily\scriptsize\bfseries,text=accent,anchor=south east]north east:Luồng chính (toàn đồ thị, một lượt cho mọi nút)}] {};
+\node[fit=(zc)(bc)(hc)(mix),fill=flpp!3,draw=flpp!25,rounded corners=3pt,inner sep=5pt,label={[font=\sffamily\scriptsize\bfseries,text=flpp!80,anchor=north east]south east:Nhánh khởi đầu lạnh song phương (dùng khi huấn luyện; trùng khít luồng chính với nút bậc 0)}] {};
+\end{scope}
+\end{tikzpicture}}
+\caption{Kiến trúc \FLpp. Hai bảng nhúng 768 chiều được đóng băng; mọi thích nghi diễn ra qua hai mạng phễu. Hai nhánh đồ thị song song được trộn bằng cổng theo nút. Nhánh khởi đầu lạnh tính biểu diễn của mỗi nút \emph{như thể} nó có bậc 0, dùng chung $W_0,b_0,W_\beta$ và LayerNorm với luồng chính (đường nét đứt).}\label{fig:arch}
+\end{figure*}
+
+
+\subsection{Biểu diễn đầu vào}\label{sec:input}
+\paragraph{Đóng băng và mạng phễu} Hai bảng nhúng được \emph{đóng băng}. Nếu cho phép cập nhật bảng tra, các nút đã thấy sẽ trôi theo gradient của cấu trúc, trong khi nút mới ở $c_2,c_3$ không bao giờ nhận gradient; hai nhóm nút sẽ rơi vào hai vùng khác nhau của không gian. Mọi thích nghi miền diễn ra qua hai mạng chiếu hình phễu riêng cho mỗi góc nhìn:
+\begin{equation}
+\mathrm{Funnel}(x)=W_2\,\mathrm{Drop}_{0,2}\big(\mathrm{ReLU}(\mathrm{BN}(W_1x+b_1))\big)+b_2,
+\end{equation}
+với $W_1\in\mathbb{R}^{512\times768}$, $W_2\in\mathbb{R}^{384\times512}$, cho $t_v=\mathrm{Funnel}_A(x^{\mathrm{name}}_v)$ và $g_v=\mathrm{Funnel}_B(x^{\mathrm{gt}}_v)$. Chiều $d=384=24\times16$ được chọn để khớp phân rã khối ở bước sau. BatchNorm được tính trên toàn bộ $|\V|$ nút trong một lượt nên nút bậc 0 dùng cùng thống kê khi huấn luyện và khi đánh giá. Đầu ra được chuẩn hóa lên mặt cầu đơn vị: $t^{u}_v=t_v/(\|t_v\|_2+\epsilon)$, tương tự $g^{u}_v$.
+
+\paragraph{Cổng nhận thức bậc} Một cổng theo chiều trộn hai góc nhìn, nhưng bị tắt với nút bậc 0 vì văn bản góc nhìn B của chúng chỉ là ``No known connections'':
+\begin{align}
+\gamma_v&=\sigma\big(W_\gamma[g_v;t_v]+b_\gamma\big)\in(0,1)^d,\\
+\gamma^{\mathrm{eff}}_v&=\gamma_v\cdot\mathbb{I}[\degtr(v)>0].
+\end{align}
+
+\paragraph{Phần dư cấu trúc} Trên đồ thị dày, các hub có bản sắc cấu trúc mà văn bản không mô tả hết. Chúng tôi thêm bảng $E^{\mathrm{struct}}\in\mathbb{R}^{|\V|\times d}$ học được, khởi tạo bằng 0, có mặt nạ theo bậc:
+\begin{equation}\label{eq:zv}
+\begin{split}
+z_v={}&\big(\gamma^{\mathrm{eff}}_v\odot g^{u}_v+(1-\gamma^{\mathrm{eff}}_v)\odot t^{u}_v\big)\sqrt{d}\\
+&+\mathrm{Drop}(e^{\mathrm{struct}}_v)\,\mathbb{I}[\degtr(v)>0].
+\end{split}
+\end{equation}
+Hệ số $\sqrt{d}$ đưa phương sai mỗi tọa độ của vector đơn vị (bằng $1/d$) về bậc $O(1)$, giữ thang điểm ổn định cho R-GCN và DistMult phía sau.
+
+\subsection{Nhánh khuếch tán APPNP}\label{sec:appnp}
+Với $\tilde{A}=\hat{D}^{-1/2}(A_{\mathrm{tr}}+I)\hat{D}^{-1/2}$ trên đồ thị huấn luyện vô hướng hóa, $\hat{D}_{vv}=1+\sum_u (A_{\mathrm{tr}})_{vu}$:
+\begin{equation}\label{eq:appnp}
+H^{(0)}=Z,\quad H^{(k+1)}=(1-\alpha)\tilde{A}H^{(k)}+\alpha Z,\quad h^{\mathrm{ppr}}=H^{(K)},
+\end{equation}
+với $K=10$, $\alpha=0{,}15$. Nhánh này không có tham số, gom tín hiệu tới 10 bước (ví dụ chuỗi thuốc $\to$ đích $\to$ con đường $\to$ gen $\to$ bệnh), và nhờ số hạng $\alpha Z$ luôn giữ ít nhất 15\% thông tin gốc của nút. Chi phí là $K$ phép nhân ma trận thưa, $O(K|\Etr|d)$.
+
+\subsection{Nhánh R-GCN với \cs{CompactRelationGraph}}\label{sec:compact}
+Mỗi quan hệ (gồm cả chiều nghịch, tổng $2|\R|$) có ma trận $W_r$ phân rã thành 24 khối $16\times16$, giảm số tham số mỗi quan hệ từ 147\,456 xuống 6\,144. Cài đặt \cs{TypedLinear} của DGL~\cite{dgl} chọn trọng số theo từng cạnh, sinh tensor trung gian $[2|\Etr|,24,16,16]$ chiếm hơn 13,2~GB trên Hetionet và SuppKG, buộc các phiên bản trước phải lấy mẫu đồ thị con khoảng 1\,000 cạnh mỗi bước (dưới 0,5\% đồ thị). Chúng tôi dùng tính phân phối của phép nhân ma trận để gom thông điệp \emph{trước} rồi mới biến đổi:
+\begin{equation}\label{eq:compact}
+\sum_{u\in\mathcal{N}^r_v}\tilde{A}^r_{vu}\,(z_uW_r)=\Big(\sum_{u\in\mathcal{N}^r_v}\tilde{A}^r_{vu}z_u\Big)W_r=\big(\tilde{A}^rZ\big)_vW_r.
+\end{equation}
+Với mỗi quan hệ $r$, chỉ $M_r\le|\V|$ nút đích thực sự có cạnh loại $r$; ta dựng ma trận thưa thu gọn $\tilde{A}^{r}_{\mathrm{c}}\in\mathbb{R}^{M_r\times|\V|}$, tính $X_r=\tilde{A}^{r}_{\mathrm{c}}Z$ rồi nhân khối bằng \cs{einsum("ebi,bio->ebo")}. Đầu ra của nhánh:
+\begin{equation}
+h^{\mathrm{rgcn}}_v=\mathrm{ReLU}\Big(W_0z_v+\sum_{r=1}^{2|\R|}\big(\tilde{A}^{r}_{\mathrm{c}}Z\big)_vW_r+b_0\Big).
+\end{equation}
+Bộ nhớ giảm còn khoảng 350~MB (hơn 97\%), thời gian huấn luyện nhanh khoảng 20 lần, và mô hình dùng được toàn bộ cạnh thay vì đồ thị con.
+
+\subsection{Chuẩn hóa cân bằng quan hệ}\label{sec:relbal}
+Với chuẩn hóa tổng bậc $1/d(v)$, quan hệ chiếm đa số quyết định gần như toàn bộ thông điệp tới $v$. Gọi $d_r(v)$ là số cạnh loại $r$ tới $v$, $d(v)=\sum_r d_r(v)$ và $k(v)$ là số loại quan hệ có mặt tại $v$. Chúng tôi trộn chuẩn hóa theo quan hệ với chuẩn hóa tổng bậc:
+\begin{equation}\label{eq:relbal}
+\tilde{A}^r_{vu}=\alpha_{\mathrm{rel}}\frac{1}{k(v)\,d_r(v)}+(1-\alpha_{\mathrm{rel}})\frac{1}{d(v)},\qquad\alpha_{\mathrm{rel}}=0{,}5.
+\end{equation}
+Bảng~\ref{S-tab:relbal} minh họa trên một gen giả định có 4 cạnh gen--gen và 1 cạnh thuốc--gen: tỷ trọng của cạnh thuốc tăng từ 20\% lên 35\% trong khi tổng trọng số vẫn bằng 1.
+
+
+\subsection{Dung hợp hai nhánh}\label{sec:fusion}
+Hai nhánh phản ánh hai thang cấu trúc khác nhau (khuếch tán vô hướng tầm xa và biến đổi đa quan hệ 1-hop). Chúng được trộn bằng cổng theo nút, kèm phần dư và LayerNorm:
+\begin{align}
+\beta_v&=\sigma\big(W_\beta[h^{\mathrm{ppr}}_v;h^{\mathrm{rgcn}}_v]+b_\beta\big),\\
+h_v&=\mathrm{LN}\big(\beta_v\odot h^{\mathrm{ppr}}_v+(1-\beta_v)\odot h^{\mathrm{rgcn}}_v+z_v\big).\label{eq:hv}
+\end{align}
+Không có LayerNorm, các hub có chuẩn vector lớn sẽ nhận điểm DistMult cao với mọi truy vấn bất kể quan hệ, đúng hiện tượng mà Bonner và cộng sự quan sát ở KGE~\cite{bonner_topo}.
+
+\subsection{Nhánh khởi đầu lạnh song phương}\label{sec:cold}
+Nhánh lạnh tính biểu diễn của $v$ như thể $v$ có bậc 0, dùng \emph{chung} mọi tham số với luồng chính:
+\begin{align}
+z^{c}_v&=\sqrt{d}\,t^{u}_v,\qquad h^{\mathrm{ppr},c}_v=z^{c}_v,\\
+h^{\mathrm{rgcn},c}_v&=\mathrm{ReLU}\big(W_0\,\mathrm{Drop}(z^{c}_v)+b_0\big),
+\end{align}
+và $h^{c}_v$ được ghép bằng cùng cổng $\beta$, phần dư $+z^c_v$ và LayerNorm như \eqref{eq:hv}. Từ ``song phương'' chỉ việc nhánh này được dùng cho cả hai chiều: truy vấn là nút lạnh, và nút lạnh là ứng viên (Mục~\ref{sec:training}).
+
+\begin{proposition}\label{prop:inv}
+Ở chế độ suy luận (tắt dropout), mọi nút $v$ có $\degtr(v)=0$ thỏa $h_v\equiv h^{c}_v$.
+\end{proposition}
+\begin{proof}
+Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ và phần dư cấu trúc bị che, nên theo \eqref{eq:zv} $z_v=\sqrt{d}\,t^u_v=z^c_v$. Hàng và cột $v$ của $A_{\mathrm{tr}}$ bằng 0, nên $\hat{D}_{vv}=1$, $\tilde{A}_{vv}=1$ và $\tilde{A}_{vu}=0$ với $u\neq v$. Quy nạp theo $k$ trong \eqref{eq:appnp}: $H^{(k+1)}_v=(1-\alpha)H^{(k)}_v+\alpha z_v=z_v$, tức $h^{\mathrm{ppr}}_v=z^c_v=h^{\mathrm{ppr},c}_v$. Không có cạnh tới $v$ nên tổng thông điệp R-GCN bằng 0 và $h^{\mathrm{rgcn}}_v=\mathrm{ReLU}(W_0z_v+b_0)=h^{\mathrm{rgcn},c}_v$. Hai đầu vào của cổng $\beta$ và phần dư trùng nhau, nên $h_v=h^c_v$.
+\end{proof}
+Hệ quả thực tế: chỉ cần một lượt tính cho toàn bộ $\V$, không cần bộ định tuyến hay bộ mã hóa phụ khi suy luận; nút mới tự động đi theo đúng lộ trình đã được huấn luyện bằng mất mát lạnh dưới đây.
+
+\subsection{Huấn luyện ba giai đoạn}\label{sec:training}
+Huấn luyện đồng thời căn chỉnh hai góc nhìn, tái tạo cạnh bị che và xếp hạng trong một vòng lặp gây xung đột gradient: MRR trên KEGG50k giảm từ 0,341 xuống 0,180 (Bảng~\ref{S-tab:evolution}). Chúng tôi tách thành ba giai đoạn (Hộp~1).
+
+\paragraph{Giai đoạn 1A: căn chỉnh trên bảng OOF} Chỉ cập nhật hai mạng phễu, luân phiên qua ba bảng fold ($k=(t-1)\bmod 3$), bằng InfoNCE đối xứng~\cite{infonce} trên lô nút $B$:
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\mathrm{NCE}}=-\frac{1}{2|B|}\sum_{i\in B}\Big[&\log\frac{e^{\langle g^u_i,t^u_i\rangle/\tau}}{\sum_{j\in B}e^{\langle g^u_i,t^u_j\rangle/\tau}}\\
+&+\log\frac{e^{\langle t^u_i,g^u_i\rangle/\tau}}{\sum_{j\in B}e^{\langle t^u_i,g^u_j\rangle/\tau}}\Big],
+\end{split}
+\end{equation}
+với $\tau=0{,}1$. Giai đoạn này kéo hồ sơ nội tại $t^u$ về gần vùng biểu diễn cấu trúc $g^u$ mà không phụ thuộc cạnh mục tiêu nào.
+
+\paragraph{Giai đoạn 1B: giữ trạng thái căn chỉnh} Ở cấu hình cuối, trạng thái sau 1A được giữ nguyên trước khi sang giai đoạn 2 (ở các cấu hình đồ thị con trung gian, 1B huấn luyện tái tạo cạnh bị che trên fold $k$).
+
+\paragraph{Giai đoạn 2: toàn đồ thị, 1-vs-All} Chuyển sang bảng full (khớp phân phối bậc khi đánh giá), tính điểm DistMult tới toàn bộ $\V$ ở cả hai chiều. Với lô bộ ba $\mathcal{B}$:
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\mathrm{main}}=\frac{1}{2|\mathcal{B}|}\sum_{(s,r,o)\in\mathcal{B}}\Big[&\mathrm{CE}_\epsilon\big((h_s\odot w_r)H^{\top},o\big)\\
+&+\mathrm{CE}_\epsilon\big((h_o\odot w_r)H^{\top},s\big)\Big],
+\end{split}
+\end{equation}
+với cross-entropy có làm mịn nhãn $\epsilon=0{,}05$~\cite{labelsmooth}. Mỗi bước, một mặt nạ $m\in\{0,1\}^{|\V|}$ chọn nút với xác suất $p_{\mathrm{cold}}=0{,}2$ (luôn chọn nếu bậc 0) và dựng ma trận ứng viên trộn $h^{\mathrm{mix}}_v=m_vh^c_v+(1-m_v)h_v$. Mất mát lạnh buộc truy vấn đi từ biểu diễn lạnh tới ma trận trộn:
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\mathrm{cold}}=\frac{1}{2|\mathcal{B}|}\sum_{(s,r,o)\in\mathcal{B}}\Big[&\mathrm{CE}_\epsilon\big((h^c_s\odot w_r)H_{\mathrm{mix}}^{\top},o\big)\\
+&+\mathrm{CE}_\epsilon\big((h^c_o\odot w_r)H_{\mathrm{mix}}^{\top},s\big)\Big],
+\end{split}
+\end{equation}
+và mất mát căn chỉnh kéo $h^c$ về gần $h$ trên tập nút $U_{\mathcal{B}}$ của lô, với toán tử dừng gradient $\mathrm{sg}$ để luồng chính không bị kéo về phía biểu diễn nghèo hơn:
+\begin{equation}
+\mathcal{L}_{\mathrm{align}}=\frac{1}{|U_{\mathcal{B}}|}\sum_{v\in U_{\mathcal{B}}}\tfrac{1}{d}\big\|h^c_v-\mathrm{sg}(h_v)\big\|_2^2.
+\end{equation}
+Mục tiêu cuối cùng là
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{main}}+0{,}35\,\mathcal{L}_{\mathrm{cold}}+0{,}5\,\mathcal{L}_{\mathrm{align}}.
+\end{equation}
+Một số hạng biên bản lề ($\gamma=1{,}5$, trọng số 0,25) từng có trong phiên bản trung gian bị loại khỏi cấu hình cuối vì làm giảm MRR trên cả ba bộ (Mục~\ref{sec:ablation}).
+
+\begin{tcolorbox}[enhanced,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,left=4pt,right=4pt,top=2pt,bottom=2pt,
+  title={\sffamily\bfseries\small Hộp 1. Huấn luyện ba giai đoạn của \FLpp},colbacktitle=accent,coltitle=white,fontupper=\footnotesize]
+\label{alg:train}
+\textbf{Vào:} $\Etr$; ba fold; bảng đóng băng $X^{\mathrm{name}}$, $\{X^{\mathrm{gt},(k)}\}_{k=0}^{2}$, $X^{\mathrm{gt,full}}$.
+\begin{enumerate}[label=\arabic*:,leftmargin=1.6em,itemsep=0pt]
+\item Khởi tạo hai mạng phễu, $E^{\mathrm{struct}}\leftarrow0$, \cs{CompactRelationGraph} với $\alpha_{\mathrm{rel}}=0{,}5$, toán tử $\tilde{A}$.
+\item \textbf{1A.} Với $t=1..T_{1A}$: chọn fold $k=(t-1)\bmod3$; lấy lô nút $B$; cập nhật \emph{chỉ} hai mạng phễu theo $\nabla\mathcal{L}_{\mathrm{NCE}}$ (AdamW).
+\item \textbf{1B.} Giữ nguyên trạng thái sau 1A.
+\item \textbf{2.} Nạp $X^{\mathrm{gt,full}}$ và mặt nạ bậc trên $\Etr$. Với mỗi epoch, mỗi lô $\mathcal{B}\subset\Etr$:
+\item \quad bỏ ngẫu nhiên 15\% cạnh (\cs{drop\_edge}); một lượt tiến toàn đồ thị cho $H$ và $H^{c}$;
+\item \quad lấy mặt nạ lạnh $m$ ($p=0{,}2$ hoặc bậc 0) $\Rightarrow H_{\mathrm{mix}}$;
+\item \quad tính $\mathcal{L}$; cập nhật mọi tham số trừ bảng nhúng gốc (AdamW, lịch cosine).
+\item Sau mỗi epoch: MRR toàn bộ có lọc trên valid; lưu checkpoint tốt nhất.
+\end{enumerate}
+\end{tcolorbox}
+
+\paragraph{Tối ưu và độ phức tạp} Tối ưu bằng AdamW~\cite{adamw} (lr 0,002, weight decay $10^{-4}$, cắt gradient 1,0), lịch cosine, 12 epoch (6 trên PrimeKG), lô 4\,096 bộ ba. Bảng nhúng đóng băng chiếm $2|\V|\cdot768\cdot4$ byte (khoảng 95~MB cho 16 nghìn đỉnh, 795~MB cho PrimeKG); bộ nhớ kích hoạt của lượt tiến là $O(|\V|d+|\Etr|)$ vì không còn tensor theo cạnh. Bước 1-vs-All tốn $O(|\mathcal{B}|\,|\V|\,d)$ và được chia khối 2\,048 truy vấn trên PrimeKG. Toàn bộ huấn luyện chạy trên một GPU 24~GB. Siêu tham số đầy đủ ở Mục~\ref{S-supp:hp} của Tài liệu bổ sung.
+
+\paragraph{So với KLaR} Bảng~\ref{S-tab:vsklar} đối chiếu cơ chế. \FLpp{} không dùng nhiều tham số hơn (không có 64 chuyên gia, chỉ một tầng phễu và một tầng R-GCN phân rã khối); khác biệt nằm ở ba điểm: lan truyền tầm xa có cân bằng quan hệ, mục tiêu 1-vs-All trên toàn bộ tập thực thể, và lộ trình bậc 0 được bảo đảm bởi Mệnh đề~\ref{prop:inv}.
+

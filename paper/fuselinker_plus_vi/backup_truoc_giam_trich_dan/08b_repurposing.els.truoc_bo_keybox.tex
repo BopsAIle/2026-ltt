@@ -1,0 +1,88 @@
+%---------------------------------------------------------------------
+\subsection{Nghiên cứu tình huống 2: tái định vị thuốc trên Hetionet (minh họa)}\label{sec:cs8}
+%---------------------------------------------------------------------
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Tổng hợp mọi truy vấn đã thử: số ứng viên trong top-10 có thử nghiệm can thiệp khớp chặt trên ClinicalTrials.gov, chấm tự động như nhau cho mọi phương pháp. \FLpp{}: trung bình hạng của 3 hạt giống; cột kế bên ghi kết quả từng hạt giống. Tỷ lệ nền: tỷ lệ trúng trên toàn bộ bệnh ứng viên (chế độ thuốc$\to$bệnh) hoặc trên mẫu ngẫu nhiên 80 hợp chất ngoài top-20 (chế độ bệnh$\to$thuốc). $p$: so với chọn 10 ứng viên ngẫu nhiên, một phía (siêu bội cho chế độ thuốc, nhị thức cho chế độ bệnh). Cột cuối: hạng của các cạnh CtD nằm trong valid/test (tái phát hiện) theo trung bình hạng.}\label{tab:cs8sum}
+\begin{tabular}{lrcccccccp{4.2cm}}
+\toprule
+Truy vấn & \#ứng viên & \FLpp{} & 3 hạt giống & Nền & Pop & AA & PPR-rw & $p$ & Cạnh held-out (hạng)\\
+\midrule
+Sorafenib & 134 & \textbf{10} & 10/10/8 & 0,29 & 4 & 6 & 6 & $2\times10^{-6}$ & ung thư gan (14)\\
+Imatinib & 135 & \textbf{10} & 10/10/10 & 0,30 & 4 & 4 & 5 & $3\times10^{-6}$ & --\\
+Sildenafil & 136 & \textbf{8} & 8/8/7 & 0,21 & 6 & 6 & 5 & $6\times10^{-5}$ & --\\
+Thalidomide & 135 & \textbf{8} & 9/9/8 & 0,30 & 7 & 7 & \textbf{8} & $1\times10^{-3}$ & bệnh phong (38)\\
+Sirolimus & 136 & \textbf{8} & 9/7/9 & 0,43 & 6 & \textbf{8} & \textbf{8} & 0,02 & --\\
+Metformin & 133 & \textbf{10} & 10/10/10 & 0,52 & \textbf{10} & 8 & 7 & $1\times10^{-3}$ & --\\
+Atorvastatin & 134 & 7 & 7/7/8 & 0,37 & 8 & \textbf{9} & 8 & 0,03 & --\\
+Valproic acid & 134 & \textbf{7} & 5/6/7 & 0,27 & 4 & 6 & \textbf{7} & $4\times10^{-3}$ & --\\
+\midrule
+Bệnh Alzheimer & 1\,523 & \textbf{5} & 6/3/6 & 0,14 & 1 & 1 & 2 & $7\times10^{-3}$ & Memantine (27), Rivastigmine (28), Galantamine (281)\\
+Đa xơ cứng & 1\,514 & 2 & 3/1/2 & 0,07 & 1 & 0 & \textbf{5} & 0,17 & Fingolimod (366)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Hai danh sách dạng FuseLinker do \FLpp{} sinh ra (trung bình hạng 3 hạt giống, đã loại cạnh train). Mọi ứng viên trong bảng đều không có trong bất kỳ tập nào của Hetionet. Bằng chứng được đọc tay: thử nghiệm can thiệp trên ClinicalTrials.gov, hoặc bài báo (PMID) khi không có thử nghiệm đăng ký. ``Liên quan'': bằng chứng thuộc một bệnh gần nhưng không đúng khái niệm Disease Ontology.}\label{tab:cs8}
+\begin{tabular}{rllll@{\hskip 12pt}rllll}
+\toprule
+\multicolumn{5}{c}{\textbf{(a) Bệnh có thể điều trị bằng Imatinib}} & \multicolumn{5}{c}{\textbf{(b) Thuốc cho bệnh Alzheimer}}\\
+\cmidrule(r){1-5}\cmidrule(l){6-10}
+ & Bệnh & Bằng chứng & Pha & NCT / PMID & & Thuốc & Bằng chứng & Pha & NCT / PMID\\
+\midrule
+1 & Hypertension$^{a}$ & Liên quan (PAH) & 3 & NCT00902174 & 1 & Gabapentin & Thử nghiệm (kích động) & 4 & NCT03082755\\
+2 & Melanoma & Thử nghiệm & 2 & NCT00027586 & 2 & Citalopram & Thử nghiệm (kích động) & 3 & NCT00898807\\
+3 & Breast cancer & Thử nghiệm & 2 & NCT00045188 & 3 & Topiramate & Văn liệu (RCT, hành vi) & -- & 20075646\\
+4 & Kidney cancer & Thử nghiệm & 2 & NCT00331409 & 4 & Vorinostat & Thử nghiệm & 1 & NCT03056495\\
+5 & Malignant glioma & Thử nghiệm & 2 & NCT00010049 & 5 & Vinblastine & Chưa có & -- & --\\
+6 & PNS neoplasm (MPNST) & Thử nghiệm & 2/3 & NCT00427583 & 6 & Bupropion$^{b}$ & Thử nghiệm (kích động) & 3 & NCT04947553\\
+7 & Sarcoma (GIST) & Thử nghiệm & 3 & NCT00367861 & 7 & Dexamethasone$^{c}$ & Chưa có & -- & --\\
+8 & Lung cancer (SCLC) & Thử nghiệm & 2 & NCT00156286 & 8 & Colchicine & Chưa có & -- & --\\
+9 & Skin cancer (DFSP) & Thử nghiệm & 2 & NCT00085475 & 9 & Zidovudine & Chưa có & -- & --\\
+10 & Prostate cancer & Thử nghiệm & 2 & NCT00080678 & 10 & Captopril & Tiền lâm sàng & -- & 35947848\\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{a}$Các thử nghiệm IMPRES trên tăng áp động mạch phổi (PAH), không phải tăng huyết áp hệ thống. $^{b}$Dùng ở dạng phối hợp dextromethorphan--bupropion (AXS-05). $^{c}$Thử nghiệm khớp tự động chỉ dùng dexamethasone làm thuốc tiền mê, nên không được tính.
+\end{table*}
+
+\begin{table}[t]
+\centering\small
+\caption{Đối chiếu với case study Sorafenib của FuseLinker: 10 bệnh \FLpp{} xếp đầu (trung bình hạng 3 hạt giống), sau khi loại hai cạnh train (ung thư thận, ung thư tuyến giáp). Cả 10 dòng đều có thử nghiệm can thiệp. Bốn bệnh (vú, phổi, ung thư máu, melanoma) trùng với bảng gốc.}\label{tab:cs8sora}
+\begin{tabular}{rllc}
+\toprule
+ & Bệnh dự đoán & NCT & Pha\\
+\midrule
+1 & Lung cancer (NSCLC) & NCT00300885 & 3\\
+2 & Pancreatic cancer & NCT00541021 & 3\\
+3 & Melanoma & NCT00111007 & 3\\
+4 & Ovarian cancer & NCT00096200 & 2\\
+5 & Hematologic cancer (AML) & NCT02474290 & 3\\
+6 & Prostate cancer & NCT00093457 & 2\\
+7 & Colon cancer & NCT00326495 & 2\\
+8 & Skin cancer (melanoma da) & NCT00110019 & 3\\
+9 & Urinary bladder cancer & NCT01215266 & 2\\
+10 & Breast cancer & NCT01234337 & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Mục đích và thiết kế} FuseLinker minh họa giá trị thực tiễn bằng hai danh sách trên Hetionet: các bệnh được dự đoán cho Sorafenib và các thuốc được dự đoán cho bệnh Parkinson, mỗi dòng kèm một thử nghiệm lâm sàng hoặc bài báo. Chúng tôi lặp lại kiểu minh họa này với \FLpp{} và bổ sung bốn kiểm soát mà bản gốc không có:
+\begin{enumerate}
+\item Loại khỏi danh sách ứng viên mọi cạnh CtD (\emph{hợp chất điều trị bệnh}) đã có trong đồ thị train. Bảng gốc của FuseLinker có ``ung thư thận'' cho Sorafenib, vốn là một cạnh train của Hetionet.
+\item Chấm bằng chứng tự động theo cùng một luật cho mọi phương pháp. Một cặp được tính là ``trúng'' khi có ít nhất một thử nghiệm \emph{can thiệp} trên ClinicalTrials.gov (tra ngày 2026-12-10) liệt kê thuốc trong danh sách can thiệp và bệnh trong danh sách bệnh hoặc tiêu đề.
+\item So sánh với tỷ lệ nền (chọn ngẫu nhiên 10 ứng viên) và với ba baseline không học là Pop, AA và PPR-rw, đều tính trên cùng đồ thị train.
+\item Dùng trung bình hạng của 3 hạt giống (42/43/44; MRR test 0,120/0,116/0,122) và báo cáo \emph{mọi} truy vấn đã thử.
+\end{enumerate}
+Các truy vấn gồm 8 thuốc (Sorafenib, để đối chiếu với FuseLinker, cùng 7 thuốc thường được nhắc tới trong tái định vị) và 2 bệnh (bệnh Alzheimer, tương ứng với Parkinson trong bài gốc, và bệnh đa xơ cứng). Mỗi thuốc được xếp hạng trên 133--136 bệnh, mỗi bệnh trên khoảng 1\,520 hợp chất. Đây là nghiên cứu minh họa, \emph{không} đăng ký trước: các truy vấn đưa vào Bảng~\ref{tab:cs8} và~\ref{tab:cs8sora} được chọn sau khi xem kết quả. Vì vậy, Bảng~\ref{tab:cs8sum} liệt kê đầy đủ mọi truy vấn đã thử, kể cả các truy vấn cho kết quả kém.
+
+
+\paragraph{Kết quả} Ở chế độ thuốc$\to$bệnh, tỷ lệ trúng trong top-10 của \FLpp{} cao hơn tỷ lệ nền ở cả 8 thuốc. Tuy nhiên, \FLpp{} chỉ vượt rõ cả ba baseline không học ở ba thuốc: Sorafenib (10 so với tối đa 6), Imatinib (10 so với tối đa 5) và Sildenafil (8 so với tối đa 6). Ở các thuốc còn lại, \FLpp{} chỉ ngang hoặc thua baseline: Thalidomide và Valproic acid ngang PPR-rw; Sirolimus ngang AA và PPR-rw; Metformin ngang Pop, vì hầu như mọi bệnh chuyển hóa đều đã có thử nghiệm với metformin; Atorvastatin thua AA (7 so với 9). Kết quả của Imatinib ổn định qua cả ba hạt giống (10/10/10). Ở chế độ bệnh$\to$thuốc, \FLpp{} đạt 5/10 cho bệnh Alzheimer so với 1--2/10 của các baseline, nhưng kém ổn định: số trúng theo hạt giống là 6/3/6, và top-10 của hạt giống 42 chỉ trùng 2--3 thuốc với hai hạt giống còn lại. Với bệnh đa xơ cứng, PPR-rw tốt hơn (5 so với 2) nhờ tìm ra các thuốc điều trị triệu chứng như dalfampridine (đã được phê duyệt để cải thiện khả năng đi lại) và eszopiclone (thuốc trị mất ngủ).
+
+\paragraph{Đọc tay} Cả 10 bệnh dự đoán cho Imatinib đều có thử nghiệm can thiệp, trong đó có hai hướng tái định vị đã được biết rõ: tăng áp động mạch phổi (thử nghiệm pha 3 IMPRES) và dermatofibrosarcoma protuberans (chỉ định đã được phê duyệt). Với Sorafenib, cả 10 dòng đều có thử nghiệm can thiệp, trong khi bảng gốc của FuseLinker chỉ có 6/10. Danh sách cho bệnh Alzheimer có 4 thuốc đã được thử nghiệm: ba thuốc (gabapentin, citalopram, bupropion) nhắm vào triệu chứng kích động; thuốc thứ tư, vorinostat, nhắm vào cơ chế bệnh nhưng mới ở pha 1. Ngoài ra, topiramate có một thử nghiệm ngẫu nhiên đã công bố, captopril chỉ có bằng chứng tiền lâm sàng, và 4 thuốc còn lại chưa có bằng chứng nào.
+
+\begin{keybox}[Phạm vi kết luận]
+\textbf{Được phép:} danh sách dự đoán của \FLpp{} khớp với thử nghiệm lâm sàng thực tế nhiều hơn hẳn so với chọn ngẫu nhiên; với Sorafenib, Imatinib, Sildenafil và bệnh Alzheimer, nó còn khớp nhiều hơn Pop, AA và PPR-rw.\\[2pt]
+\textbf{Không được phép:} ``\FLpp{} phát hiện chỉ định mới'': phần lớn các thử nghiệm đã có trước khi Hetionet được dựng (2017), nên đây là sự khớp với tri thức đã có, không phải dự báo. Cũng không được nói ``\FLpp{} vượt baseline đồ thị trong tái định vị nói chung'': ở 6/10 truy vấn, \FLpp{} ngang hoặc thua ít nhất một baseline. Các cạnh held-out bị xếp hạng thấp (Galantamine hạng 281, Fingolimod hạng 366), phù hợp với MRR thấp của quan hệ CtD. Với thuốc ung thư, tỷ lệ trúng cao một phần vì hầu như mọi loại ung thư đều đã có thử nghiệm với Sorafenib và Imatinib.
+\end{keybox}

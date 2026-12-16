@@ -30,6 +30,17 @@
 \usepgfplotslibrary{groupplots}
 \pgfplotsset{compat=1.17}
 \usepackage{float}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{8}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{10pt plus 2pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 \usepackage{xr-hyper}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black]{hyperref}
 
@@ -111,7 +122,7 @@
 \AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
 \hypersetup{pdftitle={PrismLink: du doan lien ket tren do thi tri thuc y sinh},pdfauthor={[Tac gia]}}
 
-\externaldocument[M-]{main}[main.pdf]
+\externaldocument[M-]{main_elsevier}[main_elsevier.pdf]
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
@@ -125,8 +136,13 @@
 {\small [Họ và tên tác giả] \quad$\cdot$\quad [Đơn vị công tác]}
 \end{center}
 \vspace{4pt}
-\noindent Tài liệu này chứa các bảng chi tiết được tham chiếu trong bài chính dưới dạng Bảng~S$n$ và Mục~S$n$. Số mục, số phương trình và số tài liệu tham khảo không có tiền tố S trỏ tới bài chính.
+\noindent Tài liệu này chứa các bảng chi tiết được tham chiếu trong bài chính dưới dạng Bảng~S$n$ và Mục~S$n$. Số mục, số bảng, số phương trình và số tài liệu tham khảo không có tiền tố S trỏ tới bài chính.
 
 \input{sections/S_body}
-\input{sections/10_references}
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{fuselinker} Y.~Xiao, S.~Zhang, H.~Zhou, M.~Li, H.~Yang, R.~Zhang. FuseLinker: Leveraging LLM's pre-trained text embeddings and domain knowledge to enhance GNN-based link prediction on biomedical knowledge graphs. \emph{J. Biomed. Inform.}, 158:104730, 2024.
+\bibitem{klar} Y.~Jiang, Z.~Li, Y.~Xu, H.~Sun, B.~Xu, X.~Liu. KLaR: fusing knowledge graphs and language models for biomedical target discovery. \emph{Bioinformatics}, 42(Suppl.~1):btag320, 2026.
+\bibitem{biopathnet} Y.~Hu, S.~Oleshko, S.~Firmani, Z.~Zhu, H.~Cheng, M.~Ulmer, M.~Arnold, M.~Colomé-Tatché, J.~Tang, S.~Xhonneux, A.~Marsico. Enhancing link prediction in biomedical knowledge graphs with BioPathNet. \emph{Nature Biomedical Engineering}, 2026. doi:10.1038/s41551-025-01598-z.
+\bibitem{lukepi} [Tác giả: cần bổ sung]. Learning universal knowledge graph embedding for predicting biomedical pairwise interactions (LukePi). \emph{bioRxiv} 2025.02.10.637419, 2025.
+\end{thebibliography}
 \end{document}

@@ -38,6 +38,8 @@ desktop.ini
 # ---------- Nested standalone git repositories ----------
 FuseLinker2026/
 klar/
+drkgc_repro/ncrl/
+drkgc_repro/upstream/
 
 # ---------- Model checkpoints, weights, embeddings & binary caches ----------
 *.pt
@@ -80,3 +82,25 @@ case-study/kegg50k/data_all/
 case-study/kegg50k/klar_all/pro_data/
 case-study/kegg50k/klar_all/raw_data/
 research_notes/**/dl_*/
+
+# ---------- drkgc_repro large datasets, results, and wheels ----------
+drkgc_repro/author_data/
+drkgc_repro/data/
+drkgc_repro/results/
+drkgc_repro/env/venv/
+drkgc_repro/env/wheels/
+
+# ---------- Run markers, stdout logs, backups, caches & LaTeX build artifacts ----------
+*.done
+*.stdout
+*.bak_*
+*.pre4344
+*.aux
+*.spl
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/**/*.out
+case-study/**/bak/
+case-study/**/out/*_cache.json
+fuselinker_moe/case_studies/out_*/strict_cache.json

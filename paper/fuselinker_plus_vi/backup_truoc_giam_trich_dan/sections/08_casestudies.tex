@@ -1,0 +1,66 @@
+%=====================================================================
+\section{Nghiên cứu tình huống}\label{sec:cs}
+%=====================================================================
+Các thí nghiệm ở Mục~\ref{sec:exp} dùng phân chia ngẫu nhiên. Trong thực tế, câu hỏi quan trọng hơn là: một mô hình chỉ được huấn luyện trên một ảnh chụp cũ của KG có giúp ưu tiên đúng những liên kết mà người biên soạn \emph{bổ sung về sau} hay không, và nó bổ sung được gì cho các heuristic đồ thị. Nghiên cứu tình huống 1 (Mục~\ref{sec:cs3}) trả lời câu hỏi này trên KEGG; nghiên cứu tình huống 2 (Mục~\ref{sec:cs8}) minh họa ứng dụng tái định vị thuốc trên Hetionet. Nghiên cứu 1 dùng lại các checkpoint KEGG50k của \FLpp{} ở Mục~\ref{sec:exp} (PubMedBERT, 3 hạt giống, MRR test 0,594/0,596/0,596; chỉ huấn luyện trên 57\,080 cạnh train), không huấn luyện lại. Lưu ý: tập valid KEGG50k đã được dùng để chọn checkpoint và trọng số trộn của giai đoạn 3, nên mọi con số tính trên valid trong mục này có thể hơi lạc quan cho \FLpp.
+
+\paragraph{Đối thủ} Ngoài KLaR (bản mới nhất, 3 checkpoint, MRR test 0,436/0,449/0,441), chúng tôi so sánh với bảy baseline không học: \emph{Pop}; số hàng xóm chung (\emph{PC}) và Adamic--Adar (\emph{AA})~\cite{adamicadar}; \emph{PPR} dùng toán tử APPNP ($\alpha=0{,}15$, $K=10$); PPR bước ngẫu nhiên cổ điển (\emph{PPR-rw}, $P=D^{-1}A$, $K=20$)~\cite{pagerank}; \emph{nncopy}, mượn các cạnh cùng quan hệ của 10 nút có hồ sơ tên (góc nhìn A, PubMedBERT) gần nhất theo cosine; và \emph{DWPC} kiểu Rephetio~\cite{hetionet} với 9 metapath cho mỗi quan hệ, hệ số giảm 0,4. Mọi đặc trưng đồ thị chỉ được tính trên đồ thị train. Khoảng tin cậy 95\% (CI) được tính bằng bootstrap theo thực thể truy vấn.
+
+\paragraph{Bối cảnh} Nghiên cứu tình huống 1 thuộc một chuỗi nghiên cứu tình huống được đăng ký trước. Các lần thử khác (trên PrimeKG, SuppKG và Hetionet) phần lớn không đạt tiêu chí và được thảo luận ở Mục~\ref{sec:discussion}. Giao thức, tập cạnh và tiêu chí được giữ nguyên như khi đăng ký; chỉ mô hình được chấm điểm được thay bằng \FLpp{} và KLaR bản mới.
+
+%---------------------------------------------------------------------
+\subsection{Tái phát hiện cạnh KEGG được bổ sung sau năm 2020}\label{sec:cs3}
+%---------------------------------------------------------------------
+\paragraph{Xác định niên đại KEGG50k} KEGG50k không công bố ngày chụp. Đối chiếu hai mã thực thể mới nhất của nó (D11095, H02194) với các bản lưu của KEGG MEDICUS cho thấy bản 2017-12-15 còn thiếu 44 thuốc và 205 bệnh có trong KEGG50k, còn bản 2020-08-04 đã chứa gần như toàn bộ. Như vậy KEGG50k được dựng trong khoảng từ 2017-12 đến 2020-08, nhiều khả năng vào năm 2018. Xét trong tập đỉnh của KEGG50k, nó chứa 99,7\% số cạnh bệnh--gen và 98,9\% số cạnh thuốc--bệnh có mặt ở cả hai mốc, tức KEGG50k không phải một mẫu con thưa ngẫu nhiên. Do đó, một cạnh có trong KEGG REST (truy vấn ngày 2026-12-02) nhưng vắng mặt ở cả KEGG50k lẫn bản 2020-08-04 gần như chắc chắn được bổ sung sau thời điểm đó.
+
+\paragraph{Các tập cạnh mới} Một cạnh được coi là mới khi cả hai đầu thuộc 16\,201 đỉnh của KEGG50k và cạnh đó không có trong train, valid hay test. Bảng~\ref{S-tab:cs3sets} liệt kê các tập cạnh; hai tập chính là \cs{ded\_clean} và \cs{dg\_strict}. Trong 583 thuốc có cạnh mới, 341 thuốc chưa có chỉ định nào trong KEGG50k; 479/1\,016 cạnh bệnh--gen mới nối tới gen chưa có cạnh bệnh nào trong train. Nhiều cạnh thuốc--bệnh chỉ là KEGG cập nhật những chỉ định đã lưu hành, nên chúng tôi gọi bài toán này là \emph{tái phát hiện} chứ không phải khám phá mới. Tập \cs{dg\_dated$\ge$2019} (các cạnh có bài báo gốc sớm nhất từ năm 2019 trở đi) là đại diện gần nhất cho phát hiện sinh học mới.
+
+\paragraph{Giao thức} Mỗi đáp án được xếp hạng toàn bộ có lọc trong các đỉnh \emph{cùng loại} với nó (\cs{typed=1}: 1\,873 bệnh, 4\,670 thuốc hoặc 8\,881 gen); mọi bộ ba đã biết trong KEGG50k và KEGG 2026, trừ chính đáp án, đều bị lọc. Mọi mô hình dùng chung giao thức cùng loại, vì nếu không, PPR sẽ đẩy các con đường (sai loại) lên đầu và phép so sánh trở nên thiên vị có lợi cho \FLpp{} (Bảng~\ref{S-tab:typed}). CI dùng 10\,000 lần bootstrap.
+
+\paragraph{Bộ xếp hạng lai} Để kiểm tra \FLpp{} có mang tín hiệu \emph{độc lập} với các đặc trưng đồ thị và văn bản không học hay không, chúng tôi khớp một hồi quy logit có điều kiện (L2 $=10^{-2}$, trên mọi ứng viên cùng loại) trên các cạnh valid và test của KEGG50k (167 thuốc--bệnh, 439 bệnh--gen), hoàn toàn tách biệt với các cạnh 2026:
+\begin{itemize}
+\item \textbf{S1}: $\log$Pop, $\log$bậc, PPR, PPR-rw, 9 DWPC, nncopy (và cờ nncopy$>0$);
+\item \textbf{S1+KLaR}: S1 thêm điểm KLaR đã chuẩn hóa;
+\item \textbf{S2}: S1 thêm điểm \FLpp{} chuẩn hóa $z$ (một bộ lai cho mỗi hạt giống, lấy trung bình nghịch đảo hạng).
+\end{itemize}
+Kiểm định chéo 2-fold (valid$\leftrightarrow$test), thực hiện trước khi chấm các cạnh 2026, cho S2$-$S1 lần lượt bằng +0,031, +0,034, +0,043 và +0,038 (mọi CI $>0$). Vì valid đã được dùng để chọn mô hình \FLpp{}, đặc trưng \FLpp{} trên nửa valid của tập khớp có thể đẹp hơn thực tế; phép thử quyết định vẫn là trên các cạnh 2026, vốn chưa được dùng ở bất kỳ bước nào.
+
+\paragraph{Tiêu chí đăng ký trước} Trên bốn ô chính (\cs{ded\_clean}, \cs{dg\_strict} $\times$ hai chiều): \textbf{G} -- \FLpp{} vượt DWPC tốt nhất với CI $>0$; \textbf{C1} -- S2 vượt S1 với CI $>0$ ở ít nhất 3/4 ô và không ô nào âm có ý nghĩa; \textbf{C2} -- S2 vượt mọi mô hình đơn với CI $>0$ ở ít nhất 3/4 ô; \textbf{C3} -- với hạt giống tệ nhất của \FLpp{}, S2$-$S1 vẫn dương ở mọi ô đạt C1.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Mô hình đơn và bộ xếp hạng lai trên 8 ô cạnh KEGG mới (\cs{typed=1}, MRR, \FLpp{} và KLaR mới: trung bình 3 hạt giống; CI95 từ 10\,000 lần bootstrap theo thực thể truy vấn). ``Đơn mạnh nhất'' là baseline không học tốt nhất trong Pop, PPR, PPR-rw, nncopy và 9 DWPC. Bốn dòng đầu là các ô chính.}\label{tab:cs3a4}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llcccccccc}
+\toprule
+Tập & Truy vấn & Đơn mạnh nhất & KLaR & \FLpp & S1 & S1+KLaR & S2 & S2$-$S1 [CI95] & S2$-$(S1+KLaR) [CI95] \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & PPR-rw 0,147 & 0,104 & 0,162 & 0,156 & 0,161 & \textbf{0,172} & +0,015 [+0,006, +0,026] & +0,011 [+0,001, +0,021] \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & PPR-rw 0,055 & 0,042 & \textbf{0,075} & 0,064 & 0,063 & 0,067 & +0,003 [$-$0,003, +0,010] & +0,004 [$-$0,003, +0,010] \\
+\cs{dg\_strict} & bệnh$\to$?gen & PPR 0,053 & 0,042 & 0,082 & 0,067 & 0,068 & \textbf{0,087} & +0,020 [+0,011, +0,030] & +0,020 [+0,011, +0,029] \\
+\cs{dg\_strict} & gen$\to$?bệnh & PPR-rw 0,184 & 0,106 & 0,214 & 0,206 & 0,212 & \textbf{0,233} & +0,027 [+0,018, +0,037] & +0,021 [+0,013, +0,031] \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & PPR-rw 0,240 & 0,196 & 0,269 & 0,285 & \textbf{0,291} & \textbf{0,291} & +0,006 [$-$0,005, +0,017] & +0,000 [$-$0,009, +0,010] \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & PPR-rw 0,065 & 0,057 & \textbf{0,085} & 0,079 & 0,079 & \textbf{0,085} & +0,006 [$-$0,000, +0,011] & +0,006 [+0,001, +0,011] \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & DWPC 0,023 & 0,013 & 0,026 & 0,023 & 0,022 & \textbf{0,030} & +0,007 [$-$0,003, +0,018] & +0,008 [$-$0,001, +0,017] \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & nncopy \textbf{0,138} & 0,056 & 0,113 & 0,123 & 0,129 & 0,129 & +0,005 [$-$0,012, +0,023] & $-$0,001 [$-$0,017, +0,016] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Kết quả mô hình đơn (Bảng~\ref{tab:cs3a4}, chi tiết ở Bảng~\ref{S-tab:cs3single})} \FLpp{} cao hơn KLaR ở cả 8 ô (+0,013 đến +0,108 MRR). \FLpp{} vượt DWPC đã chọn trước ở cả bốn ô chính (+0,065, +0,021, +0,039, +0,103; mọi CI $>0$), nên \textbf{tiêu chí G đạt}. So với baseline không học mạnh nhất (thường là PPR-rw hoặc PPR), \FLpp{} thắng có ý nghĩa ở 5/8 ô: ba ô chính (bệnh$\to$?thuốc +0,020; bệnh$\to$?gen +0,029; gen$\to$?bệnh +0,029) và hai ô \cs{ded\_strict} (+0,030; +0,020). Ô \cs{ded\_clean} thuốc$\to$?bệnh nằm sát ngưỡng ý nghĩa (+0,015 [$-$0,000, +0,032]); hai ô \cs{dg$\ge$2019} hòa, và ở chiều gen$\to$?bệnh, nncopy cao hơn \FLpp{} ($-$0,025 [$-$0,050, +0,001]).
+
+\paragraph{Kết quả bộ lai (Bảng~\ref{tab:cs3a4})}
+\begin{itemize}
+\item \textbf{C1 đạt.} S2 vượt S1 có ý nghĩa ở 3/4 ô chính (+0,015; +0,020; +0,027); ô còn lại không âm (+0,003).
+\item \textbf{C3 đạt.} Với hạt giống tệ nhất, S2$-$S1 vẫn dương ở cả ba ô đạt C1 (+0,010; +0,016; +0,026).
+\item \textbf{C2 không đạt.} S2 vượt mọi mô hình đơn có ý nghĩa ở 2/4 ô (\cs{ded\_clean} thuốc$\to$?bệnh +0,009 [+0,003, +0,016] và \cs{dg\_strict} gen$\to$?bệnh +0,020 [+0,011, +0,029]). Ở \cs{dg\_strict} bệnh$\to$?gen, S2 chỉ hơn \FLpp{} đơn lẻ +0,005 [$-$0,002, +0,013]; ở \cs{ded\_clean} bệnh$\to$?thuốc, S2 còn \emph{thấp hơn} \FLpp{} đơn lẻ có ý nghĩa ($-$0,008 [$-$0,015, $-$0,001]). Nói cách khác, ở chiều bệnh$\to$?thuốc, trộn thêm đặc trưng đồ thị làm loãng tín hiệu của \FLpp{} thay vì bổ sung cho nó.
+\item \textbf{Tín hiệu riêng của \FLpp.} KLaR bản mới mang thêm một ít thông tin so với S1 (S1+KLaR $-$ S1 dương có ý nghĩa ở 2/8 ô, $\le0{,}006$), nhưng ít hơn \FLpp{}: S2 vượt S1+KLaR có ý nghĩa ở 4/8 ô và không ô nào âm có ý nghĩa. Trong các lần khớp bộ lai, hệ số chuẩn hóa của đặc trưng \FLpp{} lớn nhất (0,87--1,24, so với $\le0{,}60$ của mọi đặc trưng khác); bộ lai tối giản \FLpp{} + PPR-rw vượt \FLpp{} đơn lẻ có ý nghĩa ở 3/8 ô (\cs{ded\_clean} và \cs{ded\_strict} thuốc$\to$?bệnh, \cs{dg\_strict} gen$\to$?bệnh).
+\end{itemize}
+
+\paragraph{Kiểm soát độ phổ biến} Để loại trừ khả năng \FLpp{} thắng chỉ nhờ đẩy các nút hub lên đầu, chúng tôi tính AUROC trên các cặp dương--âm được ghép cùng thập phân vị bậc. Ở 6/8 ô, cả ba hạt giống của \FLpp{} đều đứng trên mọi baseline không học; ví dụ ở \cs{ded\_clean} thuốc$\to$?bệnh: PPR 0,859, PPR-rw 0,855, \FLpp{} 0,880--0,909, S2 0,908--0,917; ở \cs{dg\_strict} gen$\to$?bệnh: PPR-rw 0,779, \FLpp{} 0,832--0,841. Hai ô còn lại là hai ô \cs{dg$\ge$2019}, nơi \FLpp{} chỉ ngang PPR hoặc Pop.
+
+\paragraph{Rò rỉ qua tên đồng nghĩa của gen} Hồ sơ gen được lấy từ NCBI bản 2026, và một số gen đã được gán đồng nghĩa là mã phân nhóm bệnh mới, ví dụ CD151 có ``EBS7'' (epidermolysis bullosa simplex 7), FTH1 có ``NBIA9'', KIF1C có ``SPG58''. Một bộ dò tự động gắn cờ một cạnh khi gen có đồng nghĩa dạng $\langle$mã họ bệnh$\rangle\langle$số$\rangle$ trùng với tên viết tắt của bệnh đích; kiểm tra thủ công 15 cạnh ngẫu nhiên cho thấy cả 15 đều được gắn cờ đúng. Không cạnh thuốc--bệnh nào bị gắn cờ (0/1\,103, vì hồ sơ thuốc chỉ có tên hóa dược), nhưng có 453/1\,016 cạnh bệnh--gen (45\%) và 201/275 cạnh \cs{dg$\ge$2019} (73\%) bị gắn cờ. Rò rỉ này có lợi cho mọi mô hình dùng văn bản: trên 453 cạnh bị gắn cờ, ở chiều gen$\to$?bệnh, nncopy đạt 0,230, ngang \FLpp{} (0,234). Trên 563 cạnh bệnh--gen sạch (Bảng~\ref{S-tab:synleak}), S2 vẫn vượt S1 có ý nghĩa ở cả hai chiều (+0,020 và +0,026); ở chiều bệnh$\to$?gen, \FLpp{} đơn lẻ vượt PPR (+0,033, CI $>0$), còn ở chiều gen$\to$?bệnh, \FLpp{} chỉ hơn PPR-rw +0,018 [$-$0,005, +0,041], không có ý nghĩa.
+
+\paragraph{Ví dụ} (1) \emph{Gatifloxacin $\to$ viêm bờ mi.} Ở mốc 2018, thuốc nhỏ mắt kháng sinh gatifloxacin chỉ có một chỉ định (viêm kết mạc do vi khuẩn), và gần như không có đường ngắn nào tới viêm bờ mi. PPR, DWPC và nncopy đều xếp viêm bờ mi ở hạng 312 trong 1\,873 bệnh (không có tín hiệu: đáp án hòa với các ứng viên ở cuối bảng); KLaR xếp ở hạng 6--328 tùy hạt giống; \FLpp{} ở hạng 6--8 và S2 ở hạng 6. (2) \emph{Viêm kết mạc do vi khuẩn $\to$ levofloxacin.} Ở mốc 2018, chỉ định này mới gắn với gatifloxacin, cùng họ fluoroquinolone với levofloxacin; \FLpp{} xếp levofloxacin ở hạng 1--2 trong 4\,670 thuốc, các baseline không học ở hạng 113--124 và KLaR ở hạng 93--124.
+
+\paragraph{Diễn giải} Dữ liệu ủng hộ kết luận sau: \FLpp{} mang tín hiệu mà PPR, DWPC, nncopy và KLaR không có. Đứng một mình, nó đã vượt baseline không học mạnh nhất ở 5/8 ô; trộn thêm đặc trưng đồ thị cải thiện thêm ở hai ô chính (+0,009 và +0,020 so với \FLpp{} đơn lẻ), không cải thiện ở ô bệnh$\to$?gen và làm giảm ở ô bệnh$\to$?thuốc. Tuy vậy, mức cải thiện tuyệt đối còn khiêm tốn (+0,01 đến +0,03 MRR), tiêu chí C2 không đạt, và tập ``phát hiện mới'' chỉ còn 74 cạnh sạch sau khi lọc đồng nghĩa, không đủ cỡ mẫu để rút ra kết luận riêng.

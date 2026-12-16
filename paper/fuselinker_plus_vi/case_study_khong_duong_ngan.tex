@@ -1,0 +1,228 @@
+% !TEX program = xelatex
+% PrismLink — bản theo template Elsevier (elsarticle, khổ 5p hai cột).
+% Nội dung các mục dùng chung thư mục sections/ với main.tex.
+% Muốn bản nộp bài một cột giãn dòng: đổi tùy chọn lớp thành [preprint,review,12pt].
+\documentclass[final,5p,twocolumn]{elsarticle}
+
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\setmathfont{TeX Gyre Termes Math}
+
+\usepackage{booktabs,multirow,array,tabularx,makecell}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,skip=4pt}
+\captionsetup[table]{position=top}
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,topsep=2.5pt,parsep=0pt,leftmargin=1.3em}
+\usepackage{microtype}
+\usepackage{dblfloatfix}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black]{hyperref}
+
+%---------------------------------------------------------------------
+% Màu sắc
+%---------------------------------------------------------------------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{E8EFF7}
+\definecolor{flpp}{HTML}{C0392B}
+\definecolor{klar}{HTML}{5D6D7E}
+\definecolor{pop}{HTML}{B7950B}
+\definecolor{ppr}{HTML}{2E86C1}
+\definecolor{okgreen}{HTML}{1E8449}
+\definecolor{boxgray}{HTML}{F4F6F7}
+\definecolor{rowgray}{HTML}{F2F4F6}
+
+%---------------------------------------------------------------------
+% Nhãn tiếng Việt
+%---------------------------------------------------------------------
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\proofname}{Chứng minh}
+\abstracttitle{Tóm tắt}
+\keywordtitle{Từ khóa}
+\makeatletter
+\patchcmd{\printFirstPageNotes}{Email address:}{Thư điện tử:}{}{}
+\patchcmd{\printFirstPageNotes}{Email addresses:}{Thư điện tử:}{}{}
+\makeatother
+\newtheorem{proposition}{Mệnh đề}
+\newtheorem{definition}{Định nghĩa}
+
+%---------------------------------------------------------------------
+% Hộp nhấn mạnh. elsarticle đã dùng tên \keybox cho hộp từ khóa ở trang
+% tiêu đề, nên môi trường keybox chỉ được định nghĩa sau \end{frontmatter}.
+%---------------------------------------------------------------------
+\newcommand{\defineboxes}{%
+  \let\keybox\relax\let\endkeybox\relax
+  \newtcolorbox{keybox}[1][]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,
+    left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+    colbacktitle=white,title={##1},fontupper=\small}}
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=klar!15,title={#1},fontupper=\small}
+
+%---------------------------------------------------------------------
+% Lệnh viết tắt
+%---------------------------------------------------------------------
+\newcommand{\FLpp}{PrismLink}
+\newcommand{\Etr}{\mathcal{E}_{\mathrm{tr}}}
+\newcommand{\Eva}{\mathcal{E}_{\mathrm{va}}}
+\newcommand{\Ete}{\mathcal{E}_{\mathrm{te}}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\degtr}{\mathrm{deg}_{\mathrm{tr}}}
+\newcommand{\up}[1]{{\scriptsize(#1)}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\cs}[1]{\texttt{\small #1}}
+
+\AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
+\hypersetup{pdftitle={PrismLink - nghien cuu tinh huong khong duong ngan},pdfauthor={[Tac gia]}}
+
+
+
+\begin{document}
+\begin{frontmatter}
+\title{\FLpp{}: nghiên cứu tình huống về các cặp truy vấn--đáp án không có đường đi ngắn trên KEGG}
+\author{[Họ và tên tác giả]}
+\begin{abstract}
+\noindent Tài liệu này trình bày riêng nghiên cứu tình huống ``không đường ngắn'', vốn là một mục của bài báo chính về \FLpp{} và đã được tách ra. Giả thuyết được đăng ký trước: khi đáp án không có đường đi độ dài $\le2$ tới truy vấn trong đồ thị train của KEGG50k, \FLpp{} xếp hạng đáp án tốt hơn mọi baseline không học và KLaR. Cả hai tiêu chí chính đều đạt: trên tập valid KEGG50k, \FLpp{} đạt MRR 0,508 so với 0,371 của đối thủ mạnh nhất (+0,138, CI95 [+0,124, +0,151]); trên các cạnh KEGG được bổ sung sau năm 2020, \FLpp{} đạt 0,098 so với 0,085 (+0,013, CI95 [+0,006, +0,020]). Khi có đường đi ngắn, \FLpp{} chỉ ngang PPR.
+\end{abstract}
+\end{frontmatter}
+\defineboxes
+
+\section{Bối cảnh}\label{sec:ctx}
+Nghiên cứu này dùng lại các checkpoint KEGG50k của \FLpp{} trong bài báo chính (PubMedBERT, 3 hạt giống 42/43/44, MRR test 0,594/0,596/0,596; chỉ huấn luyện trên 57\,080 cạnh train), không huấn luyện lại. Tập valid KEGG50k đã được dùng để chọn checkpoint và trọng số trộn của giai đoạn 3, nên các con số trên valid có thể hơi lạc quan cho \FLpp.
+
+\paragraph{Đối thủ} KLaR~\cite{klar} (bản mới nhất, 3 checkpoint, MRR test 0,436/0,449/0,441) và các baseline không học: \emph{Pop} (độ phổ biến của đáp án); số hàng xóm chung (\emph{PC}) và Adamic--Adar (\emph{AA})~\cite{adamicadar}; \emph{PPR} dùng toán tử APPNP ($\alpha=0{,}15$, $K=10$); PPR bước ngẫu nhiên cổ điển (\emph{PPR-rw}, $P=D^{-1}A$, $K=20$)~\cite{pagerank}; \emph{nncopy}, mượn các cạnh cùng quan hệ của 10 nút có hồ sơ tên gần nhất theo cosine; và \emph{DWPC} kiểu Rephetio~\cite{hetionet}. Mọi đặc trưng đồ thị chỉ được tính trên đồ thị train.
+
+\paragraph{Cạnh KEGG mới} Đây là các cạnh có trong KEGG REST (truy vấn ngày 2026-12-02) nhưng vắng mặt ở cả KEGG50k (dựng khoảng năm 2018) lẫn bản lưu KEGG MEDICUS ngày 2020-08-04, với cả hai đầu thuộc tập đỉnh của KEGG50k. Cách xác định niên đại và định nghĩa các tập cạnh (\cs{ded\_clean}: cạnh thuốc--bệnh mới đã loại lối tắt; các cạnh bệnh--gen mới đã loại rò rỉ qua tên đồng nghĩa của gen) được trình bày ở nghiên cứu tình huống tái phát hiện của bài báo chính.
+
+\section{Giả thuyết và định nghĩa}
+\paragraph{Động cơ và nguồn gốc giả thuyết} PC, AA, PPR và DWPC đều dựa trên đường đi ngắn giữa truy vấn $q$ và đáp án $a$; khi không có đường ngắn, chúng gần như mất tín hiệu. Giả thuyết dưới đây được sinh ra từ một phân tích khám phá trên \emph{tập test} KEGG50k với một phiên bản \FLpp{} trước đó, trên lát ``sạch và không có đường hai bước''. Vì lát này được chọn \emph{sau} khi nhìn dữ liệu test, con số thu được ở đó không được dùng làm bằng chứng. Giả thuyết được đăng ký trước (ngày 2026-12-06) rồi được kiểm tra trên hai tập chưa từng được cắt lát theo đường đi; ở đây chúng tôi chạy lại đúng giao thức và tiêu chí đó với \FLpp{}.
+
+\begin{keybox}[Giả thuyết H (đăng ký trước)]
+Khi đáp án $a$ không có đường đi độ dài $\le2$ tới truy vấn $q$ (mọi quan hệ, vô hướng) trong đồ thị train của KEGG50k, \FLpp{} xếp hạng $a$ tốt hơn mọi baseline không học và KLaR.
+\end{keybox}
+
+\paragraph{Định nghĩa} Gọi $A$ là ma trận kề nhị phân vô hướng dựng từ $\Etr$ (mọi quan hệ). Cặp $(q,a)$ thuộc lát ``không có đường $\le2$'' khi
+\begin{equation}
+A_{qa}=0\quad\text{và}\quad(A^2)_{qa}=0,
+\end{equation}
+tức không có cạnh trực tiếp và không có hàng xóm chung; đường đi ngắn nhất (nếu có) phải qua ít nhất hai nút trung gian. Trên tập valid, chúng tôi thêm bộ lọc ``sạch từ vựng'': tên lõi của $a$ (phần trước dấu ngoặc, chữ thường, $\ge3$ ký tự) không xuất hiện như một từ độc lập trong hồ sơ văn bản của $q$, và ngược lại (loại 1,2\% số dòng).
+
+\section{Dữ liệu và giao thức}
+\paragraph{Dữ liệu xác nhận} \textbf{V}: tập valid KEGG50k (3\,000 bộ ba $\times$ 2 chiều). \textbf{N}: các cạnh KEGG mới, gồm \cs{ded\_clean} và 563 cạnh bệnh--gen sạch. Lát không có đường $\le2$ chiếm 51,4\% của V và 88,7\% của N (Bảng~\ref{tab:cs7data}): phần lớn các cạnh được bổ sung về sau nối những thực thể nằm xa nhau trong đồ thị cũ, đúng vùng mà heuristic cục bộ yếu nhất.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Hai tập xác nhận và tỷ lệ có/không có đường $\le2$ trong đồ thị train.}\label{tab:cs7data}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrcc}
+\toprule
+Tập & Số dòng & Có đường $\le2$ & Không đường $\le2$ \\
+\midrule
+V (valid KEGG50k) & 6\,000 & 48,6\% (2\,914) & 51,4\% (3\,076$^\dagger$) \\
+N / \cs{ded\_clean} & 2\,206 & 6,3\% (138) & 93,7\% (2\,068) \\
+N / bệnh--gen sạch & 1\,126 & 21,3\% (240) & 78,7\% (886) \\
+N gộp & 3\,332 & 11,3\% (378) & 88,7\% (2\,954) \\
+\bottomrule
+\multicolumn{4}{l}{\tiny $^\dagger$ Sau lọc sạch từ vựng; 1\,800 thực thể truy vấn phân biệt.}
+\end{tabular}
+\end{table}
+
+\paragraph{Giao thức và tiêu chí} Xếp hạng theo ``ô'' (\cs{typed=2}): ứng viên là các nút từng điền vào vị trí $(r,\text{chiều})$ trong train, cùng với đáp án; xếp hạng có lọc, hòa tính nửa hạng, baseline phá hòa bằng Pop. Mỗi tiêu chí đạt khi (i) $\Delta=\mathrm{MRR}_{\FLpp}-\mathrm{MRR}_{\text{đối thủ mạnh nhất}}>0$, (ii) cận dưới CI95 $>0$ (bootstrap 2\,000 lần theo thực thể truy vấn), và (iii) hạt giống tệ nhất của \FLpp{} vẫn hơn đối thủ mạnh nhất. \textbf{P1}: V, lát không đường và sạch từ vựng. \textbf{P2}: N, lát không đường. \textbf{P3} (đối chứng): lát có đường, \FLpp{} không cần thắng. Nghiên cứu chỉ đạt khi P1 và P2 cùng đạt; kết quả theo từng ô chỉ mang tính mô tả; không được thêm lát hay ngưỡng sau khi nhìn V hoặc N.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Kết quả theo lát đường đi (giao thức ô, MRR; \FLpp{} và KLaR mới, trung bình 3 hạt giống). P1 nằm trên tập valid mà \FLpp{} đã dùng để chọn mô hình; dòng test (không dùng để chọn mô hình, nhưng là nơi giả thuyết được sinh ra) chỉ để đối chiếu.}\label{tab:cs7}
+\begin{tabular}{lrcccccccl}
+\toprule
+Lát & $n$ & \FLpp & PPR & PPR-rw & nncopy & KLaR & Pop & PC & $\Delta$ so với mạnh nhất [CI95] \\
+\midrule
+\rowcolor{flpp!8}\textbf{P1}: V, không đường, sạch & 3\,076 & \textbf{0,508} & 0,362 & 0,309 & 0,355 & 0,371 & 0,060 & 0,036 & +0,138 [+0,124, +0,151] \\
+\quad chiều đoán đầu & 1\,538 & \textbf{0,573} & 0,439 & 0,361 & 0,535 & 0,443 & 0,055 & 0,045 & +0,038 [+0,015, +0,063] \\
+\quad chiều đoán đuôi & 1\,538 & \textbf{0,443} & 0,285 & 0,258 & 0,175 & 0,298 & 0,064 & 0,026 & +0,145 [+0,124, +0,167] \\
+\rowcolor{flpp!8}\textbf{P2}: N, không đường & 2\,954 & \textbf{0,098} & 0,077 & 0,085 & 0,061 & 0,061 & 0,028 & 0,020 & +0,013 [+0,006, +0,020] \\
+\midrule
+P3: V, có đường & 2\,914 & \textbf{0,683} & 0,671 & 0,564 & 0,388 & 0,504 & 0,084 & 0,419 & +0,012 [$-$0,008, +0,031] \\
+P3: N, có đường & 378 & 0,390 & \textbf{0,422} & 0,399 & 0,149 & 0,223 & 0,021 & 0,356 & $-$0,032 [$-$0,079, +0,013] \\
+V toàn bộ & 6\,000 & \textbf{0,593} & 0,511 & 0,433 & 0,371 & 0,435 & 0,071 & 0,222 & +0,081 [+0,066, +0,096] \\
+\midrule
+Test, không đường, sạch & 3\,020 & \textbf{0,512} & 0,366 & 0,313 & 0,362 & 0,376 & 0,053 & 0,034 & +0,136 [+0,124, +0,148] \\
+Test, có đường & 2\,962 & \textbf{0,701} & 0,691 & 0,581 & 0,415 & 0,525 & 0,090 & 0,422 & +0,010 [$-$0,013, +0,030] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\columnwidth,height=6.6cm,xmin=-0.09,xmax=0.18,ymin=0.4,ymax=11.6,
+  ytick={1,...,11},axis lines*=left,
+  yticklabels={N có đường (P3),N bệnh--gen: tìm gen,N bệnh--gen: tìm bệnh,N thuốc--bệnh: tìm bệnh,N thuốc--bệnh: tìm thuốc,\textbf{P2: N không đường},V toàn bộ,V có đường (P3),V đoán đầu,V đoán đuôi,\textbf{P1: V không đường}},
+  y tick label style={font=\tiny\sffamily},x tick label style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma},
+  xlabel={$\Delta$MRR (\FLpp{} $-$ đối thủ mạnh nhất), CI95},xlabel style={font=\scriptsize},
+  extra x ticks={0},extra x tick style={grid=major,major grid style={klar,densely dashed},tick label style={opacity=0}}]
+\addplot[only marks,mark=*,mark size=1.8pt,color=flpp,error bars/.cd,x dir=both,x explicit,error bar style={thick,flpp}]
+  coordinates {(0.1376,11) += (0.0136,0) -= (0.0136,0) (0.0128,6) += (0.0071,0) -= (0.0072,0)};
+\addplot[only marks,mark=square*,mark size=1.6pt,color=klar,error bars/.cd,x dir=both,x explicit,error bar style={thick,klar}]
+  coordinates {(0.0120,8) += (0.0194,0) -= (0.0201,0) (0.0814,7) += (0.0146,0) -= (0.0154,0) (-0.0318,1) += (0.0445,0) -= (0.0473,0)};
+\addplot[only marks,mark=o,mark size=1.6pt,color=accent,error bars/.cd,x dir=both,x explicit,error bar style={accent}]
+  coordinates {(0.1453,10) += (0.0215,0) -= (0.0213,0) (0.0384,9) += (0.0243,0) -= (0.0231,0) (0.0119,5) += (0.0114,0) -= (0.0100,0) (0.0076,4) += (0.0160,0) -= (0.0152,0) (0.0166,3) += (0.0199,0) -= (0.0181,0) (0.0043,2) += (0.0132,0) -= (0.0135,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Biểu đồ rừng cho nghiên cứu ``không đường ngắn'' (\FLpp{}). Đỏ: tiêu chí chính (cả hai đạt); xám: đối chứng có đường và toàn bộ V; xanh: các lát mô tả theo chiều và theo ô.}\label{fig:forest}
+\end{figure}
+
+\section{Kết quả}
+\paragraph{Cách đọc Bảng~\ref{tab:cs7}} Mỗi dòng là một lát; $n$ là số dòng truy vấn; các cột giữa là MRR của từng mô hình; cột cuối là chênh lệch giữa \FLpp{} và đối thủ mạnh nhất \emph{trong chính dòng đó}, kèm CI95. Hai dòng tô màu (P1, P2) là tiêu chí chính; P3 là đối chứng. So sánh dòng ``V, có đường'' với dòng P1 cho thấy mức sụt khi mất đường đi ngắn: PC giảm từ 0,419 xuống 0,036 (khoảng 91\%), PPR từ 0,671 xuống 0,362 (khoảng 46\%), còn \FLpp{} từ 0,683 xuống 0,508 (khoảng 26\%); như vậy \FLpp{} phụ thuộc vào đường đi ngắn ít nhất. Với mọi mô hình, MRR trên N thấp hơn nhiều so với trên V (P2: 0,098 so với P1: 0,508), vì các cạnh được bổ sung về sau khó hơn đáng kể so với các cạnh rút ngẫu nhiên từ cùng một ảnh chụp. Hai dòng cuối (tập test) lặp lại gần như nguyên vẹn hai dòng tương ứng trên V.
+
+\paragraph{Kết quả chính (Bảng~\ref{tab:cs7}, Hình~\ref{fig:forest})} \textbf{P1 đạt}: \FLpp{} đạt 0,508 so với đối thủ mạnh nhất là KLaR 0,371 ($\Delta=+0{,}138$, CI [+0,124, +0,151], hạt giống tệ nhất +0,135; thắng 1\,860 dòng, thua 725 dòng); PPR chỉ đạt 0,362. PC và AA rơi xuống 0,036, thấp hơn cả Pop (0,060), đúng như dự đoán ``mù cấu trúc''. \textbf{P2 đạt}: 0,098 so với PPR-rw 0,085 ($\Delta=+0{,}013$, CI [+0,006, +0,020], hạt giống tệ nhất +0,008). Vậy nghiên cứu \textbf{đạt} theo tiêu chí đăng ký trước. Trên tập test (không dùng để chọn \FLpp{}), lát tương ứng cho cùng kết luận (+0,136).
+
+\paragraph{Lát có đường và các ô} Khác với phiên bản trước, \FLpp{} không còn thua PPR ở lát có đường: trên V và test, nó ngang PPR (+0,012 và +0,010, CI chứa 0); trên N có đường, nó thấp hơn PPR $-$0,032 nhưng không có ý nghĩa ($n=378$). Vì vậy, trên toàn bộ V, \FLpp{} vượt PPR +0,081, nhưng phần chênh lệch dồn vào lát không đường (+0,138 so với +0,012 trên V). Trên V, \FLpp{} thắng ở cả hai chiều (đoán đầu +0,038 so với nncopy, đoán đuôi +0,145 so với KLaR). Trên N, \FLpp{} đứng đầu ở cả 4 ô (bệnh$\to$?thuốc +0,012, CI $>0$; thuốc$\to$?bệnh +0,008; gen$\to$?bệnh +0,017; bệnh$\to$?gen +0,004), nhưng khi xét riêng từng ô, chỉ ô đầu có CI tách khỏi 0. So với DWPC (giao thức \cs{typed=1}, chọn metapath tốt nhất ngay trên dữ liệu đánh giá, tức có lợi cho baseline), \FLpp{} cao hơn trên cả hai tập con của N (0,106 so với 0,077 và 0,069 so với 0,043; chưa có CI).
+
+\section{Ví dụ và phạm vi kết luận}
+\paragraph{Ví dụ} Trong V, con đường \emph{Glyoxylate and dicarboxylate metabolism} và gen \emph{MDH1} không có gen chung; đường ngắn nhất dài ba bước (qua ACO1 và chu trình TCA). \FLpp{} xếp MDH1 ở hạng 3--5, PPR ở hạng 34, nncopy ở hạng 1\,694. Ngược lại, \emph{Colorectal cancer} và \emph{AXIN1} nối với nhau qua mạng Wnt; PPR xếp AXIN1 ở hạng 2, \FLpp{} ở hạng 5--14.
+
+\begin{keybox}[Phạm vi kết luận]
+\textbf{Được phép:} khi đáp án không có đường đi độ dài $\le2$ tới truy vấn trong đồ thị train, \FLpp{} xếp hạng đáp án tốt hơn PPR, DWPC, nncopy và KLaR. Điều này được xác nhận trên tập valid KEGG50k (tập đã dùng để chọn mô hình; tập test cho cùng kết luận) và trên các cạnh KEGG được bổ sung về sau. Khi có đường ngắn, \FLpp{} và PPR ngang nhau.\\[2pt]
+\textbf{Không được phép:} ``\FLpp{} vượt PPR khi có đường ngắn'' (chỉ ngang, và thấp hơn không có ý nghĩa trên N); ``\FLpp{} thắng có ý nghĩa ở mọi quan hệ và mọi chiều của cạnh mới'' (chỉ 1/4 ô của N đạt khi xét riêng); ``một bộ định tuyến chọn PPR khi có đường và \FLpp{} khi không có đường sẽ cải thiện dự đoán'' (không khả thi, vì muốn biết cặp $(q,a)$ có đường ngắn hay không thì phải biết trước $a$).
+\end{keybox}
+
+\paragraph{Diễn giải} Khi có đường ngắn, PPR đã đủ tín hiệu và \FLpp{} chỉ theo kịp; khi không có, biểu diễn văn bản kết hợp đồ thị đã học mang tín hiệu mà heuristic cục bộ không có. Mức chênh trên cạnh mới (+0,013) nhỏ hơn nhiều so với trên V (+0,138), cho thấy phần lớn lợi thế trên phân chia ngẫu nhiên không chuyển nguyên vẹn sang các cạnh được bổ sung về sau. Kết quả cũng gợi ý một giới hạn tự nhiên của các mô hình dựa trên đường đi như BioPathNet~\cite{biopathnet}, vốn suy luận từ các đường nối $q$ với $a$; chúng tôi chưa kiểm tra trực tiếp giả thuyết này.
+
+\paragraph{Tính tái lập} \cs{python case-study/nopath\_cs7/scripts/cs7\_eval.py}
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{fuselinker} Y.~Xiao, S.~Zhang, H.~Zhou, M.~Li, H.~Yang, R.~Zhang. FuseLinker: Leveraging LLM's pre-trained text embeddings and domain knowledge to enhance GNN-based link prediction on biomedical knowledge graphs. \emph{J. Biomed. Inform.}, 158:104730, 2024.
+\bibitem{klar} Y.~Jiang, Z.~Li, Y.~Xu, H.~Sun, B.~Xu, X.~Liu. KLaR: fusing knowledge graphs and language models for biomedical target discovery. \emph{Bioinformatics}, 42(Suppl.~1):btag320, 2026.
+\bibitem{biopathnet} Y.~Hu, S.~Oleshko, S.~Firmani, Z.~Zhu, H.~Cheng, M.~Ulmer, M.~Arnold, M.~Colomé-Tatché, J.~Tang, S.~Xhonneux, A.~Marsico. Enhancing link prediction in biomedical knowledge graphs with BioPathNet. \emph{Nature Biomedical Engineering}, 2026. doi:10.1038/s41551-025-01598-z.
+\bibitem{hetionet} D.~S. Himmelstein et~al. Systematic integration of biomedical knowledge prioritizes drugs for repurposing. \emph{eLife}, 6:e26726, 2017.
+\bibitem{adamicadar} L.~A. Adamic, E.~Adar. Friends and neighbors on the Web. \emph{Social Networks}, 25(3):211--230, 2003.
+\bibitem{pagerank} L.~Page, S.~Brin, R.~Motwani, T.~Winograd. The PageRank citation ranking: Bringing order to the Web. Stanford InfoLab Tech. Rep., 1999.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,602 @@
+{
+ "Sorafenib": {
+  "mode": "drug",
+  "n": 134,
+  "pl": {
+   "42": 10,
+   "43": 10,
+   "44": 8
+  },
+  "base": 0.291044776119403,
+  "pop": 4,
+  "aa": 6,
+  "ppr": 6,
+  "p": 1.7434812416043537e-06,
+  "overlap": [
+   8,
+   6
+  ],
+  "heldout": "liver cancer 18/11/17",
+  "tops": {
+   "42": [
+    "ovarian cancer",
+    "pancreatic cancer",
+    "lung cancer",
+    "melanoma",
+    "prostate cancer",
+    "skin cancer",
+    "colon cancer",
+    "testicular cancer",
+    "urinary bladder cancer",
+    "bone cancer"
+   ],
+   "43": [
+    "pancreatic cancer",
+    "lung cancer",
+    "ovarian cancer",
+    "melanoma",
+    "hematologic cancer",
+    "urinary bladder cancer",
+    "skin cancer",
+    "colon cancer",
+    "prostate cancer",
+    "stomach cancer"
+   ],
+   "44": [
+    "hematologic cancer",
+    "breast cancer",
+    "lung cancer",
+    "melanoma",
+    "pancreatic cancer",
+    "prostate cancer",
+    "rheumatoid arthritis",
+    "ovarian cancer",
+    "colon cancer",
+    "coronary artery disease"
+   ]
+  },
+  "ens": 10,
+  "p_ens": 1.7434812416043537e-06,
+  "ho_ens": "liver cancer 14"
+ },
+ "Imatinib": {
+  "mode": "drug",
+  "n": 135,
+  "pl": {
+   "42": 10,
+   "43": 10,
+   "44": 10
+  },
+  "base": 0.3037037037037037,
+  "pop": 4,
+  "aa": 4,
+  "ppr": 5,
+  "p": 2.84678338931814e-06,
+  "overlap": [
+   9,
+   5
+  ],
+  "heldout": "",
+  "tops": {
+   "42": [
+    "melanoma",
+    "hypertension",
+    "malignant glioma",
+    "sarcoma",
+    "brain cancer",
+    "peripheral nervous system neoplasm",
+    "kidney cancer",
+    "skin cancer",
+    "breast cancer",
+    "anemia"
+   ],
+   "43": [
+    "melanoma",
+    "hypertension",
+    "malignant glioma",
+    "breast cancer",
+    "sarcoma",
+    "peripheral nervous system neoplasm",
+    "brain cancer",
+    "skin cancer",
+    "lymphatic system cancer",
+    "kidney cancer"
+   ],
+   "44": [
+    "hypertension",
+    "kidney cancer",
+    "breast cancer",
+    "lung cancer",
+    "prostate cancer",
+    "melanoma",
+    "peripheral nervous system neoplasm",
+    "rheumatoid arthritis",
+    "pancreatic cancer",
+    "malaria"
+   ]
+  },
+  "ens": 10,
+  "p_ens": 2.84678338931814e-06,
+  "ho_ens": ""
+ },
+ "Thalidomide": {
+  "mode": "drug",
+  "n": 135,
+  "pl": {
+   "42": 9,
+   "43": 9,
+   "44": 8
+  },
+  "base": 0.3037037037037037,
+  "pop": 7,
+  "aa": 7,
+  "ppr": 8,
+  "p": 8.647104545053851e-05,
+  "overlap": [
+   8,
+   4
+  ],
+  "heldout": "leprosy 38/39/33",
+  "tops": {
+   "42": [
+    "melanoma",
+    "hypertension",
+    "malignant glioma",
+    "brain cancer",
+    "skin cancer",
+    "psoriasis",
+    "head and neck cancer",
+    "breast cancer",
+    "ulcerative colitis",
+    "psoriatic arthritis"
+   ],
+   "43": [
+    "melanoma",
+    "hypertension",
+    "malignant glioma",
+    "brain cancer",
+    "skin cancer",
+    "head and neck cancer",
+    "breast cancer",
+    "systemic lupus erythematosus",
+    "psoriatic arthritis",
+    "peripheral nervous system neoplasm"
+   ],
+   "44": [
+    "breast cancer",
+    "melanoma",
+    "psoriasis",
+    "kidney cancer",
+    "lung cancer",
+    "rheumatoid arthritis",
+    "prostate cancer",
+    "malignant glioma",
+    "multiple sclerosis",
+    "colon cancer"
+   ]
+  },
+  "ens": 8,
+  "p_ens": 0.0011469787324996513,
+  "ho_ens": "leprosy 38"
+ },
+ "Sildenafil": {
+  "mode": "drug",
+  "n": 136,
+  "pl": {
+   "42": 8,
+   "43": 8,
+   "44": 7
+  },
+  "base": 0.21323529411764705,
+  "pop": 6,
+  "aa": 6,
+  "ppr": 5,
+  "p": 5.983139222828127e-05,
+  "overlap": [
+   5,
+   7
+  ],
+  "heldout": "",
+  "tops": {
+   "42": [
+    "hypertension",
+    "coronary artery disease",
+    "type 2 diabetes mellitus",
+    "asthma",
+    "atherosclerosis",
+    "psoriasis",
+    "chronic obstructive pulmonary disease",
+    "prostate cancer",
+    "systemic scleroderma",
+    "glaucoma"
+   ],
+   "43": [
+    "coronary artery disease",
+    "hypertension",
+    "type 2 diabetes mellitus",
+    "chronic obstructive pulmonary disease",
+    "atherosclerosis",
+    "chronic kidney failure",
+    "hematologic cancer",
+    "kidney cancer",
+    "acquired immunodeficiency syndrome",
+    "rheumatoid arthritis"
+   ],
+   "44": [
+    "hypertension",
+    "coronary artery disease",
+    "type 2 diabetes mellitus",
+    "atherosclerosis",
+    "asthma",
+    "chronic obstructive pulmonary disease",
+    "type 1 diabetes mellitus",
+    "hematologic cancer",
+    "obesity",
+    "prostate cancer"
+   ]
+  },
+  "ens": 8,
+  "p_ens": 5.983139222828127e-05,
+  "ho_ens": ""
+ },
+ "Sirolimus": {
+  "mode": "drug",
+  "n": 136,
+  "pl": {
+   "42": 9,
+   "43": 7,
+   "44": 9
+  },
+  "base": 0.4338235294117647,
+  "pop": 6,
+  "aa": 8,
+  "ppr": 8,
+  "p": 0.0024240494922336277,
+  "overlap": [
+   6,
+   7
+  ],
+  "heldout": "",
+  "tops": {
+   "42": [
+    "hematologic cancer",
+    "kidney cancer",
+    "coronary artery disease",
+    "breast cancer",
+    "prostate cancer",
+    "systemic scleroderma",
+    "psoriasis",
+    "ovarian cancer",
+    "rheumatoid arthritis",
+    "melanoma"
+   ],
+   "43": [
+    "coronary artery disease",
+    "systemic scleroderma",
+    "hematologic cancer",
+    "acquired immunodeficiency syndrome",
+    "rheumatoid arthritis",
+    "kidney cancer",
+    "atherosclerosis",
+    "malaria",
+    "type 2 diabetes mellitus",
+    "psoriasis"
+   ],
+   "44": [
+    "rheumatoid arthritis",
+    "hematologic cancer",
+    "kidney cancer",
+    "breast cancer",
+    "coronary artery disease",
+    "acquired immunodeficiency syndrome",
+    "systemic scleroderma",
+    "ulcerative colitis",
+    "melanoma",
+    "atherosclerosis"
+   ]
+  },
+  "ens": 8,
+  "p_ens": 0.017688257844333186,
+  "ho_ens": ""
+ },
+ "Metformin": {
+  "mode": "drug",
+  "n": 133,
+  "pl": {
+   "42": 10,
+   "43": 10,
+   "44": 10
+  },
+  "base": 0.518796992481203,
+  "pop": 10,
+  "aa": 8,
+  "ppr": 7,
+  "p": 0.0010077145572309828,
+  "overlap": [
+   9,
+   7
+  ],
+  "heldout": "",
+  "tops": {
+   "42": [
+    "obesity",
+    "gestational diabetes",
+    "type 1 diabetes mellitus",
+    "chronic kidney failure",
+    "hypertension",
+    "coronary artery disease",
+    "breast cancer",
+    "lung cancer",
+    "prostate cancer",
+    "acquired immunodeficiency syndrome"
+   ],
+   "43": [
+    "type 1 diabetes mellitus",
+    "gestational diabetes",
+    "chronic kidney failure",
+    "obesity",
+    "hypertension",
+    "coronary artery disease",
+    "atherosclerosis",
+    "acquired immunodeficiency syndrome",
+    "breast cancer",
+    "prostate cancer"
+   ],
+   "44": [
+    "hypertension",
+    "obesity",
+    "breast cancer",
+    "gestational diabetes",
+    "type 1 diabetes mellitus",
+    "atherosclerosis",
+    "coronary artery disease",
+    "pancreatic cancer",
+    "hematologic cancer",
+    "prostate cancer"
+   ]
+  },
+  "ens": 10,
+  "p_ens": 0.0010077145572309828,
+  "ho_ens": ""
+ },
+ "Atorvastatin": {
+  "mode": "drug",
+  "n": 134,
+  "pl": {
+   "42": 7,
+   "43": 7,
+   "44": 8
+  },
+  "base": 0.3656716417910448,
+  "pop": 8,
+  "aa": 9,
+  "ppr": 8,
+  "p": 0.028184511284639804,
+  "overlap": [
+   10,
+   9
+  ],
+  "heldout": "",
+  "tops": {
+   "42": [
+    "atherosclerosis",
+    "chronic kidney failure",
+    "chronic obstructive pulmonary disease",
+    "systemic scleroderma",
+    "type 2 diabetes mellitus",
+    "asthma",
+    "metabolic syndrome X",
+    "glaucoma",
+    "malaria",
+    "rheumatoid arthritis"
+   ],
+   "43": [
+    "atherosclerosis",
+    "chronic kidney failure",
+    "systemic scleroderma",
+    "glaucoma",
+    "chronic obstructive pulmonary disease",
+    "asthma",
+    "rheumatoid arthritis",
+    "type 2 diabetes mellitus",
+    "metabolic syndrome X",
+    "malaria"
+   ],
+   "44": [
+    "atherosclerosis",
+    "type 2 diabetes mellitus",
+    "asthma",
+    "chronic obstructive pulmonary disease",
+    "rheumatoid arthritis",
+    "systemic scleroderma",
+    "glaucoma",
+    "chronic kidney failure",
+    "metabolic syndrome X",
+    "type 1 diabetes mellitus"
+   ]
+  },
+  "ens": 7,
+  "p_ens": 0.028184511284639804,
+  "ho_ens": ""
+ },
+ "Valproic Acid": {
+  "mode": "drug",
+  "n": 134,
+  "pl": {
+   "42": 5,
+   "43": 6,
+   "44": 7
+  },
+  "base": 0.26865671641791045,
+  "pop": 4,
+  "aa": 6,
+  "ppr": 7,
+  "p": 0.09340898013587143,
+  "overlap": [
+   9,
+   5
+  ],
+  "heldout": "",
+  "tops": {
+   "42": [
+    "hepatitis B",
+    "alcohol dependence",
+    "psoriasis",
+    "obesity",
+    "schizophrenia",
+    "chronic obstructive pulmonary disease",
+    "attention deficit hyperactivity disorder",
+    "asthma",
+    "autistic disorder",
+    "restless legs syndrome"
+   ],
+   "43": [
+    "alcohol dependence",
+    "hepatitis B",
+    "schizophrenia",
+    "autistic disorder",
+    "acquired immunodeficiency syndrome",
+    "restless legs syndrome",
+    "obesity",
+    "asthma",
+    "attention deficit hyperactivity disorder",
+    "chronic obstructive pulmonary disease"
+   ],
+   "44": [
+    "attention deficit hyperactivity disorder",
+    "obesity",
+    "alcohol dependence",
+    "autistic disorder",
+    "schizophrenia",
+    "bipolar disorder",
+    "endogenous depression",
+    "panic disorder",
+    "hypertension",
+    "acquired immunodeficiency syndrome"
+   ]
+  },
+  "ens": 7,
+  "p_ens": 0.003902344774611954,
+  "ho_ens": ""
+ },
+ "Alzheimer's disease": {
+  "mode": "disease",
+  "n": 1523,
+  "pl": {
+   "42": 6,
+   "43": 3,
+   "44": 6
+  },
+  "base": 0.1375,
+  "pop": 1,
+  "aa": 1,
+  "ppr": 2,
+  "p": 0.0008613414085834223,
+  "overlap": [
+   3,
+   2
+  ],
+  "heldout": "Memantine 5/16/113; Rivastigmine 15/38/81; Galantamine 336/272/302",
+  "tops": {
+   "42": [
+    "Amantadine",
+    "Physostigmine",
+    "Gabapentin",
+    "Sertraline",
+    "Memantine",
+    "Citalopram",
+    "Topiramate",
+    "Zidovudine",
+    "Pramipexole",
+    "Metformin"
+   ],
+   "43": [
+    "Citalopram",
+    "Gabapentin",
+    "Colchicine",
+    "Topiramate",
+    "Vincristine",
+    "Vinorelbine",
+    "Verapamil",
+    "Valproic Acid",
+    "Vinblastine",
+    "Pentoxifylline"
+   ],
+   "44": [
+    "Vorinostat",
+    "Simvastatin",
+    "Quinacrine",
+    "Amlodipine",
+    "Gabapentin",
+    "Thioridazine",
+    "Dexamethasone",
+    "Mitoxantrone",
+    "Betamethasone",
+    "Citalopram"
+   ]
+  },
+  "ens": 5,
+  "p_ens": 0.0067730027971711305,
+  "ho_ens": "Memantine 27; Rivastigmine 28; Galantamine 281"
+ },
+ "multiple sclerosis": {
+  "mode": "disease",
+  "n": 1514,
+  "pl": {
+   "42": 3,
+   "43": 1,
+   "44": 2
+  },
+  "base": 0.075,
+  "pop": 1,
+  "aa": 0,
+  "ppr": 5,
+  "p": 0.033928800095733264,
+  "overlap": [
+   5,
+   6
+  ],
+  "heldout": "Fingolimod 366/353/431",
+  "tops": {
+   "42": [
+    "Mycophenolate mofetil",
+    "Hydrocortisone",
+    "Budesonide",
+    "Mycophenolic acid",
+    "Dactinomycin",
+    "Sulfasalazine",
+    "Fludarabine",
+    "Leflunomide",
+    "Etoposide",
+    "Gemcitabine"
+   ],
+   "43": [
+    "Fluocinolone Acetonide",
+    "Budesonide",
+    "Hydrocortisone",
+    "Mycophenolate mofetil",
+    "Dactinomycin",
+    "Flunisolide",
+    "Diflorasone",
+    "Fluocinonide",
+    "Ethambutol",
+    "Gemcitabine"
+   ],
+   "44": [
+    "Mycophenolate mofetil",
+    "Hydrocortisone",
+    "Mycophenolic acid",
+    "Budesonide",
+    "Dactinomycin",
+    "Thalidomide",
+    "Anagrelide",
+    "Etoposide",
+    "Dacarbazine",
+    "Irinotecan"
+   ]
+  },
+  "ens": 2,
+  "p_ens": 0.16959413850115218,
+  "ho_ens": "Fingolimod 366"
+ }
+}

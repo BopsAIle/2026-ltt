@@ -1,0 +1,151 @@
+% !TEX program = xelatex
+% PrismLink — bản theo template Elsevier (elsarticle, khổ 5p hai cột).
+% Nội dung các mục dùng chung thư mục sections/ với main.tex.
+% Muốn bản nộp bài một cột giãn dòng: đổi tùy chọn lớp thành [preprint,review,12pt].
+\documentclass[final,5p,twocolumn]{elsarticle}
+
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\setmathfont{TeX Gyre Termes Math}
+
+\usepackage{booktabs,multirow,array,tabularx,makecell}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,skip=4pt}
+\captionsetup[table]{position=top}
+\usepackage{enumitem}
+\setlist{itemsep=1.5pt,topsep=2.5pt,parsep=0pt,leftmargin=1.3em}
+\usepackage{microtype}
+\usepackage{dblfloatfix}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{6}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black]{hyperref}
+
+%---------------------------------------------------------------------
+% Màu sắc
+%---------------------------------------------------------------------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{E8EFF7}
+\definecolor{flpp}{HTML}{C0392B}
+\definecolor{klar}{HTML}{5D6D7E}
+\definecolor{pop}{HTML}{B7950B}
+\definecolor{ppr}{HTML}{2E86C1}
+\definecolor{okgreen}{HTML}{1E8449}
+\definecolor{boxgray}{HTML}{F4F6F7}
+\definecolor{rowgray}{HTML}{F2F4F6}
+
+%---------------------------------------------------------------------
+% Nhãn tiếng Việt
+%---------------------------------------------------------------------
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\proofname}{Chứng minh}
+\abstracttitle{Tóm tắt}
+\keywordtitle{Từ khóa}
+\makeatletter
+\patchcmd{\printFirstPageNotes}{Email address:}{Thư điện tử:}{}{}
+\patchcmd{\printFirstPageNotes}{Email addresses:}{Thư điện tử:}{}{}
+\makeatother
+\newtheorem{proposition}{Mệnh đề}
+\newtheorem{definition}{Định nghĩa}
+
+%---------------------------------------------------------------------
+% Hộp nhấn mạnh. elsarticle đã dùng tên \keybox cho hộp từ khóa ở trang
+% tiêu đề, nên môi trường keybox chỉ được định nghĩa sau \end{frontmatter}.
+%---------------------------------------------------------------------
+\newcommand{\defineboxes}{%
+  \let\keybox\relax\let\endkeybox\relax
+  \newtcolorbox{keybox}[1][]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,
+    left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+    colbacktitle=white,title={##1},fontupper=\small}}
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=klar!15,title={#1},fontupper=\small}
+
+%---------------------------------------------------------------------
+% Lệnh viết tắt
+%---------------------------------------------------------------------
+\newcommand{\FLpp}{PrismLink}
+\newcommand{\Etr}{\mathcal{E}_{\mathrm{tr}}}
+\newcommand{\Eva}{\mathcal{E}_{\mathrm{va}}}
+\newcommand{\Ete}{\mathcal{E}_{\mathrm{te}}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\degtr}{\mathrm{deg}_{\mathrm{tr}}}
+\newcommand{\up}[1]{{\scriptsize(#1)}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\cs}[1]{\texttt{\small #1}}
+
+\AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
+\hypersetup{pdftitle={PrismLink: du doan lien ket tren do thi tri thuc y sinh},pdfauthor={[Tac gia]}}
+
+\externaldocument[S-]{supplementary}[supplementary.pdf]
+
+\journal{[Tên tạp chí]}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{\FLpp{}: Dự đoán liên kết quy nạp trên đồ thị tri thức y sinh với biểu diễn đa góc nhìn và giải mã hình học kép}
+
+\author[aff1]{[Họ và tên tác giả]\corref{cor1}}
+\ead{[Email liên hệ]}
+\cortext[cor1]{Tác giả liên hệ.}
+
+\affiliation[aff1]{organization={[Đơn vị công tác]},
+            city={[Thành phố]},
+            country={[Quốc gia]}}
+
+\begin{abstract}
+Dự đoán liên kết trên đồ thị tri thức (KG) y sinh là nền tảng cho tái định vị thuốc và phát hiện đích phân tử. Khi tái lập FuseLinker (2024), chúng tôi phát hiện giao thức đánh giá gốc có bốn sai lệch nghiêm trọng: đồ thị truyền tin chứa cạnh kiểm tra (baseline lân cận đạt MRR 0,997 trên KEGG50k), 73,8\% mẫu âm sai kiểu thực thể, nhúng Poincaré suy biến thành bảng tra kiểu nút, và bộ ADInt bị lệch chỉ số hàng. Chúng tôi chuẩn hóa lại bốn bộ dữ liệu sạch (KEGG50k, Hetionet\_aligned, SuppKG~v1, PrimeKG; rò rỉ 0/0/0) và đề xuất \textbf{\FLpp{}} (\emph{Parallel, Reciprocal-geometry, Inductive \& Structural Multi-view Linker}) gồm: (i) nhúng văn bản hai góc nhìn (nội tại và ngữ cảnh 1-hop) sinh theo cơ chế 3-fold \emph{out-of-fold}, chuẩn hóa z-score kèm ngữ cảnh đồng đẳng \texttt{Text-KNN}; (ii) hai nhánh đồ thị song song (APPNP tầm xa và R-GCN 2 tầng dư cân bằng quan hệ, giảm $>97\%$ bộ nhớ); (iii) bộ giải mã hai hình học có quan hệ nghịch đảo (ComplEx + Euclid RotatE + Text-Slot) kết hợp bộ máy cấu trúc 11 kênh \emph{leave-target-out} có cổng kiểu $P_{\mathrm{type}}$; (iv) nhánh khởi đầu lạnh song phương thực sự ($c_{2q}+c_{2a}$); và (v) lịch huấn luyện phân cấp bốn giai đoạn. Dưới xếp hạng toàn bộ có lọc với cả ba bộ mã hóa (PubMedBERT, BERT, Flan-T5), \FLpp{} đạt MRR cao nhất trong nhóm mô hình dùng văn bản trên cả bốn bộ dữ liệu, vượt xa FuseLinker gốc, KLaR và baseline độ phổ biến (Pop), đồng thời vượt mô hình tốt nhất trong 10 KGE/GNN truyền thống trên KEGG50k (0,5954 so với RGCN 0,5804), Hetionet\_aligned (0,1204 so với RotatE 0,1021) và PrimeKG ngân sách ngắn (0,3529 so với RGCN 0,2784; $c_2=0{,}1836$ và $c_{2a}=0{,}126$ so với $\approx0$ ở mọi KGE), và ngang RotatE trên SuppKG~v1 (0,0945 so với 0,0939). Hai nghiên cứu tình huống đăng ký trước trên KEGG khẳng định giá trị thực tiễn: \FLpp{} vượt KLaR ở cả 8 ô cạnh mới sau 2020 và vượt mọi baseline ở vùng không có đường đi ngắn ($\le 2$ bước).
+\end{abstract}
+
+\begin{keyword}
+đồ thị tri thức y sinh \sep dự đoán liên kết \sep mô hình ngôn ngữ tiền huấn luyện \sep khởi đầu lạnh \sep kiểm toán rò rỉ dữ liệu \sep kiểm chứng theo thời gian \sep đăng ký trước
+\end{keyword}
+
+\end{frontmatter}
+\defineboxes
+
+\input{sections_els/01_intro}
+\input{sections_els/02_related}
+
+%=====================================================================
+\section{Dữ liệu và phương pháp}\label{sec:methods}
+%=====================================================================
+Mục này lần lượt định nghĩa bài toán và giao thức đánh giá (Mục~\ref{sec:task}), trình bày kết quả kiểm toán quy trình FuseLinker gốc cùng bốn bộ chuẩn sạch (Mục~\ref{sec:audit}), mô tả nhúng văn bản hai góc nhìn không rò rỉ (Mục~\ref{sec:emb}) và kiến trúc \FLpp{} (Mục~\ref{sec:method}).
+
+\input{sections_els/03_task}
+\input{sections_els/04_audit}
+\input{sections_els/05_embeddings}
+\input{sections_els/06_method}
+\input{sections_els/07_experiments}
+\input{sections_els/08_casestudies}
+\input{sections_els/09_discussion}
+\input{sections_els/10_references}
+
+\end{document}

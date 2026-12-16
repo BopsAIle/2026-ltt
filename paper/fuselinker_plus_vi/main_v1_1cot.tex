@@ -1,0 +1,490 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,multirow,array,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\abstractname}{Tóm tắt}
+\newtheorem{proposition}{Mệnh đề}
+\renewcommand{\proofname}{Chứng minh}
+
+\newcommand{\FLpp}{FuseLinker\texttt{++}}
+\newcommand{\Etr}{\mathcal{E}_{\mathrm{tr}}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\degtr}{\mathrm{deg}_{\mathrm{tr}}}
+
+\title{\textbf{\FLpp: Dự đoán liên kết trên đồ thị tri thức y sinh\\
+với nhúng văn bản hai góc nhìn không rò rỉ, khuếch tán tầm xa\\
+và nhánh khởi đầu lạnh song phương}}
+\author{[Họ và tên tác giả]\\
+\small [Đơn vị công tác]\\
+\small [Email liên hệ]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Dự đoán liên kết trên đồ thị tri thức (KG) y sinh là nền tảng cho tái định vị thuốc và phát hiện đích phân tử. Khi tái lập FuseLinker (2024), chúng tôi phát hiện giao thức đánh giá gốc có nhiều sai lệch: đồ thị truyền tin chứa cạnh kiểm tra (một baseline chỉ đọc lân cận đạt MRR 0,997 trên KEGG50k), 73,8\% mẫu âm sai kiểu thực thể, nhúng Poincaré suy biến còn vài chục vector phân biệt, và bộ ADInt bị lệch chỉ số hàng. Chúng tôi xây dựng lại bốn bộ chuẩn sạch (KEGG50k, Hetionet\_aligned, SuppKG~v1, PrimeKG) với kiểm tra rò rỉ 0/0/0 và đề xuất \FLpp{} gồm: (i) nhúng văn bản hai góc nhìn (hồ sơ nội tại và ngữ cảnh 1-hop) sinh theo cơ chế 3-fold out-of-fold; (ii) bộ mã hóa đồ thị song song gồm khuếch tán APPNP tầm xa và R-GCN phân rã khối được cài đặt lại để giảm bộ nhớ từ hơn 13,2~GB xuống khoảng 350~MB, kèm chuẩn hóa cân bằng quan hệ; (iii) nhánh khởi đầu lạnh song phương có tính chất bất biến chính xác với nút bậc 0; và (iv) lịch huấn luyện ba giai đoạn với hàm mất mát 1-vs-All. Dưới xếp hạng toàn bộ có lọc, \FLpp{} vượt KLaR (2026) trên cả 12 cặp bộ dữ liệu $\times$ bộ mã hóa (ví dụ KEGG50k: 0,491 so với 0,319 MRR). Tuy nhiên, so với một baseline độ phổ biến không học, mức cải thiện chỉ rõ trên KEGG50k; trên SuppKG~v1 hai bên gần như ngang nhau và trên PrimeKG baseline này còn cao hơn. Hai nghiên cứu tình huống đăng ký trước trên KEGG cho thấy: (a) thêm điểm của \FLpp{} vào một bộ xếp hạng đồ thị + văn bản giúp tái phát hiện tốt hơn các cạnh KEGG được bổ sung sau năm 2020, trong khi thêm KLaR thì không; (b) trên các cặp truy vấn--đáp án không có đường đi dài $\le 2$ trong đồ thị huấn luyện, \FLpp{} vượt mọi baseline đồ thị (+0,035 MRR trên tập valid, +0,008 sát ngưỡng trên cạnh mới), còn khi có đường ngắn thì PageRank cá nhân hóa vẫn mạnh hơn.
+
+\medskip\noindent\textbf{Từ khóa:} đồ thị tri thức y sinh, dự đoán liên kết, mô hình ngôn ngữ tiền huấn luyện, khởi đầu lạnh, kiểm toán rò rỉ dữ liệu, kiểm chứng theo thời gian.
+\end{abstract}
+
+%=====================================================================
+\section{Giới thiệu}
+%=====================================================================
+Đồ thị tri thức y sinh như KEGG~\cite{kegg50k,kegg}, Hetionet~\cite{hetionet}, SuppKG~\cite{suppkg} và PrimeKG~\cite{primekg} liên kết gen, thuốc, bệnh và con đường sinh học thành các bộ ba $(h,r,t)$. Dự đoán các bộ ba còn thiếu giúp thu hẹp không gian giả thuyết cho tái định vị thuốc~\cite{repurposing}. Các phương pháp hiện đại kết hợp mạng nơ-ron đồ thị (GNN) với biểu diễn từ mô hình ngôn ngữ tiền huấn luyện. FuseLinker~\cite{fuselinker} ghép nhúng văn bản PubMedBERT, nhúng Poincaré và bộ mã hóa R-GCN/CompGCN; KLaR~\cite{klar} dùng chú ý theo quan hệ, bước đi ngẫu nhiên được văn bản hóa và bộ giải mã hỗn hợp chuyên gia thưa.
+
+Bài báo xuất phát từ một nỗ lực tái lập FuseLinker. Quá trình này cho thấy phần lớn hiệu năng báo cáo trước đây không đo được năng lực suy luận thật, vì đồ thị truyền tin chứa cạnh kiểm tra và mẫu âm đánh giá phần lớn sai kiểu thực thể. Đồng thời, phân tích KLaR chỉ ra ba hạn chế: không có lộ trình suy luận cho thực thể bậc 0, huấn luyện bằng mẫu âm cục bộ trong khi đánh giá trên toàn bộ tập thực thể, và thiếu lan truyền tầm xa có cân bằng giữa các quan hệ có mật độ chênh lệch lớn.
+
+\paragraph{Đóng góp.}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Kiểm toán và bộ chuẩn sạch.} Lượng hóa bốn nhóm sai lệch trong quy trình FuseLinker gốc và xây dựng bốn bộ dữ liệu sạch có kiểm tra rò rỉ tự động (Mục~\ref{sec:audit}).
+  \item \textbf{Nhúng hai góc nhìn không rò rỉ.} Tách hồ sơ nội tại của thực thể khỏi ngữ cảnh cấu trúc 1-hop, sinh bảng ngữ cảnh theo cơ chế 3-fold out-of-fold (OOF) để loại lối tắt ``tên đáp án nằm sẵn trong văn bản'' (Mục~\ref{sec:emb}).
+  \item \textbf{Kiến trúc \FLpp.} Năm cải tiến có lý do định lượng, trong đó có cài đặt R-GCN tiết kiệm hơn 97\% bộ nhớ GPU và nhánh khởi đầu lạnh với mệnh đề bất biến (Mục~\ref{sec:method}).
+  \item \textbf{Đánh giá có đối chứng.} So sánh với KLaR trên ba bộ mã hóa và ba hạt giống, kèm baseline độ phổ biến không học, thí nghiệm PrimeKG 4,05 triệu cạnh, 252 lần chạy cắt bỏ và phân tầng theo bậc (Mục~\ref{sec:exp}).
+  \item \textbf{Hai nghiên cứu tình huống đăng ký trước} trên KEGG: tái phát hiện cạnh được bổ sung sau 2020 và hiệu năng trên các cặp không có đường đi ngắn. Cả hai so với các baseline không học mạnh (PageRank cá nhân hóa, DWPC, sao chép theo tên) và báo cáo cả các tiêu chí không đạt (Mục~\ref{sec:cs}).
+\end{enumerate}
+
+%=====================================================================
+\section{Công trình liên quan}
+%=====================================================================
+\paragraph{Nhúng đồ thị tri thức.} TransE~\cite{transe}, DistMult~\cite{distmult}, ComplEx~\cite{complex}, RotatE~\cite{rotate} và ConvE~\cite{conve} học một vector cho mỗi thực thể. Chúng mang tính truyền dẫn: thực thể không xuất hiện khi huấn luyện chỉ có vector khởi tạo ngẫu nhiên. DistMult có ưu điểm tính được điểm tới toàn bộ thực thể bằng một phép nhân ma trận, phù hợp với huấn luyện 1-vs-All~\cite{conve}.
+
+\paragraph{Mạng nơ-ron đồ thị đa quan hệ.} R-GCN~\cite{rgcn} dùng phân rã đường chéo khối để giới hạn số tham số mỗi quan hệ; CompGCN~\cite{compgcn} chia sẻ tham số qua toán tử hợp thành. APPNP~\cite{appnp} tách bước biến đổi đặc trưng khỏi bước lan truyền kiểu Personalized PageRank (PPR), cho phép lan truyền nhiều bước mà không làm mịn quá mức.
+
+\paragraph{Kết hợp mô hình ngôn ngữ.} KG-BERT~\cite{kgbert} chấm điểm từng bộ ba bằng BERT nên không khả thi cho xếp hạng toàn bộ trên đồ thị lớn. Các mô hình dùng nhúng văn bản cố định làm đặc trưng nút như BioBLP~\cite{bioblp}, FuseLinker~\cite{fuselinker} và KLaR~\cite{klar} có khả năng quy nạp, nhưng dễ học lối tắt nếu văn bản đầu vào chứa thông tin về chính cạnh cần dự đoán. Các bộ mã hóa được dùng ở đây gồm PubMedBERT~\cite{pubmedbert}, BERT~\cite{bert} và Flan-T5~\cite{flant5}.
+
+\paragraph{Baseline không học và kiểm chứng theo thời gian.} Trong dự đoán liên kết y sinh, các đặc trưng đường đi như DWPC của Hetionet/Rephetio~\cite{hetionet} và PPR thường là đối thủ mạnh. Vì vậy chúng tôi luôn đặt mô hình cạnh các baseline này, kể cả trong kiểm chứng theo thời gian.
+
+%=====================================================================
+\section{Bài toán và giao thức đánh giá}\label{sec:task}
+%=====================================================================
+Cho đồ thị $G=(\V,\R,\mathcal{E})$ với tập cạnh chia rời nhau thành $\Etr,\mathcal{E}_{\mathrm{va}},\mathcal{E}_{\mathrm{te}}$. Đặt $\V_{\mathrm{tr}}$ là các nút xuất hiện trong $\Etr$. Với mỗi bộ ba kiểm tra $(h,r,t)$, mô hình trả lời hai truy vấn $(h,r,?)$ và $(?,r,t)$.
+
+\paragraph{Xếp hạng toàn bộ có lọc.} Đáp án được xếp hạng trên \emph{toàn bộ} $\V$, sau khi loại các bộ ba đúng đã biết khác:
+\begin{equation}
+\mathrm{rank}_t(h,r,t) = 1 + \sum_{t'\in \V\setminus\{e:(h,r,e)\in\mathcal{E}\},\,t'\neq t} \mathbb{I}\big[s(h,r,t') \ge s(h,r,t)\big],
+\end{equation}
+tương tự cho chiều đầu. Chúng tôi báo cáo MRR, Hits@$K$ và hạng trung bình (MR) trên $2|\mathcal{E}_{\mathrm{te}}|$ truy vấn, trung bình $\pm$ độ lệch chuẩn trên ba hạt giống $\{42,43,44\}$. Giao thức này khó hơn nhiều so với xếp hạng trong 20--100 mẫu âm ngẫu nhiên: trên KEGG50k, một quy tắc chỉ dựa vào kiểu thực thể và bậc đạt 0,598 MRR khi dùng 20 mẫu âm, nhưng chỉ 0,071 khi xếp hạng toàn bộ.
+
+\paragraph{Bốn lát cắt cấu trúc.} $c_1$: cả hai đầu thuộc $\V_{\mathrm{tr}}$ (truyền dẫn); $c_2$: đúng một đầu là nút mới bậc 0; $c_3$: cả hai đầu là nút mới; $c_4$: toàn bộ tập kiểm tra. Lát $c_2$ gộp hai loại truy vấn rất khác nhau: cho nút mới để tìm nút đã biết, và cho nút đã biết để tìm nút mới. Chúng tôi lưu ý điểm này khi diễn giải (Mục~\ref{sec:discussion}).
+
+\paragraph{Baseline độ phổ biến.} Để có mốc sàn, mọi bảng chính kèm baseline \emph{Pop}: điểm của ứng viên là số lần nó điền vào vị trí đó của quan hệ $r$ trong $\Etr$, cùng cách lọc và cách tính hạng hòa.
+
+%=====================================================================
+\section{Kiểm toán dữ liệu và bộ chuẩn sạch}\label{sec:audit}
+%=====================================================================
+Bảng~\ref{tab:audit} tóm tắt bốn nhóm sai lệch tìm thấy trong dữ liệu và mã nguồn công bố của FuseLinker.
+
+\begin{table}[t]
+\centering\small
+\caption{Bốn nhóm sai lệch trong quy trình FuseLinker gốc và cách khắc phục.}\label{tab:audit}
+\begin{tabular}{p{2.6cm}p{6.6cm}p{5.6cm}}
+\toprule
+Hạng mục & Bằng chứng & Khắc phục \\
+\midrule
+Rò rỉ đồ thị & Baseline chỉ đọc lân cận trên đồ thị có cạnh test đạt MRR 0,997 trên KEGG50k (mô hình gốc trên đồ thị sạch: 0,271). SuppKG gốc: 39,3\% bộ ba test có bản đảo chiều trong train (51,9\% nếu tính cùng cặp đỉnh); Pop đạt 0,414 MRR và còn 0,061 sau khi làm sạch. & Chia theo cặp đỉnh không thứ tự; hợp nhất quan hệ đối xứng; kiểm tra 0 trùng / 0 đảo chiều / 0 cùng cặp. \\
+Giao thức xếp hạng & 73,8\% trong 20 mẫu âm sai kiểu thực thể. & Xếp hạng toàn bộ có lọc, báo cáo theo $c_1$--$c_4$. \\
+Nhúng Poincaré & Chỉ còn 41 (KEGG50k), 38 (Hetionet), 89 (SuppKG) và 112 (ADInt) vector phân biệt; trên Hetionet 91\% đỉnh dùng chung một vector. & Loại khỏi mọi cấu hình, kể cả KLaR. \\
+Lệch chỉ số & Hetionet: tệp nhúng 2024 lệch thứ tự hàng (nhận diện đúng loại Compound chỉ 6--7\%). ADInt: 196\,617 hàng nhúng cho 162\,212 đỉnh, 26,6\% dòng trùng, 52,8\% bộ ba valid/test trùng hoặc đảo chiều với train. & Dựng lại chỉ số cho Hetionet; loại ADInt, thay bằng PrimeKG. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Bốn bộ dữ liệu sạch. Phân bố $c_1/c_2/c_3$ tính theo truy vấn kiểm tra.}\label{tab:data}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrl}
+\toprule
+& KEGG50k & Hetionet\_aligned & SuppKG v1 & PrimeKG \\
+\midrule
+Nguồn & KEGG (thủ công) & 29 CSDL (lọc 3 loại) & SemRep + iDISK & 20 nguồn \\
+$|\V|$ & 16\,201 & 19\,930 & 38\,915 & 129\,375 \\
+$|\R|$ & 9 & 13 & 15 & 30 \\
+Số cạnh & 63\,080 & 562\,106 & 335\,883 & 4\,050\,064 \\
+Train / valid / test & 57\,080 / 3\,000 / 3\,000 & 449\,520 / 56\,208 / 56\,378 & 268\,692 / 33\,579 / 33\,612 & 3,24M / 405k / 405k \\
+Truy vấn test & 6\,000 & 112\,756 & 67\,224 & 100\,000$^\ast$ \\
+$c_1/c_2/c_3$ & 6\,000 / 0 / 0 & 112\,384 / 370 / 2 & 64\,116 / 3\,040 / 68 & 99\,008 / 970 / 22 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^\ast$ Tập con 50\,000 cạnh test, dùng chung cho mọi mô hình.}
+\end{tabular}}
+\end{table}
+
+\paragraph{Bộ dữ liệu.} Bảng~\ref{tab:data} mô tả bốn bộ sạch. \emph{KEGG50k}~\cite{kegg50k} có lược đồ chặt (mỗi quan hệ nối đúng một cặp loại), mọi nút test đều đã thấy khi huấn luyện, và 17,5\% cạnh test có lối tắt hai bước hợp lệ qua một gen. \emph{Hetionet\_aligned} là bản lọc ba loại thực thể của Hetionet~\cite{hetionet} với chỉ số được dựng lại; 84,4\% cạnh là gen--gen trong khi các quan hệ điều trị chỉ chiếm 0,2\%. \emph{SuppKG~v1} được dựng lại từ dữ liệu SemRep~\cite{semrep} và iDISK~\cite{idisk}: mỗi CUI là một đỉnh, quan hệ đối xứng chỉ lưu một chiều, chia theo cặp đỉnh, giữ lại 2\,877 đỉnh chỉ xuất hiện ngoài train. \emph{PrimeKG}~\cite{primekg} được chuẩn hóa mỗi quan hệ về một hướng, còn 4\,050\,064 cạnh duy nhất.
+
+%=====================================================================
+\section{Nhúng văn bản hai góc nhìn không rò rỉ}\label{sec:emb}
+%=====================================================================
+Mỗi nút $v$ có hai vector 768 chiều, được mã hóa bằng cùng một bộ mã hóa (PubMedBERT, BERT Base hoặc Flan-T5 Base; \texttt{max\_len}=256, không đoạn nào bị cắt; masked mean pooling; chuẩn hóa L2).
+
+\paragraph{Góc nhìn A -- hồ sơ nội tại ($x^{\mathrm{name}}_v$).} Chỉ gồm tên chuẩn, đồng nghĩa và mô tả của chính thực thể, không phụ thuộc cạnh nên phủ cả nút bậc 0. Các trường chứa trực tiếp cạnh cần dự đoán bị loại (ví dụ \texttt{TARGET}, \texttt{EFFICACY} của KEGG), cùng thẻ dược điển và tiền tố hành chính. 47 thực thể KEGG50k không có tên được gán chuỗi ``an unnamed $\langle$type$\rangle$'' thay vì tự đặt tên.
+
+\paragraph{Góc nhìn B -- ngữ cảnh 1-hop ($x^{\mathrm{gt}}_v$).} Văn bản hóa các láng giềng trực tiếp: một đoạn định danh nêu vai trò bậc, sau đó tối đa 5 láng giềng mỗi quan hệ (2 hub và 3 láng giềng đặc thù nhất), tách chiều vào/ra/đối xứng. Các đoạn được mã hóa riêng rồi gộp có trọng số $w_r=\log(1+n_r)$.
+
+\paragraph{Cơ chế 3-fold OOF.} Nếu bảng góc nhìn B được dựng từ toàn bộ $\Etr$, thì khi huấn luyện, tên nút đích của cạnh mục tiêu đã nằm sẵn trong văn bản của nút nguồn. Chúng tôi chia $\Etr$ theo cặp đỉnh thành ba phần và dựng bảng $x^{\mathrm{gt},(k)}$ từ $\Etr\setminus\mathrm{fold}_k$; khi huấn luyện trên cạnh của $\mathrm{fold}_k$, cả văn bản lẫn đồ thị truyền tin chỉ đọc $\Etr\setminus\mathrm{fold}_k$. Trên nút bậc 1--2, độ tương đồng cosine giữa hai đầu của cạnh thật phân biệt cạnh thật với mẫu âm cùng loại--cùng bậc với AUC 0,648 khi dùng bảng fold, nhưng tăng giả tạo lên 0,751 khi dùng bảng full (PubMedBERT, KEGG50k; mức tăng +0,056 đến +0,118 trên mọi bộ dữ liệu và bộ mã hóa). 44 kiểm thử tự động xác nhận thứ tự chỉ số, chuẩn L2 và 0 trường hợp cạnh valid/test (hoặc cạnh của $\mathrm{fold}_k$) xuất hiện trong văn bản đầu vào.
+
+%=====================================================================
+\section{Phương pháp \FLpp}\label{sec:method}
+%=====================================================================
+\subsection{Biểu diễn đầu vào}
+Hai bảng nhúng được \emph{đóng băng} để nút đã thấy và nút mới nằm trong cùng một không gian. Mỗi góc nhìn đi qua một mạng chiếu hình phễu
+\begin{equation}
+\mathrm{Funnel}(x) = W_2\,\mathrm{Dropout}_{0,2}\big(\mathrm{ReLU}(\mathrm{BN}(W_1x+b_1))\big)+b_2,\quad 768\to512\to d{=}384,
+\end{equation}
+cho $t_v$ (từ góc nhìn A) và $g_v$ (từ góc nhìn B), sau đó chuẩn hóa thành $t^{u}_v, g^{u}_v$ trên mặt cầu đơn vị. Một cổng nhận thức bậc trộn hai góc nhìn, nhưng bị tắt với nút bậc 0 vì văn bản góc nhìn B của chúng rỗng:
+\begin{align}
+\gamma_v &= \sigma\big(W_\gamma[g_v;t_v]+b_\gamma\big),\qquad \gamma^{\mathrm{eff}}_v=\gamma_v\cdot\mathbb{I}[\degtr(v)>0],\\
+z_v &= \big(\gamma^{\mathrm{eff}}_v\odot g^{u}_v + (1-\gamma^{\mathrm{eff}}_v)\odot t^{u}_v\big)\sqrt{d} \;+\; \mathrm{Dropout}(e^{\mathrm{struct}}_v)\cdot \mathbb{I}[\degtr(v)>0],
+\end{align}
+với $e^{\mathrm{struct}}_v$ là phần dư cấu trúc học được, khởi tạo bằng 0.
+
+\subsection{Hai nhánh đồ thị song song}
+\paragraph{Nhánh APPNP.} Với $\tilde{A}=\hat{D}^{-1/2}(A_{\mathrm{tr}}+I)\hat{D}^{-1/2}$ trên đồ thị huấn luyện vô hướng,
+\begin{equation}
+H^{(0)}=Z,\qquad H^{(k+1)}=(1-\alpha)\tilde{A}H^{(k)}+\alpha Z,\qquad h^{\mathrm{ppr}}=H^{(K)},\quad K=10,\ \alpha=0{,}15.
+\end{equation}
+Nhánh này không có tham số và gom tín hiệu tới 10 bước.
+
+\paragraph{Nhánh R-GCN với \texttt{CompactRelationGraph}.} Mỗi quan hệ (gồm cả chiều nghịch) có ma trận $W_r$ phân rã thành 24 khối $16\times16$. Cài đặt \texttt{TypedLinear} của DGL sao chép trọng số theo từng cạnh, tạo tensor $[2|\Etr|,24,16,16]$ chiếm hơn 13,2~GB trên Hetionet và SuppKG. Chúng tôi dùng tính phân phối của phép nhân để gom thông điệp \emph{trước} rồi mới biến đổi:
+\begin{equation}
+\sum_{u\in\mathcal{N}^r_v}\tilde{A}^r_{vu}\,z_uW_r=\big(\tilde{A}^rZ\big)_vW_r,\qquad
+h^{\mathrm{rgcn}}_v=\mathrm{ReLU}\Big(W_0z_v+\sum_{r}\big(\tilde{A}^{r}Z\big)_vW_r+b_0\Big),
+\end{equation}
+trong đó $\tilde{A}^r$ chỉ giữ các hàng có cạnh loại $r$ và phép nhân khối dùng \texttt{einsum}. Bộ nhớ giảm còn khoảng 350~MB và thời gian huấn luyện nhanh khoảng 20 lần, cho phép dùng toàn bộ cạnh thay vì lấy mẫu đồ thị con.
+
+\paragraph{Chuẩn hóa cân bằng quan hệ.} Với $d_r(v)$ là số cạnh loại $r$ tới $v$, $d(v)=\sum_r d_r(v)$ và $k(v)$ là số loại quan hệ có mặt tại $v$,
+\begin{equation}
+\tilde{A}^r_{vu}=\alpha_{\mathrm{rel}}\frac{1}{k(v)\,d_r(v)}+(1-\alpha_{\mathrm{rel}})\frac{1}{d(v)},\qquad \alpha_{\mathrm{rel}}=0{,}5.
+\end{equation}
+Ví dụ, một gen có 4 cạnh gen--gen và 1 cạnh thuốc--gen: tỷ trọng của cạnh thuốc tăng từ 20\% lên 35\%, tổng trọng số vẫn bằng 1.
+
+\subsection{Dung hợp và nhánh khởi đầu lạnh}
+Hai nhánh được trộn bằng cổng theo nút, kèm phần dư và LayerNorm để khử thiên lệch độ lớn vector của hub:
+\begin{equation}
+\beta_v=\sigma\big(W_\beta[h^{\mathrm{ppr}}_v;h^{\mathrm{rgcn}}_v]+b_\beta\big),\qquad
+h_v=\mathrm{LN}\big(\beta_v\odot h^{\mathrm{ppr}}_v+(1-\beta_v)\odot h^{\mathrm{rgcn}}_v+z_v\big).
+\end{equation}
+Nhánh khởi đầu lạnh tính biểu diễn của $v$ như thể $v$ có bậc 0, dùng \emph{chung} mọi tham số:
+\begin{equation}
+z^{c}_v=\sqrt{d}\,t^{u}_v,\quad h^{\mathrm{ppr},c}_v=z^{c}_v,\quad h^{\mathrm{rgcn},c}_v=\mathrm{ReLU}\big(W_0\,\mathrm{Dropout}(z^{c}_v)+b_0\big),
+\end{equation}
+và $h^{c}_v$ được ghép bằng cùng cổng $\beta$ và LayerNorm như trên.
+
+\begin{proposition}\label{prop:inv}
+Ở chế độ suy luận (tắt dropout), mọi nút $v$ có $\degtr(v)=0$ thỏa $h_v\equiv h^{c}_v$.
+\end{proposition}
+\begin{proof}
+Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ và phần dư cấu trúc bằng 0, nên $z_v=\sqrt{d}\,t^u_v=z^c_v$. Hàng $v$ của $A_{\mathrm{tr}}$ bằng 0 nên $\tilde{A}_{vv}=1$, $\tilde{A}_{vu}=0$ với $u\neq v$; quy nạp theo $k$ cho $H^{(k)}_v=z_v$, tức $h^{\mathrm{ppr}}_v=z^c_v$. Không có cạnh tới $v$ nên tổng thông điệp R-GCN bằng 0 và $h^{\mathrm{rgcn}}_v=\mathrm{ReLU}(W_0z_v+b_0)=h^{\mathrm{rgcn},c}_v$. Hai đầu vào của cổng và phần dư trùng nhau nên $h_v=h^c_v$.
+\end{proof}
+Như vậy chỉ cần một lượt tính cho toàn bộ $\V$; nút mới tự động đi theo lộ trình đã được huấn luyện bằng hàm mất mát khởi đầu lạnh dưới đây.
+
+\subsection{Huấn luyện ba giai đoạn}
+Huấn luyện đồng thời căn chỉnh hai góc nhìn, tái tạo cạnh bị che và xếp hạng trong một vòng lặp làm MRR trên KEGG50k giảm từ 0,341 xuống 0,180. Vì vậy chúng tôi tách thành ba giai đoạn:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{1A -- căn chỉnh trên bảng OOF.} Chỉ cập nhật hai mạng phễu bằng InfoNCE đối xứng~\cite{infonce} giữa $g^u_v$ và $t^u_v$ ($\tau=0{,}1$), luân phiên qua ba bảng fold.
+\item \textbf{1B -- giữ nguyên trạng thái căn chỉnh} trước khi sang giai đoạn 2 (ở cấu hình cuối; cấu hình đồ thị con dùng tái tạo cạnh bị che trên fold).
+\item \textbf{2 -- toàn đồ thị, 1-vs-All.} Chuyển sang bảng full, tính điểm DistMult tới toàn bộ $\V$ ở cả hai chiều:
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{main}}+0{,}35\,\mathcal{L}_{\mathrm{cold}}+0{,}5\,\mathcal{L}_{\mathrm{align}},
+\end{equation}
+trong đó $\mathcal{L}_{\mathrm{main}}$ là cross-entropy có làm mịn nhãn $\epsilon=0{,}05$~\cite{labelsmooth} trên $(h_s\odot w_r)H^\top$ và $(h_o\odot w_r)H^\top$; $\mathcal{L}_{\mathrm{cold}}$ là cùng hàm mất mát nhưng truy vấn dùng $h^c$ và ma trận ứng viên trộn, trong đó mỗi nút được thay bằng $h^c_v$ với xác suất 0,2 (luôn thay nếu bậc 0); $\mathcal{L}_{\mathrm{align}}=\frac{1}{d}\|h^c_v-\mathrm{sg}(h_v)\|_2^2$.
+\end{enumerate}
+Tối ưu bằng AdamW~\cite{adamw}, lịch cosine, 12 epoch (6 trên PrimeKG), \texttt{drop\_edge}=0,15. Một số hạng biên bản lề từng có trong phiên bản trung gian bị loại khỏi cấu hình cuối vì làm giảm MRR trên cả ba bộ (Mục~\ref{sec:ablation}). Toàn bộ huấn luyện chạy trên một GPU 24~GB, kể cả PrimeKG (tính 1-vs-All theo khối 2\,048 truy vấn).
+
+%=====================================================================
+\section{Thực nghiệm}\label{sec:exp}
+%=====================================================================
+\subsection{Thiết lập}
+\FLpp{} và KLaR dùng cùng phân chia, cùng chỉ số thực thể và cùng bảng nhúng hai góc nhìn (KLaR nhận bảng góc nhìn B đầy đủ làm đặc trưng văn bản; không mô hình nào dùng Poincaré). Trên KEGG50k, Hetionet\_aligned và SuppKG~v1, mỗi cặp mô hình $\times$ bộ mã hóa chạy ba hạt giống. Trên PrimeKG, hai mô hình có cùng ngân sách 600 bước tối ưu và một hạt giống. Checkpoint được chọn theo MRR trên tập valid.
+
+\subsection{Kết quả chính}
+\begin{table}[t]
+\centering\small
+\caption{Xếp hạng toàn bộ có lọc (trung bình $\pm$ độ lệch chuẩn, 3 hạt giống). Pop là baseline độ phổ biến không học, không phụ thuộc bộ mã hóa. Phần trăm là mức tăng tương đối của \FLpp{} so với KLaR.}\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Bộ dữ liệu & Mô hình & PubMedBERT & BERT Base & Flan-T5 Base & $c_2$ MRR (PubMedBERT) \\
+\midrule
+\multirow{3}{*}{KEGG50k} & Pop & \multicolumn{3}{c}{0,071} & -- \\
+& KLaR & 0,319 $\pm$ 0,012 & 0,311 $\pm$ 0,006 & 0,309 $\pm$ 0,008 & -- \\
+& \FLpp & \textbf{0,491} $\pm$ 0,003 (+54\%) & \textbf{0,471} $\pm$ 0,003 (+52\%) & \textbf{0,464} $\pm$ 0,002 (+50\%) & -- \\
+\midrule
+\multirow{3}{*}{Hetionet\_aligned} & Pop & \multicolumn{3}{c}{0,037} & 0,077 \\
+& KLaR & 0,049 $\pm$ 0,002 & 0,049 $\pm$ 0,000 & 0,049 $\pm$ 0,001 & 0,041 $\pm$ 0,017 \\
+& \FLpp & \textbf{0,056} $\pm$ 0,002 (+13\%) & \textbf{0,058} $\pm$ 0,001 (+19\%) & \textbf{0,056} $\pm$ 0,001 (+15\%) & \textbf{0,095} $\pm$ 0,003 \\
+\midrule
+\multirow{3}{*}{SuppKG v1} & Pop & \multicolumn{3}{c}{0,061} & -- \\
+& KLaR & 0,050 $\pm$ 0,012 & 0,055 $\pm$ 0,001 & 0,056 $\pm$ 0,001 & 0,024 $\pm$ 0,003 \\
+& \FLpp & \textbf{0,063} $\pm$ 0,001 (+26\%) & \textbf{0,065} $\pm$ 0,004 (+19\%) & \textbf{0,063} $\pm$ 0,002 (+12\%) & \textbf{0,062} $\pm$ 0,001 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Bảng~\ref{tab:main} cho thấy \FLpp{} vượt KLaR ở cả chín cặp bộ dữ liệu $\times$ bộ mã hóa về MRR tổng ($c_4$), đồng thời vượt về Hits@1 và Hits@10 (ví dụ KEGG50k, PubMedBERT: Hits@1 0,401 so với 0,225; Hits@10 0,665 so với 0,508). Độ lệch chuẩn của \FLpp{} nhỏ hơn rõ rệt, nhất là trên SuppKG~v1 (0,0005 so với 0,0115). Trên lát $c_2$, \FLpp{} đạt 1,4--2,3 lần KLaR trên Hetionet và 2,1--2,8 lần trên SuppKG~v1 tùy bộ mã hóa.
+
+Mốc Pop làm rõ quy mô thật của các cải thiện. Trên KEGG50k, cả hai mô hình học vượt xa Pop. Trên Hetionet\_aligned, \FLpp{} cao hơn Pop khoảng 0,02 MRR. Trên SuppKG~v1, \FLpp{} chỉ ngang Pop (0,063 so với 0,061), còn KLaR thấp hơn Pop: phần lớn khoảng cách giữa hai mô hình ở bộ này là KLaR rơi xuống dưới mốc sàn, chứ không phải \FLpp{} học được nhiều tín hiệu hơn mức phổ biến. Tương tự, KLaR trên $c_2$ của Hetionet thấp hơn Pop (0,041 so với 0,077).
+
+\begin{table}[t]
+\centering\small
+\caption{PrimeKG (129\,375 thực thể, tập con 50\,000 cạnh test, hạt giống 42, ngân sách 600 bước). Pop đo trên cùng tập con.}\label{tab:primekg}
+\begin{tabular}{llccccc}
+\toprule
+Bộ mã hóa & Mô hình & $c_4$ MRR & $c_4$ H@1 & $c_4$ H@10 & $c_2$ MRR & $c_3$ MRR \\
+\midrule
+-- & Pop & \textbf{0,212} & -- & -- & -- & -- \\
+\midrule
+\multirow{2}{*}{PubMedBERT} & KLaR & 0,127 & 0,076 & 0,224 & 0,011 & 0,000 \\
+& \FLpp & 0,196 & 0,147 & 0,286 & 0,141 & 0,089 \\
+\multirow{2}{*}{BERT Base} & KLaR & 0,129 & 0,079 & 0,222 & 0,007 & 0,024 \\
+& \FLpp & 0,188 & 0,140 & 0,277 & 0,108 & 0,049 \\
+\multirow{2}{*}{Flan-T5 Base} & KLaR & 0,118 & 0,062 & 0,224 & 0,004 & 0,005 \\
+& \FLpp & 0,186 & 0,138 & 0,273 & 0,128 & 0,068 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{PrimeKG.} Bảng~\ref{tab:primekg} cho thấy \FLpp{} vượt KLaR 46--58\% về $c_4$ và cao hơn hẳn trên $c_2$ (970 truy vấn) dưới cùng ngân sách. Tuy nhiên, baseline Pop đạt 0,212, \emph{cao hơn} cả hai mô hình học; khoảng cách đến chủ yếu từ quan hệ \texttt{anatomy\_protein\_present}. Ngân sách 600 bước chỉ phủ khoảng 38\% epoch đầu tiên khi MRR valid của cả hai mô hình vẫn đang tăng. Vì vậy kết quả PrimeKG chỉ nên đọc là so sánh hai mô hình dưới cùng ngân sách ngắn, không phải kết quả hội tụ. Dưới giao thức 100 mẫu âm, khoảng cách $c_4$ thu hẹp còn 0,544 so với 0,518, minh họa việc giao thức mẫu âm che mờ khác biệt.
+
+\subsection{Tiến trình thiết kế trên KEGG50k}
+Bảng~\ref{tab:evolution} theo dõi các mốc chính từ mô hình gốc chạy trên dữ liệu sạch (B0) tới \FLpp. Ba quan sát: (i) gộp mọi mục tiêu vào một vòng lặp làm MRR giảm gần một nửa; (ii) cơ chế OOF làm giảm mất mát che cạnh trên valid từ 1,49 xuống 0,26 và tăng MRR nhóm nút bậc $\le2$ từ 0,078 lên 0,123, cho thấy bảng full gây lối tắt; khi bỏ GNN, MRR giảm 0,068 khi chuyển sang bảng OOF, xác nhận mô hình dùng cấu trúc đồ thị chứ không chỉ đọc văn bản; (iii) bước tăng lớn nhất (+0,129) đến từ việc thay lấy mẫu âm cục bộ trên đồ thị con bằng huấn luyện 1-vs-All trên toàn đồ thị.
+
+\begin{table}[t]
+\centering\small
+\caption{Các mốc thiết kế trên KEGG50k (PubMedBERT, 3 hạt giống). Cột cuối là MRR trên truy vấn có nút bậc $\le 2$.}\label{tab:evolution}
+\begin{tabular}{lccccc}
+\toprule
+Cấu hình & MRR & Hits@1 & Hits@10 & MR & MRR (bậc $\le 2$) \\
+\midrule
+Gộp mọi mục tiêu một vòng lặp & 0,180 $\pm$ 0,009 & 0,111 & 0,318 & 499,9 & 0,030 \\
+B0 (FuseLinker gốc, dữ liệu sạch) & 0,271 $\pm$ 0,008 & 0,193 & 0,423 & 441,1 & 0,068 \\
+B1 (phễu 384, cổng cố định 0,5) & 0,337 $\pm$ 0,004 & 0,252 & 0,502 & 303,3 & 0,080 \\
+3 giai đoạn + OOF & 0,341 $\pm$ 0,004 & 0,251 & 0,524 & 192,0 & 0,123 \\
++ cổng nhánh, OOF & 0,355 $\pm$ 0,013 & 0,263 & 0,538 & 211,0 & 0,123 \\
++ chuyển OOF $\to$ full & 0,362 $\pm$ 0,008 & 0,277 & 0,528 & 254,1 & 0,087 \\
+\FLpp{} (toàn đồ thị, 1-vs-All) & \textbf{0,491} $\pm$ 0,003 & \textbf{0,401} & \textbf{0,665} & \textbf{126,8} & \textbf{0,107} \\
+\midrule
+KLaR & 0,319 $\pm$ 0,012 & 0,225 & 0,508 & -- & 0,062 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Nghiên cứu cắt bỏ}\label{sec:ablation}
+\paragraph{Cộng dồn từng bước.} Bảng~\ref{tab:incr} thêm lần lượt từng thành phần vào cấu hình cơ sở (hạt giống 42). Chuyển sang \texttt{CompactRelationGraph} + 1-vs-All tạo bước nhảy lớn nhất trên mọi bộ. Hàm mất mát khởi đầu lạnh nâng $c_2$ từ 0,035 lên 0,061 trên SuppKG~v1 và từ 0,058 lên 0,091 trên Hetionet. Bỏ số hạng biên bản lề tăng $c_4$ trên cả ba bộ.
+
+\begin{table}[t]
+\centering\small
+\caption{Cắt bỏ cộng dồn (PubMedBERT, hạt giống 42, MRR).}\label{tab:incr}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{Hetionet} & KEGG50k \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Bước & $c_2$ & $c_4$ & $c_2$ & $c_4$ & $c_4$ \\
+\midrule
+0. Cơ sở & 0,014 & 0,033 & 0,013 & 0,026 & 0,362 \\
+1. + \texttt{CompactRelationGraph} + 1-vs-All & 0,017 & 0,069 & 0,078 & 0,059 & 0,488 \\
+2. + chuẩn hóa cân bằng quan hệ & 0,021 & 0,065 & 0,084 & 0,058 & 0,488 \\
+3. + đóng băng nhúng, cổng bậc & 0,022 & 0,060 & 0,078 & 0,053 & 0,478 \\
+4. + phần dư cấu trúc, LayerNorm & 0,022 & 0,061 & 0,066 & 0,052 & 0,482 \\
+5. + biên bản lề & 0,035 & 0,058 & 0,058 & 0,050 & 0,485 \\
+6. + mất mát khởi đầu lạnh & 0,061 & 0,063 & 0,091 & 0,053 & 0,484 \\
+6b. \FLpp{} (bỏ biên bản lề) & 0,061 & 0,065 & 0,090 & 0,055 & 0,488 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cắt bỏ theo mô-đun.} Chúng tôi chạy 14 cấu hình thuộc 6 mô-đun $\times$ 3 hạt giống $\times$ 3 bộ mã hóa (252 lần chạy). Bảng~\ref{tab:abl} trình bày PubMedBERT; BERT Base và Flan-T5 cho cùng xu hướng. Trên KEGG50k (hoàn toàn truyền dẫn), bỏ cổng nhánh và phần dư gây mất mát lớn nhất ($-0{,}048$), tiếp đến là huấn luyện một giai đoạn ($-0{,}043$) và bỏ một trong hai nhánh đồ thị ($-0{,}015$ đến $-0{,}017$). Hai kết quả cần nêu rõ: mở khóa bảng nhúng \emph{tăng} $c_4$ (+0,011 trên KEGG50k, +0,006 trên Hetionet) nhưng làm giảm $c_2$ trên Hetionet; chuẩn hóa cân bằng quan hệ không có tác dụng đo được ở cấu hình cuối. Như vậy cấu hình được chọn là một điểm cân bằng giữa truyền dẫn và quy nạp, không phải tối ưu cho $c_4$.
+
+\begin{table}[t]
+\centering\small
+\caption{Cắt bỏ theo mô-đun (PubMedBERT, 3 hạt giống, MRR). $\Delta$ so với \FLpp.}\label{tab:abl}
+\begin{tabular}{llcccc}
+\toprule
+Mô-đun & Cấu hình & KEGG50k $c_4$ & $\Delta$ & Hetionet $c_4$ & Hetionet $c_2$ \\
+\midrule
+-- & \FLpp & 0,491 & -- & 0,056 & 0,095 \\
+M1 & bỏ cổng bậc & 0,492 & +0,001 & 0,056 & 0,091 \\
+M1 & không đóng băng nhúng & 0,502 & +0,011 & 0,062 & 0,084 \\
+M2 & bỏ phần dư cấu trúc & 0,483 & $-$0,008 & 0,057 & 0,089 \\
+M3 & bỏ nhánh APPNP & 0,474 & $-$0,017 & 0,056 & 0,092 \\
+M3 & bỏ nhánh R-GCN & 0,476 & $-$0,015 & 0,054 & 0,094 \\
+M3 & bỏ cân bằng quan hệ & 0,491 & 0,000 & 0,055 & 0,096 \\
+M4 & bỏ cổng nhánh + phần dư & 0,443 & $-$0,048 & 0,062 & 0,086 \\
+M5 & bỏ $\mathcal{L}_{\mathrm{cold}},\mathcal{L}_{\mathrm{align}}$ & 0,486 & $-$0,005 & 0,052 & 0,066 \\
+M5 & bỏ 1A + nhánh lạnh & 0,458 & $-$0,033 & 0,052 & 0,075 \\
+M6 & chỉ giai đoạn 2 & 0,463 & $-$0,028 & 0,056 & 0,091 \\
+M6 & huấn luyện một giai đoạn & 0,448 & $-$0,043 & 0,055 & 0,087 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phân tầng theo bậc}
+Trên KEGG50k, \FLpp{} cải thiện ở cả ba nhóm bậc của nút trong truy vấn: bậc $\le2$ (0,107 so với 0,062 của KLaR), 3--10 (0,373 so với 0,190) và $>10$ (0,596 so với 0,409). Trên Hetionet và SuppKG~v1, MRR nhóm bậc $\le 2$ của mọi mô hình đều gần 0 (dưới 0,006), nên các tỷ lệ cải thiện lớn ở nhóm này ít ý nghĩa thực tế. Ngoài ra, ở nhóm bậc trung bình và cao trên hai bộ này, \FLpp{} có hạng trung bình (MR) \emph{kém hơn} KLaR (ví dụ Hetionet bậc $>10$: 1\,136 so với 853) dù MRR và Hits@10 cao hơn: hàm mất mát 1-vs-All tập trung đẩy ứng viên đúng lên nhóm đầu và ít phạt các truy vấn rất khó.
+
+%=====================================================================
+\section{Nghiên cứu tình huống trên KEGG}\label{sec:cs}
+%=====================================================================
+Hai nghiên cứu dưới đây dùng lại các checkpoint KEGG50k (PubMedBERT, 3 hạt giống, chỉ huấn luyện trên 57\,080 cạnh train) mà không huấn luyện lại. Ngoài KLaR, các đối thủ gồm bảy baseline không học: Pop; số hàng xóm chung (PC) và Adamic--Adar (AA); PPR với đúng toán tử APPNP của \FLpp{} ($\alpha=0{,}15$, $K=10$); PPR bước ngẫu nhiên cổ điển (PPR-rw, $K=20$); \emph{nncopy} (mượn cạnh cùng quan hệ của 10 nút có hồ sơ tên gần nhất theo cosine); và DWPC kiểu Rephetio~\cite{hetionet} với 9 metapath mỗi quan hệ. Mọi đặc trưng đồ thị chỉ dùng đồ thị train. Khoảng tin cậy 95\% tính bằng bootstrap theo thực thể truy vấn. Cả hai nghiên cứu là các lần thử cuối trong một chuỗi bảy nghiên cứu tình huống; các lần thử khác (trên PrimeKG, SuppKG, Hetionet) phần lớn không đạt tiêu chí và được thảo luận ở Mục~\ref{sec:discussion}.
+
+\subsection{Tái phát hiện các cạnh KEGG được bổ sung sau năm 2020}
+\paragraph{Dữ liệu.} So khớp mã thực thể với các bản lưu KEGG MEDICUS cho thấy KEGG50k được dựng giữa 2017-12 và 2020-08 (nhiều khả năng 2018), và chứa 99,7\% cạnh bệnh--gen, 98,9\% cạnh thuốc--bệnh có ở cả hai mốc trong phạm vi đỉnh của nó. Do đó một cạnh có trong KEGG REST (2026-12-02) nhưng vắng ở Kegg50k và ở bản 2020-08-04 gần như chắc chắn được bổ sung sau. Hai tập chính là \texttt{ded\_clean} (1\,103 cạnh thuốc$\to$bệnh, đã loại 541 cạnh có ``lối tắt'' qua thuốc cùng tập đích hoặc cùng dạng muối) và \texttt{dg\_strict} (1\,016 cạnh bệnh$\to$gen). Nhiều cạnh thuốc--bệnh là KEGG cập nhật chỉ định đã lưu hành, nên chúng tôi gọi đây là \emph{tái phát hiện} chứ không phải khám phá mới.
+
+\paragraph{Giao thức và tiêu chí.} Xếp hạng toàn bộ có lọc trong các đỉnh cùng loại với đáp án (\texttt{typed}=1) cho mọi mô hình. Một bộ xếp hạng lai (hồi quy logit có điều kiện) được khớp trên cạnh valid+test của KEGG50k: S1 gồm đặc trưng đồ thị (Pop, bậc, PPR, PPR-rw, 9 DWPC) và nncopy; S1+KLaR thêm điểm KLaR; S2 thêm điểm \FLpp. Các tiêu chí được ghi trước khi chạy: G -- \FLpp{} vượt DWPC tốt nhất; C1 -- S2 vượt S1 với CI $>0$ ở ít nhất 3/4 ô chính; C2 -- S2 vượt mọi mô hình đơn ở ít nhất 3/4 ô; C3 -- hạt giống tệ nhất vẫn giữ C1.
+
+\begin{table}[t]
+\centering\small
+\caption{Tái phát hiện cạnh KEGG sau 2020 (\texttt{typed}=1, MRR trung bình 3 hạt giống; CI95 bootstrap 10\,000 lần).}\label{tab:cs3}
+\begin{tabular}{lccccccc}
+\toprule
+Ô & KLaR & nncopy & PPR-rw & \FLpp & S1 & S2 & S2 $-$ S1 [CI95] \\
+\midrule
+thuốc $\to$ ?bệnh & 0,099 & 0,076 & 0,147 & 0,150 & 0,156 & \textbf{0,170} & +0,014 [+0,006, +0,022] \\
+bệnh $\to$ ?thuốc & 0,038 & 0,051 & 0,055 & \textbf{0,067} & 0,064 & \textbf{0,067} & +0,003 [$-$0,003, +0,009] \\
+bệnh $\to$ ?gen & 0,026 & 0,043 & 0,046 & 0,070 & 0,067 & \textbf{0,081} & +0,014 [+0,007, +0,021] \\
+gen $\to$ ?bệnh & 0,074 & 0,174 & 0,184 & 0,201 & 0,206 & \textbf{0,233} & +0,027 [+0,017, +0,037] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Kết quả.} Bảng~\ref{tab:cs3} tóm tắt bốn ô chính.
+\begin{itemize}[leftmargin=*]
+\item Đứng một mình, \FLpp{} vượt KLaR ở mọi ô (CI $>0$) và vượt DWPC tốt nhất ở cả bốn ô (+0,014 đến +0,091; tiêu chí G đạt). Nhưng so với baseline không học mạnh nhất (PPR-rw, nncopy), \FLpp{} chỉ thắng có ý nghĩa ở hai ô chính (bệnh$\to$?thuốc, bệnh$\to$?gen); hai ô còn lại hòa.
+\item Bộ lai S2 vượt S1 có ý nghĩa ở 3/4 ô, ô còn lại không âm (C1 đạt); hạt giống tệ nhất vẫn dương ở cả ba ô (C3 đạt). S2 vượt mọi mô hình đơn có ý nghĩa ở 2/4 ô, sát biên ở một ô và hòa ở một ô (C2 không đạt chặt).
+\item Thêm KLaR thay vì \FLpp{} không mang lại gì: S1+KLaR $\approx$ S1 ($\Delta\le 0{,}003$, mọi CI chứa 0), và S2 vượt S1+KLaR có ý nghĩa ở 6/8 ô (tính cả các tập phụ). Điều này cho thấy tín hiệu đóng góp là riêng của \FLpp.
+\end{itemize}
+
+\paragraph{Rò rỉ qua tên đồng nghĩa của gen.} Hồ sơ gen lấy từ NCBI bản 2026, và một số gen đã được gắn đồng nghĩa là mã phân nhóm bệnh mới (ví dụ CD151 có ``EBS7''). Bộ dò tự động gắn cờ 453/1\,016 cạnh bệnh--gen (45\%) và 0/1\,103 cạnh thuốc--bệnh. Trên 563 cạnh bệnh--gen sạch, S2 vẫn vượt S1 ở cả hai chiều (+0,018 [+0,011, +0,026] và +0,023 [+0,012, +0,034]); ở chiều bệnh$\to$?gen, \FLpp{} đơn lẻ vượt PPR (0,078 so với 0,049; +0,029 [+0,010, +0,049]).
+
+\subsection{Cặp truy vấn--đáp án không có đường đi ngắn}\label{sec:cs7}
+\paragraph{Động cơ và nguồn gốc giả thuyết.} Ở nghiên cứu trên, khi đứng một mình \FLpp{} thường chỉ ngang PPR. Các heuristic như PC, AA, PPR và DWPC dựa trên đường đi ngắn giữa truy vấn $q$ và đáp án $a$; khi không có đường ngắn, chúng gần như không có tín hiệu. Trong một phân tích khám phá trên tập test KEGG50k, lát ``sạch và không có đường hai bước'' cho \FLpp{} 0,371 so với nncopy 0,344 (+0,027). Vì lát này được chọn sau khi nhìn dữ liệu test, con số đó không được dùng làm bằng chứng; giả thuyết được đăng ký trước rồi kiểm tra trên hai tập chưa từng được cắt lát theo đường đi.
+
+\paragraph{Giả thuyết và định nghĩa.} \emph{H: khi $a$ không có đường đi độ dài $\le2$ tới $q$ trong đồ thị train, \FLpp{} xếp hạng $a$ tốt hơn mọi baseline.} Với $A$ là ma trận kề nhị phân vô hướng dựng từ $\Etr$ (mọi quan hệ), cặp $(q,a)$ thuộc lát ``không có đường $\le2$'' khi
+\begin{equation}
+A_{qa}=0 \quad\text{và}\quad (A^2)_{qa}=0,
+\end{equation}
+tức không có cạnh trực tiếp và không có hàng xóm chung; đường đi ngắn nhất (nếu có) phải qua ít nhất hai nút trung gian. Trên tập valid, thêm bộ lọc ``sạch từ vựng'': tên lõi của $a$ không xuất hiện trong hồ sơ văn bản của $q$ và ngược lại (loại 1,2\% số dòng).
+
+\paragraph{Dữ liệu xác nhận.} \textbf{V}: tập valid KEGG50k (3\,000 bộ ba $\times$ 2 chiều). \textbf{N}: các cạnh KEGG mới của nghiên cứu trên, gồm \texttt{ded\_clean} và 563 cạnh bệnh--gen sạch. Lát không có đường $\le2$ chiếm 51,4\% của V và 88,7\% của N: phần lớn cạnh được bổ sung sau này nối các thực thể nằm xa nhau trong đồ thị cũ.
+
+\paragraph{Giao thức và tiêu chí.} Xếp hạng theo ``ô'' (\texttt{typed}=2): ứng viên là các nút từng điền vào vị trí $(r,\text{chiều})$ trong train cùng đáp án; xếp hạng có lọc, hòa tính nửa hạng, baseline phá hòa bằng Pop. Mỗi tiêu chí đạt khi (i) $\Delta=\mathrm{MRR}_{\FLpp}-\mathrm{MRR}_{\text{baseline mạnh nhất}}>0$, (ii) cận dưới CI95 $>0$ (bootstrap 2\,000 lần theo thực thể truy vấn) và (iii) hạt giống tệ nhất của \FLpp{} vẫn hơn baseline mạnh nhất. \textbf{P1}: V, lát không đường và sạch từ vựng. \textbf{P2}: N, lát không đường. \textbf{P3} (đối chứng): lát có đường, \FLpp{} không cần thắng. Nghiên cứu đạt chỉ khi P1 và P2 cùng đạt; kết quả theo từng ô chỉ để mô tả; không được thêm lát hay ngưỡng sau khi nhìn V hoặc N.
+
+\begin{table}[t]
+\centering\small
+\caption{Kết quả trên lát không có đường $\le 2$ (giao thức ô, MRR). Dòng test chạy cùng giao thức với P1 trên tập đã sinh giả thuyết nên chỉ để đối chiếu; tệp rank của test không có AA.}\label{tab:cs7}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrcccccccl}
+\toprule
+Lát & $n$ & \FLpp & PPR & PPR-rw & nncopy & KLaR & Pop & PC & $\Delta$ vs mạnh nhất [CI95] \\
+\midrule
+\textbf{P1}: V, không đường, sạch & 3\,076 & \textbf{0,397} & 0,362 & 0,309 & 0,355 & 0,257 & 0,060 & 0,036 & +0,035 [+0,021, +0,049] \\
+\quad chiều đoán đầu & 1\,538 & 0,469 & 0,439 & 0,361 & \textbf{0,535} & 0,306 & 0,055 & 0,045 & $-$0,066 \\
+\quad chiều đoán đuôi & 1\,538 & \textbf{0,325} & 0,285 & 0,258 & 0,175 & 0,208 & 0,064 & 0,026 & +0,040 [+0,021, +0,060] \\
+\textbf{P2}: N, không đường & 2\,954 & \textbf{0,093} & 0,077 & 0,085 & 0,061 & 0,058 & 0,028 & 0,020 & +0,008 [+0,001, +0,016] \\
+\midrule
+P3: V, có đường & 2\,914 & 0,581 & \textbf{0,671} & 0,564 & 0,388 & 0,371 & 0,084 & 0,419 & $-$0,090 \\
+P3: N, có đường & 378 & 0,322 & \textbf{0,422} & 0,399 & 0,149 & 0,125 & 0,021 & 0,356 & $-$0,100 \\
+V toàn bộ & 6\,000 & 0,486 & \textbf{0,511} & 0,433 & 0,371 & 0,312 & 0,071 & 0,222 & $-$0,025 \\
+\midrule
+Test, không đường, sạch & 3\,020 & \textbf{0,405} & 0,366 & 0,313 & 0,362 & 0,265 & 0,053 & 0,034 & +0,039 [+0,026, +0,053] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Kết quả.} Bảng~\ref{tab:cs7}. \textbf{P1 đạt}: \FLpp{} 0,397 so với PPR 0,362 ($\Delta=+0{,}035$, CI [+0,021, +0,049], hạt giống tệ nhất +0,034); PC và AA rơi xuống dưới cả Pop, đúng như dự đoán ``đồ thị mù''. \textbf{P2 đạt nhưng sát ngưỡng}: 0,093 so với PPR-rw 0,085 ($\Delta=+0{,}008$, cận dưới CI chỉ +0,0007, hạt giống tệ nhất +0,005). Đối chứng P3 lặp lại trên cả hai tập: khi có đường ngắn, PPR thắng \FLpp{} khoảng 0,09--0,10. Trên toàn bộ V (không cắt lát), PPR cũng thắng. Chạy cùng giao thức trên tập test cho kết quả tương tự P1 (+0,039).
+
+Kết quả không đồng đều. Trên V, toàn bộ phần thắng đến từ chiều đoán đuôi; ở chiều đoán đầu nncopy thắng \FLpp. Trên N, \FLpp{} đứng đầu ở 3/4 ô (bệnh$\to$?thuốc +0,007; gen$\to$?bệnh +0,013; bệnh$\to$?gen +0,009 so với nncopy) và thua sát ở ô thuốc$\to$?bệnh ($-$0,001 so với PPR-rw), nhưng không ô nào có CI tách khỏi 0 khi đứng riêng. So với DWPC (giao thức \texttt{typed}=1, chọn metapath tốt nhất ngay trên dữ liệu đánh giá, tức có lợi cho baseline), \FLpp{} cao hơn trên cả hai tập con (0,099 so với 0,077 và 0,071 so với 0,043; chưa có CI).
+
+\paragraph{Ví dụ.} Trong V, pathway \emph{Glyoxylate and dicarboxylate metabolism} và gen \emph{MDH1} không có gen chung; đường ngắn nhất dài ba bước (qua ACO1 và chu trình TCA). \FLpp{} xếp MDH1 hạng 1, PPR hạng 34, nncopy hạng 1\,694. Ngược lại, \emph{Colorectal cancer} và \emph{AXIN1} nối nhau qua một network Wnt; PPR xếp hạng 2, \FLpp{} hạng 23.
+
+\paragraph{Diễn giải.} \FLpp{} và lan truyền đồ thị bổ sung cho nhau: khi có đường ngắn, PPR đủ tín hiệu; khi không có, biểu diễn văn bản kết hợp đồ thị đã học mang tín hiệu mà heuristic cục bộ không có. Kết quả này là phân tích theo lát, \emph{không} phải một bộ định tuyến dùng được khi dự đoán, vì muốn biết cặp $(q,a)$ có đường ngắn hay không phải biết trước $a$.
+
+%=====================================================================
+\section{Thảo luận và hạn chế}\label{sec:discussion}
+%=====================================================================
+\begin{itemize}[leftmargin=*]
+\item \textbf{Mốc sàn không học.} Mức cải thiện so với KLaR lớn trên KEGG50k, nhưng trên SuppKG~v1 \FLpp{} chỉ ngang baseline độ phổ biến và trên PrimeKG (ngân sách ngắn) thấp hơn nó. Các bảng so sánh dự đoán liên kết y sinh nên luôn kèm mốc này.
+\item \textbf{Lát $c_2$ cần tách theo chiều.} Lát $c_2$ gộp truy vấn ``cho nút mới, tìm nút đã biết'' và ngược lại. Trên PrimeKG, phân tích bổ sung cho thấy ưu thế của \FLpp{} chỉ có ở chiều thứ nhất (0,271 so với Pop 0,074), nhưng ở chiều này baseline nncopy còn cao hơn (0,411); ở chiều ngược lại \FLpp{} thấp hơn một baseline chỉ dùng văn bản (0,011 so với 0,078). Do đó các con số $c_2$ ở Bảng~\ref{tab:main}--\ref{tab:primekg} không nên đọc là năng lực quy nạp tổng quát.
+\item \textbf{Rò rỉ văn bản còn sót.} Hồ sơ thuốc của PrimeKG chứa trường chỉ định, mô tả và cơ chế của DrugBank, tức có thể chứa đáp án cho quan hệ chỉ định. Trên KEGG, hồ sơ gen chứa đồng nghĩa là mã bệnh mới (đã xử lý ở Mục~\ref{sec:cs}). Cần làm sạch các trường này trước khi đánh giá quy nạp.
+\item \textbf{Các nghiên cứu tình huống không đạt.} Trong chuỗi bảy nghiên cứu tình huống, hai nghiên cứu trình bày ở đây là các nghiên cứu đạt tiêu chí. Các lần thử khác không đạt: trên Hetionet, DWPC ba bước không học vượt \FLpp{} khi dự đoán quan hệ hợp chất--gen mới sau 2018; trên PrimeKG, PPR vượt \FLpp{} khi gắn bệnh mới vào gen; trên một bài toán tái định vị cụ thể, \FLpp{} không vượt Adamic--Adar và PPR. Nghiên cứu ``không đường ngắn'' là lần thử thứ bảy; giả thuyết của nó đến từ một quan sát khám phá.
+\item \textbf{Phạm vi.} Hai nghiên cứu tình huống chỉ dùng KEGG và PubMedBERT. Thí nghiệm PrimeKG có một hạt giống, ngân sách 600 bước và tập con 50\,000 cạnh test. Lát $c_3$ vẫn rất khó (MRR 0,001 trên SuppKG~v1). KEGG50k gốc có 1\,398/12\,004 cạnh thuốc--gen trỏ tới mã gen bị cắt mất chữ số cuối, hiện diện trong đồ thị train của mọi mô hình.
+\item \textbf{Chọn checkpoint.} Checkpoint được chọn theo MRR trên toàn bộ tập valid, nên P1 có thể hơi lạc quan cho các mô hình học; P2 và các cạnh KEGG mới không bị ảnh hưởng.
+\end{itemize}
+
+%=====================================================================
+\section{Kết luận}
+%=====================================================================
+Chúng tôi chỉ ra rằng giao thức đánh giá của FuseLinker gốc phóng đại hiệu năng do rò rỉ đồ thị và mẫu âm sai kiểu, xây dựng bốn bộ chuẩn sạch và đề xuất \FLpp{}: nhúng văn bản hai góc nhìn sinh theo OOF, hai nhánh đồ thị song song với cài đặt R-GCN tiết kiệm bộ nhớ, nhánh khởi đầu lạnh có tính bất biến, và huấn luyện ba giai đoạn với mục tiêu 1-vs-All. Dưới xếp hạng toàn bộ có lọc, \FLpp{} vượt KLaR trên mọi cặp bộ dữ liệu $\times$ bộ mã hóa, với mức cải thiện rõ nhất trên KEGG50k; trên các bộ dày và nhiễu hơn, khoảng cách tới baseline độ phổ biến nhỏ hoặc âm. Hai nghiên cứu tình huống đăng ký trước cho thấy \FLpp{} mang tín hiệu mà PPR, DWPC, nncopy và KLaR không có: nó cải thiện bộ xếp hạng lai khi tái phát hiện cạnh KEGG mới, và vượt mọi baseline trên các cặp không có đường đi ngắn, vùng chiếm gần 90\% cạnh KEGG được bổ sung sau 2020. Hướng tiếp theo gồm làm sạch các trường văn bản còn rò rỉ, báo cáo $c_2$ theo từng chiều, huấn luyện PrimeKG đến hội tụ với nhiều hạt giống, kiểm chứng giả thuyết ``không đường ngắn'' trên Hetionet và PrimeKG, và tìm tín hiệu chỉ phụ thuộc truy vấn để kết hợp \FLpp{} với lan truyền đồ thị khi dự đoán thực tế.
+
+\paragraph{Tính tái lập.} Mã nguồn, cấu hình và lệnh chạy cho mọi bảng (gồm \texttt{fuselinker\_plus/run\_best.sh}, \texttt{case-study/kegg50k/} và \texttt{case-study/nopath\_cs7/}) đi kèm bài báo; siêu tham số đầy đủ ở Phụ lục~\ref{app:hp}.
+
+%=====================================================================
+\begin{thebibliography}{99}\small
+\bibitem{kegg50k} S.~K. Mohamed, A.~Nounu, V.~Nováček. Drug target discovery using knowledge graph embeddings. \emph{Proc. ACM SAC}, 11--18, 2019.
+\bibitem{kegg} M.~Kanehisa, M.~Furumichi, Y.~Sato, M.~Kawashima, M.~Ishiguro-Watanabe. KEGG for taxonomy-based analysis of pathways and genomes. \emph{Nucleic Acids Research}, 51(D1):D587--D592, 2023.
+\bibitem{hetionet} D.~S. Himmelstein et~al. Systematic integration of biomedical knowledge prioritizes drugs for repurposing. \emph{eLife}, 6:e26726, 2017.
+\bibitem{suppkg} D.~Schutte et~al. Discovering novel drug-supplement interactions using SuppKG generated from the biomedical literature. \emph{J. Biomed. Inform.}, 131:104120, 2022.
+\bibitem{primekg} P.~Chandak, K.~Huang, M.~Zitnik. Building a knowledge graph to enable precision medicine. \emph{Scientific Data}, 10(1):67, 2023.
+\bibitem{repurposing} S.~Pushpakom et~al. Drug repurposing: progress, challenges and recommendations. \emph{Nat. Rev. Drug Discov.}, 18(1):41--58, 2019.
+\bibitem{fuselinker} Y.~Xiao, S.~Zhang, H.~Zhou, M.~Li, H.~Yang, R.~Zhang. FuseLinker: Leveraging LLM's pre-trained text embeddings and domain knowledge to enhance GNN-based link prediction on biomedical knowledge graphs. \emph{J. Biomed. Inform.}, 158:104730, 2024.
+\bibitem{klar} Y.~Jiang, Z.~Li, Y.~Xu, H.~Sun, B.~Xu, X.~Liu. KLaR: fusing knowledge graphs and language models for biomedical target discovery. \emph{Bioinformatics}, 42(Suppl.~1):btag320, 2026.
+\bibitem{transe} A.~Bordes et~al. Translating embeddings for modeling multi-relational data. \emph{NeurIPS}, 2013.
+\bibitem{distmult} B.~Yang, W.~Yih, X.~He, J.~Gao, L.~Deng. Embedding entities and relations for learning and inference in knowledge bases. \emph{ICLR}, 2015.
+\bibitem{complex} T.~Trouillon et~al. Complex embeddings for simple link prediction. \emph{ICML}, 2071--2080, 2016.
+\bibitem{rotate} Z.~Sun, Z.-H. Deng, J.-Y. Nie, J.~Tang. RotatE: Knowledge graph embedding by relational rotation in complex space. \emph{ICLR}, 2019.
+\bibitem{conve} T.~Dettmers, P.~Minervini, P.~Stenetorp, S.~Riedel. Convolutional 2D knowledge graph embeddings. \emph{AAAI}, 2018.
+\bibitem{rgcn} M.~Schlichtkrull et~al. Modeling relational data with graph convolutional networks. \emph{ESWC}, LNCS 10843:593--607, 2018.
+\bibitem{compgcn} S.~Vashishth, S.~Sanyal, V.~Nitin, P.~Talukdar. Composition-based multi-relational graph convolutional networks. \emph{ICLR}, 2020.
+\bibitem{appnp} J.~Klicpera, A.~Bojchevski, S.~Günnemann. Predict then propagate: Graph neural networks meet personalized PageRank. \emph{ICLR}, 2019.
+\bibitem{kgbert} L.~Yao, C.~Mao, Y.~Luo. KG-BERT: BERT for knowledge graph completion. arXiv:1909.03193, 2019.
+\bibitem{bioblp} D.~Daza, M.~Cochez, P.~Groth. BioBLP: a modular framework for learning on multimodal biomedical knowledge graphs. \emph{J. Biomed. Semantics}, 14(1):20, 2023.
+\bibitem{pubmedbert} Y.~Gu et~al. Domain-specific language model pretraining for biomedical natural language processing. \emph{ACM Trans. Comput. Healthcare}, 3(1):1--23, 2021.
+\bibitem{bert} J.~Devlin, M.-W. Chang, K.~Lee, K.~Toutanova. BERT: Pre-training of deep bidirectional transformers for language understanding. \emph{NAACL-HLT}, 4171--4186, 2019.
+\bibitem{flant5} H.~W. Chung et~al. Scaling instruction-finetuned language models. \emph{JMLR}, 25(70):1--53, 2024.
+\bibitem{semrep} H.~Kilicoglu, G.~Rosemblat, M.~Fiszman, D.~Shin. Broad-coverage biomedical relation extraction with SemRep. \emph{BMC Bioinformatics}, 21:188, 2020.
+\bibitem{idisk} R.~F. Rizvi et~al. iDISK: the integrated dietary supplements knowledge base. \emph{JAMIA}, 27(4):539--548, 2020.
+\bibitem{infonce} A.~van den Oord, Y.~Li, O.~Vinyals. Representation learning with contrastive predictive coding. arXiv:1807.03748, 2018.
+\bibitem{labelsmooth} C.~Szegedy et~al. Rethinking the Inception architecture for computer vision. \emph{CVPR}, 2818--2826, 2016.
+\bibitem{adamw} I.~Loshchilov, F.~Hutter. Decoupled weight decay regularization. \emph{ICLR}, 2019.
+\end{thebibliography}
+
+\appendix
+\section{Siêu tham số}\label{app:hp}
+\begin{table}[h]
+\centering\small
+\caption{Siêu tham số của \FLpp{} (cấu hình cuối).}
+\begin{tabular}{p{5.2cm}p{9.6cm}}
+\toprule
+Thành phần & Giá trị \\
+\midrule
+Mạng phễu & $768\to512\to384$, dropout 0,2, chuẩn hóa L2, nhúng gốc đóng băng \\
+R-GCN & 24 khối $16\times16$ (6\,144 tham số mỗi quan hệ), $\alpha_{\mathrm{rel}}=0{,}5$ \\
+APPNP & $K=10$, $\alpha=0{,}15$, đồ thị vô hướng có vòng tự nối \\
+Giai đoạn 1A (InfoNCE, $\tau=0{,}1$) & 800 / 1\,000 / 1\,500 / 1\,000 vòng (KEGG50k / Hetionet / SuppKG / PrimeKG) \\
+Giai đoạn 1B & 300 / 600 / 600 / 600 vòng \\
+Giai đoạn 2 & 12 epoch (PrimeKG: 6 epoch, tối đa 100 bước/epoch); lô 4\,096 (PrimeKG 2\,048); lr 0,002, lịch cosine; weight decay $10^{-4}$; \texttt{drop\_edge} 0,15; cắt gradient 1,0 \\
+Hàm mất mát & làm mịn nhãn 0,05; $\lambda_{\mathrm{cold}}=0{,}35$; $\lambda_{\mathrm{align}}=0{,}5$; $p_{\mathrm{cold}}=0{,}2$ \\
+Phần cứng & 1 GPU 24~GB (RTX 4090) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

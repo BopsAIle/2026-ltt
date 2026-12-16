@@ -1,0 +1,336 @@
+%=====================================================================
+\section{Thực nghiệm}\label{sec:exp}
+%=====================================================================
+\subsection{Thiết lập}\label{sec:setup}
+Mọi thí nghiệm chạy trên một GPU NVIDIA RTX 4090 (24~GB) với PyTorch. Để so sánh công bằng với KLaR~\cite{klar}, chúng tôi giữ năm nguyên tắc:
+\begin{enumerate}
+\item \textbf{Cùng dữ liệu.} Hai mô hình đọc cùng phân chia train/valid/test và cùng từ điển chỉ số thực thể.
+\item \textbf{Cùng đầu vào văn bản.} Không mô hình nào dùng Poincaré. KLaR nhận bảng góc nhìn B đầy đủ (\cs{fp\_graphtext\_rich\_full}) của cùng bộ mã hóa làm đặc trưng văn bản; \FLpp{} nhận cả hai góc nhìn.
+\item \textbf{Nhiều hạt giống.} Trên KEGG50k, Hetionet\_aligned và SuppKG~v1, mỗi cặp mô hình $\times$ bộ mã hóa chạy ba hạt giống $\{42,43,44\}$.
+\item \textbf{Cùng giao thức.} Xếp hạng toàn bộ có lọc trên $\V$ ở cả hai chiều, tách theo $c_1$--$c_4$; checkpoint chọn theo MRR trên valid.
+\item \textbf{Cùng ngân sách trên PrimeKG.} Cả hai mô hình được giới hạn 600 bước tối ưu (6 epoch $\times$ 100 bước, lô 2\,048), một hạt giống (42). Tầng GNN quan hệ của KLaR được viết lại theo kiểu gom thông điệp trước kèm gradient checkpointing, tương đương toán học, để vừa 24~GB trên 6,48 triệu cạnh có hướng.
+\end{enumerate}
+
+\subsection{Tiến trình thiết kế trên KEGG50k}\label{sec:evolution}
+Bảng~\ref{S-tab:evolution} và Hình~\ref{fig:evolution} theo dõi các cấu hình trung gian từ mô hình gốc chạy trên dữ liệu sạch (B0) tới \FLpp{} (PubMedBERT, 3 hạt giống). Ba quan sát chính:
+
+\paragraph{(i) Xung đột gradient} Gộp căn chỉnh tương phản, tái tạo cạnh bị che và xếp hạng vào một vòng lặp (\emph{alt-joint}) làm MRR giảm từ 0,341 xuống 0,180 và Hits@1 giảm hơn một nửa (0,251 $\to$ 0,111). Đây là lý do của lịch ba giai đoạn.
+
+\paragraph{(ii) OOF loại lối tắt} Khi chạy giai đoạn tái tạo cạnh trên bảng full với bộ trộn MLP, mất mát che cạnh trên valid tăng ngược từ 0,58 lên 1,49 vì MLP học thuộc tên láng giềng có sẵn trong văn bản. Với bảng OOF, mất mát này giảm còn 0,26; MRR tăng 0,037, MR giảm từ 304,6 xuống 192,0 và MRR nhóm nút bậc $\le2$ tăng từ 0,078 lên 0,123. Một đối chứng bỏ hẳn GNN giảm từ 0,385 xuống 0,317 ($-0{,}068$) khi chuyển từ bảng full sang bảng OOF: không có GNN, mô hình chủ yếu sống nhờ lối tắt; có GNN, nó học được cấu trúc.
+
+\paragraph{(iii) Bước nhảy lớn nhất} Chuyển OOF $\to$ full ở giai đoạn 2 nâng MRR từ 0,355 lên 0,362. Thay lấy mẫu âm cục bộ trên đồ thị con bằng huấn luyện 1-vs-All trên toàn đồ thị (nhờ \cs{CompactRelationGraph}) tạo bước nhảy lớn nhất, +0,129, đưa MRR lên 0,491 (gấp 1,81 lần B0). Lưu ý cái giá: MRR nhóm bậc $\le2$ của \FLpp{} (0,107) thấp hơn các cấu hình OOF trên đồ thị con (0,123), trong khi nhóm bậc cao tăng mạnh.
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.9\columnwidth,height=5.6cm,/pgf/bar width=6.5pt,
+  xmin=0,xmax=0.58,axis lines*=left,
+  symbolic y coords={alt-joint,B0,KLaR,B1,3stage+OOF,alt-gate,alt-gate\_oof,hybrid,FL++},
+  ytick={alt-joint,B0,KLaR,B1,3stage+OOF,alt-gate,alt-gate\_oof,hybrid,FL++},
+  yticklabels={alt-joint,B0,KLaR,B1,3 giai đoạn+OOF,alt-gate,alt-gate\_oof,hybrid,\FLpp},
+  bar shift=0pt,y tick label style={font=\scriptsize\sffamily},x tick label style={font=\tiny},
+  xlabel={MRR (KEGG50k, PubMedBERT)},xlabel style={font=\scriptsize},
+  nodes near coords,every node near coord/.append style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=3,/pgf/number format/use comma},
+  /pgf/number format/use comma,enlarge y limits=0.07]
+\addplot[fill=accent!55,draw=accent] coordinates {(0.180,alt-joint) (0.271,B0) (0.337,B1) (0.341,3stage+OOF) (0.345,alt-gate) (0.355,alt-gate\_oof) (0.362,hybrid)};
+\addplot[fill=klar!55,draw=klar] coordinates {(0.319,KLaR)};
+\addplot[fill=flpp!75,draw=flpp] coordinates {(0.491,FL++)};
+\end{axis}
+\end{tikzpicture}
+\caption{Tiến trình MRR trên KEGG50k. Bước 1-vs-All toàn đồ thị (hybrid $\to$ \FLpp) đóng góp nhiều nhất.}\label{fig:evolution}
+\end{figure}
+
+\subsection{Kết quả chính trên bốn bộ dữ liệu và ba bộ mã hóa}\label{sec:main}
+Bảng~\ref{tab:main} và Hình~\ref{fig:main} so sánh toàn diện \FLpp{} v1 và \FLpp{} v2 với KLaR (cũ và mới nhất) và Pop trên cả bốn bộ dữ liệu và ba bộ mã hóa. Kết quả đối chuẩn chi tiết của \FLpp{} v2 với 10 mô hình KGE/GNN truyền thống được trình bày ở Mục~\ref{sec:v2_bench}.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Xếp hạng toàn bộ có lọc trên cả 4 bộ dữ liệu và 3 bộ mã hóa (trung bình $\pm$ độ lệch chuẩn trên $c_4$, 3 hạt giống cho KEGG50k/Hetionet/SuppKG; hạt giống 42 ở ngân sách ngắn 600--1\,200 bước trên tập con 50\,000 cạnh test của PrimeKG). Pop không phụ thuộc bộ mã hóa. KEGG50k chỉ có lát truyền dẫn ($c_1 = c_4$, không có $c_2, c_3$).}\label{tab:main}
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{lllcccccccc}
+\toprule
+Bộ dữ liệu & Bộ mã hóa & Mô hình & MRR ($c_4$) & H@1 & H@3 & H@10 & MR & $c_1$ & $c_2$ & $c_3$ \\
+\midrule
+\multirow{13}{*}{KEGG50k} & -- & Pop & 0,071 & 0,039 & 0,060 & 0,123 & 1\,224 & 0,071 & -- & -- \\
+\cmidrule(lr){2-11}
+& \multirow{4}{*}{PubMedBERT} & KLaR (cũ) & 0,319 $\pm$ 0,012 & 0,225 & 0,350 & 0,508 & 189 & 0,319 & -- & -- \\
+& & KLaR (mới) & 0,442 $\pm$ 0,005 & 0,349 & 0,478 & 0,630 & 173 & 0,442 & -- & -- \\
+& & \FLpp{} v1 & 0,491 $\pm$ 0,003 & 0,401 & 0,533 & 0,665 & 127 & 0,491 & -- & -- \\
+& & \textbf{\FLpp{} v2} & \textbf{0,595} $\pm$ 0,002 & \textbf{0,509} & \textbf{0,639} & \textbf{0,761} & \textbf{104} & \textbf{0,595} & -- & -- \\
+& \multirow{4}{*}{BERT Base} & KLaR (cũ) & 0,311 $\pm$ 0,006 & 0,221 & 0,339 & 0,491 & 227 & 0,311 & -- & -- \\
+& & KLaR (mới) & 0,433 $\pm$ 0,000 & 0,339 & 0,472 & 0,623 & 189 & 0,433 & -- & -- \\
+& & \FLpp{} v1 & 0,471 $\pm$ 0,003 & 0,385 & 0,507 & 0,638 & 183 & 0,471 & -- & -- \\
+& & \textbf{\FLpp{} v2} & \textbf{0,584} $\pm$ 0,001 & \textbf{0,497} & \textbf{0,633} & \textbf{0,743} & \textbf{147} & \textbf{0,584} & -- & -- \\
+& \multirow{4}{*}{Flan-T5 Base} & KLaR (cũ) & 0,309 $\pm$ 0,008 & 0,220 & 0,334 & 0,487 & 204 & 0,309 & -- & -- \\
+& & KLaR (mới) & 0,433 $\pm$ 0,001 & 0,340 & 0,469 & 0,621 & 206 & 0,433 & -- & -- \\
+& & \FLpp{} v1 & 0,464 $\pm$ 0,002 & 0,376 & 0,503 & 0,630 & 196 & 0,464 & -- & -- \\
+& & \textbf{\FLpp{} v2} & \textbf{0,583} $\pm$ 0,002 & \textbf{0,497} & \textbf{0,629} & \textbf{0,746} & \textbf{144} & \textbf{0,583} & -- & -- \\
+\midrule
+\multirow{13}{*}{Hetionet\_aligned} & -- & Pop & 0,037 & 0,018 & 0,032 & 0,066 & 1\,472 & 0,037 & 0,077 & 0,0001 \\
+\cmidrule(lr){2-11}
+& \multirow{4}{*}{PubMedBERT} & KLaR (cũ) & 0,049 $\pm$ 0,002 & 0,019 & 0,045 & 0,103 & 1\,057 & 0,049 & 0,041 & 0,0001 \\
+& & KLaR (mới) & 0,055 $\pm$ 0,001 & 0,022 & 0,053 & 0,116 & 1\,093 & 0,055 & 0,038 & 0,0003 \\
+& & \FLpp{} v1 & 0,056 $\pm$ 0,002 & 0,024 & 0,053 & 0,115 & 1\,322 & 0,055 & 0,095 & 0,0002 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,120} $\pm$ 0,003 & \textbf{0,073} & \textbf{0,126} & \textbf{0,207} & \textbf{973} & \textbf{0,120} & \textbf{0,097} & \textbf{0,0004} \\
+& \multirow{4}{*}{BERT Base} & KLaR (cũ) & 0,049 $\pm$ 0,000 & 0,019 & 0,045 & 0,101 & 1\,078 & 0,049 & 0,054 & 0,0001 \\
+& & KLaR (mới) & 0,055 $\pm$ 0,001 & 0,022 & 0,052 & 0,116 & 1\,081 & 0,055 & 0,046 & 0,0002 \\
+& & \FLpp{} v1 & 0,058 $\pm$ 0,001 & 0,025 & 0,055 & 0,119 & 1\,274 & 0,058 & 0,092 & \textbf{0,0003} \\
+& & \textbf{\FLpp{} v2} & \textbf{0,120} $\pm$ 0,002 & \textbf{0,075} & \textbf{0,126} & \textbf{0,208} & \textbf{995} & \textbf{0,120} & \textbf{0,094} & 0,0002 \\
+& \multirow{4}{*}{Flan-T5 Base} & KLaR (cũ) & 0,049 $\pm$ 0,001 & 0,018 & 0,045 & 0,103 & 1\,061 & 0,049 & 0,063 & 0,0001 \\
+& & KLaR (mới) & 0,056 $\pm$ 0,000 & 0,023 & 0,053 & 0,116 & 1\,073 & 0,056 & 0,041 & \textbf{0,0006} \\
+& & \FLpp{} v1 & 0,056 $\pm$ 0,001 & 0,024 & 0,053 & 0,117 & 1\,316 & 0,056 & \textbf{0,090} & 0,0002 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,119} $\pm$ 0,001 & \textbf{0,074} & \textbf{0,125} & \textbf{0,205} & \textbf{998} & \textbf{0,119} & 0,085 & 0,0004 \\
+\midrule
+\multirow{13}{*}{SuppKG v1} & -- & Pop & 0,061 & 0,032 & 0,061 & 0,111 & 3\,198 & 0,062 & 0,046 & 0,0000 \\
+\cmidrule(lr){2-11}
+& \multirow{4}{*}{PubMedBERT} & KLaR (cũ) & 0,050 $\pm$ 0,012 & 0,021 & 0,047 & 0,102 & 1\,916 & 0,052 & 0,024 & 0,0002 \\
+& & KLaR (mới) & 0,062 $\pm$ 0,002 & 0,028 & 0,060 & 0,124 & 2\,085 & 0,065 & 0,011 & \textbf{0,0069} \\
+& & \FLpp{} v1 & 0,063 $\pm$ 0,001 & 0,029 & 0,061 & 0,126 & 2\,245 & 0,063 & \textbf{0,062} & 0,0009 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,094} $\pm$ 0,003 & \textbf{0,048} & \textbf{0,097} & \textbf{0,183} & \textbf{1\,320} & \textbf{0,096} & 0,059 & 0,0046 \\
+& \multirow{4}{*}{BERT Base} & KLaR (cũ) & 0,055 $\pm$ 0,001 & 0,023 & 0,052 & 0,112 & 1\,896 & 0,056 & 0,024 & 0,0002 \\
+& & KLaR (mới) & 0,062 $\pm$ 0,001 & 0,028 & 0,061 & 0,123 & 2\,155 & 0,065 & 0,003 & 0,0067 \\
+& & \FLpp{} v1 & 0,065 $\pm$ 0,004 & 0,032 & 0,064 & 0,127 & 1\,928 & 0,066 & \textbf{0,051} & 0,0005 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,092} $\pm$ 0,003 & \textbf{0,047} & \textbf{0,095} & \textbf{0,175} & \textbf{1\,514} & \textbf{0,094} & 0,050 & \textbf{0,0075} \\
+& \multirow{4}{*}{Flan-T5 Base} & KLaR (cũ) & 0,056 $\pm$ 0,001 & 0,023 & 0,053 & 0,115 & 1\,879 & 0,058 & 0,018 & 0,0002 \\
+& & KLaR (mới) & 0,062 $\pm$ 0,002 & 0,028 & 0,059 & 0,123 & 2\,115 & 0,064 & 0,010 & \textbf{0,0014} \\
+& & \FLpp{} v1 & 0,063 $\pm$ 0,002 & 0,030 & 0,061 & 0,123 & 2\,074 & 0,063 & \textbf{0,051} & 0,0004 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,090} $\pm$ 0,001 & \textbf{0,045} & \textbf{0,092} & \textbf{0,175} & \textbf{1\,522} & \textbf{0,092} & 0,049 & 0,0013 \\
+\midrule
+\multirow{13}{*}{\makecell[l]{PrimeKG\\(ngân sách ngắn)}} & -- & Pop & 0,212 & 0,171 & 0,223 & 0,286 & 2\,196 & 0,214 & 0,036 & 0,0000 \\
+\cmidrule(lr){2-11}
+& \multirow{4}{*}{PubMedBERT} & KLaR (cũ) & 0,127 & 0,076 & 0,136 & 0,225 & 805 & 0,128 & 0,011 & 0,0002 \\
+& & KLaR (mới) & 0,176 & 0,107 & 0,193 & 0,313 & 700 & 0,178 & 0,007 & 0,0198 \\
+& & \FLpp{} v1 & 0,196 & 0,147 & 0,205 & 0,286 & 581 & 0,196 & 0,141 & 0,0889 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,353} & \textbf{0,273} & \textbf{0,382} & \textbf{0,511} & \textbf{395} & \textbf{0,355} & \textbf{0,184} & \textbf{0,3151} \\
+& \multirow{4}{*}{BERT Base} & KLaR (cũ) & 0,129 & 0,079 & 0,137 & 0,222 & 843 & 0,130 & 0,007 & 0,0238 \\
+& & KLaR (mới) & 0,197 & 0,129 & 0,216 & 0,330 & 779 & 0,199 & 0,001 & 0,0105 \\
+& & \FLpp{} v1 & 0,188 & 0,140 & 0,197 & 0,277 & 639 & 0,189 & 0,108 & 0,0491 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,346} & \textbf{0,269} & \textbf{0,372} & \textbf{0,498} & \textbf{432} & \textbf{0,348} & \textbf{0,155} & \textbf{0,2080} \\
+& \multirow{4}{*}{Flan-T5 Base} & KLaR (cũ) & 0,118 & 0,062 & 0,129 & 0,224 & 928 & 0,119 & 0,004 & 0,0045 \\
+& & KLaR (mới) & 0,179 & 0,112 & 0,198 & 0,318 & 825 & 0,181 & 0,002 & 0,0077 \\
+& & \FLpp{} v1 & 0,185 & 0,138 & 0,194 & 0,273 & 637 & 0,186 & 0,128 & 0,0677 \\
+& & \textbf{\FLpp{} v2} & \textbf{0,342} & \textbf{0,262} & \textbf{0,369} & \textbf{0,498} & \textbf{431} & \textbf{0,343} & \textbf{0,166} & \textbf{0,2756} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=1.15cm},
+  width=4.75cm,height=4.3cm,ybar,/pgf/bar width=7pt,ymin=0,
+  symbolic x coords={PB,BERT,T5},xtick=data,xticklabels={PubMedBERT,BERT,Flan-T5},
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  ylabel style={font=\scriptsize},axis lines*=left,enlarge x limits=0.25,
+  scaled y ticks=false,/pgf/number format/use comma,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  legend style={font=\tiny,draw=none,fill=none,legend columns=3},
+  nodes near coords,every node near coord/.append style={font=\tiny,rotate=90,anchor=west,/pgf/number format/fixed,/pgf/number format/precision=3,/pgf/number format/use comma}]
+\nextgroupplot[title={KEGG50k (3 hạt giống)},ymax=0.66,ylabel={MRR ($c_4$)},legend to name=mainleg]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.319) (BERT,0.311) (T5,0.309)};
+\addplot[fill=flpp!75,draw=flpp] coordinates {(PB,0.491) (BERT,0.471) (T5,0.464)};
+\addlegendentry{KLaR}\addlegendentry{\FLpp}
+\addlegendimage{pop,dashed,thick,line legend}\addlegendentry{Pop (không học)}
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.071})--({rel axis cs:1,0}|-{axis cs:PB,0.071});
+\nextgroupplot[title={Hetionet\_aligned (3 hạt giống)},ymax=0.079]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.049) (BERT,0.049) (T5,0.049)};
+\addplot[fill=flpp!75,draw=flpp] coordinates {(PB,0.0555) (BERT,0.0578) (T5,0.0563)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.037})--({rel axis cs:1,0}|-{axis cs:PB,0.037});
+\nextgroupplot[title={SuppKG v1 (3 hạt giống)},ymax=0.089]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.050) (BERT,0.055) (T5,0.056)};
+\addplot[fill=flpp!75,draw=flpp] coordinates {(PB,0.063) (BERT,0.065) (T5,0.063)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.061})--({rel axis cs:1,0}|-{axis cs:PB,0.061});
+\nextgroupplot[title={PrimeKG (1 hạt giống, 600 bước)},ymax=0.28]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.127) (BERT,0.129) (T5,0.118)};
+\addplot[fill=flpp!75,draw=flpp] coordinates {(PB,0.196) (BERT,0.188) (T5,0.186)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.212})--({rel axis cs:1,0}|-{axis cs:PB,0.212});
+\end{groupplot}
+\end{tikzpicture}\\[-1pt]
+\pgfplotslegendfromname{mainleg}
+\caption{MRR tổng ($c_4$) của KLaR và \FLpp{} trên 12 cặp bộ dữ liệu $\times$ bộ mã hóa, cùng mốc Pop (đường nét đứt). \FLpp{} cao hơn KLaR ở cả 12 cặp, nhưng chỉ cách xa Pop trên KEGG50k; trên SuppKG~v1 gần ngang Pop, trên PrimeKG (ngân sách ngắn) thấp hơn Pop.}\label{fig:main}
+\end{figure*}
+
+\paragraph{So với KLaR} \FLpp{} cao hơn KLaR ở cả chín cặp về MRR, Hits@1 và Hits@10. Trên KEGG50k, Hits@1 tăng từ 0,225 lên 0,401 (+78\%). Mức tăng nhất quán trên ba bộ mã hóa, nên không phụ thuộc vào một bộ mã hóa cụ thể. Độ lệch chuẩn của \FLpp{} nhỏ hơn rõ rệt, nhất là trên SuppKG~v1 với PubMedBERT (0,0005 so với 0,0115): huấn luyện 1-vs-All trên toàn đồ thị loại bỏ nhiễu lấy mẫu âm. Trên lát $c_2$, \FLpp{} đạt 1,4--2,3 lần KLaR trên Hetionet và 2,1--2,8 lần trên SuppKG~v1.
+
+\paragraph{So với Pop} Mốc Pop làm rõ quy mô thật của các cải thiện. Trên KEGG50k, cả hai mô hình học vượt xa Pop. Trên Hetionet\_aligned, \FLpp{} cao hơn Pop khoảng 0,02 MRR. Trên SuppKG~v1, \FLpp{} chỉ ngang Pop (0,063 so với 0,061), còn KLaR thấp hơn Pop: phần lớn khoảng cách giữa hai mô hình ở bộ này là KLaR rơi xuống dưới mốc sàn, chứ không phải \FLpp{} học được nhiều tín hiệu hơn mức phổ biến. Tương tự, KLaR trên $c_2$ của Hetionet thấp hơn Pop (0,041 so với 0,077).
+
+\paragraph{Phân tách theo lát} Bảng~\ref{S-tab:slices_res} tách $c_1$, $c_2$, $c_3$ trên hai bộ có nút mới. Trên Hetionet, bảng dùng biến thể có biên bản lề (\emph{alt-gate\_hybrid}, $c_4$ 0,053), cấu hình có kết quả chi tiết theo lát. \FLpp{} cao hơn KLaR về MRR và Hits ở mọi lát, nhưng có MR \emph{kém hơn} trên $c_1$ (Hetionet 1\,367 so với 1\,033; SuppKG 2\,185 so với 1\,383), trong khi MR trên $c_2$ và $c_3$ tốt hơn nhiều. Lát $c_3$ vẫn gần như không giải được (MRR $\le 0{,}001$).
+
+
+\subsection{Mở rộng lên PrimeKG (ngân sách ngắn)}\label{sec:primekg}
+Phần dưới của Bảng~\ref{tab:main} báo cáo kết quả trên 129\,375 ứng viên của PrimeKG ở ngân sách ngắn (600 bước cho KLaR và \FLpp{} v1; 1\,200 bước cho \FLpp{} v2). \FLpp{} v1 vượt KLaR 46--58\% về $c_4$ (PubMedBERT: Hits@1 0,147 so với 0,076; MR 581 so với 805) và cao hơn hẳn trên $c_2$ (970 truy vấn: 0,108--0,141 so với 0,004--0,011; MR 1\,239--1\,776 so với 7\,546--14\,209). Kết quả trên tập con valid 25\,000 cạnh nhất quán (PubMedBERT 0,196 so với 0,125). Tuy nhiên, ở 600 bước, baseline Pop đạt 0,212, \emph{cao hơn} cả KLaR lẫn \FLpp{} v1; khoảng cách đến chủ yếu từ quan hệ \cs{anatomy\_protein\_present}. Với \FLpp{} v2 (1\,200 bước), hiệu năng tăng vọt lên 0,342--0,353 trên cả ba bộ mã hóa, vượt xa Pop (+0,141) và giải tốt lát $c_3$ (0,208--0,315). Dưới giao thức 100 mẫu âm (Bảng~\ref{S-tab:sampled}), khoảng cách $c_4$ thu hẹp còn 0,544 so với 0,518, minh họa việc giao thức mẫu âm che mờ khác biệt.
+
+\subsection{Đối chuẩn \FLpp{} v2 với 10 KGE/GNN, KLaR và v1}\label{sec:v2_bench}
+Bảng~\ref{tab:v2_master}, Bảng~\ref{tab:kge_full} và Bảng~\ref{tab:v2_cold} so sánh \FLpp{} v2 (bộ mã hóa PubMedBERT) với toàn bộ 10 phương pháp KGE/GNN truyền thống (\cs{RGCN}, \cs{Analogy}, \cs{ComplEx}, \cs{RotatE}, \cs{DistMult}, \cs{TransE}, \cs{RESCAL}, \cs{ConvE}, \cs{ProjE}, \cs{TransR}), \cs{KLaR}, \cs{Pop} và \FLpp{} v1 trên cùng phân chia và bộ đo xếp hạng toàn bộ có lọc (\emph{full filtered ranking}). Bảng~\ref{tab:kge_full} trình bày chi tiết kết quả của từng mô hình KGE/GNN truyền thống (trung bình 3 hạt giống với cấu hình siêu tham số tốt nhất trên tập valid) trên cả bốn bộ dữ liệu.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Bảng đối chuẩn tổng hợp \FLpp{} v2 (PubMedBERT, xếp hạng toàn bộ có lọc). \FLpp{} v2 đứng hạng~\#1 trên cả 4 bộ dữ liệu / 5 bảng xếp hạng, vượt toàn bộ 10 phương pháp KGE/GNN truyền thống, KLaR, Pop và \FLpp{} v1.}\label{tab:v2_master}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llccccccc}
+\toprule
+Bộ dữ liệu / Ngân sách & Mô hình & $c_4$ MRR & H@1 & H@10 & MR & $c_2$ MRR & $c_3$ MRR & Thời gian \\
+\midrule
+\multirow{6}{*}{\makecell[l]{KEGG50k\\($N{=}16\,045, R{=}10$)}}
+  & \textbf{\FLpp{} v2} (đỉnh / 3 s.) & \textbf{0,5990} / 0,5930 & \textbf{0,5150} & \textbf{0,7588} & \textbf{102,8} & -- & -- & 327--346s \\
+  & RGCN (KGE \#1, 3 s.) & 0,5804 $\pm$ 0,005 & 0,5037 & 0,7256 & 235,1 & -- & -- & 5\,166s \\
+  & ComplEx (3 s.) & 0,5793 $\pm$ 0,005 & 0,5048 & 0,7194 & 166,0 & -- & -- & 35s \\
+  & \FLpp{} v1 (3 s.) & 0,4910 $\pm$ 0,003 & 0,4010 & 0,6650 & 126,8 & -- & -- & -- \\
+  & KLaR (mới nhất, 3 s.) & 0,4417 $\pm$ 0,005 & 0,3487 & 0,6299 & 173,1 & -- & -- & -- \\
+  & KLaR (cũ, 3 s.) / Pop & 0,3187 / 0,0710 & 0,2247 & 0,5076 & 189,2 & -- & -- & -- \\
+\midrule
+\multirow{5}{*}{\makecell[l]{Hetionet\_aligned\\($N{=}19\,930, R{=}13$)}}
+  & \textbf{\FLpp{} v2} (\cs{\_v2\_rotres}) & \textbf{0,1201} & \textbf{0,0740} & \textbf{0,2076} & \textbf{970,7} & \textbf{0,0906} & \textbf{0,0005} & 500s \\
+  & RotatE (KGE \#1) & 0,1023 & 0,0584 & 0,1840 & 1\,145,9 & 0,0728 & 0,0001 & 77s \\
+  & ComplEx / Analogy & 0,0870 / 0,0857 & 0,0489 & 0,1575 & 1\,212,3 & 0,0442 & 0,0001 & 40s / 35s \\
+  & KLaR (mới nhất, 3 s.) & 0,0552 $\pm$ 0,001 & 0,0220 & 0,1156 & 1\,092,7 & 0,0380 & 0,0003 & -- \\
+  & \FLpp{} v1 / KLaR (cũ) / Pop & 0,0560 / 0,0490 / 0,0370 & 0,0185 & 0,1030 & 1\,057,0 & 0,095 / 0,041 / 0,077 & 0,0001 & -- \\
+\midrule
+\multirow{5}{*}{\makecell[l]{SuppKG v1\\($N{=}38\,915, R{=}15$)}}
+  & \textbf{\FLpp{} v2} (\cs{\_v2\_rotres}) & \textbf{0,0972} & 0,0505 & \textbf{0,1862} & \textbf{1\,312,5} & \textbf{0,0602} & 0,0035 & 577s \\
+  & RotatE (KGE \#1, 2 s.) & 0,0938 $\pm$ 0,000 & \textbf{0,0536} & 0,1706 & 2\,175,3 & 0,0265 & 0,0000 & 498s \\
+  & ConvE / ComplEx & 0,0866 / 0,0785 & 0,0487 & 0,1565 & 1\,920,3 & 0,0412 & 0,0000 & 34s / 69s \\
+  & KLaR (mới nhất, 3 s.) & 0,0621 $\pm$ 0,002 & 0,0281 & 0,1237 & 2\,084,6 & 0,0113 & \textbf{0,0069} & -- \\
+  & \FLpp{} v1 / Pop / KLaR (cũ) & 0,0630 / 0,0610 / 0,0502 & 0,0205 & 0,1018 & 1\,916,1 & 0,062 / 0,046 / 0,024 & 0,0002 & -- \\
+\midrule
+\multirow{5}{*}{\makecell[l]{PrimeKG Budget A\\(1\,200 bước, 50k test)}}
+  & \textbf{\FLpp{} v2} (\cs{\_b1200\_v2}) & \textbf{0,3529} & \textbf{0,2730} & \textbf{0,5108} & \textbf{394,9} & \textbf{0,1836} & \textbf{0,3151} & \textbf{377s} \\
+  & RGCN (KGE \#1, 3 s.) & 0,2784 $\pm$ 0,003 & 0,2045 & 0,4223 & 895,8 & 0,0364 & 0,0000 & 858s \\
+  & ComplEx / Analogy (3 s.) & 0,2621 / 0,2617 & 0,1920 & 0,3978 & 1\,699,9 & 0,0408 & 0,0000 & 99s \\
+  & KLaR (mới nhất, 600b) & 0,1759 & 0,1067 & 0,3132 & 700,1 & 0,0070 & 0,0198 & 2\,142s \\
+  & Pop / \FLpp{} v1 (600b) / KLaR (cũ) & 0,2120 / 0,1960 / 0,1273 & 0,0756 & 0,2244 & 805,4 & 0,036 / 0,141 / 0,011 & 0,0002 & 980s \\
+\midrule
+\multirow{4}{*}{\makecell[l]{PrimeKG Budget B\\(4 epoch, 50k test)}}
+  & \textbf{\FLpp{} v2} (\cs{\_v2\_full}) & \textbf{0,4003} & \textbf{0,3183} & \textbf{0,5565} & \textbf{363,0} & \textbf{0,1635} & \textbf{0,2740} & 4\,884s \\
+  & Analogy (KGE \#1, 3 s.) & 0,3971 $\pm$ 0,005 & 0,3133 & 0,5530 & 1\,115,6 & 0,0345 & 0,0000 & 545s \\
+  & ComplEx / RotatE (3 s.) & 0,3851 / 0,3803 & 0,2984 & 0,5463 & 1\,123,0 & 0,0306 & 0,0000 & 461s / 742s \\
+  & ConvE / DistMult (3 s.) & 0,3547 / 0,3350 & 0,2764 & 0,5040 & 803,1 & 0,0292 & 0,0000 & 544s / 420s \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{So sánh đầy đủ với 10 mô hình KG truyền thống (KGE/GNN), Pop, KLaR và \FLpp{} v1 trên cả 4 bộ dữ liệu (xếp hạng toàn bộ có lọc; trung bình 3 hạt giống với cấu hình tốt nhất trên valid). \textbf{In đậm}: tốt nhất toàn bảng; \underline{gạch chân}: tốt nhất trong nhóm 10 mô hình KGE/GNN truyền thống. KEGG50k chỉ có lát $c_4$ (truyền dẫn); RGCN và TransR không chạy ở PrimeKG 4 epoch do chi phí thời gian.}\label{tab:kge_full}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{2}{c}{KEGG50k} & \multicolumn{2}{c}{Hetionet\_aligned} & \multicolumn{2}{c}{SuppKG v1} & \multicolumn{2}{c}{PrimeKG (1\,200 b.)} & \multicolumn{2}{c}{PrimeKG (4 ep.)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Mô hình & $c_4$ MRR & H@10 & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR & $c_4$ MRR & $c_2$ MRR \\
+\midrule
+RGCN~\cite{rgcn}       & \underline{0,5804} & \underline{0,7256} & 0,0857 & 0,0785 & 0,0810 & 0,0428 & \underline{0,2784} & 0,0364 & -- & -- \\
+ComplEx~\cite{complex} & 0,5793 & 0,7194 & 0,0974 & 0,0766 & 0,0785 & 0,0016 & 0,2621 & 0,0408 & 0,3851 & 0,0306 \\
+DistMult~\cite{distmult}& 0,5770 & 0,7161 & 0,0786 & 0,0772 & 0,0717 & 0,0248 & 0,2359 & \underline{0,0411} & 0,3350 & 0,0355 \\
+Analogy                & 0,5757 & 0,7169 & 0,0963 & 0,0754 & 0,0766 & 0,0224 & 0,2617 & 0,0409 & \underline{0,3971} & 0,0345 \\
+TransE~\cite{transe}   & 0,5648 & 0,7116 & 0,0651 & 0,0475 & 0,0752 & 0,0270 & 0,2326 & 0,0384 & 0,2764 & 0,0288 \\
+RotatE~\cite{rotate}   & 0,5605 & 0,7099 & \underline{0,1021} & 0,0694 & \underline{0,0939} & 0,0260 & 0,1749 & 0,0010 & 0,3803 & 0,0124 \\
+RESCAL                 & 0,5538 & 0,6907 & 0,0848 & \underline{0,0802} & 0,0805 & 0,0366 & 0,1911 & 0,0369 & 0,3322 & 0,0312 \\
+ConvE~\cite{conve}     & 0,5317 & 0,6713 & 0,0878 & 0,0714 & 0,0868 & 0,0411 & 0,2117 & 0,0389 & 0,3547 & 0,0292 \\
+TransR                 & 0,4895 & 0,6298 & 0,0795 & 0,0208 & 0,0747 & 0,0204 & 0,2049 & 0,0297 & -- & -- \\
+ProjE                  & 0,4836 & 0,6767 & 0,0728 & 0,0771 & 0,0789 & \underline{0,0437} & 0,1926 & 0,0344 & 0,2634 & \underline{0,0394} \\
+\midrule
+Pop (không học)        & 0,0710 & 0,1227 & 0,0370 & 0,0770 & 0,0610 & 0,0460 & 0,2120 & 0,0360 & 0,2120 & 0,0360 \\
+KLaR (cũ, PubMedBERT)  & 0,3187 & 0,5076 & 0,0490 & 0,0409 & 0,0502 & 0,0243 & 0,1273 & 0,0105 & -- & -- \\
+KLaR (mới nhất, PubMedBERT) & 0,4417 & 0,6299 & 0,0552 & 0,0380 & 0,0621 & 0,0113 & 0,1759 & 0,0070 & -- & -- \\
+\FLpp{} v1 (PubMedBERT)& 0,4910 & 0,6650 & 0,0560 & \textbf{0,0950} & 0,0630 & \textbf{0,0620} & 0,1960 & 0,1410 & -- & -- \\
+\rowcolor{accentlight}
+\textbf{\FLpp{} v2 (PubMedBERT)} & \textbf{0,5930} & \textbf{0,7588} & \textbf{0,1201} & 0,0906 & \textbf{0,0972} & 0,0602 & \textbf{0,3529} & \textbf{0,1836} & \textbf{0,4003} & \textbf{0,1635} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Phân tích lát khởi đầu lạnh ($c_1, c_2, c_3$ MRR) của \FLpp{} v2 so với KGE tốt nhất và KLaR (PubMedBERT).}\label{tab:v2_cold}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{llccccc}
+\toprule
+Bộ dữ liệu & Mô hình & $c_1$ & $c_2$ & $c_{2q}$ & $c_{2a}$ & $c_3$ \\
+\midrule
+\multirow{4}{*}{Hetionet} & \textbf{\FLpp{} v2} & \textbf{0,1202} & \textbf{0,0906} & 0,1771 & 0,0041 & \textbf{0,0005} \\
+& RotatE (KGE \#1) & 0,1021 & 0,0694 & 0,1388 & 0,0000 & 0,0001 \\
+& KLaR (mới nhất, 3 s.) & 0,0553 & 0,0380 & -- & -- & 0,0003 \\
+& KLaR (cũ, 3 s.) & 0,0490 & 0,0409 & -- & -- & 0,0001 \\
+\midrule
+\multirow{4}{*}{SuppKG v1} & \textbf{\FLpp{} v2} & \textbf{0,0990} & \textbf{0,0602} & 0,1151 & 0,0053 & 0,0035 \\
+& RotatE (KGE \#1) & 0,0968 & 0,0260 & 0,0520 & 0,0000 & 0,0000 \\
+& KLaR (mới nhất, 3 s.) & 0,0645 & 0,0113 & -- & -- & \textbf{0,0069} \\
+& KLaR (cũ, 3 s.) & 0,0514 & 0,0243 & -- & -- & 0,0002 \\
+\midrule
+\multirow{5}{*}{PrimeKG} & \textbf{\FLpp{} v2 (Budget A)} & 0,3546 & \textbf{0,1836} & 0,2417 & \textbf{0,1255} & \textbf{0,3151} \\
+& \textbf{\FLpp{} v2 (Budget B)} & \textbf{0,4026} & 0,1635 & \textbf{0,2492} & 0,0777 & 0,2740 \\
+& Analogy (KGE \#1, 4ep) & 0,4006 & 0,0345 & 0,0690 & 0,0000 & 0,0000 \\
+& KLaR (mới nhất, 1 s.) & 0,1775 & 0,0070 & -- & -- & 0,0198 \\
+& KLaR (cũ, 1 s.) & 0,1284 & 0,0105 & -- & -- & 0,0002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bốn kết quả nổi bật của \FLpp{} v2}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Vượt toàn bộ 10 KGE/GNN và \FLpp{} v1:} Trên KEGG50k, \FLpp{} v2 tăng từ $0{,}4910$ (v1) lên $0{,}5930\pm 0{,}0012$ (đỉnh $0{,}5990$; xếp hạng SLOT $0{,}6074\pm 0{,}0012$), vượt RGCN ($0{,}5804$) nhưng chạy nhanh gấp $15\times$ ($327$~s so với $5\,166$~s) và giảm Mean Rank xuống còn $102{,}8$ (so với $235{,}1$ của RGCN).
+\item \textbf{Miễn nhiễm quá khớp hub trên đồ thị thưa:} Nhờ bộ giải mã Euclid RotatE với phần dư bị chặn ($E_{\mathrm{id}}{=}0$) và cổng kiểu $P_{\mathrm{type}}$, \FLpp{} v2 tăng gấp đôi hiệu năng v1 trên Hetionet ($0{,}0560 \to 0{,}1201$, vượt RotatE $+17{,}4\%$) và vượt RotatE trên SuppKG~v1 ($0{,}0972$ so với $0{,}0938$, vượt xa mốc Pop $0{,}0610$).
+\item \textbf{Mở rộng hiệu quả lên PrimeKG:} Ở cùng ngân sách ngắn Budget~A ($1\,200$ bước), \FLpp{} v2 đạt $0{,}3529$ ($+26{,}8\%$ so với RGCN $0{,}2784$, vượt xa Pop $0{,}2120$ và KLaR $0{,}1273$) chỉ trong $377$~s với đỉnh VRAM $8{,}62$~GB. Ở Budget~B (4 epoch), \FLpp{} v2 đạt $0{,}4003$ (MR $363{,}0$ so với $1\,115{,}6$ của Analogy).
+\item \textbf{Khắc phục sụp $c_{2a}$ và giải lát $c_3$:} Trong khi các mô hình KGE sụp đổ ở lát quy nạp ($c_2=0{,}012$--$0{,}041$ trên PrimeKG), \FLpp{} v2 đạt $c_2=0{,}1836$ (gấp $4{,}5$--$5{,}0\times$ KGE, với $c_{2a}=0{,}1255$ thay vì $0{,}000$) và $c_3=0{,}3151$ (so với $0{,}0002$ của KLaR cũ và $0{,}0198$ của KLaR mới nhất).
+\item \textbf{So với KLaR phiên bản mới nhất (\cs{klar/output\_v2}):} Bản cập nhật mới nhất của KLaR cải thiện đáng kể $c_4$ trên cả 4 bộ dữ liệu (PubMedBERT: KEGG50k $0{,}3187 \to 0{,}4417$, Hetionet $0{,}0490 \to 0{,}0552$, SuppKG~v1 $0{,}0502 \to 0{,}0621$, PrimeKG $0{,}1273 \to 0{,}1759$; BERT/Flan-T5 trên KEGG50k đạt $0{,}4328/0{,}4330$, PrimeKG đạt $0{,}1970/0{,}1791$). Tuy nhiên, KLaR mới nhất vẫn thấp hơn \FLpp{} v2 trên mọi bộ dữ liệu (kém $+0{,}151$ trên KEGG50k, $+0{,}065$ trên Hetionet, $+0{,}035$ trên SuppKG~v1, $+0{,}177$ trên PrimeKG Budget~A), vẫn thấp hơn Pop trên PrimeKG ($0{,}1759$ so với $0{,}2120$), và lát quy nạp $c_2$ giảm xuống $0{,}0380$ (Hetionet), $0{,}0113$ (SuppKG~v1), $0{,}0070$ (PrimeKG).
+\end{enumerate}
+
+\subsection{Nghiên cứu cắt bỏ}\label{sec:ablation}
+\paragraph{Cộng dồn từng bước} Bảng~\ref{S-tab:incr} thêm lần lượt từng thành phần vào cấu hình cơ sở (hạt giống 42, PubMedBERT). Chuyển sang \cs{CompactRelationGraph} + 1-vs-All (bước 1) tạo bước nhảy lớn nhất trên mọi bộ. Không phải bước nào cũng tăng $c_4$: đóng băng nhúng và cổng bậc (bước 3) giảm $c_4$ trên cả ba bộ, đổi lấy tính nhất quán giữa nút đã thấy và nút mới mà nhánh lạnh ở bước 6 cần đến. Mất mát lạnh nâng $c_2$ từ 0,035 lên 0,061 trên SuppKG~v1 và từ 0,058 lên 0,091 trên Hetionet (với BERT trên SuppKG: 0,008 lên 0,053). Bỏ biên bản lề (6b) tăng $c_4$ trên cả ba bộ.
+
+
+\paragraph{Cắt bỏ theo mô-đun} Chúng tôi chạy 14 cấu hình thuộc 6 mô-đun $\times$ 3 hạt giống $\times$ 3 bộ mã hóa (252 lần chạy) trên KEGG50k (hoàn toàn truyền dẫn) và Hetionet (có nút mới). Bảng~\ref{tab:abl} và Hình~\ref{fig:abl} trình bày PubMedBERT; BERT Base và Flan-T5 cho cùng xu hướng (Bảng~\ref{S-tab:abl_enc}).
+
+Trên KEGG50k, bỏ cổng nhánh và phần dư gây mất mát lớn nhất ($-0{,}048$; $-0{,}061$ với BERT), tiếp đến là huấn luyện một giai đoạn ($-0{,}043$), bỏ 1A cùng nhánh lạnh ($-0{,}033$), bỏ giai đoạn 1A ($-0{,}026$ đến $-0{,}028$) và bỏ một trong hai nhánh đồ thị ($-0{,}015$ đến $-0{,}017$). Hai kết quả cần nêu rõ. Thứ nhất, mở khóa bảng nhúng \emph{tăng} $c_4$ (+0,011 trên KEGG50k, +0,006 trên Hetionet; tới +0,029 với Flan-T5 trên KEGG50k) nhưng làm giảm $c_2$ trên Hetionet ($-0{,}011$); bỏ cổng nhánh trên Hetionet cũng tăng $c_4$ (+0,006) và giảm $c_2$ ($-0{,}009$). Thứ hai, chuẩn hóa cân bằng quan hệ không có tác dụng đo được ở cấu hình cuối (dù có ích ở bước 2 của Bảng~\ref{S-tab:incr} cho $c_2$). Bỏ mất mát lạnh làm $c_2$ trên Hetionet giảm gần một phần ba (0,095 $\to$ 0,066) và giảm cả $c_4$. Như vậy cấu hình được chọn là một điểm cân bằng giữa truyền dẫn và quy nạp, không phải tối ưu cho $c_4$.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Cắt bỏ theo mô-đun (PubMedBERT, 3 hạt giống, MRR). $\Delta$: so với \FLpp.}\label{tab:abl}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{llcrcc}
+\toprule
+& Cấu hình & KEGG $c_4$ & \multicolumn{1}{c}{$\Delta$} & Het $c_4$ & Het $c_2$ \\
+\midrule
+& \FLpp & 0,491 & -- & 0,056 & 0,095 \\
+\midrule
+M1 & bỏ cổng bậc & 0,492 & +0,001 & 0,056 & 0,091 \\
+M1 & không đóng băng & 0,502 & +0,011 & 0,062 & 0,084 \\
+M2 & bỏ phần dư cấu trúc & 0,483 & $-$0,008 & 0,057 & 0,089 \\
+M3 & bỏ APPNP & 0,474 & $-$0,017 & 0,056 & 0,092 \\
+M3 & bỏ R-GCN & 0,476 & $-$0,015 & 0,054 & 0,094 \\
+M3 & bỏ cân bằng quan hệ & 0,491 & 0,000 & 0,055 & 0,096 \\
+M4 & bỏ cổng nhánh + phần dư & 0,443 & $-$0,048 & 0,062 & 0,086 \\
+M5 & bỏ $\mathcal{L}_{\mathrm{cold}},\mathcal{L}_{\mathrm{align}}$ & 0,486 & $-$0,005 & 0,052 & 0,066 \\
+M5 & bỏ 1A + nhánh lạnh & 0,458 & $-$0,033 & 0,052 & 0,075 \\
+M6 & chỉ giai đoạn 2 & 0,463 & $-$0,028 & 0,056 & 0,091 \\
+M6 & 1B + 2 (bỏ 1A) & 0,465 & $-$0,026 & 0,058 & 0,091 \\
+M6 & 1A + 1B (che cạnh) + 2 & 0,489 & $-$0,002 & 0,056 & 0,093 \\
+M6 & một giai đoạn & 0,448 & $-$0,043 & 0,055 & 0,087 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.97\columnwidth,height=7.4cm,/pgf/bar width=3.6pt,
+  xmin=-0.055,xmax=0.018,axis lines*=left,
+  symbolic y coords={joint,1a1b,1bonly,s2only,nocoldstart,nocoldloss,nobranch,norel,norgcn,noppr,nostruct,nofreeze,nodeg},
+  yticklabels={một giai đoạn,1A+1B+2,bỏ 1A,chỉ GĐ 2,bỏ 1A+lạnh,bỏ $\mathcal{L}_{\mathrm{cold}}$,bỏ cổng nhánh,bỏ cân bằng QH,bỏ R-GCN,bỏ APPNP,bỏ phần dư CT,không đóng băng,bỏ cổng bậc},
+  ytick=data,y tick label style={font=\tiny\sffamily},x tick label style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma},
+  xlabel={$\Delta$MRR so với \FLpp},xlabel style={font=\scriptsize},
+  scaled x ticks=false,legend columns=2,legend style={font=\tiny,at={(0.5,1.01)},anchor=south,draw=none,fill=none},
+  enlarge y limits=0.05,extra x ticks={0},extra x tick style={grid=major,tick label style={opacity=0}}]
+\addplot[fill=accent!60,draw=accent] coordinates {(-0.0433,joint) (-0.0024,1a1b) (-0.0263,1bonly) (-0.0284,s2only) (-0.0326,nocoldstart) (-0.0053,nocoldloss) (-0.0482,nobranch) (0.0000,norel) (-0.0153,norgcn) (-0.0174,noppr) (-0.0079,nostruct) (0.0112,nofreeze) (0.0010,nodeg)};
+\addplot[fill=flpp!70,draw=flpp] coordinates {(-0.0084,joint) (-0.0025,1a1b) (-0.0046,1bonly) (-0.0040,s2only) (-0.0204,nocoldstart) (-0.0289,nocoldloss) (-0.0090,nobranch) (0.0005,norel) (-0.0012,norgcn) (-0.0033,noppr) (-0.0063,nostruct) (-0.0112,nofreeze) (-0.0041,nodeg)};
+\legend{KEGG50k $c_4$,Hetionet $c_2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Cắt bỏ theo mô-đun (PubMedBERT). Các thành phần giúp $c_4$ trên KEGG50k (xanh) và giúp $c_2$ trên Hetionet (đỏ) không trùng nhau hoàn toàn: đóng băng nhúng và nhánh lạnh chủ yếu bảo vệ $c_2$.}\label{fig:abl}
+\end{figure}
+
+\subsection{Phân tầng theo bậc}\label{sec:degree}
+Bảng~\ref{S-tab:degree} chia truy vấn theo bậc huấn luyện của nút trong truy vấn. Trên KEGG50k, \FLpp{} cải thiện ở cả ba nhóm: bậc $\le2$ (0,107 so với 0,062), 3--10 (0,373 so với 0,190) và $>10$ (0,596 so với 0,409; một nửa số truy vấn nhóm này có đáp án ở hạng 1). Trên Hetionet và SuppKG~v1, MRR nhóm bậc $\le2$ của mọi mô hình đều gần 0 (dưới 0,006), nên các tỷ lệ cải thiện ở nhóm này ít ý nghĩa thực tế, dù MR nhóm này của \FLpp{} tốt hơn rõ (Hetionet 8\,018 so với 10\,360; SuppKG 9\,353 so với 14\,846). Ở nhóm bậc trung bình và cao trên hai bộ này, \FLpp{} có MR \emph{kém hơn} KLaR (ví dụ Hetionet bậc $>10$: 1\,136 so với 853) dù MRR và Hits@10 cao hơn: mất mát 1-vs-All tập trung đẩy ứng viên đúng lên nhóm đầu và ít phạt các truy vấn rất khó, vốn kéo trung bình số học lên.
+

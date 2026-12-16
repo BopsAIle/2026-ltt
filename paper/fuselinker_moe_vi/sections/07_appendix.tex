@@ -41,26 +41,26 @@ python3 fuselinker\_moe/case\_studies/run\_kegg\_extra.py
 \section{Số liệu bổ sung}\label{app:extra}
 %=====================================================================
 \paragraph{Ảnh hưởng của chế độ ràng buộc kiểu trong nghiên cứu tình huống 1}
-Bảng~\ref{tab:typed} đối chiếu ba chế độ lọc ứng viên trên \cs{ded\_clean} (thuốc$\to$?bệnh) và \cs{dg\_strict} (bệnh$\to$?gen): \cs{typed=0} (toàn đồ thị), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (đúng tập láng giềng khớp ô quan hệ--chiều trong tập huấn luyện). Đáng chú ý, ở chế độ không ràng buộc kiểu (\cs{typed=0}), \FLmoe{} đạt $0{,}1617$ và $0{,}0784$, vượt cả \Prism{} ($0{,}1479$ và $0{,}0728$) lẫn PPR ($0{,}0104$ và $0{,}0139$), cho thấy mô hình MoE tự học ranh giới kiểu thực thể rất sắc nét; ở \cs{typed=1} trên \cs{ded\_clean} thuốc$\to$?bệnh, \FLmoe{} ($0{,}1626$) cũng vượt qua \Prism{} ($0{,}1623$). Khi thu hẹp về \cs{typed=2}, trên \cs{dg\_strict} bệnh$\to$?gen \FLmoe{} ($0{,}0907$) vẫn dẫn trên PPR ($0{,}0862$).
+Bảng~\ref{tab:typed} đối chiếu ba chế độ lọc ứng viên trên \cs{ded\_clean} (thuốc$\to$?bệnh) và \cs{dg\_strict} (bệnh$\to$?gen): \cs{typed=0} (toàn đồ thị), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (đúng tập láng giềng khớp ô quan hệ--chiều trong tập huấn luyện). Đáng chú ý, ở chế độ không ràng buộc kiểu (\cs{typed=0}), \FLmoe{} đạt $0{,}1617$ và $0{,}0784$, vượt xa PPR ($0{,}0104$ và $0{,}0139$), cho thấy mô hình MoE tự học ranh giới kiểu thực thể rất sắc nét. Khi thu hẹp về \cs{typed=2}, trên \cs{dg\_strict} bệnh$\to$?gen \FLmoe{} ($0{,}0907$) vẫn dẫn trên PPR ($0{,}0862$).
 
 \begin{table}[ht]
 \centering\scriptsize\renewcommand{\arraystretch}{1.10}
 \caption{Ảnh hưởng của chế độ ràng buộc kiểu trên KEGG 2026 (MRR 3 hạt giống, mô hình đơn).}\label{tab:typed}
 \setlength{\tabcolsep}{1.6pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{ccccccc}
+\begin{tabular}{cccccc}
 \toprule
-\cs{typed} & \FLmoe{} & \Prism{} & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] \\
+\cs{typed} & \FLmoe{} & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] \\
 \midrule
-\multicolumn{7}{l}{\textit{\cs{ded\_clean} thuốc$\to$?bệnh ($n=1\,103$)}} \\
-0 & \textbf{0,1617} & 0,1479 & 0,0104 & 0,0122 & 0,0758 & +0,0859 [+0,0644, +0,1097] \\
-1 & \textbf{0,1626} & 0,1623 & 0,1154 & 0,1472 & 0,0759 & +0,0154 [$-$0,0011, +0,0323] \\
-2 & 0,1647 & 0,1668 & 0,1574 & \textbf{0,1674} & 0,0763 & $-$0,0027 [$-$0,0189, +0,0134] \\
+\multicolumn{6}{l}{\textit{\cs{ded\_clean} thuốc$\to$?bệnh ($n=1\,103$)}} \\
+0 & \textbf{0,1617} & 0,0104 & 0,0122 & 0,0758 & +0,0859 [+0,0644, +0,1097] \\
+1 & \textbf{0,1626} & 0,1154 & 0,1472 & 0,0759 & +0,0154 [$-$0,0011, +0,0323] \\
+2 & 0,1647 & 0,1574 & \textbf{0,1674} & 0,0763 & $-$0,0027 [$-$0,0189, +0,0134] \\
 \midrule
-\multicolumn{7}{l}{\textit{\cs{dg\_strict} bệnh$\to$?gen ($n=1\,016$)}} \\
-0 & \textbf{0,0784} & 0,0728 & 0,0139 & 0,0089 & 0,0426 & +0,0359 [+0,0233, +0,0492] \\
-1 & 0,0788 & \textbf{0,0816} & 0,0526 & 0,0461 & 0,0426 & +0,0262 [+0,0147, +0,0383] \\
-2 & 0,0907 & \textbf{0,0937} & 0,0862 & 0,0570 & 0,0427 & +0,0045 [$-$0,0134, +0,0216] \\
+\multicolumn{6}{l}{\textit{\cs{dg\_strict} bệnh$\to$?gen ($n=1\,016$)}} \\
+0 & \textbf{0,0784} & 0,0139 & 0,0089 & 0,0426 & +0,0359 [+0,0233, +0,0492] \\
+1 & \textbf{0,0788} & 0,0526 & 0,0461 & 0,0426 & +0,0262 [+0,0147, +0,0383] \\
+2 & \textbf{0,0907} & 0,0862 & 0,0570 & 0,0427 & +0,0045 [$-$0,0134, +0,0216] \\
 \bottomrule
 \end{tabular}}
 \end{table}

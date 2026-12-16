@@ -1,0 +1,174 @@
+%=====================================================================
+% Mục 3 -- Phương pháp (bản viết lại)
+%=====================================================================
+\FLpp{} nhận vào đồ thị huấn luyện và hai biểu diễn văn bản của mỗi thực thể, rồi chấm điểm mọi bộ ba ứng viên. Mô hình gồm năm khối (Hình~\ref{fig:arch}): (i) hai góc nhìn văn bản được mã hóa bằng một mô hình ngôn ngữ giữ cố định; (ii) bộ mã hóa đầu vào trộn hai góc nhìn theo bậc của thực thể; (iii) hai nhánh đồ thị song song APPNP và R-GCN; (iv) bộ giải mã kết hợp ComplEx, RotatE và một đầu tương thích kiểu, được cộng thêm điểm từ bộ máy tín hiệu cấu trúc 11 kênh; và (v) nhánh khởi đầu lạnh dùng chung tham số với luồng chính. Mô hình được huấn luyện theo bốn giai đoạn.
+
+\input{sections/fig_arch}
+
+%---------------------------------------------------------------------
+\subsection{Định nghĩa bài toán}\label{sec:task}
+\begin{definition}[KG y sinh có định kiểu]
+Một KG y sinh là bộ $G=(\V,\R,\mathcal{E},\mathcal{T},\tau)$, trong đó $\V$ là tập thực thể, $\R$ là tập quan hệ có hướng, $\mathcal{E}\subseteq\V\times\R\times\V$ là tập bộ ba đúng, $\mathcal{T}$ là tập kiểu thực thể (gen, thuốc, bệnh, con đường,~\ldots) và $\tau:\V\to\mathcal{T}$ gán mỗi thực thể đúng một kiểu.
+\end{definition}
+
+Tập bộ ba được chia rời nhau thành $\Etr,\Eva,\Ete$. Ký hiệu $\V_{\mathrm{tr}}$ là tập thực thể xuất hiện trong $\Etr$ và $\degtr(v)$ là bậc của $v$ trong $\Etr$. Mô hình học hàm điểm $s:\V\times\R\times\V\to\mathbb{R}$; với mỗi bộ ba $(h,r,t)$ cần dự đoán, nó trả lời hai truy vấn \emph{đoán đuôi} $(h,r,?)$ và \emph{đoán đầu} $(?,r,t)$ bằng cách xếp hạng mọi thực thể theo $s$. Một thực thể $v\notin\V_{\mathrm{tr}}$ có $\degtr(v)=0$: mô hình chỉ biết văn bản của nó. \FLpp{} được thiết kế để chấm điểm được cả các truy vấn mà thực thể như vậy đóng vai trò truy vấn hoặc đáp án.
+
+%---------------------------------------------------------------------
+\subsection{Biểu diễn văn bản hai góc nhìn}\label{sec:emb}
+Mỗi thực thể $v$ được gắn hai vector 768 chiều, mã hóa bằng cùng một mô hình ngôn ngữ tiền huấn luyện được giữ cố định (PubMedBERT, BERT Base hoặc Flan-T5 Base), với masked mean pooling và chuẩn hóa L2 (Hình~\ref{fig:emb}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\scriptsize},
+  src/.style={draw=klar,fill=boxgray,rounded corners=2pt,align=left,text width=3.35cm,inner sep=3pt},
+  emb/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,text width=3.35cm,inner sep=3pt},
+  arr/.style={-{Stealth[length=4pt]},thick,accent}]
+\node[src] (sa) at (0,0) {\textbf{Hồ sơ thực thể}: tên, đồng nghĩa, mô tả\\ (NCBI Gene, KEGG, UMLS, \ldots)};
+\node[src] (sb) at (4.0,0) {\textbf{Cạnh train} chia 3 fold theo cặp đỉnh\\ bảng full: $\Etr$\\ bảng fold $k$: $\Etr\setminus\mathrm{fold}_k$};
+\node[emb,below=0.45cm of sa] (va) {\textbf{Góc nhìn A} $x^{\mathrm{name}}_v$\\ hồ sơ nội tại\\ có cho mọi thực thể};
+\node[emb,below=0.45cm of sb] (vb) {\textbf{Góc nhìn B} $x^{\mathrm{gt}}_v$\\ mỏ neo + tối đa 5 láng giềng / quan hệ};
+\node[draw=flpp!70,fill=flpp!6,rounded corners=2pt,align=center,text width=7.3cm,inner sep=3pt] (enc) at ($(va.south)!0.5!(vb.south)+(0,-0.75)$) {\textbf{Bộ mã hóa cố định} (PubMedBERT / BERT / Flan-T5) $\to$ mean pooling $\to$ gộp đoạn $w_r=\log(1+n_r)$ $\to$ L2};
+\draw[arr] (sa)--(va); \draw[arr] (sb)--(vb);
+\draw[arr] (va.south)--(va.south|-enc.north); \draw[arr] (vb.south)--(vb.south|-enc.north);
+\end{tikzpicture}
+\caption{Dựng biểu diễn văn bản hai góc nhìn. Góc nhìn B có bốn bảng: một bảng \emph{full} và ba bảng \emph{fold}.}\label{fig:emb}
+\end{figure}
+
+\paragraph{Góc nhìn A: hồ sơ nội tại} Góc nhìn A chỉ mô tả bản thân thực thể: tên chuẩn, tên đồng nghĩa và mô tả, lấy từ các nguồn tra cứu được như NCBI Gene, KEGG và UMLS. Vì không dùng cạnh nào, góc nhìn này có cho mọi thực thể, kể cả thực thể bậc 0. Các trường ghi trực tiếp cạnh cần dự đoán, như đích tác dụng và chỉ định của thuốc trong KEGG, bị loại khỏi văn bản.
+
+\paragraph{Góc nhìn B: ngữ cảnh 1-hop} Góc nhìn B văn bản hóa các láng giềng trực tiếp của $v$. Văn bản gồm một \emph{đoạn mỏ neo} nêu tên, kiểu, số cạnh vào/ra và vai trò của $v$ (nút thưa, cầu nối hay hub), tiếp theo là một đoạn cho mỗi quan hệ liệt kê tối đa 5 láng giềng. Nếu chọn 5 láng giềng bậc cao nhất, danh sách bị chiếm bởi các hub chung chung (như \emph{disease}, \emph{drug}); vì vậy chúng tôi giữ tối đa 2 hub và dành 3 vị trí cho các láng giềng bậc thấp nhất, vốn đặc trưng hơn cho $v$. Thực thể không có cạnh nhận nhãn ``No known connections''. Mỗi đoạn $i$ được mã hóa riêng thành $u_i$ rồi gộp có trọng số:
+\begin{equation}
+x^{\mathrm{gt}}_v=\frac{\sum_i w_i u_i}{\big\|\sum_i w_i u_i\big\|_2},
+\end{equation}
+với $w_r=\log(1+n_r)$ cho đoạn của quan hệ $r$ ($n_r$ là số láng giềng qua $r$) và $w_0=\log\!\big(1+\max(1,d_v)\big)$ cho đoạn mỏ neo ($d_v$ là bậc của $v$).
+
+\paragraph{Dựng góc nhìn B theo out-of-fold} Nếu góc nhìn B được dựng từ toàn bộ $\Etr$, thì khi huấn luyện trên cạnh $(u,r,v)\in\Etr$, tên của $v$ đã nằm sẵn trong văn bản của $u$; mô hình có thể học lối tắt ``tên $v$ xuất hiện trong văn bản của $u$'', vốn vô dụng trên valid/test. Chúng tôi chia $\Etr$ theo cặp đỉnh không thứ tự thành ba phần rời nhau $\mathrm{fold}_0,\mathrm{fold}_1,\mathrm{fold}_2$ và dựng bảng $x^{\mathrm{gt},(k)}$ từ $G_k=\Etr\setminus\mathrm{fold}_k$. Khi huấn luyện trên cạnh thuộc $\mathrm{fold}_k$, cả văn bản lẫn đồ thị truyền tin chỉ đọc $G_k$. Khi đánh giá, mô hình dùng bảng full dựng từ toàn bộ $\Etr$. Lối tắt này là có thật: nếu dùng bảng full, chỉ riêng cosine giữa hai đầu cạnh đã cho AUC cao giả tạo thêm 0,056--0,118.
+
+%---------------------------------------------------------------------
+\subsection{Bộ mã hóa đầu vào}\label{sec:input}
+\paragraph{Chuẩn hóa và chiếu} Hai bảng nhúng $X^{\mathrm{name}}$ và $X^{\mathrm{gt}}$ được giữ cố định trong suốt quá trình huấn luyện, để thực thể đã thấy và thực thể mới nằm trong cùng một không gian biểu diễn. Mỗi chiều được chuẩn hóa z-score, $\tilde{x}=(x-\mu)/(\sigma+\epsilon)$, để vài chiều có biên độ rất lớn của BERT không lấn át các chiều còn lại. Mỗi góc nhìn sau đó đi qua một mạng chiếu hình phễu có kết nối tắt:
+\begin{equation}
+\begin{split}
+\mathrm{ResFunnel}(x)={}&W_2\,\mathrm{Drop}\big(\mathrm{GELU}(\mathrm{LN}(W_1\hat{x}+b_1))\big)\\
+&+b_2+0{,}5\,W_{\mathrm{sc}}\hat{x},
+\end{split}
+\end{equation}
+với $\hat{x}=\mathrm{LN}(x)$ và $W_2,W_{\mathrm{sc}}$ chiếu về $d$ chiều ($d=512$ trên KEGG50k, 384 trên Hetionet và SuppKG, 256 trên PrimeKG). Ta được $g_v=\mathrm{ResFunnel}_B(\tilde{x}^{\mathrm{gt}}_v)$, $t_v=\mathrm{ResFunnel}_A(\tilde{x}^{\mathrm{name}}_v)$ và các bản chuẩn hóa đơn vị $g^{u}_v=g_v/\|g_v\|_2$, $t^{u}_v=t_v/\|t_v\|_2$.
+
+\paragraph{Ngữ cảnh đồng đẳng Text-KNN} Từ bảng $X^{\mathrm{name}}$ (không đọc cạnh nào), chúng tôi dựng đồ thị $k$-láng giềng gần nhất $S_{\mathrm{text}}\in\mathbb{R}^{|\V|\times|\V|}$ theo độ tương đồng cosine ($k=15$, softmax với nhiệt độ $0{,}07$, chuẩn hóa theo hàng, đường chéo bằng 0) và tính
+\begin{equation}
+\mathrm{hom}_v=\lambda_{\mathrm{knn}}\odot (S_{\mathrm{text}}T^{u})_v,
+\end{equation}
+với $T^{u}$ là ma trận xếp các $t^{u}_v$ và $\lambda_{\mathrm{knn}}\in\mathbb{R}^d$ học được. Nhờ đó, thực thể ít cạnh hoặc bậc 0 mượn được đặc trưng từ các thực thể có tên và mô tả tương tự.
+
+\paragraph{Cổng theo bậc} Một cổng theo từng chiều trộn hai góc nhìn và tự tắt với thực thể bậc 0, vì góc nhìn B của chúng không mang thông tin:
+\begin{align}
+\gamma_v&=\sigma\big(W_\gamma[g_v;t_v]+b_\gamma\big)\in(0,1)^d,\\
+\gamma^{\mathrm{eff}}_v&=\gamma_v\cdot\mathbb{I}[\degtr(v)>0],\\
+z_v&=\sqrt{d}\,\big(\gamma^{\mathrm{eff}}_v\odot g^{u}_v+(1-\gamma^{\mathrm{eff}}_v)\odot t^{u}_v+\mathrm{hom}_v\big).\label{eq:zv}
+\end{align}
+Đầu vào $z_v$ không chứa tham số riêng của từng thực thể, nên mọi phép tính từ đây tới đầu ra GNN đều là quy nạp.
+
+%---------------------------------------------------------------------
+\subsection{Hai nhánh đồ thị song song}\label{sec:gnn}
+\paragraph{Nhánh APPNP} Nhánh này lan truyền tín hiệu tầm xa trên đồ thị huấn luyện vô hướng hóa $A_{\mathrm{tr}}$, với $\tilde{A}=\hat{D}^{-1/2}(A_{\mathrm{tr}}+I)\hat{D}^{-1/2}$:
+\begin{equation}\label{eq:appnp}
+H^{(0)}=Z,\quad H^{(k+1)}=(1-\alpha)\tilde{A}H^{(k)}+\alpha Z,\quad h^{\mathrm{ppr}}_v=H^{(K)}_v,
+\end{equation}
+với $K=10$ và $\alpha=0{,}15$. Nhánh không có tham số và có chi phí $O(K|\Etr|d)$.
+
+\paragraph{Nhánh R-GCN} Nhánh này nắm bắt quan hệ tầm gần theo từng loại quan hệ. Mỗi quan hệ (kể cả chiều nghịch, tổng $2|\R|$) có ma trận $W_r^{(\ell)}$ phân rã khối đường chéo. Để quan hệ dày không lấn át quan hệ thưa, thông điệp được chuẩn hóa cân bằng:
+\begin{equation}\label{eq:relbal}
+\tilde{A}^r_{vu}=\alpha_{\mathrm{rel}}\frac{1}{k(v)\,d_r(v)}+(1-\alpha_{\mathrm{rel}})\frac{1}{d(v)},\qquad\alpha_{\mathrm{rel}}=0{,}5,
+\end{equation}
+trong đó $d(v)$ là bậc của $v$, $d_r(v)$ là số láng giềng của $v$ qua quan hệ $r$ và $k(v)$ là số quan hệ khác nhau mà $v$ tham gia. Số hạng đầu chia đều trọng số cho các quan hệ, số hạng sau chia đều cho các láng giềng. Mỗi tầng có kết nối tắt, LayerNorm và GELU:
+\begin{equation}
+\begin{split}
+h^{(\ell)}_v=\mathrm{LN}^{(\ell)}\!\Big(&h^{(\ell-1)}_v+\mathrm{GELU}\big(W_0^{(\ell)}h^{(\ell-1)}_v+b_0^{(\ell)}\\
+&+\textstyle\sum_{r=1}^{2|\R|}\big(\tilde{A}^r H^{(\ell-1)}\big)_v W_r^{(\ell)}\big)\Big),
+\end{split}
+\end{equation}
+với $h^{(0)}_v=z_v$, $L=2$ tầng (1 tầng trên PrimeKG) và $h^{\mathrm{rgcn}}_v=h^{(L)}_v$. Thông điệp được gom theo quan hệ trước khi nhân với $W_r$, nên nhánh chạy trên toàn đồ thị mà không cần lấy mẫu đồ thị con.
+
+\paragraph{Dung hợp và phần dư truyền dẫn} Hai nhánh được trộn bằng cổng theo thực thể $\beta_v$:
+\begin{align}
+\beta_v&=\sigma\big(W_\beta[h^{\mathrm{ppr}}_v;h^{\mathrm{rgcn}}_v]+b_\beta\big),\\
+h^{\mathrm{sem}}_v&=\lambda_{\mathrm{sem}}\odot\mathrm{LN}\big(\beta_v\odot h^{\mathrm{ppr}}_v+(1-\beta_v)\odot h^{\mathrm{rgcn}}_v+z_v\big).\label{eq:hv}
+\end{align}
+$H_{\mathrm{sem}}$ là biểu diễn quy nạp. Để ghi nhớ thêm thông tin riêng của thực thể đã thấy, chúng tôi cộng một bảng phần dư truyền dẫn $E_{\mathrm{id}}\in\mathbb{R}^{|\V|\times d}$, chỉ cho thực thể có cạnh:
+\begin{equation}
+H_{\mathrm{full}}=H_{\mathrm{sem}}+\mathbb{I}[\degtr>0]\odot E_{\mathrm{id}}.
+\end{equation}
+
+%---------------------------------------------------------------------
+\subsection{Bộ giải mã}\label{sec:decoder}
+Bộ giải mã dùng $2|\R|$ quan hệ (thêm quan hệ nghịch đảo cho chiều đoán đầu) và cộng ba điểm:
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{ComplEx}~\cite{complex} mô hình hóa được cả quan hệ đối xứng lẫn bất đối xứng. Với $\mathrm{Cplx}(h,w)$ là tích phức theo từng chiều, điểm được tính trên cả biểu diễn đầy đủ và biểu diễn quy nạp:
+\begin{equation}
+\begin{split}
+s_{\mathrm{cplx}}(e,r,o)={}&c_r\,\langle\mathrm{Cplx}(h^{\mathrm{full}}_e,w^{\mathrm{full}}_r),\,h^{\mathrm{full}}_o\rangle\\
+&+\langle\mathrm{Cplx}(h^{\mathrm{sem}}_e,w^{\mathrm{sem}}_r),\,h^{\mathrm{sem}}_o\rangle,
+\end{split}
+\end{equation}
+với $c_r=\mathrm{softplus}(c^{\mathrm{raw}}_r)$.
+\item \textbf{RotatE}~\cite{rotate} trong không gian Euclid. Biểu diễn được chiếu $H^{\mathrm{rot}}=W_{\mathrm{rot}}H_{\mathrm{sem}}+\mathbb{I}[\degtr>0]\odot E_{\mathrm{rot}}$, rồi quay $q=h^{\mathrm{rot}}_e\odot e^{i\theta_r}$:
+\begin{equation}
+s_{\mathrm{rot}}(e,r,o)=-\tau_r\,\|q-h^{\mathrm{rot}}_o\|_2,
+\end{equation}
+với $\tau_r$ học được. Vì dựa trên khoảng cách, điểm này không tăng theo độ lớn vector như tích vô hướng, nên ít thiên vị hub hơn. Trên Hetionet và SuppKG, hai đồ thị nhiều hub, chúng tôi tắt $E_{\mathrm{id}}$ và chỉ giữ $E_{\mathrm{rot}}$.
+\item \textbf{Đầu tương thích kiểu} $s_{\mathrm{slot}}(e,r,o)=\lambda_{\mathrm{slot}}\langle w^{\mathrm{slot}}_r,t^{u}_o\rangle$ đo mức phù hợp của ứng viên $o$ với vị trí đáp án của quan hệ $r$, chỉ từ hồ sơ nội tại của $o$.
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Bộ máy tín hiệu cấu trúc}\label{sec:pairwise}
+Nén mỗi thực thể thành một vector làm mất các tín hiệu đường đi nhiều bước giữa hai thực thể cụ thể. \FLpp{} bổ sung một bộ máy tính 11 kênh tín hiệu không âm $f_c(q_e,q_r,v)$ cho mỗi cặp truy vấn--ứng viên, chỉ từ $\Etr$ và $S_{\mathrm{text}}$:
+\begin{itemize}[leftmargin=1.2em]
+\item \emph{7 kênh tô-pô vô hướng:} bước đi chuẩn hóa đối xứng 2 và 3 bước, PageRank cá nhân hóa từ 2 bước trở lên (hai biến thể chuẩn hóa), bước đi ngẫu nhiên 2 bước, Adamic--Adar~\cite{adamicadar} và số đường 2 bước từ các thực thể đã nối với $q_e$ qua $q_r$;
+\item \emph{2 kênh có hướng:} đường 2 bước theo chiều ngược và lọc cộng tác 3 bước theo quan hệ;
+\item \emph{2 kênh Text-KNN:} sao chép cạnh từ các thực thể tương tự về văn bản của truy vấn và của ứng viên.
+\end{itemize}
+Khi huấn luyện, chính cạnh mục tiêu $(q_e,q_r,a)$ được trừ khỏi mọi kênh (\emph{leave-target-out}), để tín hiệu không chứa sẵn đáp án. Các kênh vô hướng không phân biệt kiểu, nên có thể đẩy một hub sai kiểu lên đầu; chúng được nhân với cổng tương thích kiểu
+\begin{equation}
+P_{\mathrm{type}}(q_r,v)=\max\Big(\mathbb{I}[n(q_r,v)>0],\;\big(S_{\mathrm{text}}\,\mathbb{I}[n(q_r,\cdot)>0]\big)_v\Big)\in[0,1],
+\end{equation}
+trong đó $n(q_r,v)$ là số lần $v$ là đáp án của quan hệ $q_r$ trong $\Etr$ (đã trừ cạnh mục tiêu). Thực thể mới cùng kiểu với các đáp án đã biết vẫn qua được cổng nhờ số hạng Text-KNN. Điểm cấu trúc là tổng đơn điệu của các kênh:
+\begin{equation}
+s_{\mathrm{pair}}(q_e,q_r,v)=\sum_{c=1}^{11}\mathrm{softplus}(w_{q_r,c})\,\log\!\big(1+e^{\alpha_{q_r,c}}f_c(q_e,q_r,v)\big),
+\end{equation}
+và điểm cuối cùng là $s(e,r,o)=s_{\mathrm{cplx}}+s_{\mathrm{rot}}+s_{\mathrm{slot}}+\gamma_{\mathrm{pair}}\,s_{\mathrm{pair}}$.
+
+%---------------------------------------------------------------------
+\subsection{Nhánh khởi đầu lạnh}\label{sec:cold}
+Nhánh lạnh tính biểu diễn của $v$ như thể $v$ chưa có cạnh nào, dùng \emph{chung} mọi tham số với luồng chính:
+\begin{align}
+z^{c}_v&=\sqrt{d}\,(t^{u}_v+\mathrm{hom}_v),\qquad h^{\mathrm{ppr},c}_v=z^{c}_v,\\
+h^{(\ell),c}_v&=\mathrm{LN}^{(\ell)}\!\left(h^{(\ell-1),c}_v+\mathrm{GELU}\big(W_0^{(\ell)}h^{(\ell-1),c}_v+b_0^{(\ell)}\big)\right),
+\end{align}
+rồi ghép bằng cùng cổng $\beta$, $\mathrm{LN}$ và $\lambda_{\mathrm{sem}}$ như~\eqref{eq:hv} để được $H_{\mathrm{cold}}$, và $H^{\mathrm{rot}}_{\mathrm{cold}}=W_{\mathrm{rot}}H_{\mathrm{cold}}$. Nhánh này cho phép huấn luyện trực tiếp trường hợp thực thể mới, và mệnh đề sau bảo đảm những gì học được dùng đúng cho thực thể bậc 0 lúc suy luận.
+
+\begin{proposition}\label{prop:inv}
+Ở chế độ suy luận (tắt dropout), mọi thực thể $v$ có $\degtr(v)=0$ thỏa $H_{\mathrm{full}}[v]\equiv H_{\mathrm{cold}}[v]$ và $H^{\mathrm{rot}}_{\mathrm{full}}[v]\equiv H^{\mathrm{rot}}_{\mathrm{cold}}[v]$.
+\end{proposition}
+\begin{proof}
+Khi $\degtr(v)=0$ thì $\gamma^{\mathrm{eff}}_v=0$ nên $z_v=z^c_v$, và mặt nạ bậc triệt tiêu $E_{\mathrm{id}}[v]$, $E_{\mathrm{rot}}[v]$. Hàng và cột $v$ của $A_{\mathrm{tr}}$ bằng 0 nên $\tilde{A}_{vv}=1$ và $\tilde{A}_{vu}=0$ với $u\neq v$, suy ra $h^{\mathrm{ppr}}_v=z^c_v=h^{\mathrm{ppr},c}_v$. Không có cạnh tới $v$ nên tổng thông điệp R-GCN ở mọi tầng bằng 0 và $h^{\mathrm{rgcn}}_v=h^{\mathrm{rgcn},c}_v$. Vì dùng chung $\beta$, $\mathrm{LN}$, $\lambda_{\mathrm{sem}}$ và $W_{\mathrm{rot}}$, ta có $H_{\mathrm{full}}[v]=H_{\mathrm{cold}}[v]$ và $H^{\mathrm{rot}}_{\mathrm{full}}[v]=H^{\mathrm{rot}}_{\mathrm{cold}}[v]$.
+\end{proof}
+
+%---------------------------------------------------------------------
+\subsection{Huấn luyện}\label{sec:training}
+Mất mát chính $\mathcal{L}_{\mathrm{main}}$ là cross-entropy 1-vs-All trên toàn bộ $\V$ với làm mịn nhãn $\epsilon=0{,}05$, tính cho cả hai chiều đoán đầu và đoán đuôi. Nếu huấn luyện mọi thành phần cùng lúc, bảng $E_{\mathrm{id}}$ nhanh chóng học thuộc cạnh huấn luyện và làm hỏng việc hiệu chỉnh bộ máy cấu trúc. Vì vậy, \FLpp{} được huấn luyện theo bốn giai đoạn:
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Giai đoạn 1A (căn chỉnh):} chỉ cập nhật hai mạng chiếu, bằng mất mát InfoNCE đối xứng ($\tau=0{,}07$) giữa hai góc nhìn của cùng một thực thể, trên ba bảng out-of-fold.
+\item \textbf{Giai đoạn 1B (huấn luyện quy nạp):} giữ $E_{\mathrm{id}}=E_{\mathrm{rot}}=0$, huấn luyện GNN và bộ giải mã; sau đó hiệu chỉnh trọng số của bộ máy cấu trúc trên điểm của mô hình quy nạp này.
+\item \textbf{Giai đoạn 2 (đồng huấn luyện):} mở $E_{\mathrm{id}}$ và $E_{\mathrm{rot}}$, áp chuẩn hóa N3 chỉ trên $E_{\mathrm{id}}$ và trọng số quan hệ của biểu diễn đầy đủ. Mất mát lạnh được tính theo \emph{hai chiều}: $\mathcal{L}_{\mathrm{cold},q}$ thay ngẫu nhiên biểu diễn của truy vấn bằng $H_{\mathrm{cold}}$, còn $\mathcal{L}_{\mathrm{cold},a}$ thay biểu diễn của đáp án. Nếu chỉ thay truy vấn, mô hình không học được cách đưa một thực thể mới lên làm đáp án. Mất mát tổng là
+\begin{equation}
+\begin{split}
+\mathcal{L}={}&\mathcal{L}_{\mathrm{main}}+\mathcal{L}_{\mathrm{N3}}+\lambda_{\mathrm{cold},q}\mathcal{L}_{\mathrm{cold},q}\\
+&+\lambda_{\mathrm{cold},a}\mathcal{L}_{\mathrm{cold},a}+\lambda_{\mathrm{align}}\mathrm{MSE}\big(H_{\mathrm{cold}},\mathrm{sg}(H_{\mathrm{sem}})\big),
+\end{split}
+\end{equation}
+với $\mathrm{sg}$ là phép dừng gradient.
+\item \textbf{Giai đoạn 3 (chọn trọng số trộn):} chọn $\gamma_{\mathrm{pair}}$ trên tập valid từ một lưới cố định, giữ $\gamma_{\mathrm{pair}}=0$ nếu không giá trị nào tốt hơn; giai đoạn này không có bước gradient nào.
+\end{itemize}
+Siêu tham số đầy đủ cho từng bộ dữ liệu được liệt kê trong Tài liệu bổ sung.

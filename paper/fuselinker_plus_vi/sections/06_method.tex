@@ -74,7 +74,7 @@ với $c_r=\mathrm{softplus}(c^{\mathrm{raw}}_r)$ khi nhánh RotatE bật (bằn
 \begin{equation}
 s_{\mathrm{rot}}(e,r,o)=-\tau_r\,\|q^{\mathrm{rot}}-h^{\mathrm{rot}}_o\|_2,
 \end{equation}
-tính nhanh gấp $10\times$ \cs{torch.cdist} nhờ khai triển GEMM cuBLAS $\|q-h\|_2=\sqrt{\|q\|_2^2+\|h\|_2^2-2q^\top h}$. Trên đồ thị hub thưa dễ quá khớp như Hetionet\_aligned và SuppKG~v1, chúng tôi tắt $E_{\mathrm{id}}$ và chỉ giữ phần dư trong không gian Euclid bị chặn $E_{\mathrm{rot}}$.
+tính nhanh gấp $10\times$ \cs{torch.cdist} nhờ khai triển GEMM cuBLAS $\|q-h\|_2=\sqrt{\|q\|_2^2+\|h\|_2^2-2q^\top h}$. Trên đồ thị hub thưa dễ quá khớp như Hetionet và SuppKG, chúng tôi tắt $E_{\mathrm{id}}$ và chỉ giữ phần dư trong không gian Euclid bị chặn $E_{\mathrm{rot}}$.
 \item \textbf{Đầu Text-Slot quy nạp:} $s_{\mathrm{slot}}(e,r,o)=\lambda_{\mathrm{slot}}\langle w^{\mathrm{slot}}_r,t^{u}_o\rangle$, đo độ phù hợp kiểu thực thể của ứng viên từ hồ sơ nội tại.
 \end{enumerate}
 
