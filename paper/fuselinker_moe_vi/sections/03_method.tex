@@ -1,0 +1,149 @@
+%=====================================================================
+% Muc 3 -- Phuong phap FuseLinker-MoE
+%=====================================================================
+\FLmoe{} tiếp nhận đồ thị huấn luyện cùng hai biểu diễn văn bản của mỗi thực thể và tổ chức quá trình suy luận thành ba chuyên gia bổ trợ trên một bộ mã hóa chung duy nhất (Hình~\ref{fig:arch}). So với kiến trúc tiền nhiệm \Prism{}, \FLmoe{} lược bỏ hoàn toàn giai đoạn tiền huấn luyện InfoNCE (Giai đoạn 1A), phễu dư đa tầng (\cs{ResidualFunnelProjector}), bộ tìm kiếm Text-KNN ở đầu vào, nhánh truyền tin song song APPNP, bảng phần dư định danh $E_{\mathrm{id}}$ của ComplEx, đầu giải mã \cs{Text-Slot}, chuẩn hóa N3 và mất mát căn chỉnh MSE; đồng thời rút gọn bộ máy tín hiệu đường đi từ 11 xuống 4 kênh và hợp nhất quy trình huấn luyện còn hai bước.
+
+\input{sections/fig_arch}
+
+%---------------------------------------------------------------------
+\subsection{Định nghĩa bài toán}\label{sec:task}
+\begin{definition}[KG y sinh có định kiểu]
+Một KG y sinh là bộ $G=(\V,\R,\mathcal{E},\mathcal{T},\tau)$, trong đó $\V$ là tập thực thể, $\R$ là tập quan hệ có hướng, $\mathcal{E}\subseteq\V\times\R\times\V$ là tập bộ ba đúng, $\mathcal{T}$ là tập kiểu thực thể (gen, thuốc, bệnh, con đường,~\ldots) và $\tau:\V\to\mathcal{T}$ gán mỗi thực thể đúng một kiểu.
+\end{definition}
+
+Tập bộ ba được chia rời nhau thành $\Etr,\Eva,\Ete$. Ký hiệu $\V_{\mathrm{tr}}$ là tập thực thể xuất hiện trong $\Etr$ và $\degtr(v)$ là bậc của $v$ trong $\Etr$. Mô hình học hàm điểm $s:\V\times\R\times\V\to\mathbb{R}$; với mỗi bộ ba $(h,r,t)$ cần dự đoán, mô hình xếp hạng toàn bộ $\V$ cho hai truy vấn \emph{đoán đuôi} $(h,r,?)$ và \emph{đoán đầu} $(?,r,t)$. Một thực thể $v\notin\V_{\mathrm{tr}}$ có $\degtr(v)=0$ (\emph{khởi đầu lạnh}); \FLmoe{} chấm điểm nhất quán cho cả truy vấn có thực thể mới ở vị trí đầu ($c_{2q}$) lẫn vị trí đáp án ($c_{2a}$).
+
+%---------------------------------------------------------------------
+\subsection{Biểu diễn văn bản hai góc nhìn out-of-fold}\label{sec:emb}
+Mỗi thực thể $v$ được gắn hai vector 768 chiều đóng băng từ cùng một mô hình ngôn ngữ tiền huấn luyện (PubMedBERT~\cite{pubmedbert}, BERT Base~\cite{bert} hoặc Flan-T5 Base~\cite{flant5}), qua masked mean pooling và chuẩn hóa L2 (Hình~\ref{fig:emb}):
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Góc nhìn A ($x^{\mathrm{name}}_v$):} hồ sơ nội tại gồm tên chuẩn, đồng nghĩa và mô tả (không dùng cạnh), hiện diện với mọi thực thể kể cả bậc 0.
+  \item \textbf{Góc nhìn B ($x^{\mathrm{gt}}_v$):} đoạn mỏ neo mô tả vai trò cấu trúc và tối đa 5 láng giềng 1-hop theo từng quan hệ (giữ tối đa 2 hub và ưu tiên 3 láng giềng bậc thấp), gộp có trọng số $w_r=\log(1+n_r)$. Để ngăn mô hình ỷ lại vào lối tắt ``tên đáp án xuất hiện sẵn trong văn bản của truy vấn'', $\Etr$ được chia theo cặp đỉnh không thứ tự thành 3 fold với ba bảng $x^{\mathrm{gt},(k)}$ chỉ sinh từ $G_k=\Etr\setminus\mathrm{fold}_k$. Ở Bước 1, mô hình xoay vòng $x^{\mathrm{gt},((e-1)\bmod 3)}$ qua từng epoch $e$ như cơ chế ẩn ngẫu nhiên $1/3$ láng giềng văn bản mà vẫn giữ ngữ cảnh đa góc nhìn để học phép chiếu $W_{\mathrm{gt}}$; sang Bước 2a, khi hiệu chỉnh trọng số đường đi cho các cạnh thuộc $\mathrm{fold}_k$, mô hình chỉ đọc đúng bảng $x^{\mathrm{gt},(k)}$ kèm mặt nạ bậc $\deg_{G_k}(v)>0$ (khử rò rỉ tuyệt đối $100\%$), còn khi đánh giá dùng bảng đầy đủ trên $\Etr$.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\scriptsize},
+  src/.style={draw=klar,fill=boxgray,rounded corners=2pt,align=left,text width=3.35cm,inner sep=3pt},
+  emb/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,text width=3.35cm,inner sep=3pt},
+  arr/.style={-{Stealth[length=4pt]},thick,accent}]
+\node[src] (sa) at (0,0) {\textbf{Hồ sơ thực thể}: tên, đồng nghĩa, mô tả\\ (NCBI Gene, KEGG, UMLS, \ldots)};
+\node[src] (sb) at (4.0,0) {\textbf{Cạnh train} chia 3 fold theo cặp đỉnh\\ bảng full: $\Etr$\\ bảng fold $k$: $\Etr\setminus\mathrm{fold}_k$};
+\node[emb,below=0.42cm of sa] (va) {\textbf{Góc nhìn A} $x^{\mathrm{name}}_v$\\ hồ sơ nội tại\\ có cho mọi thực thể};
+\node[emb,below=0.42cm of sb] (vb) {\textbf{Góc nhìn B} $x^{\mathrm{gt}}_v$\\ mỏ neo + tối đa 5 láng giềng / quan hệ};
+\node[draw=flpp!70,fill=flpp!6,rounded corners=2pt,align=center,text width=7.3cm,inner sep=3pt] (enc) at ($(va.south)!0.5!(vb.south)+(0,-0.72)$) {\textbf{Bộ mã hóa cố định} (PubMedBERT / BERT / Flan-T5) $\to$ mean pooling $\to$ gộp $w_r=\log(1+n_r)$ $\to$ L2};
+\draw[arr] (sa)--(va); \draw[arr] (sb)--(vb);
+\draw[arr] (va.south)--(va.south|-enc.north); \draw[arr] (vb.south)--(vb.south|-enc.north);
+\end{tikzpicture}
+\caption{Dựng biểu diễn văn bản hai góc nhìn out-of-fold.}\label{fig:emb}
+\end{figure}
+
+%---------------------------------------------------------------------
+\subsection{Bộ mã hóa chung nhận biết bậc}\label{sec:encoder}
+\paragraph{Chuẩn hóa z-score và chiếu tuyến tính đơn} Hai bảng đóng băng $X^{\mathrm{name}}$ và $X^{\mathrm{gt}}$ được chuẩn hóa z-score theo từng chiều để triệt tiêu các chiều có biên độ quá lớn của BERT. Mỗi góc nhìn đi qua đúng một khối chiếu tuyến tính $\mathrm{Proj}(x)=\mathrm{Drop}(\mathrm{LN}(Wx+b))$ chiếu về $d$ chiều ($d=512$ trên KEGG50k, $384$ trên Hetionet và SuppKG, $256$ trên PrimeKG), rồi chuẩn hóa L2 thành $g^{u}_v$ và $t^{u}_v$.
+
+\paragraph{Cổng nhận thức theo bậc ngữ cảnh} Một cổng học được kết hợp hai góc nhìn và tự động vô hiệu hóa đóng góp từ văn bản láng giềng đối với thực thể không có cạnh ngữ cảnh (bao gồm mọi thực thể bậc 0 và các nút bị cô lập tạm thời trong $G_k$ khi xoay vòng fold $k$):
+\begin{align}
+\gamma_v &= \sigma\big(W_\gamma[g^u_v; t^u_v]+b_\gamma\big)\cdot\mathbb{I}[\deg_{\mathrm{ctx}}(v)>0],\\
+z_v &= \sqrt{d}\,\big(\gamma_v\odot g^u_v + (1-\gamma_v)\odot t^u_v\big),\qquad z^{c}_v = \sqrt{d}\,t^u_v,
+\end{align}
+trong đó $\deg_{\mathrm{ctx}}(v)=\deg_{G_k}(v)$ khi nạp $\mathrm{fold}_k$ và $\deg_{\mathrm{ctx}}(v)=\degtr(v)$ khi đánh giá trên đồ thị huấn luyện đầy đủ.
+
+\paragraph{Xương sống Residual R-GCN duy nhất} Thay vì chạy song song APPNP và R-GCN, \FLmoe{} chỉ dùng một bộ mã hóa R-GCN dư ($L=2$ tầng; $L=1$ trên PrimeKG) trên đồ thị $\mathcal{G}_{\mathrm{tr}}$ có $2|\R|$ quan hệ có hướng (gồm chiều nghịch đảo). Khác với Chuyên gia 3 thực hiện khử cạnh mục tiêu chính xác trên ma trận thưa, xương sống R-GCN truyền tin toàn đồ thị với chuẩn hóa cân bằng quan hệ kết hợp dropout thông điệp ngẫu nhiên ($p_{\mathrm{drop}}=0{,}15$) khi huấn luyện:
+\begin{equation}\label{eq:relbal}
+\tilde{A}^r_{vu}=\frac{0{,}5}{k(v)\,d_r(v)}+\frac{0{,}5}{d(v)},
+\end{equation}
+trong đó $d(v)$ là tổng bậc vào, $d_r(v)$ là bậc vào qua quan hệ $r$ và $k(v)$ là số loại quan hệ mà $v$ tham gia. Mỗi tầng cập nhật với phép biến đổi khối đường chéo $W_r^{(\ell)}$ gồm $B=d/16$ khối kích thước đồng nhất $16\times 16$ ($B=32/24/24/16$ tương ứng $d=512/384/384/256$):
+\begin{align}
+h^{(\ell)}_v &= \mathrm{LN}^{(\ell)}\!\Big(h^{(\ell-1)}_v+\mathrm{GELU}\big(W_0^{(\ell)}\tilde{h}^{(\ell-1)}_v+b_0^{(\ell)} \nonumber\\
+&\qquad\qquad+\textstyle\sum_{r=1}^{2|\R|}\big(\tilde{A}^r \hat{h}^{(\ell-1)}\big)_v W_r^{(\ell)}\big)\Big),
+\end{align}
+với $\tilde{h}^{(\ell-1)}_v=\mathrm{Drop}(h^{(\ell-1)}_v)$ và $\hat{h}^{(\ell-1)}$ có áp dụng dropout trên thông điệp quan hệ khi huấn luyện. Sau $L$ tầng và kết nối tắt từ đầu vào, ta thu được biểu diễn quy nạp $H_{\mathrm{sem}}=\mathrm{LN}_{\mathrm{sem}}(h^{(L)}+z)$. Với nhánh khởi đầu lạnh, đầu vào $z^c_v$ chạy qua cùng các lớp tự thân $W_0^{(\ell)},b_0^{(\ell)},\mathrm{LN}^{(\ell)}$ và $\mathrm{LN}_{\mathrm{sem}}$ (không có hàng xóm) để thu được $H_{\mathrm{cold}}$.
+
+\begin{proposition}\label{prop:inv}
+Ở chế độ suy luận (tắt dropout), mọi thực thể $v$ có $\degtr(v)=0$ thỏa mãn $H_{\mathrm{sem}}[v]\equiv H_{\mathrm{cold}}[v]$ và $H^{\mathrm{rot}}_{\mathrm{full}}[v]\equiv H^{\mathrm{rot}}_{\mathrm{cold}}[v]$.
+\end{proposition}
+\begin{proof}
+Khi $\degtr(v)=0$, chỉ báo bậc triệt tiêu $\gamma_v=0$ và phần dư $E_{\mathrm{rot}}[v]$, suy ra $z_v=z^c_v$. Không có cạnh nào trỏ tới $v$ nên tổng thông điệp $\sum_r(\tilde{A}^r h^{(\ell-1)})_v W_r^{(\ell)}=0$ ở mọi tầng $\ell=1,\ldots,L$. Vì nhánh lạnh dùng chung $W_0^{(\ell)}, b_0^{(\ell)}, \mathrm{LN}^{(\ell)}, \mathrm{LN}_{\mathrm{sem}}$ và phép chiếu $W_{\mathrm{rot}}$, hai biểu diễn trùng khớp tuyệt đối.
+\end{proof}
+
+%---------------------------------------------------------------------
+\subsection{Kiến trúc MoE phân cấp hai tầng và bộ định tuyến bị chặn}\label{sec:experts}
+Với mỗi truy vấn có hướng $(q_e,q_r)$, điểm dự đoán được tổ chức theo cấu trúc hỗn hợp chuyên gia phân cấp hai tầng: tầng thứ nhất trộn có điều kiện theo truy vấn hai chuyên gia nơ-ron bổ trợ (\cs{Sem-ComplEx} và \cs{RotatE} Euclid), còn tầng thứ hai kết hợp chuyên gia đường đi rời rạc 4 kênh (\cs{Path-4Ch}) đã hiệu chỉnh theo quan hệ trên logit \emph{out-of-fold}.
+
+\paragraph{Chuyên gia 1: Sem-ComplEx (quy nạp thuần)} Tách $H_{\mathrm{sem}}$ và trọng số quan hệ $W_{\mathrm{rel,sem}}\in\mathbb{R}^{2|\R|\times d}$ thành phần thực/ảo để tính tích vô hướng ComplEx~\cite{complex}:
+\begin{equation}
+s_{\mathrm{ind}}(q_e,q_r,v)=\langle\mathrm{Cplx}(H_{\mathrm{sem}}[q_e],\,W_{\mathrm{rel,sem}}[q_r]),\,H_{\mathrm{sem}}[v]\rangle.
+\end{equation}
+Chuyên gia này không dùng bất kỳ tham số ID thực thể nào ($E_{\mathrm{id}}=0$), giữ trọn tính khái quát quy nạp.
+
+\paragraph{Chuyên gia 2: RotatE Euclid (hình học truyền dẫn)} Chiếu $H^{\mathrm{rot}}_{\mathrm{sem}}=W_{\mathrm{rot}}H_{\mathrm{sem}}$ và chỉ cộng thêm phần dư thực thể đã thấy $H^{\mathrm{rot}}_{\mathrm{full}}=H^{\mathrm{rot}}_{\mathrm{sem}}+\mathbb{I}[\degtr>0]\odot E_{\mathrm{rot}}$. Thực hiện phép quay pha quan hệ $\theta_{q_r}\in[-\pi,\pi]^{d/2}$ rồi tính khoảng cách Euclid qua cuBLAS GEMM:
+\begin{equation}
+s_{\mathrm{rot}}(q_e,q_r,v)=-\tau_{q_r}\,\big\|H^{\mathrm{rot}}[q_e]\odot e^{i\theta_{q_r}}-H^{\mathrm{rot}}[v]\big\|_2,
+\end{equation}
+với $\tau_{q_r}=\mathrm{softplus}(\tau^{\mathrm{raw}}_{q_r})$. Khác với tích vô hướng dễ thiên vị hub khi chuẩn vector lớn, khoảng cách Euclid bị chặn tự nhiên giúp ổn định trên các KG nhiều hub như Hetionet và SuppKG.
+
+\paragraph{Bộ định tuyến MoE bị chặn ở tầng nơ-ron} Từ vector nhúng quan hệ $e_{q_r}\in\mathbb{R}^{32}$, bậc logarit $\log(1+\degtr(q_e))$ và chỉ báo khởi đầu lạnh $c_q=\mathbb{I}[\degtr(q_e)=0]$, mạng $\mathrm{MLP}_{\mathrm{rt}}$ ($34\to32\to2$, hàm kích hoạt GELU) sinh phân phối trộn trên đơn hình bị chặn $[\pi_{\min},\,1-\pi_{\min}]$ (mặc định $\pi_{\min}=0{,}30$):
+\begin{align}
+\pi(q_e,q_r) &= \pi_{\min} + (1-2\pi_{\min})\,\mathrm{softmax}\big(\mathrm{MLP}_{\mathrm{rt}}(z_{\mathrm{rt}})\big),\\
+s_{\mathrm{neural}}(q_e,q_r,v) &= 2\big(\pi_0 s_{\mathrm{ind}}(q_e,q_r,v) + \pi_1 s_{\mathrm{rot}}(q_e,q_r,v)\big),
+\end{align}
+với $z_{\mathrm{rt}}=[e_{q_r};\,\log(1+\degtr(q_e));\,c_q]$. Hệ số nhân $2{,}0$ bảo toàn biên độ tổng logit tương đương $s_{\mathrm{ind}}+s_{\mathrm{rot}}$ tại điểm cân bằng $\pi=(0{,}5,0{,}5)$ cho hàm mất mát softmax 1-vs-All, trong khi biên dưới $\pi_{\min}$ kết hợp điều chuẩn cân bằng KL ngăn ngừa hiện tượng bảng $E_{\mathrm{rot}}$ học thuộc cạnh huấn luyện quá nhanh làm đói gradient nhánh quy nạp \cs{Sem-ComplEx}.
+
+\paragraph{Chuyên gia 3: Path-4Ch và bù đường đi láng giềng ngữ nghĩa cho nút bậc 0} Thay cho 11 kênh ở \Prism{}, \FLmoe{} chắt lọc đúng 4 kênh \emph{leave-target-out} (khử chính xác cạnh mục tiêu $(q_e,q_r,a)$ trên CSR lúc huấn luyện):
+\begin{enumerate}[leftmargin=1.4em]
+  \item \cs{aa\_2hop}: tổng trọng số Adamic--Adar qua láng giềng chung 2 bước (nhân cổng tương thích kiểu $P_{\mathrm{type}}$).
+  \item \cs{ppr\_sym}: PageRank cá nhân hóa chuẩn hóa đối xứng từ $k=2\dots 6$ bước, $\alpha=0{,}15$, trừ ma trận hạng 2 của cạnh mục tiêu ở mọi bước (nhân $P_{\mathrm{type}}$).
+  \item \cs{rel\_collab}: $\mathrm{rel\_3hop}+0{,}5\cdot\mathrm{any\_to\_qr}$, đo lọc cộng tác 3 bước theo quan hệ và cầu nối 2 bước hướng tới $(?,q_r,v)$.
+  \item \cs{text\_hom}: $\mathrm{sim}_q+\mathrm{sim}_a$, chuyển cạnh $q_r$ từ tối đa $k=15$ láng giềng gần nhất theo bảng tên $X^{\mathrm{name}}$ ($S_{\mathrm{text}}$ chuẩn hóa hàng, đường chéo bằng 0).
+\end{enumerate}
+Hai kênh vô hướng đầu tiên được điều biến qua cổng tương thích kiểu thực thể $P_{\mathrm{type}}(q_r,v)=\max(\mathbb{I}[n_{\mathrm{LOO}}(q_r,v)>0],\,\allowbreak(S_{\mathrm{text}}\mathbb{I}[n(q_r,\cdot)>0])_v)$. Bộ chấm điểm đơn điệu \cs{PathExpertScorer} chỉ sử dụng $4(2|\R|+1)$ tham số (Hình~\ref{fig:path_loo}):
+\begin{equation}
+s^{\mathrm{raw}}_{\mathrm{path}}(q_e,q_r,v)=\textstyle\sum_{c=1}^{4}\mathrm{sp}(w_{q_r,c})\log(1+\hat{\alpha}_c f_c(q_e,q_r,v)),
+\end{equation}
+với $\mathrm{sp}(x)=\ln(1+e^x)$ và $\hat{\alpha}_c=\exp(\mathrm{clip}(\alpha_c,0,8{,}5))$. Do ba kênh cấu trúc và thành phần $\mathrm{sim}_q$ không quan sát được trên ứng viên mới ($\degtr(v)=0$) nên luôn trả về $0$ trong khi các nút đã thấy nhận điểm dương lớn, \cs{PathExpertScorer} bù kỳ vọng đường đi cho ứng viên bậc 0 qua đồ thị đồng đẳng nội tại $S_{\mathrm{text}}$ (không phát sinh thêm tham số và không chạm cạnh kiểm thử):
+\begin{equation}\label{eq:hom_impute}
+\begin{aligned}
+s_{\mathrm{path}}(q_e,q_r,v) &= s^{\mathrm{raw}}_{\mathrm{path}}(q_e,q_r,v) \\
+&\quad + \mathbb{I}[\degtr(v)=0]\,\big(S_{\mathrm{text}}\,s^{\mathrm{seen}}_{\mathrm{path}}(q_e,q_r,\cdot)\big)_v,
+\end{aligned}
+\end{equation}
+trong đó $s^{\mathrm{seen}}_{\mathrm{path}}(q_e,q_r,w)=\mathbb{I}[\degtr(w)>0]\,s^{\mathrm{raw}}_{\mathrm{path}}(q_e,q_r,w)$. Điểm dự đoán cuối cùng ở tầng thứ hai là $s(q_e,q_r,v)=s_{\mathrm{neural}}(q_e,q_r,v)+\beta\,s_{\mathrm{path}}(q_e,q_r,v)$.
+
+\input{sections/fig_path_loo}
+
+%---------------------------------------------------------------------
+\subsection{Huấn luyện hai bước và so sánh tham số}\label{sec:training}
+Tập cạnh huấn luyện được mở rộng đối xứng thành $2|\Etr|$ truy vấn có hướng $\mathcal{Q}_{\mathrm{tr}}=\{(h,r,t),(t,r+|\R|,h):(h,r,t)\in\Etr\}$ và phân hoạch theo 3 fold $\mathcal{Q}_{\mathrm{tr}}^{(0)},\mathcal{Q}_{\mathrm{tr}}^{(1)},\mathcal{Q}_{\mathrm{tr}}^{(2)}$. \FLmoe{} huấn luyện theo đúng hai bước:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Bước 1 (Neural MoE End-to-End):} Ở mỗi epoch $e$, mô hình nạp bảng $x^{\mathrm{gt},((e-1)\bmod 3)}$ (ẩn xoay vòng $1/3$ cạnh láng giềng trong văn bản) và lấy mẫu mini-batch $\mathcal{B}\subset\mathcal{Q}_{\mathrm{tr}}$ trên toàn đồ thị. Hàm mục tiêu Bước 1 tối ưu đồng thời bộ mã hóa chung, Chuyên gia 1, Chuyên gia 2 và Bộ định tuyến bằng Adam/AdamW~\cite{adamw}:
+  \begin{equation}\label{eq:step1_loss}
+  \mathcal{L}_{\mathrm{Step1}} = \mathcal{L}_{\mathrm{main}} + \lambda_{\mathrm{cold}}\mathcal{L}_{\mathrm{cold}} + \mathcal{L}_{\mathrm{bal}} + \mathcal{L}_{\mathrm{reg}},
+  \end{equation}
+  trong đó $\mathcal{L}_{\mathrm{main}}=\frac{1}{|\mathcal{B}|}\sum_{(q_e,q_r,a)\in\mathcal{B}}\mathcal{L}_{\mathrm{CE}}^{\epsilon}(s_{\mathrm{neural}},a)$ là hàm mất mát cross-entropy 1-vs-All có làm mịn nhãn $\epsilon=0{,}05$~\cite{labelsmooth}; $\mathcal{L}_{\mathrm{reg}}=10^{-4}(\|E_{\mathrm{rot}}[q_e]\|_2^2+\|E_{\mathrm{rot}}[a]\|_2^2)$; $\mathcal{L}_{\mathrm{bal}}=\frac{\lambda_{\mathrm{bal}}}{|\mathcal{B}|}\sum_{i\in\mathcal{B}}\sum_{m=0}^1 \pi_{i,m}\ln(2\pi_{i,m})$ là phân kỳ KL giữ bộ định tuyến không sập biên; và $\mathcal{L}_{\mathrm{cold}}=\frac{1}{2}(\mathcal{L}_{\mathrm{cold},q}+\mathcal{L}_{\mathrm{cold},a})$ giả lập truy vấn lạnh ($c_{2q}$) và đáp án lạnh ($c_{2a}$) trên tập con $B_c$ truy vấn bằng cách hợp ngẫu nhiên $15\%$ nút che ($p_{\mathrm{cold}}=0{,}15$) với tập nút $\degtr=0$ rồi thay biểu diễn tương ứng bằng $(H_{\mathrm{cold}},H^{\mathrm{rot}}_{\mathrm{cold}})$. Tham số tra cứu nhanh ($E_{\mathrm{rot}}, W_{\mathrm{rel,sem}}, \theta, \tau^{\mathrm{raw}}$) cập nhật ở mọi bước; xương sống R-GCN và bộ định tuyến làm mới mỗi \cs{gnn\_refresh} bước (ở các bước trung gian, $\pi$ được tách khỏi nhánh cập nhật $E_{\mathrm{rot}}$ và $\mathcal{L}_{\mathrm{cold}}$ kích hoạt mỗi $\min(\text{\cs{gnn\_refresh}},8)$ bước với trọng số chuẩn hóa tương ứng). Với đồ thị lớn ($|\V|>25\,000$), áp dụng gradient checkpointing theo từng chunk.
+  \item \textbf{Bước 2 (Hiệu chỉnh Path-4Ch trên OOF \& chọn Blend):} Cố định tham số nơ-ron ở checkpoint tốt nhất theo tập kiểm định; \textbf{Bước 2a} tắt phần dư ghi nhớ ($E_{\mathrm{rot}}=0$) để thu logit quy nạp trên từng $\mathrm{fold}_k$ và tối ưu $4(2|\R|+1)$ tham số của \cs{PathExpertScorer} bằng AdamW:
+  \begin{equation}\label{eq:step2a_loss}
+  \min_{w,\alpha}\;\mathbb{E}_{(q_e,q_r,a)\in\mathcal{Q}_{\mathrm{tr}}^{(k)}}\!\Big[\mathcal{L}_{\mathrm{CE}}^{\epsilon}\!\Big(s_{\mathrm{neural}}^{(k)}\big|_{E_{\mathrm{rot}}=0} + s_{\mathrm{path}},\; a\Big)\Big];
+  \end{equation}
+  \textbf{Bước 2b} quét lưới $\beta\in\{0{,}20,0{,}40,0{,}65,0{,}90,1{,}25,1{,}65,2{,}15,2{,}75,3{,}50,4{,}50\}$ trên tập valid (0 bước gradient trên valid/test).
+\end{itemize}
+
+Bảng~\ref{tab:params} đối chiếu số tham số khả huấn giữa \Prism{} và \FLmoe{} ở cả hai chế độ: (i)~\emph{cùng chiều ẩn $d=512, L=2$} để tách riêng hiệu quả cắt tỉa kiến trúc thuần túy (giảm nhất quán \textbf{48,6\%--49,3\%} tổng tham số trên cả bốn KG do loại bỏ $E_{\mathrm{id}}$, APPNP, phễu dư và rút 11 xuống 4 kênh), và (ii)~\emph{cấu hình preset triển khai} ($d=512/384/384/256$), đạt mức cắt giảm tổng cộng \textbf{48,7\%--75,1\%} (riêng tham số quy nạp giảm 43,5\%--78,3\% và Path Expert giảm 61,6\%--63,0\%).
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{So sánh số tham số khả huấn giữa nguyên mẫu \Prism{} ($d{=}512$) và \FLmoe{} ở cùng chiều ẩn $d{=}512$ cũng như cấu hình preset triển khai.}\label{tab:params}
+\setlength{\tabcolsep}{1.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Bộ DL & \Prism{} ($512$) & \FLmoe{} ($512$) & $\Delta_{512}$ & \FLmoe{} (preset $d$) & $\Delta_{\mathrm{preset}}$ & $\Delta_{\mathrm{Path}}$ \\
+\midrule
+KEGG50k & 20\,863\,095 & 10\,710\,336 & $-$48,7\% & 10\,710\,336 ($512$) & $-$48,7\% & $-$61,6\% \\
+Hetionet & 24\,827\,279 & 12\,757\,096 & $-$48,6\% & 9\,322\,600 ($384$) & $-$62,5\% & $-$62,2\% \\
+SuppKG & 44\,340\,763 & 22\,546\,172 & $-$49,2\% & 16\,664\,444 ($384$) & $-$62,4\% & $-$62,4\% \\
+PrimeKG & 136\,762\,933 & 69\,377\,362 & $-$49,3\% & 34\,050\,642 ($256$) & $-$75,1\% & $-$63,0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

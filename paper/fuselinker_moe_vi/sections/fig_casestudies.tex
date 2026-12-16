@@ -1,0 +1,65 @@
+% Hinh -- Truc quan hoa Nghien cuu tinh huong 1, 2 va Case Study 7
+\begin{figure*}[tb]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.10cm},
+  width=5.7cm,height=4.7cm,
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  label style={font=\scriptsize},axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+
+% (a) Case Study 1: KEGG post-2020 (8 cells)
+\nextgroupplot[title={(a) KEGG hậu-2020 (MRR, 8 ô)},
+  ybar,/pgf/bar width=2.2pt,ymin=0,ymax=0.39,enlarge x limits=0.08,
+  symbolic x coords={c1,c2,g1,g2,s1,s2,n1,n2},xtick=data,
+  xticklabels={ded-c T>B,ded-c B>T,dg-s B>G,dg-s G>B,ded-s T>B,ded-s B>T,dg19 B>G,dg19 G>B},
+  x tick label style={rotate=35,anchor=east,font=\tiny},
+  ylabel={MRR (\cs{typed=1})},
+  legend style={font=\tiny,at={(0.03,0.97)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2}]
+\addplot[fill=klar!45,draw=klar] coordinates {(c1,0.1036) (c2,0.0419) (g1,0.0418) (g2,0.1059) (s1,0.1956) (s2,0.0566) (n1,0.0134) (n2,0.0556)};
+\addlegendentry{KLaR}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(c1,0.1620) (c2,0.0750) (g1,0.0820) (g2,0.2140) (s1,0.2690) (s2,0.0850) (n1,0.0260) (n2,0.1130)};
+\addlegendentry{\Prism{}}
+\addplot[fill=accent!80,draw=accent] coordinates {(c1,0.1626) (c2,0.0697) (g1,0.0788) (g2,0.2281) (s1,0.2793) (s2,0.0820) (n1,0.0365) (n2,0.1419)};
+\addlegendentry{\FLmoe{}}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(c1,0.1692) (c2,0.0650) (g1,0.0845) (g2,0.2327) (s1,0.2954) (s2,0.0830) (n1,0.0419) (n2,0.1474)};
+\addlegendentry{\cs{S2} (\FLmoe{})}
+
+% (b) Case Study 2: Hetionet Drug Repurposing (10 queries)
+\nextgroupplot[title={(b) Tái định vị thuốc Hetionet (Top-10)},
+  ybar,/pgf/bar width=2.4pt,ymin=0,ymax=11.5,enlarge x limits=0.07,
+  symbolic x coords={Sor,Ima,Sir,Met,Sil,Ato,Tha,Val,AD,MS},xtick=data,
+  xticklabels={Sora,Imat,Siro,Metf,Sild,Ator,Thal,Valp,Alzh,MS},
+  x tick label style={rotate=35,anchor=east,font=\tiny},
+  ylabel={Số trúng lâm sàng / 10},ytick={0,2,4,6,8,10},
+  yticklabel style={/pgf/number format/precision=0},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2}]
+\addplot[fill=pop!65,draw=pop] coordinates {(Sor,4) (Ima,4) (Sir,6) (Met,10) (Sil,6) (Ato,8) (Tha,7) (Val,4) (AD,1) (MS,1)};
+\addlegendentry{Pop}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(Sor,6) (Ima,5) (Sir,8) (Met,7) (Sil,5) (Ato,8) (Tha,8) (Val,7) (AD,2) (MS,5)};
+\addlegendentry{PPR-rw}
+\addplot[fill=accent!75,draw=accent] coordinates {(Sor,10) (Ima,10) (Sir,8) (Met,10) (Sil,8) (Ato,7) (Tha,8) (Val,7) (AD,5) (MS,2)};
+\addlegendentry{\Prism{}}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(Sor,10) (Ima,10) (Sir,9) (Met,9) (Sil,8) (Ato,8) (Tha,7) (Val,6) (AD,6) (MS,1)};
+\addlegendentry{\FLmoe{}}
+
+% (c) Case Study 3: No short path (path > 2 vs path <= 2)
+\nextgroupplot[title={(c) Không đường đi ngắn ($\mathrm{path}>2$ vs $\le 2$)},
+  ybar,/pgf/bar width=3.4pt,ymin=0,ymax=0.80,enlarge x limits=0.16,
+  symbolic x coords={P1gt,P1le,P2gt,P2le},xtick=data,
+  xticklabels={P1 ($>2$),P1 ($\le 2$),P2 ($>2$),P2 ($\le 2$)},
+  ylabel={MRR (\cs{typed=2})},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2}]
+\addplot[fill=klar!50,draw=klar] coordinates {(P1gt,0.3706) (P1le,0.5036) (P2gt,0.0606) (P2le,0.2230)};
+\addlegendentry{KLaR}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(P1gt,0.3094) (P1le,0.5644) (P2gt,0.0853) (P2le,0.3988)};
+\addlegendentry{PPR-rw}
+\addplot[fill=accent!75,draw=accent] coordinates {(P1gt,0.5083) (P1le,0.6826) (P2gt,0.0981) (P2le,0.3902)};
+\addlegendentry{\Prism{}}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(P1gt,0.5004) (P1le,0.6915) (P2gt,0.0961) (P2le,0.3527)};
+\addlegendentry{\FLmoe{}}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Trực quan hóa kết quả ứng dụng thực tế: (a) Tái phát hiện cạnh KEGG hậu-2020 (đặc biệt vượt trội ở \cs{dg$\ge$2019}); (b) Kiểm chứng thử nghiệm lâm sàng ClinicalTrials.gov trên Hetionet; (c) Hiệu năng ổn định khi không có đường đi ngắn ($\mathrm{path}>2$).}\label{fig:casestudies}
+\end{figure*}

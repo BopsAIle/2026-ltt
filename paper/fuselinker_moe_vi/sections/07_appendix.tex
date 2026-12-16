@@ -1,0 +1,86 @@
+%=====================================================================
+\FloatBarrier
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Siêu tham số và lệnh tái lập}\label{app:hp}
+%=====================================================================
+\begin{table}[ht]
+\centering\scriptsize\renewcommand{\arraystretch}{1.12}
+\caption{Siêu tham số mặc định của \FLmoe{} theo từng bộ dữ liệu (thứ tự 4 giá trị: KEGG50k / Hetionet / SuppKG / PrimeKG).}\label{tab:hp}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X}
+\toprule
+Thành phần & Giá trị \\
+\midrule
+Chiếu đầu vào & Z-score từng chiều $\to$ \cs{Linear(768, d)} $\to$ \cs{LayerNorm} $\to$ \cs{Dropout(0,2)} $\to$ L2 cho cả góc nhìn A và B; bảng nhúng gốc đóng băng; xoay vòng 3-fold OOF theo epoch ở Bước 1 và mặt nạ $\deg_{G_k}(v)>0$ theo đúng fold ở Bước 2a \\
+\rowcolor{rowgray} Chiều ẩn $d$ & $512$ / $384$ / $384$ / $256$ \\
+Xương sống R-GCN & $L=2$ tầng dư ($L=1$ trên PrimeKG); số cơ sở khối $B=32 / 24 / 24 / 16$ (kích thước khối đồng nhất $16\times 16$); $\alpha_{\mathrm{rel}}=0{,}5$; \cs{drop\_edge} $=0{,}15$ \\
+\rowcolor{rowgray} Bộ định tuyến MoE & MLP $(34\to32\to2$, GELU$)$, đơn hình bị chặn $\pi\in[0{,}30,\,0{,}70]$, điều chuẩn cân bằng KL $\lambda_{\mathrm{bal}}=0{,}25$ \\
+Path Expert & 4 kênh LOO (\cs{aa\_2hop}, \cs{ppr\_sym} $K=2\dots6$, \cs{rel\_collab}, \cs{text\_hom} $k=15$) + cổng $P_{\mathrm{type}}$ + bù đường đi đồng đẳng $S_{\mathrm{text}}$ cho nút bậc 0; tổng $4(2|\R|+1)$ tham số \\
+\rowcolor{rowgray} Tối ưu Bước 1 & Adam (\cs{lr\_sparse}: $3{\times}10^{-3}$ / $1{,}2{\times}10^{-3}$ / $1{,}2{\times}10^{-3}$ / $3{\times}10^{-3}$) và AdamW (\cs{lr\_neural}: $1{,}2{\times}10^{-3}$ trên 3 bộ đầu, $2{\times}10^{-3}$ trên PrimeKG; \cs{wd} $=10^{-4}$); làm mịn nhãn $\epsilon=0{,}05$; điều chuẩn $10^{-4}\|E_{\mathrm{rot}}\|_2^2$ \\
+Lịch Bước 1 & Cỡ lô: $1\,024$ / $2\,048$ / $1\,024$ / $2\,048$; số epoch tối đa (patience): $120(5)$ / $52(4)$ / $60(4)$ / $4(2)$; \cs{gnn\_refresh}: $8 / 32 / 32 / 64$ (\cs{cold\_refresh} $=\min(\text{\cs{gnn\_refresh}},8)$); $\lambda_{\mathrm{cold}}$: $0{,}10 / 0{,}40 / 0{,}30 / 0{,}30$; tập con valid nhanh: toàn bộ / $5\,000$ / $5\,000$ / $5\,000$ \\
+\rowcolor{rowgray} Bước 2a (Path-OOF) & AdamW \cs{lr=0,05}, \cs{wd} $=10^{-3}$; $160 / 140 / 140 / 80$ bước (PrimeKG ở cả hai ngân sách ngắn $1\,200$ và $600$ bước đều dùng $60$ bước hiệu chỉnh); cỡ lô $256 / 128 / 64 / 64$; đặt $E_{\mathrm{rot}}=0$ trên OOF \\
+Bước 2b (Blend) & Quét lưới $\beta\in\{0{,}20,\allowbreak 0{,}40,\allowbreak 0{,}65,\allowbreak 0{,}90,\allowbreak 1{,}25,\allowbreak 1{,}65,\allowbreak 2{,}15,\allowbreak 2{,}75,\allowbreak 3{,}50,\allowbreak 4{,}50\}$ trên valid (0 bước gradient) \\
+\rowcolor{rowgray} Phần cứng & 1 GPU NVIDIA RTX 4090 (24~GB) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\vspace{6pt}
+
+\begin{notebox}[Lệnh tái lập chính]
+\ttfamily\scriptsize
+python3 -m unittest discover -s tests/fuselinker\_moe -v\\
+bash fuselinker\_moe/run\_experiments.sh bench\\
+bash fuselinker\_moe/run\_experiments.sh ablation\\
+python3 fuselinker\_moe/case\_studies/run\_kegg2026.py --cpu\\
+python3 fuselinker\_moe/case\_studies/run\_hetionet\_cs8.py\\
+python3 fuselinker\_moe/case\_studies/run\_kegg\_extra.py
+\end{notebox}
+
+\FloatBarrier
+%=====================================================================
+\section{Số liệu bổ sung}\label{app:extra}
+%=====================================================================
+\paragraph{Ảnh hưởng của chế độ ràng buộc kiểu trong nghiên cứu tình huống 1}
+Bảng~\ref{tab:typed} đối chiếu ba chế độ lọc ứng viên trên \cs{ded\_clean} (thuốc$\to$?bệnh) và \cs{dg\_strict} (bệnh$\to$?gen): \cs{typed=0} (toàn đồ thị), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (đúng tập láng giềng khớp ô quan hệ--chiều trong tập huấn luyện). Đáng chú ý, ở chế độ không ràng buộc kiểu (\cs{typed=0}), \FLmoe{} đạt $0{,}1617$ và $0{,}0784$, vượt cả \Prism{} ($0{,}1479$ và $0{,}0728$) lẫn PPR ($0{,}0104$ và $0{,}0139$), cho thấy mô hình MoE tự học ranh giới kiểu thực thể rất sắc nét; ở \cs{typed=1} trên \cs{ded\_clean} thuốc$\to$?bệnh, \FLmoe{} ($0{,}1626$) cũng vượt qua \Prism{} ($0{,}1623$). Khi thu hẹp về \cs{typed=2}, trên \cs{dg\_strict} bệnh$\to$?gen \FLmoe{} ($0{,}0907$) vẫn dẫn trên PPR ($0{,}0862$).
+
+\begin{table}[ht]
+\centering\scriptsize\renewcommand{\arraystretch}{1.10}
+\caption{Ảnh hưởng của chế độ ràng buộc kiểu trên KEGG 2026 (MRR 3 hạt giống, mô hình đơn).}\label{tab:typed}
+\setlength{\tabcolsep}{1.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+\cs{typed} & \FLmoe{} & \Prism{} & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] \\
+\midrule
+\multicolumn{7}{l}{\textit{\cs{ded\_clean} thuốc$\to$?bệnh ($n=1\,103$)}} \\
+0 & \textbf{0,1617} & 0,1479 & 0,0104 & 0,0122 & 0,0758 & +0,0859 [+0,0644, +0,1097] \\
+1 & \textbf{0,1626} & 0,1623 & 0,1154 & 0,1472 & 0,0759 & +0,0154 [$-$0,0011, +0,0323] \\
+2 & 0,1647 & 0,1668 & 0,1574 & \textbf{0,1674} & 0,0763 & $-$0,0027 [$-$0,0189, +0,0134] \\
+\midrule
+\multicolumn{7}{l}{\textit{\cs{dg\_strict} bệnh$\to$?gen ($n=1\,016$)}} \\
+0 & \textbf{0,0784} & 0,0728 & 0,0139 & 0,0089 & 0,0426 & +0,0359 [+0,0233, +0,0492] \\
+1 & 0,0788 & \textbf{0,0816} & 0,0526 & 0,0461 & 0,0426 & +0,0262 [+0,0147, +0,0383] \\
+2 & 0,0907 & \textbf{0,0937} & 0,0862 & 0,0570 & 0,0427 & +0,0045 [$-$0,0134, +0,0216] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Đánh giá theo giao thức 100 mẫu âm ngẫu nhiên trên cả bốn KG}
+Để cung cấp tham chiếu quy đổi trực tiếp với các nghiên cứu chỉ báo cáo giao thức mẫu âm cục bộ (giống FuseLinker gốc), Bảng~\ref{tab:sampled} liệt kê kết quả của \FLmoe{} (PubMedBERT, hạt giống 42) dưới giao thức 100 mẫu âm có lọc (\cs{sampled-100}) trên cả bốn bộ dữ liệu ở đầy đủ các lát $c_1$--$c_4$. Dưới giao thức nới lỏng này, \FLmoe{} đạt MRR $0{,}8928$ (H@10 $0{,}9802$) trên KEGG50k, $0{,}5050$ (H@10 $0{,}8059$) trên Hetionet, $0{,}5532$ (H@10 $0{,}8329$) trên SuppKG và $0{,}5952$ (H@10 $0{,}8278$, $c_2=0{,}8445$, $c_3=0{,}9148$) trên PrimeKG; tuy nhiên, như đã phân tích, giao thức xếp hạng toàn bộ có lọc vẫn là thước đo phân biệt chuẩn xác hơn.
+
+\begin{table}[ht]
+\centering\scriptsize\renewcommand{\arraystretch}{1.10}
+\caption{\FLmoe{} dưới giao thức 100 mẫu âm có lọc trên bốn KG (PubMedBERT, hạt giống 42).}\label{tab:sampled}
+\setlength{\tabcolsep}{1.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Bộ dữ liệu & $c_4$ MRR & H@1 & H@10 & $c_1$ & $c_2$ & $c_{2q}/c_{2a}$ & $c_3$ \\
+\midrule
+KEGG50k & 0,8928 & 0,8410 & 0,9802 & 0,8928 & -- & -- / -- & -- \\
+Hetionet & 0,5050 & 0,3555 & 0,8059 & 0,5054 & 0,3731 & 0,5945 / 0,1517 & 0,0170 \\
+SuppKG & 0,5532 & 0,4105 & 0,8329 & 0,5635 & 0,3442 & 0,5729 / 0,1156 & 0,1905 \\
+PrimeKG (1\,200 b.) & 0,5952 & 0,4615 & 0,8278 & 0,5927 & 0,8445 & 0,8982 / 0,7908 & 0,9148 \\
+\bottomrule
+\end{tabular}}
+\end{table}

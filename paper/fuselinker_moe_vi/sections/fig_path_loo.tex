@@ -1,0 +1,42 @@
+% Hinh -- Co che Path-4Ch Leave-Target-Out, hieu chinh OOF va du doan chon loc
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  every node/.style={font=\sffamily\scriptsize,text=black},
+  blk/.style={rounded corners=2pt,draw=accent,fill=white,align=center,inner sep=3pt,line width=0.55pt},
+  loo/.style={rounded corners=2pt,draw=flpp!80,fill=flpp!6,align=center,inner sep=3pt,line width=0.6pt},
+  ch/.style={rounded corners=2pt,draw=okgreen!80!black,fill=okgreen!7,align=left,inner sep=2.8pt,line width=0.55pt,text width=2.85cm},
+  mix/.style={rounded corners=2pt,draw=accent,fill=accentlight,align=center,inner sep=3pt,line width=0.6pt},
+  sel/.style={rounded corners=2pt,draw=pop!85!black,fill=pop!10,align=center,inner sep=3pt,line width=0.6pt},
+  arr/.style={-{Stealth[length=4pt,width=3pt]},line width=0.65pt,accent},
+  larr/.style={-{Stealth[length=4pt,width=3pt]},line width=0.65pt,flpp!80},
+  sarr/.style={-{Stealth[length=4pt,width=3pt]},line width=0.65pt,okgreen!80!black}]
+% Hang tren: Truy van & Khu canh muc tieu (LOO)
+\node[blk,text width=2.8cm] (q) at (0,0) {\textbf{Truy vấn} $(q_e,q_r)$\\cạnh mục tiêu $a$};
+\node[loo,text width=4.4cm] (loo) at (4.5,0) {\textbf{Khử cạnh mục tiêu (LOO) trên CSR}\\trừ hạng-2 $e_{\mathrm{sym}}, e_{\mathrm{bin}}$ \& đếm $c_{\mathrm{LOO}}(q_r,a)$};
+\draw[larr] (q)--(loo);
+
+% Hang giua: 4 kenh Path-4Ch
+\node[ch] (c1) at (-0.6,-1.65) {\textbf{1. \cs{aa\_2hop}}\\láng giềng chung 2 bước\\nhân cổng $P_{\mathrm{type}}(q_r,v)$};
+\node[ch] (c2) at (2.8,-1.65) {\textbf{2. \cs{ppr\_sym}}\\PPR $k=2\dots6$, $\alpha=0{,}15$\\nhân cổng $P_{\mathrm{type}}(q_r,v)$};
+\node[ch] (c3) at (-0.6,-3.15) {\textbf{3. \cs{rel\_collab}}\\lọc cộng tác 3 bước\\$+0{,}5\,\mathrm{any\_to\_qr}$};
+\node[ch] (c4) at (2.8,-3.15) {\textbf{4. \cs{text\_hom}}\\chuyển cạnh từ $k{=}15$\\láng giềng $S_{\mathrm{text}}$ (0-diag)};
+
+\draw[sarr] (loo.south)-|([xshift=-0.5cm]c1.north) node[pos=0.25,above,font=\sffamily\tiny]{$\mathcal{G}_{\mathrm{tr}}$};
+\draw[sarr] (loo.south)-|(c2.north);
+\draw[sarr] ([xshift=0.35cm]c1.east)--([xshift=0.35cm]c1.east|-c3.north)--(c3.north);
+\draw[sarr] ([xshift=-0.35cm]c2.east)--([xshift=-0.35cm]c2.east|-c4.north)--(c4.north);
+
+% Ben phai: PathExpertScorer + Step 2a/2b + Selective Risk
+\node[mix,text width=2.9cm] (ps) at (6.3,-1.95) {\textbf{PathExpertScorer}\\$4(2|\R|+1)$ tham số\\$\sum_c \mathrm{sp}(w_{q_r,c})\log(1+\hat{\alpha}_c f_c)$\\[2pt]{\tiny Bước 2a: tắt $E_{\mathrm{rot}}$, OOF 3-fold}};
+\node[mix,text width=2.9cm] (blend) at (6.3,-3.55) {\textbf{Dung hợp Bước 2b}\\$s = s_{\mathrm{neural}} + \beta\,s_{\mathrm{path}}$\\{\tiny chọn $\beta$ trên tập valid}};
+\node[sel,text width=5.9cm] (risk) at (2.8,-4.85) {\textbf{Đánh giá xếp hạng \& Dự đoán chọn lọc (AUC / AURC)}\\xếp hạng toàn bộ ($c_1$--$c_4$, $\mathrm{AUC}_{\mathrm{rank}}$) \quad$\cdot$\quad độ tin cậy $\kappa(q)$ (MSP / Margin) $\to$ đường cong Risk--Coverage};
+
+\draw[sarr] (c2.east)--(c2.east-|ps.west);
+\draw[sarr] (c4.east)-|([xshift=-0.35cm]ps.west|-c4.east)--(ps.south west);
+\draw[arr] (ps)--(blend);
+\draw[arr] (blend.south)|-(risk.east);
+\end{tikzpicture}}
+\caption{Cơ chế rút trích 4 kênh \cs{Path-4Ch} không rò rỉ (Leave-Target-Out), hiệu chỉnh OOF ở Bước 2a--2b và đánh giá dự đoán chọn lọc.}\label{fig:path_loo}
+\end{figure}

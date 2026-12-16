@@ -1,0 +1,2334 @@
+{
+  "Sorafenib": {
+    "mode": "drug",
+    "n_candidates": 134,
+    "ens_p10": 10,
+    "seed_p10": {
+      "42": 10,
+      "43": 10,
+      "44": 10
+    },
+    "overlap_42": [
+      9,
+      9
+    ],
+    "base_rate": 0.291044776119403,
+    "pop": 4,
+    "aa": 6,
+    "ppr_rw": 6,
+    "p_ens": 1.7434812416043537e-06,
+    "heldout": "liver cancer (8/17/8)",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "hematologic cancer",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          2,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01371981",
+            "title": "Bortezomib and Sorafenib Tosylate in Treating Patients With Newly Diagnosed Acute Myeloid Leukemia",
+            "cond": "Acute Myeloid Leukemia | Leukemia Cutis | Myeloid Neoplasm | Myeloid Sarcoma",
+            "phase": 3,
+            "start": "2011-07-06"
+          },
+          {
+            "nct": "NCT02474290",
+            "title": "Sorafenib for Prophylaxis of Leukemia Relapse in Allo-HSCT Recipients With FLT3-ITD Positive AML",
+            "cond": "Acute Myeloid Leukemia | Hematopoietic Stem Cell Transplantation",
+            "phase": 3,
+            "start": "2015-06-20"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "lung cancer",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          1,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00300885",
+            "title": "A Randomized Controlled Trial Comparing Safety and Efficacy of Carboplatin and Paclitaxel Plus or Minus Sorafenib (BAY 43-9006) in Chemonaive Patients With Stage IIIB-IV Non-Small Cell Lung Cancer (NSCLC)",
+            "cond": "Carcinoma, Non-Small Cell Lung",
+            "phase": 3,
+            "start": "2006-02"
+          },
+          {
+            "nct": "NCT00449033",
+            "title": "A Phase III Randomized, Double-blind, Placebo Controlled Trial Comparing the Efficacy of Gemcitabine, Cisplatin and Sorafenib to Gemcitabine, Cisplatin and Placebo in First-Line Treatment of Patients With Stage IIIb With Effusion and Stage IV Non-Small Cell Lung Cancer (NSCLC)",
+            "cond": "Carcinoma, Non-Small-Cell Lung",
+            "phase": 3,
+            "start": "2007-02"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "breast cancer",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          3,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01234337",
+            "title": "Phase III Trial Comparing Capecitabine in Combination With Sorafenib or Placebo in the Treatment of Locally Advanced or Metastatic HER2-Negative Breast Cancer",
+            "cond": "Breast Cancer",
+            "phase": 3,
+            "start": "2011-02-21"
+          },
+          {
+            "nct": "NCT00101400",
+            "title": "BAY43-9006 - Phase II in Advanced Breast Cancer",
+            "cond": "Breast Neoplasms | Breast Cancer",
+            "phase": 2,
+            "start": "2004-02"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "pancreatic cancer",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          4,
+          4
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00541021",
+            "title": "Gemcitabine With or Without Sorafenib in Treating Patients With Locally Advanced or Metastatic Pancreatic Cancer",
+            "cond": "Pancreatic Cancer",
+            "phase": 3,
+            "start": "2006-12"
+          },
+          {
+            "nct": "NCT00095966",
+            "title": "Sorafenib and Gemcitabine in Treating Patients With Locally Advanced or Metastatic Pancreatic Cancer",
+            "cond": "Adenocarcinoma of the Pancreas | Recurrent Pancreatic Cancer | Stage II Pancreatic Cancer | Stage III Pancreatic Cancer | Stage IV Pancreatic Cancer",
+            "phase": 2,
+            "start": "2004-09"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "ovarian cancer",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          6,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00096200",
+            "title": "Sorafenib With or Without Paclitaxel and Carboplatin in Treating Patients With Recurrent Ovarian Cancer, Primary Peritoneal Cancer, or Fallopian Tube Cancer",
+            "cond": "Recurrent Fallopian Tube Carcinoma | Recurrent Ovarian Carcinoma | Recurrent Primary Peritoneal Carcinoma",
+            "phase": 2,
+            "start": "2004-08"
+          },
+          {
+            "nct": "NCT00096395",
+            "title": "Sorafenib Tosylate and Gemcitabine Hydrochloride in Treating Patients With Recurrent Epithelial Ovarian Cancer",
+            "cond": "Recurrent Ovarian Epithelial Cancer | Recurrent Primary Peritoneal Cavity Cancer",
+            "phase": 2,
+            "start": "2004-09"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "prostate cancer",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          7,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00093457",
+            "title": "Sorafenib in Treating Patients With Metastatic or Recurrent Prostate Cancer",
+            "cond": "Prostate Cancer",
+            "phase": 2,
+            "start": "2004-08-10"
+          },
+          {
+            "nct": "NCT00090545",
+            "title": "A Phase II Study of BAY 43-9006 (Sorafenib) in Metastatic, Androgen-Independent Prostate Cancer",
+            "cond": "Prostate Cancer",
+            "phase": 2,
+            "start": "2004-09-01"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "colon cancer",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          8,
+          10
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00326495",
+            "title": "BAY 43-9006 Plus Cetuximab to Treat Colorectal Cancer",
+            "cond": "Metastatic Colorectal Cancer",
+            "phase": 2,
+            "start": "2006-05-10"
+          },
+          {
+            "nct": "NCT00839111",
+            "title": "Sorafenib and FOLFIRI Regimen in 2nd Colorectal Cancer (CRC) After Failure of Oxaliplatin Treatment",
+            "cond": "Colorectal Neoplasms",
+            "phase": 2,
+            "start": "2008-11"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "melanoma",
+        "status": "novel",
+        "seed_ranks": [
+          9,
+          5,
+          11
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00111007",
+            "title": "A Treatment Combination for Patients With Unresectable Stage III or Stage IV Melanoma",
+            "cond": "Melanoma",
+            "phase": 3,
+            "start": "2005-05"
+          },
+          {
+            "nct": "NCT00110019",
+            "title": "Carboplatin and Paclitaxel With or Without Sorafenib Tosylate in Treating Patients With Stage III or Stage IV Melanoma That Cannot Be Removed by Surgery",
+            "cond": "Mucosal Melanoma | Recurrent Melanoma | Stage IIIA Skin Melanoma | Stage IIIB Skin Melanoma | Stage IIIC Skin Melanoma | Stage IV Skin Melanoma",
+            "phase": 3,
+            "start": "2005-06"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "candidate": "peripheral nervous system neoplasm",
+        "status": "novel",
+        "seed_ranks": [
+          10,
+          10,
+          9
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02559778",
+            "title": "Pediatric Precision Laboratory Advanced Neuroblastoma Therapy",
+            "cond": "Neuroblastoma",
+            "phase": 2,
+            "start": "2015-09"
+          },
+          {
+            "nct": "NCT01518413",
+            "title": "Dose Escalation Study of Sorafenib and Irinotecan Combination Therapy in Pediatric Patients With Solid Tumors",
+            "cond": "Rhabdomyosarcoma and Other Soft Tissue Sarcomas | Ewing's Sarcoma Family of Tumors | Osteosarcoma | Neuroblastoma | Brain Tumors",
+            "phase": 1,
+            "start": "2011-12"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "liver cancer",
+        "status": "held-out valid CtD",
+        "seed_ranks": [
+          8,
+          17,
+          8
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01098760",
+            "title": "Hepatocellular Carcinoma - Advanced Stage - Sorafenib Trial in Taiwanese Patients",
+            "cond": "Hepatocellular Carcinoma",
+            "phase": 4,
+            "start": "2010-08"
+          },
+          {
+            "nct": "NCT01203787",
+            "title": "Sorafenib Dose Ramp-Up in Hepatocellular Carcinoma (HCC)",
+            "cond": "Hepatocellular Carcinoma",
+            "phase": 4,
+            "start": "2010-12"
+          }
+        ]
+      }
+    ]
+  },
+  "Imatinib": {
+    "mode": "drug",
+    "n_candidates": 135,
+    "ens_p10": 10,
+    "seed_p10": {
+      "42": 10,
+      "43": 10,
+      "44": 10
+    },
+    "overlap_42": [
+      9,
+      8
+    ],
+    "base_rate": 0.3037037037037037,
+    "pop": 4,
+    "aa": 4,
+    "ppr_rw": 5,
+    "p_ens": 2.84678338931814e-06,
+    "heldout": "",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "lung cancer",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          1,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00248482",
+            "title": "Imatinib Mesylate After Irinotecan and Cisplatin in Treating Patients With Extensive-Stage Small Cell Lung Cancer",
+            "cond": "Lung Cancer",
+            "phase": 2,
+            "start": "2002-02"
+          },
+          {
+            "nct": "NCT00156286",
+            "title": "Gleevec Maintenance Therapy After Induction Irinotecan and Cisplatin in Patients With C-Kit Positive Extensive SCLC",
+            "cond": "Small Cell Lung Cancer",
+            "phase": 2,
+            "start": "2002-03"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "breast cancer",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          2,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00372476",
+            "title": "Efficacy and Safety of Imatinib and Vinorelbine in Patients With Advanced Breast Cancer",
+            "cond": "Breast Cancer",
+            "phase": 4,
+            "start": "2006-06"
+          },
+          {
+            "nct": "NCT00045188",
+            "title": "Imatinib Mesylate in Treating Patients With Metastatic Breast Cancer",
+            "cond": "Male Breast Cancer | Recurrent Breast Cancer | Stage IV Breast Cancer",
+            "phase": 2,
+            "start": "2002-08"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "kidney cancer",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          3,
+          4
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00193258",
+            "title": "Bevacizumab, Erlotinib, and Imatinib in the Treatment of Advanced Renal Cell Carcinoma",
+            "cond": "Clear Cell Renal Cell Carcinoma",
+            "phase": 2,
+            "start": "2004-06"
+          },
+          {
+            "nct": "NCT00331409",
+            "title": "Everolimus and Imatinib Mesylate in Treating Patients With Metastatic or Unresectable Kidney Cancer",
+            "cond": "Kidney Cancer",
+            "phase": 2,
+            "start": "2006-01"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "melanoma",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          4,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00027586",
+            "title": "Imatinib Mesylate in Treating Patients With Metastatic Melanoma",
+            "cond": "Melanoma | Skin Neoplasms",
+            "phase": 2,
+            "start": "2001-09"
+          },
+          {
+            "nct": "NCT00667953",
+            "title": "Study of Temzolomide and Gleevec in Advanced Melanoma",
+            "cond": "Melanoma | Advanced Melanoma",
+            "phase": 2,
+            "start": "2003-01"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "peripheral nervous system neoplasm",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          5,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00030667",
+            "title": "Imatinib Mesylate in Treating Patients With Relapsed or Refractory Solid Tumors of Childhood",
+            "cond": "Childhood Desmoplastic Small Round Cell Tumor | Childhood Synovial Sarcoma | Gastrointestinal Stromal Tumor | Lung Metastases | Recurrent Childhood Soft Tissue Sarcoma | Recurrent Ewing Sarcoma/Periph",
+            "phase": 2,
+            "start": "2002-05"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "hypertension",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          6,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00477269",
+            "title": "Safety and Efficacy of Imatinib Mesylate in Patients With Pulmonary Arterial Hypertension",
+            "cond": "Pulmonary Arterial Hypertension",
+            "phase": 3,
+            "start": "2006-04"
+          },
+          {
+            "nct": "NCT00902174",
+            "title": "Imatinib (QTI571) in Pulmonary Arterial Hypertension",
+            "cond": "Pulmonary Arterial Hypertension",
+            "phase": 3,
+            "start": "2009-09"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "pancreatic cancer",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          8,
+          7
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00161213",
+            "title": "Gemcitabine and Imatinib Mesylate as First-Line Therapy in Patients With Locally Adv. or Metastatic Pancreatic Cancer",
+            "cond": "Pancreatic Cancer",
+            "phase": 2,
+            "start": "2005-09"
+          },
+          {
+            "nct": "NCT00281996",
+            "title": "Imatinib Mesylate and Gemcitabine in Treating Patients With Locally Advanced, Metastatic, or Recurrent Pancreatic Cancer",
+            "cond": "Pancreatic Cancer",
+            "phase": 1,
+            "start": "2005-03"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "skin cancer",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          11,
+          8
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00027586",
+            "title": "Imatinib Mesylate in Treating Patients With Metastatic Melanoma",
+            "cond": "Melanoma | Skin Neoplasms",
+            "phase": 2,
+            "start": "2001-09"
+          },
+          {
+            "nct": "NCT00667953",
+            "title": "Study of Temzolomide and Gleevec in Advanced Melanoma",
+            "cond": "Melanoma | Advanced Melanoma",
+            "phase": 2,
+            "start": "2003-01"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "candidate": "lymphatic system cancer",
+        "status": "novel",
+        "seed_ranks": [
+          9,
+          7,
+          12
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02881086",
+            "title": "Optimization of Therapy in Adult Patients With Newly Diagnosed Acute Lymphoblastic Leukemia or Lymphoblastic Lymphoma by Individualised, Targeted and Intensified Treatment",
+            "cond": "Acute Lymphoblastic Leukemia | Lymphoblastic Lymphoma",
+            "phase": 3,
+            "start": "2016-08"
+          },
+          {
+            "nct": "NCT00684411",
+            "title": "Gleevec in Relapsed/Refractory T Cell Non-Hodgkin's Lymphoma",
+            "cond": "T Cell Non-Hodgkin Lymphoma",
+            "phase": 2,
+            "start": "2008-06"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "head and neck cancer",
+        "status": "novel",
+        "seed_ranks": [
+          10,
+          10,
+          15
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00045669",
+            "title": "Imatinib Mesylate in Treating Patients With Salivary Gland Cancer",
+            "cond": "Head and Neck Cancer",
+            "phase": 2,
+            "start": "2002-07"
+          },
+          {
+            "nct": "NCT00180921",
+            "title": "Study of Imatinib (Glivec) in Patients With Adenoid Cystic Carcinoma of the Head and Neck",
+            "cond": "Cancer of the Head and Neck | Carcinoma, Adenoid Cystic",
+            "phase": 2,
+            "start": "2004-07"
+          }
+        ]
+      }
+    ]
+  },
+  "Thalidomide": {
+    "mode": "drug",
+    "n_candidates": 135,
+    "ens_p10": 7,
+    "seed_p10": {
+      "42": 6,
+      "43": 8,
+      "44": 7
+    },
+    "overlap_42": [
+      6,
+      7
+    ],
+    "base_rate": 0.3037037037037037,
+    "pop": 7,
+    "aa": 7,
+    "ppr_rw": 8,
+    "p_ens": 0.008799269493952072,
+    "heldout": "leprosy (52/71/44)",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "breast cancer",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          1,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00193102",
+            "title": "Thalidomide in Combination With Capecitabine in Patients With Metastatic Breast Cancer",
+            "cond": "Breast Cancer",
+            "phase": 2,
+            "start": "2001-04"
+          },
+          {
+            "nct": "NCT02649101",
+            "title": "Thalidomide Plus Chemotherapy Versus Chemotherapy Alone for Advanced Breast Cancer",
+            "cond": "Metastatic Breast Cancer",
+            "phase": 2,
+            "start": "2015-10"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "melanoma",
+        "status": "novel",
+        "seed_ranks": [
+          9,
+          2,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00005815",
+            "title": "Temozolomide and Thalidomide in Treating Patients With Stage III or Stage IV Melanoma",
+            "cond": "Intraocular Melanoma | Melanoma (Skin)",
+            "phase": 2,
+            "start": "1999-12"
+          },
+          {
+            "nct": "NCT00238329",
+            "title": "PEG-Interferon Alfa-2b and Thalidomide in Treating Patients With Recurrent or Metastatic Melanoma",
+            "cond": "Intraocular Melanoma | Melanoma (Skin)",
+            "phase": 2,
+            "start": "2001-01"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "psoriasis",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          9,
+          4
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01891019",
+            "title": "Thalidomide in the Treatment of Chronic Plaque Psoriasis.",
+            "cond": "Psoriasis, Plaque-type",
+            "phase": 2,
+            "start": "2003-04"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "lung cancer",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          3,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02778893",
+            "title": "Conmana Combined With Thalidomide to Treat NSCLC",
+            "cond": "NSCLC",
+            "phase": 4,
+            "start": "2016-03"
+          },
+          {
+            "nct": "NCT06276933",
+            "title": "A Study of Camrelizumab Combined With Chemotherapy \u00b1 Thalidomide in First-line Treatment of Patients With Advanced Non-small Cell Lung Cancer (NSCLC)",
+            "cond": "Lung Cancer | Camrelizumab",
+            "phase": 4,
+            "start": "2024-02-22"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "multiple sclerosis",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          10,
+          5
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 6,
+        "candidate": "peripheral nervous system neoplasm",
+        "status": "novel",
+        "seed_ranks": [
+          17,
+          4,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00098865",
+            "title": "Thalidomide and Temozolomide in Relapsed or Progressive CNS Disease or Neuroblastoma",
+            "cond": "Central Nervous System Tumor, Pediatric | Neuroblastoma",
+            "phase": 2,
+            "start": "2002-09"
+          },
+          {
+            "nct": "NCT00357500",
+            "title": "Etoposide, Cyclophosphamide, Thalidomide, Celecoxib, and Fenofibrate in Relapsed or Progressive Cancer",
+            "cond": "Central Nervous System Tumor, Pediatric | Leukemia | Lymphoma | Neuroblastoma | Sarcoma | Unspecified Childhood Solid Tumor, Protocol Specific",
+            "phase": 2,
+            "start": "2005-01"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "asthma",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          7,
+          10
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 8,
+        "candidate": "skin cancer",
+        "status": "novel",
+        "seed_ranks": [
+          11,
+          11,
+          7
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00005815",
+            "title": "Temozolomide and Thalidomide in Treating Patients With Stage III or Stage IV Melanoma",
+            "cond": "Intraocular Melanoma | Melanoma (Skin)",
+            "phase": 2,
+            "start": "1999-12"
+          },
+          {
+            "nct": "NCT00238329",
+            "title": "PEG-Interferon Alfa-2b and Thalidomide in Treating Patients With Recurrent or Metastatic Melanoma",
+            "cond": "Intraocular Melanoma | Melanoma (Skin)",
+            "phase": 2,
+            "start": "2001-01"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "candidate": "kidney cancer",
+        "status": "novel",
+        "seed_ranks": [
+          13,
+          5,
+          12
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00005966",
+            "title": "Interferon Alfa-2b With or Without Thalidomide in Treating Patients With Metastatic or Unresectable Kidney Cancer",
+            "cond": "Kidney Cancer",
+            "phase": 3,
+            "start": "2000-10"
+          },
+          {
+            "nct": "NCT00019539",
+            "title": "Monoclonal Antibody Therapy in Treating Patients With Advanced Kidney Cancer",
+            "cond": "Stage IV Renal Cell Cancer | Recurrent Renal Cell Cancer",
+            "phase": 2,
+            "start": "1998-11"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "psoriatic arthritis",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          17,
+          8
+        ],
+        "ct_hits": []
+      }
+    ]
+  },
+  "Sildenafil": {
+    "mode": "drug",
+    "n_candidates": 136,
+    "ens_p10": 8,
+    "seed_p10": {
+      "42": 8,
+      "43": 8,
+      "44": 8
+    },
+    "overlap_42": [
+      8,
+      7
+    ],
+    "base_rate": 0.21323529411764705,
+    "pop": 6,
+    "aa": 6,
+    "ppr_rw": 5,
+    "p_ens": 5.983139222828127e-05,
+    "heldout": "",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "hypertension",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          2,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00483626",
+            "title": "Hemodynamic Response After Six Months of Sildenafil",
+            "cond": "Pulmonary Arterial Hypertension",
+            "phase": 4,
+            "start": "2003-08"
+          },
+          {
+            "nct": "NCT00150358",
+            "title": "To Yield Further Information On The Efficacy And Safety Of Viagra Among Subjects With Arterial Hypertension .",
+            "cond": "Impotence | Hypertension",
+            "phase": 4,
+            "start": "2005-03"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "coronary artery disease",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          1,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT03462017",
+            "title": "Pharmacodynamic Study to Assess the Effects of Repeated Dosing of SAR247799 on Endothelial Function in Patients With Type 2 Diabetes Mellitus",
+            "cond": "Microvascular Coronary Artery Disease",
+            "phase": 1,
+            "start": "2018-03-07"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "asthma",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          3,
+          4
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 4,
+        "candidate": "hematologic cancer",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          5,
+          3
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 5,
+        "candidate": "atherosclerosis",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          4,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02908490",
+            "title": "Does Sildenafil Improve Endothelial Dysfunction in Rheumatoid Arthritis?",
+            "cond": "Arthritis, Rheumatoid | Atherosclerosis",
+            "phase": 2,
+            "start": "2017-04-01"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "migraine",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          6,
+          7
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02795351",
+            "title": "Induction of Migraine Aura With Sildenafil",
+            "cond": "Migraine With Aura",
+            "phase": 0.5,
+            "start": "2015-06"
+          },
+          {
+            "nct": "NCT03143465",
+            "title": "Pharmacologically Triggered Migraine Without Aura and Neuroimaging",
+            "cond": "Migraine With Aura",
+            "phase": 0,
+            "start": "2016-08"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "type 2 diabetes mellitus",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          9,
+          8
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00645268",
+            "title": "A Multicenter, Double-blind Study to Evaluate the Effect of Pretreatment With a Daily Dose of Sildenafil on the As-Needed Efficacy of Viagra in Men With Erectile Dysfunction and Type 2 Diabetes",
+            "cond": "Erectile Dysfunction | Diabetes Mellitus, Type 2",
+            "phase": 4,
+            "start": "2002-12"
+          },
+          {
+            "nct": "NCT00692237",
+            "title": "Cardiovascular Effects of Chronic Sildenafil in Men With Type 2 Diabetes",
+            "cond": "Diabetes Mellitus, Type 2 | Endothelial Dysfunction",
+            "phase": 4,
+            "start": "2008-01"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "glaucoma",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          11,
+          11
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT04052269",
+            "title": "Phosphodiesterase Inhibitors in Glaucoma Study (PhiGS)",
+            "cond": "Glaucoma",
+            "phase": 3,
+            "start": "2019-06-21"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "candidate": "prostate cancer",
+        "status": "novel",
+        "seed_ranks": [
+          11,
+          12,
+          9
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00906269",
+            "title": "Can Hyperbaric Oxygen Improve Erectile Function Following Surgery for Prostate Cancer",
+            "cond": "Impotence | Prostatic Neoplasms",
+            "phase": 4,
+            "start": "2009-07"
+          },
+          {
+            "nct": "NCT06875258",
+            "title": "PEnile ReHABilitation After Nerve Sparing Robot-assisted Radical Prostatectomy for Prostate Cancer 2.0 (PEHAB-II)",
+            "cond": "Erectile Dysfunction Following Radical Prostatectomy",
+            "phase": 4,
+            "start": "2024-01-15"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "kidney cancer",
+        "status": "novel",
+        "seed_ranks": [
+          20,
+          10,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01950923",
+            "title": "Sildenafil Citrate Before Surgery in Improving Kidney Function in Patients With Kidney Cancer",
+            "cond": "Kidney Tumor",
+            "phase": 1,
+            "start": "2013-09"
+          }
+        ]
+      }
+    ]
+  },
+  "Sirolimus": {
+    "mode": "drug",
+    "n_candidates": 136,
+    "ens_p10": 9,
+    "seed_p10": {
+      "42": 9,
+      "43": 9,
+      "44": 9
+    },
+    "overlap_42": [
+      7,
+      6
+    ],
+    "base_rate": 0.4338235294117647,
+    "pop": 6,
+    "aa": 8,
+    "ppr_rw": 8,
+    "p_ens": 0.0024240494922336277,
+    "heldout": "",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "hematologic cancer",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          2,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01180049",
+            "title": "Comparison Of 2 Doses Of Temsirolimus (Torisel) In Patients With Mantle Cell Lymphoma",
+            "cond": "Non-Hodgkin's Lymphoma",
+            "phase": 4,
+            "start": "2011-03"
+          },
+          {
+            "nct": "NCT07426484",
+            "title": "Cosibelimab for CSCC in Patients With Kidney Transplant or Hematologic Malignancy",
+            "cond": "Cutaneous Squamous Cell Carcinoma | Skin Cancer",
+            "phase": 4,
+            "start": "2026-04-23"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "kidney cancer",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          1,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00474786",
+            "title": "Temsirolimus Versus Sorafenib As Second-Line Therapy In Patients With Advanced RCC Who Have Failed First-Line Sunitinib",
+            "cond": "Renal Cell Carcinoma",
+            "phase": 3,
+            "start": "2007-09"
+          },
+          {
+            "nct": "NCT00631371",
+            "title": "Study Comparing Bevacizumab + Temsirolimus vs. Bevacizumab + Interferon-Alfa In Advanced Renal Cell Carcinoma Subjects",
+            "cond": "Renal Cell Carcinoma",
+            "phase": 3,
+            "start": "2008-04"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "coronary artery disease",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          3,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00495898",
+            "title": "A Study of Diabetic Patients With De Novo Native Coronary Artery Lesions",
+            "cond": "Coronary Artery Disease",
+            "phase": 4,
+            "start": "2002-11"
+          },
+          {
+            "nct": "NCT00627900",
+            "title": "Cost-Effectiveness Study in the Reduction of Coronary Restenosis With Sirolimus-Eluting Stents",
+            "cond": "Coronary Artery Disease",
+            "phase": 4,
+            "start": "2003-04"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "rheumatoid arthritis",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          4,
+          4
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00392951",
+            "title": "Sirolimus for Autoimmune Disease of Blood Cells",
+            "cond": "Autoimmune Pancytopenia | Autoimmune Lymphoproliferative Syndrome (ALPS) | Evans Syndrome | Idiopathic Thrombocytopenic Purpura | Anemia, Hemolytic, Autoimmune | Autoimmune Neutropenia | Lupus Erythem",
+            "phase": 2,
+            "start": "2006-12"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "breast cancer",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          5,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00083993",
+            "title": "Study Evaluating CCI-779 and Letrozole in Post-menopausal Women With Breast Cancer",
+            "cond": "Breast Neoplasms | Neoplasm Metastasis",
+            "phase": 3,
+            "start": "2004-05"
+          },
+          {
+            "nct": "NCT04736589",
+            "title": "Inetetamab Plus Rapamycin and Chemotherapy for HER2+ Metastatic Breast Cancer With Abnormal Activation of PAM Pathway",
+            "cond": "Breast Cancer",
+            "phase": 3,
+            "start": "2021-02-02"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "psoriasis",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          8,
+          6
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 7,
+        "candidate": "lung cancer",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          7,
+          13
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00028028",
+            "title": "CCI-779 in Treating Patients With Extensive-Stage Small Cell Lung Cancer",
+            "cond": "Extensive Stage Small Cell Lung Cancer",
+            "phase": 2,
+            "start": "2002-02"
+          },
+          {
+            "nct": "NCT00079235",
+            "title": "CCI-779 in Treating Patients With Stage IIIB (With Pleural Effusion) or Stage IV Non-Small Cell Lung Cancer",
+            "cond": "Recurrent Non-small Cell Lung Cancer | Stage IIIB Non-small Cell Lung Cancer | Stage IV Non-small Cell Lung Cancer",
+            "phase": 2,
+            "start": "2004-02"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "systemic scleroderma",
+        "status": "novel",
+        "seed_ranks": [
+          12,
+          11,
+          10
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00241189",
+            "title": "Rapamycin vs Methotrexate in Diffuse SSc",
+            "cond": "Systemic Sclerosis",
+            "phase": 2,
+            "start": "2002-08"
+          },
+          {
+            "nct": "NCT03365869",
+            "title": "A Pilot-Study of Sirolimus for the Treatment of Systemic Sclerosis",
+            "cond": "Systemic Sclerosis",
+            "phase": 2,
+            "start": "2018-06-01"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "candidate": "prostate cancer",
+        "status": "novel",
+        "seed_ranks": [
+          14,
+          9,
+          11
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00922129",
+            "title": "Effectiveness of Conversion to Sirolimus Versus Calcineurin Inhibitor (CNI) Reduction in Renal Transplant Patients With Prostate Cancer",
+            "cond": "Prostate Cancer",
+            "phase": 3,
+            "start": "2009-09"
+          },
+          {
+            "nct": "NCT00012142",
+            "title": "CCI-779 in Treating Patients With Prostate Cancer",
+            "cond": "Prostate Cancer",
+            "phase": 2,
+            "start": "2000-09"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "atherosclerosis",
+        "status": "novel",
+        "seed_ranks": [
+          22,
+          6,
+          7
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00311311",
+            "title": "Study Comparing Effect On Carotid Atherosclerosis Following Conversion From Tacrolimus To Sirolimus Post-Transplant In Kidney Transplant Patients",
+            "cond": "Atherosclerosis | Kidney Failure",
+            "phase": 3,
+            "start": "2006-04"
+          },
+          {
+            "nct": "NCT00606333",
+            "title": "Comparison of the Conor Sirolimus-eluting Coronary Stent to the Taxus Liberte Paclitaxel-eluting Coronary Stent in the Treatment of Coronary Artery Lesions",
+            "cond": "Coronary Atherosclerosis",
+            "phase": 0,
+            "start": "2008-03"
+          }
+        ]
+      }
+    ]
+  },
+  "Metformin": {
+    "mode": "drug",
+    "n_candidates": 133,
+    "ens_p10": 9,
+    "seed_p10": {
+      "42": 9,
+      "43": 9,
+      "44": 8
+    },
+    "overlap_42": [
+      7,
+      8
+    ],
+    "base_rate": 0.518796992481203,
+    "pop": 10,
+    "aa": 8,
+    "ppr_rw": 7,
+    "p_ens": 0.011756669834361466,
+    "heldout": "",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "hypertension",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          1,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01090752",
+            "title": "Renal and Hormonal Effects of Pioglitazone",
+            "cond": "Diabetes | Hypertension",
+            "phase": 4,
+            "start": "2005-10"
+          },
+          {
+            "nct": "NCT00538486",
+            "title": "A Randomized, Double-Blind, Active Control Trial Comparing Effects of Telmisartan, Candesartan and Amlodipine, Alone or Plus Metformin, on Non-Diabetic, Obese Hypertensive Patients",
+            "cond": "Hypertension | Obesity",
+            "phase": 4,
+            "start": "2008-02"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "gestational diabetes",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          2,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00265746",
+            "title": "Prevention of Diabetes Mellitus Development in Women Who Had Already Experienced A Gestational Diabetes",
+            "cond": "Type 2 Diabetes Mellitus",
+            "phase": 4,
+            "start": "2005-11"
+          },
+          {
+            "nct": "NCT01240785",
+            "title": "Metformin Versus Insulin in Gestational Diabetes",
+            "cond": "Gestational Diabetes",
+            "phase": 4,
+            "start": "2006-06"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "obesity",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          8,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00667498",
+            "title": "Metabolic Effect of Metformin in Obese Insulin Resistant Adolescents With Normal Glucose Tolerance",
+            "cond": "Pediatric Obesity | Insulin Resistance | Hyperinsulinemia",
+            "phase": 4,
+            "start": "2004-03"
+          },
+          {
+            "nct": "NCT00134303",
+            "title": "Trial Comparing Metformin Versus Placebo in Non Alcoholic Steatohepatitis (NASH) Patients Receiving Bariatric Surgery for Obesity",
+            "cond": "Obesity",
+            "phase": 4,
+            "start": "2005-06"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "type 1 diabetes mellitus",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          5,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00145379",
+            "title": "The Effect of Metformin in Overweight Patients With Dysregulated Type 1 Diabetes Mellitus",
+            "cond": "Type 1 Diabetes Mellitus",
+            "phase": 4,
+            "start": "2003-03"
+          },
+          {
+            "nct": "NCT00118937",
+            "title": "Effect of Metformin in Patients With Type-1 Diabetes With Inadequate Glycaemic Control by Insulin and Diet",
+            "cond": "Diabetes Mellitus, Type 1",
+            "phase": 4,
+            "start": "2003-12"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "pancreatic cancer",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          6,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01167738",
+            "title": "Combination Chemotherapy With or Without Metformin Hydrochloride in Treating Patients With Metastatic Pancreatic Cancer",
+            "cond": "Pancreatic Cancer",
+            "phase": 2,
+            "start": "2010-07"
+          },
+          {
+            "nct": "NCT01210911",
+            "title": "Metformin Combined With Chemotherapy for Pancreatic Cancer",
+            "cond": "Locally Advanced Pancreatic Cancer | Metastatic Pancreatic Cancer",
+            "phase": 2,
+            "start": "2010-08"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "breast cancer",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          3,
+          13
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT05840068",
+            "title": "IGF Level in Breast Cancer Patients Treated With Metformin",
+            "cond": "Breast Cancer Female",
+            "phase": 4,
+            "start": "2020-06-01"
+          },
+          {
+            "nct": "NCT04741204",
+            "title": "Metformin Use to Reduce Disparities in Newly Diagnosed Breast Cancer",
+            "cond": "Breast Cancer Stage | Insulin Resistance | Racial Bias",
+            "phase": 4,
+            "start": "2022-09"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "coronary artery disease",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          14,
+          4
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00513630",
+            "title": "Study on the Prognosis and Effect of Anti-diabetic Drugs on Type-2 Diabetes Mellitus With Coronary Artery Disease",
+            "cond": "Type 2 Diabetes | Coronary Artery Disease",
+            "phase": 4,
+            "start": "2004-06"
+          },
+          {
+            "nct": "NCT01035528",
+            "title": "Can Insulin Glargine Improve Myocardial Function in Patients With T2D and Coronary Artery Disease (CAD)",
+            "cond": "Coronary Artery Disease | Type 2 Diabetes",
+            "phase": 4,
+            "start": "2005-04"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "alcohol dependence",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          13,
+          10
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 9,
+        "candidate": "chronic kidney failure",
+        "status": "novel",
+        "seed_ranks": [
+          10,
+          10,
+          8
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT03831464",
+            "title": "Metformin as RenoProtector of Progressive Kidney Disease",
+            "cond": "Chronic Kidney Diseases",
+            "phase": 3,
+            "start": "2019-11-05"
+          },
+          {
+            "nct": "NCT05373680",
+            "title": "Efficacy and Safety of Metformin Versus Empagliflozin on Chronic Kidney Disease Progression",
+            "cond": "Renal Insufficiency, Chronic",
+            "phase": 3,
+            "start": "2022-01-01"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "lung cancer",
+        "status": "novel",
+        "seed_ranks": [
+          16,
+          4,
+          9
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT05445791",
+            "title": "Metformin Plus Tyrosine Kinase Inhibitors for Treatment of Patients With Non-small Cell Lung Cancer With EGFR Mutations",
+            "cond": "Non Small Cell Lung Cancer",
+            "phase": 3,
+            "start": "2021-07-15"
+          },
+          {
+            "nct": "NCT01578551",
+            "title": "Study of Metformin Plus Paclitaxel/Carboplatin/Bevacizumab in Patients With Adenocarcinoma.",
+            "cond": "Carcinoma, Non-Small-Cell Lung | Lung Adenocarcinoma",
+            "phase": 2,
+            "start": "2012-05"
+          }
+        ]
+      }
+    ]
+  },
+  "Atorvastatin": {
+    "mode": "drug",
+    "n_candidates": 134,
+    "ens_p10": 8,
+    "seed_p10": {
+      "42": 8,
+      "43": 8,
+      "44": 8
+    },
+    "overlap_42": [
+      9,
+      7
+    ],
+    "base_rate": 0.3656716417910448,
+    "pop": 8,
+    "aa": 9,
+    "ppr_rw": 8,
+    "p_ens": 0.004916716460115004,
+    "heldout": "",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "atherosclerosis",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          1,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00715273",
+            "title": "Evaluate Carotid Artery Plaque Composition by Magnetic Resonance Imaging in People Receiving Cholesterol Medication",
+            "cond": "Coronary Artery Disease | Carotid Artery Diseases | Atherosclerosis",
+            "phase": 4,
+            "start": "2001-05-01"
+          },
+          {
+            "nct": "NCT00120887",
+            "title": "Lupus Atherosclerosis Prevention Study",
+            "cond": "Systemic Lupus Erythematosus",
+            "phase": 4,
+            "start": "2002-04"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "systemic scleroderma",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          2,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02370784",
+            "title": "Atorvastatin for Microvascular Endothelial Function and Raynaud in Early Diffuse Scleroderma",
+            "cond": "Scleroderma",
+            "phase": 2,
+            "start": "2015-02"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "type 2 diabetes mellitus",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          4,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00124397",
+            "title": "Atorvastatin and Endothelial Function in Type 2 Diabetes Mellitus (ATTEND-Study)",
+            "cond": "Type 2 Diabetes Mellitus",
+            "phase": 4,
+            "start": "2001-07"
+          },
+          {
+            "nct": "NCT00442845",
+            "title": "Establish The Benefits Of Using Various Starting Doses Of Atorvastatin On Achievement Of Cholesterol Targets (ACTFAST)",
+            "cond": "Coronary Arteriosclerosis | Diabetes Mellitus, Type 2 | Cerebrovascular Accident | Dyslipidemia | Peripheral Vascular Disease",
+            "phase": 4,
+            "start": "2003-01"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "glaucoma",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          3,
+          7
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 5,
+        "candidate": "migraine",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          5,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT06485336",
+            "title": "Prophylactic Treatment With Atorvastatin for Chronic Migraine (ChronicStatinMig)",
+            "cond": "Chronic Migraine",
+            "phase": 2,
+            "start": "2024-05-01"
+          },
+          {
+            "nct": "NCT06248671",
+            "title": "Prophylactic Treatment With Atorvastatin for Episodic Migraine.",
+            "cond": "Episodic Migraine",
+            "phase": 2,
+            "start": "2024-05-01"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "asthma",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          10,
+          4
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00126048",
+            "title": "Trial to Evaluate the Effect of Statins on Asthma Control of Patients With Chronic Asthma",
+            "cond": "Asthma",
+            "phase": 3,
+            "start": "2005-07"
+          },
+          {
+            "nct": "NCT00292201",
+            "title": "Statin Treatment in Patients With Asthma",
+            "cond": "Asthma",
+            "phase": 2,
+            "start": "2006-02"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "osteoporosis",
+        "status": "novel",
+        "seed_ranks": [
+          9,
+          9,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02342015",
+            "title": "Effect of Atorvastatin on Bone-vascular Axis",
+            "cond": "Osteoporosis | Hypercholesterolemia",
+            "phase": 4,
+            "start": "2012-11"
+          },
+          {
+            "nct": "NCT00120133",
+            "title": "Atorvastatin (Lipitor) to Prevent Bone Pain",
+            "cond": "Osteoporosis",
+            "phase": 0,
+            "start": "2004-12"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "chronic obstructive pulmonary disease",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          7,
+          15
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 9,
+        "candidate": "chronic kidney failure",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          8,
+          12
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT02133534",
+            "title": "The Effect of Atorvastatin on Endothelial Cell Dysfunction in Chronic Kidney Disease",
+            "cond": "Chronic Kidney Disease | High Cholesterol",
+            "phase": 4,
+            "start": "2008-02"
+          },
+          {
+            "nct": "NCT00768638",
+            "title": "Study of Atorvastatin Dose Dependent Reduction of Proteinuria",
+            "cond": "Chronic Kidney Disease",
+            "phase": 4,
+            "start": "2008-10"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "Kawasaki disease",
+        "status": "novel",
+        "seed_ranks": [
+          13,
+          14,
+          13
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT07530640",
+            "title": "Statins Study in Children of Acute Kawasaki Disease With Coronary Artery Abnormalities",
+            "cond": "Kawasaki Disease | Coronary Artery Abnormalities",
+            "phase": 3,
+            "start": "2026-06-08"
+          },
+          {
+            "nct": "NCT02114099",
+            "title": "Trial of Atorvastatin on the Persistent Coronary Aneurysm in Children With Kawasaki Disease",
+            "cond": "Kawasaki Disease | Aneurysm, Coronary",
+            "phase": 2,
+            "start": "2007-06"
+          }
+        ]
+      }
+    ]
+  },
+  "Valproic Acid": {
+    "mode": "drug",
+    "n_candidates": 134,
+    "ens_p10": 6,
+    "seed_p10": {
+      "42": 6,
+      "43": 6,
+      "44": 7
+    },
+    "overlap_42": [
+      7,
+      7
+    ],
+    "base_rate": 0.26865671641791045,
+    "pop": 4,
+    "aa": 6,
+    "ppr_rw": 7,
+    "p_ens": 0.023197933760697096,
+    "heldout": "",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "obesity",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          3,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00298857",
+            "title": "A Pharmacokinetic Study to Compare the Dosing of Valproic Acid in Subjects With Different Body Weights",
+            "cond": "Healthy | Obesity | Pharmacokinetics",
+            "phase": 4,
+            "start": "2006-03"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "coronary artery disease",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          1,
+          3
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT03825250",
+            "title": "The Val-CARD Trial",
+            "cond": "Cardiac Valve Disease | Coronary Artery Disease | Organ Failure, Multiple",
+            "phase": 2,
+            "start": "2018-11-06"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "glaucoma",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          2,
+          2
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 4,
+        "candidate": "alcohol dependence",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          4,
+          6
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT03235531",
+            "title": "Assessment of Valproate on Ethanol Withdrawal",
+            "cond": "Alcohol Dependence | Alcohol Withdrawal Syndrome | Trauma | Heavy Drinking | Alcohol Use Disorder",
+            "phase": 4,
+            "start": "2017-07-11"
+          },
+          {
+            "nct": "NCT00114686",
+            "title": "Efficacy and Safety of Quetiapine Fumarate (SEROQUEL\u00ae) in the Treatment of Alcohol Dependency in Patients With Bipolar Disorder",
+            "cond": "Bipolar I Disorder | Alcohol Dependence",
+            "phase": 3,
+            "start": "2006-01"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "acquired immunodeficiency syndrome",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          5,
+          7
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00289952",
+            "title": "Valproic Acid and Its Effects on HIV Latent Reservoirs",
+            "cond": "HIV Infections",
+            "phase": 2,
+            "start": "2006-06"
+          },
+          {
+            "nct": "NCT00614458",
+            "title": "MK-0518 Intensification And HDAC Inhibition In Depletion Of Resting CD4+ T Cell HIV Infection",
+            "cond": "HIV Infections",
+            "phase": 2,
+            "start": "2007-04"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "candidate": "hepatitis B",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          7,
+          10
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 7,
+        "candidate": "schizophrenia",
+        "status": "novel (CpD known)",
+        "seed_ranks": [
+          8,
+          8,
+          11
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00308360",
+            "title": "Risperidone Alone Vs. Risperidone Plus Valproate in the Treatment of Patients With Schizophrenia and Hostility",
+            "cond": "Schizophrenia",
+            "phase": 4,
+            "start": "1999-09"
+          },
+          {
+            "nct": "NCT00194025",
+            "title": "Valproate in Late Life Schizophrenia",
+            "cond": "Schizophrenia",
+            "phase": 4,
+            "start": "2004-11"
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "candidate": "autistic disorder",
+        "status": "novel",
+        "seed_ranks": [
+          14,
+          10,
+          4
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 9,
+        "candidate": "hypertension",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          13,
+          12
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 10,
+        "candidate": "asthma",
+        "status": "novel",
+        "seed_ranks": [
+          13,
+          12,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00153270",
+            "title": "Study of Efficacy of Sodium Valproate in Therapy of Bronchial Asthma",
+            "cond": "Bronchial Asthma",
+            "phase": 4,
+            "start": "2000-09"
+          }
+        ]
+      }
+    ]
+  },
+  "Alzheimer's disease": {
+    "mode": "disease",
+    "n_candidates": 1523,
+    "ens_p10": 6,
+    "seed_p10": {
+      "42": 6,
+      "43": 5,
+      "44": 4
+    },
+    "overlap_42": [
+      3,
+      3
+    ],
+    "base_rate": 0.1375,
+    "pop": 1,
+    "aa": 1,
+    "ppr_rw": 2,
+    "p_ens": 0.0008613414085834223,
+    "heldout": "Rivastigmine (61/37/134); Memantine (198/256/329); Galantamine (506/271/621)",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "Riluzole",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          6,
+          1
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT01703117",
+            "title": "Riluzole in Mild Alzheimer's Disease",
+            "cond": "Alzheimer's Disease",
+            "phase": 2,
+            "start": "2013-11"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "candidate": "Topiramate",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          5,
+          6
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 3,
+        "candidate": "Simvastatin",
+        "status": "novel",
+        "seed_ranks": [
+          9,
+          16,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00303277",
+            "title": "Do HMG CoA Reductase Inhibitors Affect Abeta Levels?",
+            "cond": "Alzheimer's Disease | Aging",
+            "phase": 4,
+            "start": "2002-08"
+          },
+          {
+            "nct": "NCT01142336",
+            "title": "Effects of Simvastatin on Biomarkers",
+            "cond": "Alzheimer's Disease",
+            "phase": 4,
+            "start": "2010-06"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "candidate": "Valproic Acid",
+        "status": "novel",
+        "seed_ranks": [
+          28,
+          2,
+          5
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00208819",
+            "title": "A Comparison of Two Standard Therapies in the Management of Dementia With Agitation",
+            "cond": "Senile Dementia, Alzheimer Type | Dementia, Alzheimer Type | Alzheimer Disease | Dementia",
+            "phase": 4,
+            "start": "2003-09"
+          },
+          {
+            "nct": "NCT00375557",
+            "title": "Safety and Efficacy of Divalproex and Quetiapine in Elderly Alzheimer's Dementia Patients",
+            "cond": "Alzheimer's Disease | Dementia | Behavioral Symptoms",
+            "phase": 4,
+            "start": "2006-10"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "candidate": "Zonisamide",
+        "status": "novel",
+        "seed_ranks": [
+          22,
+          4,
+          9
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 6,
+        "candidate": "Gabapentin",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          10,
+          24
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT03082755",
+            "title": "Nighttime Agitation and Restless Legs Syndrome in People With Alzheimer's Disease",
+            "cond": "Alzheimer Disease",
+            "phase": 4,
+            "start": "2017-07-01"
+          },
+          {
+            "nct": "NCT00018291",
+            "title": "Specific Interventions for Agitation in Alzheimer's Disease",
+            "cond": "Alzheimer's Disease | Dementia",
+            "phase": 0,
+            "start": "2001-01"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "candidate": "Betamethasone",
+        "status": "novel",
+        "seed_ranks": [
+          16,
+          9,
+          14
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 8,
+        "candidate": "Dexamethasone",
+        "status": "novel",
+        "seed_ranks": [
+          14,
+          8,
+          17
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT05738486",
+            "title": "A Study of Different Donanemab (LY3002813) Dosing Regimens in Adults With Early Alzheimer's Disease (TRAILBLAZER-ALZ 6)",
+            "cond": "Alzheimer's Disease | Dementia | Brain Diseases | Central Nervous System Diseases | Nervous System Diseases | Neurodegenerative Diseases | Neurocognitive Disorders | Mental Disorders",
+            "phase": 3,
+            "start": "2023-02-28"
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "candidate": "Pravastatin",
+        "status": "novel",
+        "seed_ranks": [
+          32,
+          3,
+          7
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00303277",
+            "title": "Do HMG CoA Reductase Inhibitors Affect Abeta Levels?",
+            "cond": "Alzheimer's Disease | Aging",
+            "phase": 4,
+            "start": "2002-08"
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "candidate": "Captopril",
+        "status": "novel",
+        "seed_ranks": [
+          33,
+          7,
+          4
+        ],
+        "ct_hits": []
+      }
+    ]
+  },
+  "multiple sclerosis": {
+    "mode": "disease",
+    "n_candidates": 1514,
+    "ens_p10": 1,
+    "seed_p10": {
+      "42": 1,
+      "43": 1,
+      "44": 2
+    },
+    "overlap_42": [
+      8,
+      7
+    ],
+    "base_rate": 0.075,
+    "pop": 1,
+    "aa": 0,
+    "ppr_rw": 5,
+    "p_ens": 0.5414176585752631,
+    "heldout": "Fingolimod (321/717/487)",
+    "top10_ens": [
+      {
+        "rank": 1,
+        "candidate": "Hydrocortisone",
+        "status": "novel",
+        "seed_ranks": [
+          1,
+          1,
+          1
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 2,
+        "candidate": "Mycophenolate mofetil",
+        "status": "novel",
+        "seed_ranks": [
+          2,
+          2,
+          2
+        ],
+        "ct_hits": [
+          {
+            "nct": "NCT00223301",
+            "title": "Safety Study of Combination Therapy With Intramuscular Avonex and Oral Cellcept in Patients With Multiple Sclerosis",
+            "cond": "Multiple Sclerosis",
+            "phase": 3,
+            "start": "2004-07"
+          },
+          {
+            "nct": "NCT00324506",
+            "title": "Safety and Efficacy of Cellcept and Avonex as Combination Treatment in Multiple Sclerosis",
+            "cond": "Multiple Sclerosis",
+            "phase": 2,
+            "start": "2006-05"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "candidate": "Mycophenolic acid",
+        "status": "novel",
+        "seed_ranks": [
+          4,
+          3,
+          5
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 4,
+        "candidate": "Dactinomycin",
+        "status": "novel",
+        "seed_ranks": [
+          3,
+          6,
+          4
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 5,
+        "candidate": "Leflunomide",
+        "status": "novel",
+        "seed_ranks": [
+          5,
+          9,
+          3
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 6,
+        "candidate": "Fluocinonide",
+        "status": "novel",
+        "seed_ranks": [
+          6,
+          4,
+          8
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 7,
+        "candidate": "Sulfasalazine",
+        "status": "novel",
+        "seed_ranks": [
+          8,
+          5,
+          9
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 8,
+        "candidate": "Beclomethasone",
+        "status": "novel",
+        "seed_ranks": [
+          7,
+          14,
+          11
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 9,
+        "candidate": "Fluocinolone Acetonide",
+        "status": "novel",
+        "seed_ranks": [
+          10,
+          7,
+          19
+        ],
+        "ct_hits": []
+      },
+      {
+        "rank": 10,
+        "candidate": "Mercaptopurine",
+        "status": "novel",
+        "seed_ranks": [
+          11,
+          15,
+          14
+        ],
+        "ct_hits": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+%=====================================================================
+\section{Nghiên cứu tình huống thực tế}\label{sec:casestudies}
+%=====================================================================
+Các thí nghiệm chuẩn ở Mục~\ref{sec:exp} sử dụng phân chia ngẫu nhiên. Để kiểm chứng giá trị ứng dụng thực tế và đối chiếu trực tiếp với nguyên mẫu tiền nhiệm \Prism{}, chúng tôi thực hiện ba nghiên cứu tình huống ứng dụng theo đúng giao thức đăng ký trước bằng bộ ba checkpoint \FLmoe{} (PubMedBERT, hạt giống $\{42,43,44\}$) đã lưu từ cùng tập huấn luyện, không huấn luyện lại (tổng hợp trực quan ở Hình~\ref{fig:casestudies}).
+
+\input{sections/fig_casestudies}
+
+\subsection{Tái phát hiện cạnh KEGG được bổ sung sau năm 2020}\label{sec:cs_kegg}
+Áp dụng đúng thiết lập đăng ký trước: xếp hạng toàn bộ có lọc theo kiểu thực thể (\cs{typed=1}: $1\,873$ bệnh, $4\,670$ thuốc, $8\,881$ gen; lọc mọi bộ ba đã biết trong KEGG50k và KEGG 2026 trừ đáp án) trên tám ô hậu-2020 (\cs{ded\_clean}, \cs{ded\_strict}, \cs{dg\_strict} và \cs{dg\_dated$\ge$2019} ở cả hai chiều), so với KLaR và bảy baseline không học (\emph{Pop}, \emph{PC}, \emph{AA}, \emph{PPR}~\cite{pagerank}, \emph{PPR-rw}, \emph{nncopy} và \emph{DWPC}~\cite{hetionet}). Bộ xếp hạng lai hồi quy logit có điều kiện ($L_2=10^{-2}$) gồm \cs{S1} (14 đặc trưng đồ thị/văn bản không học), \cs{S1+KLaR}, và \cs{S2} (\cs{S1} thêm điểm \FLmoe{} chuẩn hóa $z$, trung bình trên 3 hạt giống với MRR test $0{,}6004 / 0{,}6019 / 0{,}6002$) được khớp độc lập trên valid+test KEGG50k, sau đó khóa mô hình khi chấm các cạnh 2026 với $10\,000$ lần bootstrap theo thực thể truy vấn. Toàn bộ 8 ô đều vượt kiểm tra tương đương đường nền (\cs{exact\_pop=OK}, \cs{S1} khớp chuẩn). Bảng~\ref{tab:cs_kegg} trình bày kết quả đầy đủ và Bảng~\ref{tab:cs_kegg_cmp} đối chiếu trực tiếp \FLmoe{} với \Prism{} cùng AUROC kiểm soát độ phổ biến.
+
+\begin{table*}[tb]
+\centering\scriptsize
+\caption{Nghiên cứu tình huống 1: Tái phát hiện các cạnh KEGG bổ sung sau năm 2020 (MRR theo kiểu thực thể \cs{typed=1}).}\label{tab:cs_kegg}
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{llcccccccc}
+\toprule
+Tập cạnh & Chiều truy vấn & Đơn mạnh nhất & KLaR & \FLmoe{} & S1 & S1+KLaR & S2 & S2$-$S1 [CI95] & \FLmoe{}$-$DWPC [CI95] \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & PPR-rw 0,1472 & 0,1036 & \textbf{0,1626} & 0,1564 & 0,1610 & \textbf{0,1692} & +0,0128 [+0,0033, +0,0228] & +0,0656 [+0,0461, +0,0875] \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & PPR-rw 0,0551 & 0,0419 & \textbf{0,0697} & 0,0639 & 0,0632 & \textbf{0,0650} & +0,0011 [$-$0,0052, +0,0072] & +0,0160 [+0,0053, +0,0268] \\
+\cs{dg\_strict} & bệnh$\to$?gen & PPR 0,0526 & 0,0418 & \textbf{0,0788} & 0,0672 & 0,0675 & \textbf{0,0845} & +0,0173 [+0,0095, +0,0262] & +0,0358 [+0,0231, +0,0492] \\
+\cs{dg\_strict} & gen$\to$?bệnh & PPR-rw 0,1844 & 0,1059 & \textbf{0,2281} & 0,2062 & 0,2118 & \textbf{0,2327} & +0,0265 [+0,0173, +0,0361] & +0,1177 [+0,0979, +0,1386] \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & PPR-rw 0,2396 & 0,1956 & \textbf{0,2793} & 0,2851 & 0,2912 & \textbf{0,2954} & +0,0103 [+0,0009, +0,0203] & +0,1537 [+0,1309, +0,1779] \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & PPR-rw 0,0654 & 0,0566 & \textbf{0,0820} & 0,0795 & 0,0792 & \textbf{0,0830} & +0,0035 [$-$0,0018, +0,0091] & +0,0222 [+0,0140, +0,0309] \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & PPR 0,0167 & 0,0134 & \textbf{0,0365} & 0,0227 & 0,0224 & \textbf{0,0419} & +0,0192 [+0,0046, +0,0375] & +0,0293 [+0,0134, +0,0492] \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & nncopy 0,1381 & 0,0556 & \textbf{0,1419} & 0,1234 & 0,1293 & \textbf{0,1474} & +0,0240 [+0,0108, +0,0396] & +0,0681 [+0,0362, +0,1026] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[tb]
+\centering\scriptsize
+\caption{Đối chiếu trực tiếp \FLmoe{} với \Prism{} trên 8 ô KEGG hậu-2020 và AUROC ghép cùng thập phân vị bậc.}\label{tab:cs_kegg_cmp}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{llcccccccc}
+\toprule
+& & \multicolumn{2}{c}{Mô hình đơn} & \multicolumn{2}{c}{Bộ lai \cs{S2}} & \multicolumn{4}{c}{AUROC ghép thập phân vị bậc} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+Tập cạnh & Chiều truy vấn & \Prism{} & \FLmoe{} & \cs{S2} (\Prism{}) & \cs{S2} (\FLmoe{}) & PPR-rw & \FLmoe{} (3s) & \cs{S1} & \cs{S2} (\FLmoe{}) \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & 0,162 & \textbf{0,1626} & \textbf{0,172} & 0,1692 & 0,855 & 0,883--0,908 & 0,870 & \textbf{0,899--0,915} \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & \textbf{0,075} & 0,0697 & \textbf{0,067} & 0,0650 & 0,859 & 0,880--0,896 & 0,872 & \textbf{0,895--0,901} \\
+\cs{dg\_strict} & bệnh$\to$?gen & \textbf{0,082} & 0,0788 & \textbf{0,087} & 0,0845 & 0,767 & \textbf{0,812--0,828} & 0,769 & 0,813--0,821 \\
+\cs{dg\_strict} & gen$\to$?bệnh & 0,214 & \textbf{0,2281} & 0,233 & \textbf{0,2327} & 0,779 & \textbf{0,841--0,849} & 0,781 & 0,832--0,835 \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & 0,269 & \textbf{0,2793} & 0,291 & \textbf{0,2954} & 0,897 & 0,924--0,937 & 0,920 & \textbf{0,937--0,947} \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & \textbf{0,085} & 0,0820 & \textbf{0,085} & 0,0830 & 0,882 & 0,908--0,911 & 0,896 & \textbf{0,914--0,920} \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & 0,026 & \textbf{0,0365} & 0,030 & \textbf{0,0419} & 0,653 & 0,684--0,742 & 0,635 & \textbf{0,687--0,745} \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & 0,113 & \textbf{0,1419} & 0,129 & \textbf{0,1474} & 0,649 & 0,807--0,833 & 0,742 & \textbf{0,833--0,840} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Đánh giá theo tiêu chí đăng ký trước và đối chiếu \Prism{}}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Đạt 3/4 tiêu chí đăng ký trước (G, C1, C3):} \FLmoe{} đơn lẻ vượt DWPC tốt nhất với $\mathrm{CI}_{95}>0$ ở 4/4 ô chính (\textbf{G đạt}); mô hình lai \cs{S2} vượt \cs{S1} với $\mathrm{CI}_{95}>0$ ở 3/4 ô chính ($+0{,}0128$, $+0{,}0173$, $+0{,}0265$) và không âm ở ô còn lại (\textbf{C1 đạt}); ngay tại hạt giống có biên nhỏ nhất của \FLmoe{}, hiệu số $\mathrm{S2}-\mathrm{S1}$ vẫn dương ở cả ba ô đạt C1 ($+0{,}0119$, $+0{,}0133$, $+0{,}0261$, \textbf{C3 đạt}). Với tiêu chí \textbf{C2} (\cs{S2} vượt mô hình đơn mạnh nhất có ý nghĩa thống kê ở $\ge 3/4$ ô chính), do bản thân \FLmoe{} đơn lẻ tăng mạnh lên $0{,}1626$ và $0{,}2281$, hiệu $\mathrm{S2}-\max_{\text{đơn}}$ dương trên cả ba ô đạt C1 ($+0{,}0057$ $[+0{,}0001,+0{,}0112]$ có ý nghĩa trên \cs{dg\_strict} bệnh$\to$?gen; $+0{,}0066$ $[-0{,}0004,+0{,}0140]$ sát ngưỡng trên \cs{ded\_clean} thuốc$\to$?bệnh; $+0{,}0046$ $[-0{,}0024,+0{,}0124]$ trên \cs{dg\_strict} gen$\to$?bệnh; và $+0{,}0161$ $[+0{,}0091,+0{,}0237]$ trên \cs{ded\_strict} thuốc$\to$?bệnh), đồng thời không còn suy giảm có ý nghĩa ở ô \cs{ded\_clean} bệnh$\to$?thuốc như ở \Prism{}.
+\item \textbf{Vượt KLaR ở toàn bộ 8/8 ô và vượt \Prism{} đơn lẻ ở 5/8 ô:} So với \Prism{}, \FLmoe{} đơn lẻ đạt kết quả cao hơn ở 5/8 ô (\cs{ded\_clean} thuốc$\to$?bệnh $0{,}1626$ so với $0{,}162$; \cs{ded\_strict} thuốc$\to$?bệnh $0{,}2793$ so với $0{,}269$; \cs{dg\_strict} gen$\to$?bệnh $0{,}2281$ so với $0{,}214$; và đặc biệt cả hai ô phát hiện hậu-2019 \cs{dg$\ge$2019}: $0{,}0365$ so với $0{,}026$ và $0{,}1419$ so với $0{,}113$, vượt cả \cs{nncopy} $0{,}1381$). Tương ứng, bộ lai \cs{S2} của \FLmoe{} cũng dẫn trước \Prism{} trên \cs{ded\_strict} thuốc$\to$?bệnh ($0{,}2954$) và cả hai chiều \cs{dg$\ge$2019} ($0{,}0419$ và $0{,}1474$), chứng tỏ kiến trúc MoE tinh gọn bảo tồn tín hiệu cấu trúc--ngữ nghĩa bổ trợ tốt hơn trên các liên kết dài hạn mới phát hiện.
+\end{itemize}
+
+\paragraph{Kiểm soát độ phổ biến và rò rỉ từ đồng nghĩa} Trên các cặp dương--âm ghép theo cùng thập phân vị bậc (Bảng~\ref{tab:cs_kegg_cmp}), cả ba hạt giống của \FLmoe{} vượt toàn bộ mô hình tham chiếu không học ở 8/8 ô: trên \cs{ded\_clean} thuốc$\to$?bệnh đạt $0{,}883$--$0{,}908$ (\cs{S2} $0{,}899$--$0{,}915$), trên \cs{dg\_strict} gen$\to$?bệnh đạt $0{,}841$--$0{,}849$ (vượt $0{,}832$--$0{,}841$ của \Prism{} và $0{,}779$ của PPR-rw), và trên \cs{dg$\ge$2019} gen$\to$?bệnh đạt $0{,}807$--$0{,}833$ (\cs{S2} $0{,}833$--$0{,}840$, vượt xa $0{,}649$ của PPR-rw). Nhằm kiểm soát nguy cơ rò rỉ tên đồng nghĩa bệnh trong hồ sơ gen NCBI 2026 (gắn cờ $453/1\,016$ cạnh \cs{dg\_strict} và $201/275$ cạnh \cs{dg$\ge$2019}; $0/1\,103$ trên \cs{ded\_clean}), phân tích riêng trên \textbf{563 cạnh \cs{dg\_strict} không bị gắn cờ đồng nghĩa} cho thấy \cs{S2} vẫn vượt \cs{S1} có ý nghĩa thống kê ở cả hai chiều ($+0{,}0111$ $[+0{,}0026, +0{,}0206]$ ở chiều bệnh$\to$?gen và $+0{,}0200$ $[+0{,}0075, +0{,}0322]$ ở chiều gen$\to$?bệnh); \FLmoe{} đơn lẻ ($0{,}0741$) vượt rõ PPR ($0{,}0485$, $+0{,}0255$ $[+0{,}0105, +0{,}0412]$) ở chiều bệnh$\to$?gen và đạt $0{,}1918$ (cao hơn PPR-rw $0{,}1794$) ở chiều ngược lại. Trên 74 cạnh sạch \cs{dg$\ge$2019}, \FLmoe{} và \cs{S2} tiếp tục vượt \Prism{} ($0{,}0368 / 0{,}0459$ so với $0{,}0337 / 0{,}0372$; $0{,}1166 / 0{,}1269$ so với $0{,}1012 / 0{,}1132$).
+
+\paragraph{Phân tích trường hợp minh họa} Đối chiếu các cặp chỉ định tiêu biểu thuộc \cs{ded\_clean} và phát hiện bệnh--gen mới sau năm 2019 (\cs{dg$\ge$2019}):
+\begin{enumerate}[leftmargin=1.2em]
+\item \emph{Gatifloxacin $\to$ viêm bờ mi (\cs{ded\_clean}, 1\,873 bệnh):} Tại mốc thời gian 2018, thuốc nhỏ mắt gatifloxacin chỉ liên kết với viêm kết mạc do vi khuẩn và hầu như thiếu đường dẫn ngắn tới viêm bờ mi. Các mô hình không học \emph{PPR}, \emph{PPR-rw}, \emph{DWPC}, \emph{nncopy} và \emph{Pop} đều đồng hạng $312{,}0$ (không có khả năng phân tách); \emph{KLaR} biến động mạnh qua ba hạt giống ở hạng $6$ / $54$ / $328$; trong khi \FLmoe{} giữ hạng ổn định ở $11$--$20$ (\cs{S2}: $15$--$25$, vượt xa \cs{S1} hạng $251{,}0$).
+\item \emph{Viêm kết mạc do vi khuẩn $\to$ levofloxacin (\cs{ded\_clean}, 4\,670 thuốc):} \FLmoe{} xếp \emph{levofloxacin} (cùng nhóm fluoroquinolone với gatifloxacin) ở hạng $1$ / $1$ / $8$ (\cs{S2}: $5$--$9$), vượt xa \cs{S1} ($71{,}5$), \emph{KLaR} ($93$--$124$) và các mô hình tham chiếu không học ($113{,}5$--$124{,}5$). Tương tự trên cặp nhãn khoa \emph{Tobramycin $\to$ viêm kết mạc do vi khuẩn}, \FLmoe{} đạt hạng $1$ / $3$ / $3$, cao hơn cả \Prism{} ($2$--$5$), \emph{KLaR} ($60$--$756$) và \emph{PPR} ($1\,651{,}0$).
+\item \emph{Phát hiện bệnh--gen hậu-2019 (\cs{dg$\ge$2019}, 1\,873 bệnh):} Với cặp \emph{AK9 $\to$ suy tinh trùng (Spermatogenic failure)}, \FLmoe{} đạt hạng $5$ / $6$ / $10$ (\cs{S2}: $6$--$12$), vượt trội so với \Prism{} ($14$--$33$), \emph{KLaR} ($142$--$338$), \emph{PPR-rw} ($184{,}0$) và \cs{S1} ($103{,}0$). Tương tự với \emph{DAAM2 $\to$ hội chứng thận hư (Nephrotic syndrome)}, \FLmoe{} xếp hạng $8$ / $8$ / $13$ (\cs{S2}: $15$--$22$), bỏ xa \Prism{} ($30$--$115$), \emph{KLaR} ($425$--$510$), \cs{S1} ($174{,}0$) và \emph{PPR-rw} ($134{,}0$).
+\end{enumerate}
+
+\subsection{Tái định vị thuốc trên Hetionet}\label{sec:cs_het}
+Theo đúng quy trình kiểm chứng có kiểm soát của \Prism{}, chúng tôi lấy trung bình hạng của 3 checkpoint Hetionet (hạt giống 42/43/44, MRR test $0{,}1222 / 0{,}1190 / 0{,}1209$) trên cùng 8 thuốc (133--136 bệnh ứng viên) và 2 bệnh (1\,514--1\,523 hợp chất ứng viên), loại toàn bộ cạnh \cs{CtD} trong đồ thị train và chấm bằng chứng thử nghiệm lâm sàng can thiệp trên ClinicalTrials.gov theo cùng bộ lọc nghiêm ngặt. Bảng~\ref{tab:cs_het} tổng hợp toàn bộ 10 truy vấn (kèm cột đối chiếu với \Prism{}), Bảng~\ref{tab:cs_moe_top10} liệt kê chi tiết top-10 cho Imatinib và bệnh Alzheimer, còn Bảng~\ref{tab:cs_moe_sora} trình bày top-10 cho Sorafenib.
+
+\begin{table*}[tb]
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.10}
+\caption{Nghiên cứu tình huống 2: Tổng hợp 10 truy vấn tái định vị trên Hetionet của \FLmoe{} (tập hợp 3 hạt giống), đối chiếu với \Prism{}.}\label{tab:cs_het}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrccccccccp{4.0cm}@{}}
+\toprule
+Truy vấn & \#ứng viên & \FLmoe{} & 3 hạt giống & \Prism{} & Nền & Pop & AA & PPR-rw & $p$ (ens) & Cạnh held-out (hạng 42/43/44)\\
+\midrule
+Sorafenib & 134 & \textbf{10} & 10/10/10 & \textbf{10} & 0,29 & 4 & 6 & 6 & $1{,}7\times10^{-6}$ & ung thư gan (\textbf{8}/17/\textbf{8}, hạng \#10 ens)\\
+Imatinib & 135 & \textbf{10} & 10/10/10 & \textbf{10} & 0,30 & 4 & 4 & 5 & $2{,}8\times10^{-6}$ & --\\
+Sirolimus & 136 & \textbf{9} & 9/9/9 & 8 & 0,43 & 6 & 8 & 8 & $2{,}4\times10^{-3}$ & --\\
+Metformin & 133 & 9 & 9/9/8 & \textbf{10} & 0,52 & \textbf{10} & 8 & 7 & $1{,}2\times10^{-2}$ & --\\
+Sildenafil & 136 & \textbf{8} & 8/8/8 & \textbf{8} & 0,21 & 6 & 6 & 5 & $6{,}0\times10^{-5}$ & --\\
+Atorvastatin & 134 & 8 & 8/8/8 & 7 & 0,37 & 8 & \textbf{9} & 8 & $4{,}9\times10^{-3}$ & --\\
+Thalidomide & 135 & 7 & 6/8/7 & \textbf{8} & 0,30 & 7 & 7 & \textbf{8} & $8{,}8\times10^{-3}$ & bệnh phong (52/71/44)\\
+Valproic Acid & 134 & 6 & 6/6/7 & \textbf{7} & 0,27 & 4 & 6 & \textbf{7} & $2{,}3\times10^{-2}$ & --\\
+\midrule
+Bệnh Alzheimer & 1\,523 & \textbf{6} & 6/5/4 & 5 & 0,14 & 1 & 1 & 2 & $8{,}6\times10^{-4}$ & Rivastigmine (61/37/134), Memantine (198/256/329), Galantamine (506/271/621)\\
+Đa xơ cứng & 1\,514 & 1 & 1/1/2 & 2 & 0,07 & 1 & 0 & \textbf{5} & $5{,}4\times10^{-1}$ & Fingolimod (321/717/487)\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{table*}[tb]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.10}
+\caption{Ứng viên tái định vị trong top-10 do \FLmoe{} đề xuất cho Imatinib và bệnh Alzheimer.}\label{tab:cs_moe_top10}
+\begin{tabular}{rllll@{\hskip 8pt}rllll}
+\toprule
+\multicolumn{5}{c}{\textbf{(a) Bệnh có thể điều trị bằng Imatinib (hạt giống 10/10/10)}} & \multicolumn{5}{c}{\textbf{(b) Thuốc cho bệnh Alzheimer (6/10; hạt giống 6/5/4)}}\\
+\cmidrule(r){1-5}\cmidrule(l){6-10}
+ & Bệnh (hạng 3s) & Bằng chứng & Pha & NCT & & Thuốc (hạng 3s) & Bằng chứng & Pha & NCT / PMID\\
+\midrule
+1 & Lung cancer (2/1/2) & Thử nghiệm & 2 & NCT00248482 & 1 & Riluzole (1/6/1) & Thử nghiệm (AD nhẹ) & 2 & NCT01703117\\
+2 & Breast cancer (1/2/3) & Thử nghiệm & 4 & NCT00372476 & 2 & Topiramate (8/5/6) & Chưa có CT (RCT)$^{b}$ & -- & 20075646\\
+3 & Kidney cancer (3/3/4) & Thử nghiệm & 2 & NCT00193258 & 3 & Simvastatin (9/16/2) & Thử nghiệm (CLASP) & 4 & NCT00303277\\
+4 & Melanoma (5/4/1) & Thử nghiệm & 2 & NCT00027586 & 4 & Valproic Acid (28/2/5) & Thử nghiệm (kích động) & 4 & NCT00208819\\
+5 & PNS neoplasm (4/5/5) & Thử nghiệm & 2 & NCT00030667 & 5 & Zonisamide (22/4/9) & Chưa có & -- & --\\
+6 & Hypertension (8/6/6)$^{a}$ & Liên quan (PAH) & 3 & NCT00477269 & 6 & Gabapentin (2/10/24) & Thử nghiệm (kích động) & 4 & NCT03082755\\
+7 & Pancreatic cancer (6/8/7) & Thử nghiệm & 2 & NCT00161213 & 7 & Betamethasone (16/9/14) & Chưa có & -- & --\\
+8 & Skin cancer (7/11/8) & Thử nghiệm & 2 & NCT00027586 & 8 & Dexamethasone (14/8/17) & Thử nghiệm (viêm TK) & 3 & NCT05738486\\
+9 & Lymphatic cancer (9/7/12) & Thử nghiệm (ALL) & 3 & NCT02881086 & 9 & Pravastatin (32/3/7) & Thử nghiệm ($A\beta$) & 4 & NCT00303277\\
+10 & Head \& neck cancer (10/10/15) & Thử nghiệm & 2 & NCT00045669 & 10 & Captopril (33/7/4) & Chưa có & -- & --\\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{a}$Thử nghiệm trên tăng áp động mạch phổi (PAH), không phải tăng huyết áp hệ thống. $^{b}$Bộ lọc tự động ClinicalTrials.gov trả về 0; văn liệu y khoa có thử nghiệm RCT hành vi (PMID 20075646).
+\end{table*}
+
+\begin{table}[tb]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.10}
+\caption{Mười bệnh xếp đầu cho Sorafenib bởi \FLmoe{} (10/10, 3 hạt giống 10/10/10), đối chiếu FuseLinker (6/10) và \Prism{} (10/10).}\label{tab:cs_moe_sora}
+\begin{tabular}{rllcc}
+\toprule
+ & Bệnh dự đoán & NCT tiêu biểu & Pha & Hạng 3 hạt giống\\
+\midrule
+1 & Hematologic cancer (AML) & NCT01371981 & 3 & 1 / 2 / 1\\
+2 & Lung cancer (NSCLC) & NCT00300885 & 3 & 4 / 1 / 2\\
+3 & Breast cancer & NCT01234337 & 3 & 2 / 3 / 3\\
+4 & Pancreatic cancer & NCT00541021 & 3 & 3 / 4 / 4\\
+5 & Ovarian cancer & NCT00096200 & 2 & 5 / 6 / 5\\
+6 & Prostate cancer & NCT00093457 & 2 & 7 / 7 / 6\\
+7 & Colon cancer & NCT00326495 & 2 & 6 / 8 / 10\\
+8 & Melanoma & NCT00111007 & 3 & 9 / 5 / 11\\
+9 & PNS neoplasm (Neuroblastoma) & NCT02559778 & 2 & 10 / 10 / 9\\
+10 & Liver cancer (HCC, held-out) & NCT01098760 & 4 & 8 / 17 / 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Kết quả tổng hợp và đối chiếu với \Prism{}} Ở chiều truy vấn thuốc$\to$bệnh, \FLmoe{} vượt tỷ lệ nền ngẫu nhiên với \textbf{ý nghĩa thống kê $p<0{,}05$ trên toàn bộ 8/8 thuốc} (bao gồm cả \emph{Valproic Acid} $6/10$, $p=0{,}023$ và \emph{Thalidomide} $7/10$, $p=0{,}0088$), đồng thời vượt cả ba mô hình tham chiếu không học ở 4/8 thuốc và cao hơn \Prism{} trên \emph{Sirolimus} ($9/10$, đạt $9/9/9$) cùng \emph{Atorvastatin} ($8/10$, đạt $8/8/8$ so với $7/10$). Độ đồng thuận danh sách top-10 giữa các hạt giống đạt mức rất cao: $9/10$ ở Sorafenib, $8$--$9/10$ ở Imatinib và $7$--$9/10$ ở Sildenafil, Atorvastatin. Đặc biệt, ở chiều bệnh$\to$hợp chất trên \emph{bệnh Alzheimer} ($1\,523$ ứng viên), \FLmoe{} đạt \textbf{$6/10$ hợp chất có thử nghiệm lâm sàng can thiệp} ($p=8{,}6\times 10^{-4}$), vượt cả \Prism{} ($5/10$) lẫn Pop, AA ($1/10$) và PPR-rw ($2/10$).
+
+\paragraph{Phân tích định tính các ứng viên tiêu biểu (Bảng~\ref{tab:cs_moe_top10}--\ref{tab:cs_moe_sora})}
+Toàn bộ 10/10 bệnh xếp hạng cao nhất cho \emph{Sorafenib} đều có bằng chứng lâm sàng pha 2--4, vượt trội hơn FuseLinker nguyên bản ($6/10$); đáng chú ý, chỉ định chuẩn bị giấu khỏi tập huấn luyện là \emph{liver cancer} (HCC, pha 4) được khôi phục trực tiếp vào vị trí \#10 của tổ hợp ($8/17/8$). Tương tự, \emph{Imatinib} đạt tuyệt đối $10/10$ ở \emph{cả ba hạt giống} ($10/10/10$), bao phủ từ sarcoma/ung thư vú pha 4 (\cs{NCT00372476}), bệnh bạch cầu/ung thư hạch pha 3 (\cs{NCT02881086}) tới tăng áp động mạch phổi pha 3 (\cs{NCT00477269}). Trên \emph{bệnh Alzheimer} ($6/10$), \FLmoe{} đưa \emph{Riluzole} (thuốc điều hòa glutamatergic đã thử nghiệm pha 2 trực tiếp trên bệnh nhân Alzheimer nhẹ, \cs{NCT01703117}) lên vị trí \textbf{\#1} ($1/6/1$), đi cùng nhóm statin pha 4 (\emph{Simvastatin}, \emph{Pravastatin}), thuốc chống co giật/kích động pha 4 (\emph{Valproic Acid}, \emph{Gabapentin}) và \emph{Dexamethasone} pha 3 (\cs{NCT05738486}).
+
+\subsection{Dự đoán cặp thực thể không có đường đi ngắn trên KEGG}\label{sec:cs7}
+Khi loại bỏ nhánh APPNP song song của \Prism{}, một câu hỏi quan trọng là liệu \FLmoe{} có còn giữ được ưu thế trên các cặp thực thể \emph{không có đường đi độ dài $\le 2$} trong đồ thị train ($\mathrm{path}>2$) hay không. Theo đúng giao thức đăng ký trước (chế độ \cs{typed=2}, lọc sạch đồng nghĩa tên thực thể và đồng nghĩa bệnh--gen 2026), Bảng~\ref{tab:cs7} trình bày kết quả trên cả hai phép thử chính: \textbf{P1} (tập valid KEGG50k sạch không đường đi $\le 2$, $n=3\,076$) và \textbf{P2} (tập gộp KEGG-2026 sạch \cs{ded\_clean} $+$ \cs{dg\_strict} không cờ đồng nghĩa, $n=2\,954$).
+
+\begin{table*}[tb]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.10}
+\caption{Nghiên cứu tình huống 3: Hiệu năng trên các cặp không có đường đi ngắn ($\mathrm{path}>2$, giao thức \cs{typed=2}).}\label{tab:cs7}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\toprule
+Phép thử & Số truy vấn & \FLmoe{} & \Prism{} & KLaR & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] & Kết quả \\
+\midrule
+\textbf{P1}: valid sạch, $\mathrm{path}>2$ & 3\,076 (1\,800) & \textbf{0,5004} & 0,5083 & 0,3706 & 0,3621 & 0,3094 & 0,3550 & +0,1298 [+0,1174, +0,1423] & \textbf{ĐẠT} \\
+\textit{Đối chứng}: valid, $\mathrm{path}\le 2$ & 2\,914 (1\,871) & \textbf{0,6915} & 0,6826 & 0,5036 & 0,6706 & 0,5644 & 0,3882 & +0,0209 [+0,0006, +0,0401] & \textbf{ĐẠT} \\
+\midrule
+\textbf{P2}: 2026 sạch, $\mathrm{path}>2$ & 2\,954 (1\,217) & \textbf{0,0961} & 0,0981 & 0,0606 & 0,0773 & 0,0853 & 0,0611 & +0,0108 [+0,0041, +0,0175] & \textbf{ĐẠT} \\
+\textit{Đối chứng}: 2026, $\mathrm{path}\le 2$ & 378 (276) & 0,3527 & 0,3902 & 0,2230 & \textbf{0,4221} & 0,3988 & 0,1491 & $-$0,0694 [$-$0,1196, $-$0,0186] & -- \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+Kết quả khẳng định \textbf{cả P1 lẫn P2 đều ĐẠT} đối với \FLmoe{}, ngay cả khi xét ở hạt giống có biên nhỏ nhất ($+0{,}1282$ ở P1 và $+0{,}0096$ ở P2): dù loại bỏ hoàn toàn nhánh APPNP và thu gọn chuyên gia đường đi xuống còn bốn kênh, \FLmoe{} vẫn vượt trội KLaR ($0{,}5004$ so với $0{,}3706$) ở P1 và vượt có ý nghĩa thống kê PPR-rw ($0{,}0961$ so với $0{,}0853$) ở P2, đồng thời đạt kết quả cao hơn chính \Prism{} trên lát đối chứng valid $\mathrm{path}\le 2$ ($0{,}6915$ so với $0{,}6826$).

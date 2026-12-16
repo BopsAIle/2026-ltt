@@ -1,0 +1,73 @@
+% Hinh -- Phan tich noi tai MoE: Router, Path-4Ch va phan tang theo quan he
+\begin{figure*}[tb]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.45cm,vertical sep=1.55cm},
+  width=8.2cm,height=4.7cm,
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  label style={font=\scriptsize},axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+
+% (a) Router weight pi_ind by degree bucket
+\nextgroupplot[title={(a) Trọng số quy nạp $\pi_{\mathrm{ind}}$ theo bậc thực thể truy vấn},
+  symbolic x coords={d0,d1,d3,d11,d50},xtick={d0,d1,d3,d11,d50},enlarge x limits=0.14,
+  xticklabels={$\deg{=}0$,$1\text{--}2$,$3\text{--}10$,$11\text{--}50$,${>}50$},
+  ylabel={$\pi_{\mathrm{ind}}$ (trung bình 3 hạt giống)},ymin=0.27,ymax=0.55,
+  legend style={font=\tiny,at={(0.03,0.97)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.9}]
+\addplot[flpp,very thick,mark=*,mark size=1.6pt] coordinates {(d1,0.4661) (d3,0.4804) (d11,0.4947) (d50,0.4985)};
+\addlegendentry{KEGG50k ($\deg>0$)}
+\addplot[accent,very thick,mark=square*,mark size=1.6pt] coordinates {(d0,0.3260) (d1,0.3101) (d3,0.3058) (d11,0.3034) (d50,0.3012)};
+\addlegendentry{Hetionet}
+\addplot[okgreen,thick,densely dashed,mark=triangle*,mark size=1.6pt] coordinates {(d0,0.3087) (d1,0.3092) (d3,0.3068) (d11,0.3046) (d50,0.3025)};
+\addlegendentry{SuppKG}
+\draw[klar,dashed,thin] ({rel axis cs:0,0}|-{axis cs:d0,0.30})--({rel axis cs:1,0}|-{axis cs:d0,0.30}) node[pos=0.82,below,font=\tiny,klar]{biên dưới $\pi_{\min}=0{,}30$};
+
+% (b) Router pi_ind across KEGG50k relations (fwd vs inv)
+\nextgroupplot[title={(b) Trọng số bộ định tuyến $\pi_{\mathrm{ind}}$ theo từng quan hệ (KEGG50k)},
+  ybar,/pgf/bar width=4.2pt,ymin=0.25,ymax=0.60,enlarge x limits=0.09,
+  symbolic x coords={PG,DTG,NG,DG,DED,DP,DTP,NP,DN},xtick=data,
+  xticklabels={PW-G,DT-G,Net-G,Dis-G,Eff-D,Dis-PW,DT-PW,Net-PW,Dis-Net},
+  x tick label style={rotate=28,anchor=east,font=\tiny},
+  ylabel={$\pi_{\mathrm{ind}}$},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2}]
+\addplot[fill=accent!75,draw=accent] coordinates {(PG,0.4782) (DTG,0.5015) (NG,0.5007) (DG,0.4808) (DED,0.4844) (DP,0.4469) (DTP,0.4816) (NP,0.4157) (DN,0.5027)};
+\addlegendentry{Chiều thuận}
+\addplot[fill=flpp!75,draw=flpp] coordinates {(PG,0.4731) (DTG,0.5290) (NG,0.5115) (DG,0.4737) (DED,0.5024) (DP,0.4950) (DTP,0.5151) (NP,0.4814) (DN,0.4415)};
+\addlegendentry{Chiều nghịch}
+
+% (c) Learned Path-4Ch weights across 4 datasets
+\nextgroupplot[title={(c) Trọng số 4 kênh \cs{Path-4Ch} học được ở Bước 2a},
+  ybar,/pgf/bar width=4.2pt,ymin=0,ymax=0.80,enlarge x limits=0.18,
+  symbolic x coords={KEGG,Het,Supp,Prime},xtick=data,
+  xticklabels={KEGG50k,Hetionet,SuppKG,PrimeKG},
+  ylabel={Trọng số kênh trung bình},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2},
+  nodes near coords,every node near coord/.append style={font=\tiny,rotate=90,anchor=west,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma}]
+\addplot[fill=accent!75,draw=accent] coordinates {(KEGG,0.414) (Het,0.175) (Supp,0.137) (Prime,0.203)};
+\addlegendentry{\cs{aa\_2hop}}
+\addplot[fill=ppr!75,draw=ppr] coordinates {(KEGG,0.342) (Het,0.169) (Supp,0.121) (Prime,0.230)};
+\addlegendentry{\cs{ppr\_sym}}
+\addplot[fill=okgreen!75,draw=okgreen] coordinates {(KEGG,0.324) (Het,0.551) (Supp,0.249) (Prime,0.310)};
+\addlegendentry{\cs{rel\_collab}}
+\addplot[fill=flpp!80,draw=flpp] coordinates {(KEGG,0.578) (Het,0.272) (Supp,0.242) (Prime,0.287)};
+\addlegendentry{\cs{text\_hom}}
+
+% (d) Per-relation MRR on Hetionet (13 biomedical relations)
+\nextgroupplot[title={(d) MRR theo từng quan hệ y sinh trên Hetionet (trung bình 3 hạt giống)},
+  ybar,/pgf/bar width=2.8pt,ymin=0,ymax=0.60,enlarge x limits=0.06,
+  symbolic x coords={CrC,CbG,CtD,DrD,CpD,CuG,GiG,CdG,DaG,DuG,DdG,GcG,GrG},xtick=data,
+  xticklabels={CrC,CbG,CtD,DrD,CpD,CuG,GiG,CdG,DaG,DuG,DdG,GcG,Gr>G},
+  x tick label style={rotate=32,anchor=east,font=\tiny},
+  ylabel={MRR},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9}]
+\addplot[fill=flpp!85,draw=flpp] coordinates {(CrC,0.5246) (CbG,0.3777) (CtD,0.3671) (DrD,0.3602) (CpD,0.2913) (CuG,0.2345) (GiG,0.2086) (CdG,0.1940) (DaG,0.1756) (DuG,0.1049) (DdG,0.0959) (GcG,0.0909) (GrG,0.0404)};
+\addlegendentry{\FLmoe{}}
+\addplot[fill=accent!70,draw=accent] coordinates {(CrC,0.3478) (CbG,0.2825) (CtD,0.2832) (DrD,0.2507) (CpD,0.2133) (CuG,0.1503) (GiG,0.1340) (CdG,0.1435) (DaG,0.1421) (DuG,0.1004) (DdG,0.0912) (GcG,0.0540) (GrG,0.0288)};
+\addlegendentry{Neural MoE}
+\addplot[fill=klar!50,draw=klar] coordinates {(CrC,0.3179) (CbG,0.1370) (CtD,0.0182) (DrD,0.0032) (CpD,0.0177) (CuG,0.0628) (GiG,0.1052) (CdG,0.0567) (DaG,0.0323) (DuG,0.0064) (DdG,0.0110) (GcG,0.0473) (GrG,0.0193)};
+\addlegendentry{Ch.gia RotatE}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Phân tích cơ chế thích ứng nội tại của \FLmoe{}: (a--b) định tuyến có điều kiện theo bậc nút và quan hệ; (c) trọng số 4 kênh \cs{Path-4Ch} tự thích ứng theo cấu trúc từng KG; (d) ưu thế vượt trội trên các quan hệ thuốc--bệnh--gen (\cs{CrC}, \cs{CbG}, \cs{CtD}) so với quan hệ dày đặc \cs{Gr>G} trên Hetionet.}\label{fig:moe_internals}
+\end{figure*}
