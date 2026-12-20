@@ -1,0 +1,213 @@
+%=====================================================================
+\chapter{Từ FL++ v2 đến FuseLinker-MoE}\label{ch:tinhgon}
+%=====================================================================
+
+Chương này là chương bản lề của đề tài. Nó không trình bày một kết quả mới mà
+trả lời một câu hỏi thiết kế: \emph{cái gì trong kiến trúc tiền nhiệm là thực
+sự cần, và cái gì chỉ đang ở đó?} Câu trả lời quyết định toàn bộ hình hài của
+\FLmoe{} ở Chương~\ref{ch:phuongphap}.
+
+Thứ tự lập luận là: chẩn đoán độ phức tạp dư thừa của FL++~v2
+(Mục~\ref{sec:diagnosis}); sáu quyết định tinh gọn và lý do từng quyết định
+(Mục~\ref{sec:sixdecisions}); hệ quả định lượng lên quy mô tham số
+(Mục~\ref{sec:paramscale}); và cuối cùng là cách đề tài tự kiểm chứng rằng
+việc cắt bỏ không làm hỏng các bảo đảm đã tuyên bố (Mục~\ref{sec:unittest}).
+
+%---------------------------------------------------------------------
+\section{Chẩn đoán độ phức tạp dư thừa}\label{sec:diagnosis}
+%---------------------------------------------------------------------
+
+FL++~v2 ra đời để xử lý đồng thời hai thái cực đồ thị: đồ thị biên soạn thủ
+công, thưa và giàu đường đi như KEGG50k, và đồ thị nhiều hub, mật độ lệch như
+Hetionet, SuppKG, PrimeKG. Mỗi lần gặp một khó khăn mới, kiến trúc được bồi
+thêm một thành phần. Kết quả tích tụ sau nhiều vòng như sau:
+
+\begin{itemize}
+  \item \textbf{Bốn giai đoạn huấn luyện, năm bước} theo trình tự
+        \cs{1A} $\to$ \cs{1B-a} $\to$ \cs{1B-b} $\to$ \cs{2} $\to$ \cs{3},
+        trong đó giai đoạn \cs{1A} là một pha InfoNCE \emph{out-of-fold} riêng
+        biệt.
+  \item \textbf{Hai nhánh GNN song song}: một nhánh R-GCN phân rã khối đường
+        chéo và một nhánh APPNP với $K=10$, hợp nhất qua một cổng nhánh và một
+        hệ số thang đo học được.
+  \item \textbf{Bốn đầu giải mã} cộng trực tiếp với nhau:
+        \cs{ComplEx\_full}, \cs{ComplEx\_sem}, \cs{RotatE} và
+        \cs{W\_slot\_text}.
+  \item \textbf{Bộ máy cấu trúc 11 kênh}, mỗi quan hệ có hướng mang $22$ tham
+        số cộng $11$ hệ số thang đo.
+  \item \textbf{Một cờ rẽ nhánh theo bộ dữ liệu} (\cs{use\_cplx\_id}): tức là
+        trên thực tế không tồn tại \emph{một} kiến trúc, mà hai biến thể được
+        chọn thủ công tùy đồ thị.
+\end{itemize}
+
+Ba hệ quả của việc tích tụ này đều bất lợi, và không hệ quả nào trong đó được
+bù lại bằng hiệu năng.
+
+\paragraph{Số tham số lớn một cách không cần thiết} Phần lớn khối lượng tham
+số nằm ở các bảng nhúng theo mã định danh thực thể và ở nhánh GNN thứ hai --
+hai thứ mà Mục~\ref{sec:paramscale} cho thấy có thể bỏ đi gần như không mất
+gì.
+
+\paragraph{Không quy trách nhiệm được cho từng cơ chế} Khi bốn đầu giải mã
+cộng thẳng điểm của nhau, không có cách nào đọc ra chuyên gia nào đang đóng
+góp cho truy vấn nào. Một kiến trúc không diễn giải được là một kiến trúc
+không cải tiến được: khi nó thua, người thiết kế không biết nên sửa chỗ nào.
+
+\paragraph{Nguy cơ quá khớp trên đồ thị thưa} Trên SuppKG v1 -- bộ dữ liệu
+nhiễu nhất và có nhiều nút bậc $0$ nhất -- mỗi tham số thừa là một cơ hội ghi
+nhớ thay vì khái quát hóa.
+
+Bằng chứng mạnh nhất cho chẩn đoán này không đến từ lập luận mà đến từ chính
+nghiên cứu cắt bỏ của FL++~v2: \emph{bỏ giai đoạn \cs{1A} và \cs{1B-a} không
+làm giảm điểm}. Một giai đoạn huấn luyện mà việc loại bỏ nó không gây tổn thất
+đo được thì không phải là một bộ phận của mô hình; nó là chi phí.
+
+%---------------------------------------------------------------------
+\section{Sáu quyết định tinh gọn}\label{sec:sixdecisions}
+%---------------------------------------------------------------------
+
+\FLmoe{} giữ lại ba trụ cột đã được ablation xác nhận là thực sự tạo ra hiệu
+năng, tổ chức chúng thành một hỗn hợp ba chuyên gia \emph{tường minh}, và loại
+bỏ toàn bộ phần còn lại. Bảng~\ref{tab:slim} liệt kê sáu quyết định, mỗi quyết
+định kèm lý do.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Sáu quyết định tinh gọn khi chuyển từ FL++~v2 sang \FLmoe{}.}\label{tab:slim}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Thành phần} & \textbf{FL++ v2} & \textbf{\FLmoe{}} & \textbf{Lý do}\\
+\midrule
+Quy trình huấn luyện & 4 giai đoạn / 5 bước (\cs{1A} InfoNCE OOF $\to$ \cs{1B-a} $\to$ \cs{1B-b} $\to$ \cs{2} $\to$ \cs{3}) & \textbf{2 bước}: Bước 1 huấn luyện MoE nơ-ron đầu cuối; Bước 2a hiệu chỉnh \cs{Path-4Ch} theo OOF; Bước 2b quét $\beta$ trên valid & Ablation của chính FL++ v2 cho thấy bỏ \cs{1A} và \cs{1B-a} không giảm điểm; hợp nhất phần còn lại thành một bước nơ-ron duy nhất.\\
+\rowcolor{rowgray}
+Bộ chiếu văn bản đầu vào & \cs{ResidualFunnel\discretionary{}{}{}Projector} (2 lớp $+$ đường tắt tuyến tính $+$ InfoNCE) $+$ \cs{Text-KNN} & \textbf{Một khối tuyến tính mỗi góc nhìn}: \cs{Linear} $+$ \cs{LayerNorm} $+$ \cs{Dropout} sau chuẩn hóa z-score & Bỏ InfoNCE, bỏ phễu dư và bỏ \cs{Text-KNN}, nhưng \emph{giữ nguyên} cơ chế OOF 3-fold chống rò rỉ cho góc nhìn B.\\
+Xương sống GNN & Hai nhánh song song: R-GCN khối đường chéo $+$ APPNP $K=10$, hợp nhất qua cổng nhánh & \textbf{Một xương sống duy nhất}: \cs{ResidualRGCNLayer} ($2$ lớp; $1$ lớp trên PrimeKG) & Giảm một nửa bộ nhớ và số phép truyền tin; tín hiệu lan truyền nhiều bước được chuyển sang chuyên gia đường đi tường minh, nơi nó đọc được.\\
+\rowcolor{rowgray}
+Đầu giải mã & 4 đầu cộng trực tiếp (\cs{ComplEx\_full}, \cs{ComplEx\_sem}, \cs{RotatE}, \cs{W\_slot\_text}) $+$ cờ \cs{use\_cplx\_id} theo bộ dữ liệu & \textbf{Ba chuyên gia rõ vai trò} $+$ bộ định tuyến có điều kiện theo truy vấn, bị chặn biên & Bỏ hoàn toàn bảng nhúng theo mã định danh của ComplEx và khe văn bản; một kiến trúc duy nhất cho cả bốn bộ dữ liệu, không còn cờ rẽ nhánh.\\
+Hàm mất mát và điều chuẩn & $L_{\mathrm{main}}$ $+$ mất mát căn chỉnh (MSE) $+$ điều chuẩn N3 $+$ lạnh song phương & $L_{\mathrm{main}}$ $+$ phạt $L_2$ nhẹ trên phần dư $E_{\mathrm{rot}}$ $+$ mất mát lạnh song phương & Bỏ mất mát căn chỉnh và N3; giữ đúng hai thành phần có tác dụng đo được.\\
+\rowcolor{rowgray}
+Bộ máy đường đi & \textbf{11 kênh} ($22$ tham số mỗi quan hệ có hướng $+$ $11$ hệ số thang đo) & \textbf{4 kênh} khử mục tiêu: \cs{aa\_2hop}, \cs{ppr\_sym}, \cs{rel\_collab}, \cs{text\_hom} ($4$ trọng số mỗi quan hệ có hướng $+$ $4$ hệ số thang đo chung) & Cắt khoảng $62\%$--$63\%$ tham số của bộ máy đường đi, giảm mạnh nguy cơ quá khớp và rút gọn công thức xuống mức đọc được.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Điểm chung của sáu quyết định là một nguyên tắc duy nhất: \emph{mỗi thành phần
+phải trả lời được câu hỏi ``nếu bỏ anh đi thì mất bao nhiêu điểm''}. Thành
+phần nào không trả lời được bằng một con số thì bị bỏ.
+
+%---------------------------------------------------------------------
+\section{Quy mô tham số và ba trụ cột được giữ lại}\label{sec:paramscale}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:params_cmp} đo trực tiếp số tham số khả huấn của hai mô hình
+theo cấu hình triển khai thực tế, trên cả bốn bộ dữ liệu.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Số tham số khả huấn của FL++~v2 (ở $d=512$) so với \FLmoe{} (ở cấu
+hình preset từng bộ dữ liệu). Cột cuối tách riêng mức giảm của phần quy nạp và
+của bộ máy đường đi.}\label{tab:params_cmp}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l r r >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+\textbf{Bộ dữ liệu} & $|\V|$ & $|\R|$ & \textbf{FL++ v2} & \textbf{\FLmoe{}} & \textbf{Mức giảm}\\
+\midrule
+KEGG50k & 16\,201 & 9 & 20\,863\,095 & \textbf{10\,710\,336} & $-48{,}7\%$ tổng ($-43{,}5\%$ quy nạp; $-61{,}6\%$ đường đi)\\
+\rowcolor{rowgray}
+Hetionet\_aligned & 19\,930 & 13 & 24\,827\,279 & \textbf{9\,322\,600} & $-62{,}5\%$ tổng ($-62{,}2\%$ quy nạp; $-62{,}2\%$ đường đi)\\
+SuppKG v1 & 38\,915 & 15 & 44\,340\,763 & \textbf{16\,664\,444} & $-62{,}4\%$ tổng ($-61{,}7\%$ quy nạp; $-62{,}4\%$ đường đi)\\
+\rowcolor{rowgray}
+PrimeKG & 129\,375 & 30 & 136\,762\,933 & \textbf{34\,050\,642} & $-75{,}1\%$ tổng ($-78{,}3\%$ quy nạp; $-63{,}0\%$ đường đi)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_slim}
+\caption{Số tham số khả huấn của hai thế hệ kiến trúc trên bốn bộ dữ liệu
+(thang logarit). Khoảng cách nới rộng theo quy mô đồ thị: càng nhiều thực thể,
+phần tham số theo mã định danh mà \FLmoe{} loại bỏ càng
+lớn.}\label{fig:slim}
+\end{figure}
+
+Hai nhận xét rút ra từ bảng và hình.
+
+Thứ nhất, \textbf{mức cắt giảm tăng theo quy mô đồ thị}: từ $-48{,}7\%$ trên
+KEGG50k lên $-75{,}1\%$ trên PrimeKG. Điều này không ngẫu nhiên. Phần tham số
+bị loại bỏ nhiều nhất là bảng nhúng theo mã định danh thực thể, vốn tỷ lệ
+thuận với $|\V|$; đồ thị càng lớn thì phần đó càng chiếm tỷ trọng cao. Nói
+cách khác, kiến trúc tinh gọn \emph{mở rộng tốt hơn}, chứ không chỉ nhỏ hơn.
+
+Thứ hai, \textbf{bộ máy đường đi gần như miễn phí}. Ở cả bốn bộ dữ liệu, số
+tham số của chuyên gia đường đi chỉ gồm vài trăm giá trị -- cụ thể là
+$4(2|\R|+1)$ tham số -- so với hàng triệu tham số của phần nơ-ron. Đây là lý
+do đề tài không ngần ngại giữ lại trụ cột này dù đã cắt mọi thứ khác.
+
+\paragraph{Ba trụ cột được giữ lại} Việc cắt bỏ được dẫn dắt bởi một nguyên
+tắc: giữ đúng ba cơ chế mà ablation của thế hệ trước xác nhận là có đóng góp
+đo được, và bỏ phần còn lại.
+
+\begin{enumerate}[label=\textbf{Trụ cột \arabic*.},leftmargin=3.2em]
+  \item \textbf{Chuyên gia hình học có hướng.} Quan hệ trong KG y sinh phần
+        lớn là bất đối xứng (một thuốc điều trị một bệnh, không phải ngược
+        lại). Một chuyên gia mô hình hóa quan hệ như phép quay nắm được tính
+        bất đối xứng ấy, và đó là thành phần mà ablation cho thấy mất nhiều
+        điểm nhất khi loại bỏ.
+  \item \textbf{Bộ máy tín hiệu đường đi.} Tín hiệu ``hai thực thể nối với
+        nhau qua bao nhiêu đường, qua những ai'' là tín hiệu rẻ nhất và mạnh
+        nhất trên KG. Giữ nó ở dạng tường minh, với vài trăm tham số, rẻ hơn
+        hẳn việc cố ép một GNN sâu học lại cùng tín hiệu đó.
+  \item \textbf{Biểu diễn văn bản hai góc nhìn sinh theo OOF.} Đây là lối vào
+        duy nhất cho thực thể bậc $0$. Cơ chế OOF ở Mục~\ref{sec:oof} được giữ
+        nguyên vẹn, không cắt một dòng nào -- vì cắt nó là mở lại đúng lối tắt
+        mà Chương~\ref{ch:dulieu} đã mất công bịt.
+\end{enumerate}
+
+Phần bị bỏ -- nhánh GNN thứ hai, pha InfoNCE riêng, phễu chiếu dư,
+\cs{Text-KNN}, hai đầu giải mã theo mã định danh, mất mát căn chỉnh, điều
+chuẩn N3 và bảy kênh đường đi -- là phần không có con số nào bảo vệ.
+
+%---------------------------------------------------------------------
+\section{Bảo chứng tính đúng đắn bằng kiểm thử}\label{sec:unittest}
+%---------------------------------------------------------------------
+
+Cắt bỏ là thao tác nguy hiểm: một kiến trúc gọn hơn có thể vô tình đánh mất
+một bảo đảm mà kiến trúc cũ có. Đề tài vì vậy không dừng ở việc đo điểm số, mà
+viết ba kiểm thử tự động nhắm thẳng vào ba bảo đảm được tuyên bố. Cả ba đều
+chạy và đạt (\cs{Ran 3 tests ... OK}).
+
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=2.4em]
+  \item \textbf{Khử cạnh mục tiêu không rò rỉ, và tính nhất quán của phiên bản
+        vector hóa} (\cs{test\_leave\_target\_out\_\discretionary{}{}{}zero\_leakage\_and\_parity}).
+        Kiểm thử dựng một đồ thị nhỏ, cho bộ máy đường đi chấm điểm, rồi xác
+        minh hai điều: cạnh một bước nối trực tiếp truy vấn với ứng viên mục
+        tiêu bị khử \emph{chính xác} khỏi mọi kênh, và kết quả của phiên bản
+        vector hóa khớp tuyệt đối với kết quả của phiên bản tham chiếu tính
+        tuần tự. Điều kiện thứ hai quan trọng không kém điều kiện thứ nhất: một
+        tối ưu hóa tốc độ làm sai kết quả là một lỗi im lặng.
+  \item \textbf{Bất biến khởi đầu lạnh, biên của bộ định tuyến, và tính nhất
+        quán theo khối}
+        (\cs{test\_cold\_start\_invariance\_\discretionary{}{}{}router\_and\_chunk\_parity}).
+        Kiểm thử thay đổi các cạnh của đồ thị rồi xác minh biểu diễn
+        $H_{\mathrm{cold}}$ của một nút bậc $0$ \emph{không đổi}; xác minh giá
+        trị định tuyến luôn nằm trong biên đã đặt; và xác minh việc đánh giá
+        chia theo khối cho kết quả giống hệt đánh giá một lần. Đây chính là
+        phiên bản chạy được của Mệnh đề bất biến phát biểu ở
+        Chương~\ref{ch:phuongphap}.
+  \item \textbf{Lượt truyền xuôi và ngược cho mọi cờ cắt bỏ}
+        (\cs{test\_ablation\_modes\_\discretionary{}{}{}forward\_and\_backward}). Kiểm thử chạy
+        toàn bộ các cấu hình cắt bỏ -- tắt từng chuyên gia, cố định bộ định
+        tuyến, bỏ hẳn lớp R-GCN, tắt cơ chế OOF -- và xác minh mô hình vẫn
+        truyền xuôi lẫn truyền ngược được. Nhờ kiểm thử này, mọi con số trong
+        bảng cắt bỏ ở Chương~\ref{ch:thucnghiem} đến từ cùng một đường dẫn mã
+        đã được kiểm chứng, chứ không từ các nhánh mã chỉ chạy một lần.
+\end{enumerate}
+
+Ba kiểm thử này là lý do đề tài dám phát biểu bất biến khởi đầu lạnh dưới dạng
+một mệnh đề có chứng minh ở Chương~\ref{ch:phuongphap}: chứng minh nói rằng
+tính chất ấy \emph{phải} đúng, còn kiểm thử nói rằng bản hiện thực \emph{thật
+sự} có nó.

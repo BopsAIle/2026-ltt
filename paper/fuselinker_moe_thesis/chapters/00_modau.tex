@@ -1,0 +1,187 @@
+%=====================================================================
+% MO DAU
+%=====================================================================
+\unchapter{Mở đầu}
+
+\newcommand{\modausec}[1]{%
+  \section*{#1}\addcontentsline{toc}{section}{#1}}
+
+\modausec{1. Tính cấp thiết và bối cảnh của đề tài}
+
+Đồ thị tri thức (\emph{knowledge graph}, KG) y sinh như KEGG, Hetionet, SuppKG
+và PrimeKG tích hợp tri thức rải rác trong hàng chục cơ sở dữ liệu thành các bộ
+ba $(h,r,t)$ nối gen, thuốc, bệnh, con đường sinh học và kiểu hình. Bài toán
+\emph{dự đoán liên kết} -- suy luận các bộ ba còn thiếu -- vì thế trở thành một
+công cụ thu hẹp không gian giả thuyết cho tái định vị thuốc, dự đoán tương tác
+thuốc--đích và chú giải chức năng gen. Giá trị thực tiễn của nó nằm ở chỗ mỗi
+giả thuyết bị loại bỏ sớm là một thí nghiệm ướt không phải thực hiện.
+
+Khác với các KG tổng quát như Freebase hay WordNet, KG y sinh đặt ra ba thách
+thức đặc thù, và cả ba đều chi phối thiết kế của đề tài này:
+
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Phân bố bậc đuôi dài.} Một số ít nút trung tâm (\emph{hub}) sở
+        hữu hàng nghìn liên kết, trong khi phần lớn thực thể chỉ có từ một đến
+        ba cạnh. Mọi cơ chế học dựa trên tần suất đều bị kéo về phía hub.
+  \item \textbf{Mất cân đối mật độ giữa các quan hệ.} Trên Hetionet, ba quan hệ
+        gen--gen chiếm tới $84{,}4\%$ tổng số cạnh, còn quan hệ điều trị -- đúng
+        loại quan hệ mà ứng dụng tái định vị thuốc cần -- chỉ chiếm $0{,}2\%$.
+        Một mô hình tối ưu hóa mất mát toàn cục có thể bỏ qua hoàn toàn các
+        quan hệ hiếm mà vẫn trông rất tốt trên chỉ số tổng hợp.
+  \item \textbf{Đồ thị mở theo thời gian.} KG y sinh liên tục tiếp nhận thực
+        thể mới chưa có cạnh quan sát nào trong tập huấn luyện. Đây là bài toán
+        \emph{khởi đầu lạnh}, và đó cũng chính là tình huống sử dụng thực tế:
+        câu hỏi đáng giá nhất thường được đặt ra về một thực thể vừa mới xuất
+        hiện trong y văn.
+\end{enumerate}
+
+Các hướng tiếp cận hiện hành có thể quy về ba dòng. Dòng thứ nhất kết hợp mạng
+nơ-ron đồ thị (GNN) với biểu diễn từ mô hình ngôn ngữ tiền huấn luyện
+(PLM/LLM): FuseLinker ghép nhúng văn bản sinh bởi mô hình ngôn ngữ lớn, nhúng
+không gian hyperbolic Poincaré và một bộ mã hóa đồ thị; KLaR dùng GNN chú ý
+theo quan hệ, căn chỉnh ngữ nghĩa qua bước đi ngẫu nhiên văn bản hóa và một bộ
+giải mã hỗn hợp chuyên gia thưa. Dòng thứ hai học biểu diễn \emph{theo cặp nút}
+trên không gian đường đi của đồ thị, tiêu biểu là BioPathNet mở rộng từ NBFNet.
+Dòng thứ ba tiền huấn luyện GNN tự giám sát đa tác vụ, tiêu biểu là LukePi.
+
+Khi được đánh giá lại trên cùng một giao thức xếp hạng toàn bộ có lọc, với đồ
+thị truyền tin giới hạn nghiêm ngặt trong tập huấn luyện, các hạn chế của những
+mô hình trên bộc lộ rõ. FuseLinker nguyên bản chỉ khai thác mô tả nội tại của
+thực thể, còn nhúng Poincaré của nó trên thực tế chủ yếu phân tách theo
+\emph{kiểu} thực thể; hệ quả là mô hình không vượt được mốc tham chiếu độ phổ
+biến trên Hetionet và SuppKG. KLaR thiếu cơ chế suy luận cho thực thể bậc 0 và
+phụ thuộc vào lấy mẫu âm cục bộ khi huấn luyện.
+
+Đáng chú ý hơn cả là một vấn đề chung của cả thế hệ kiến trúc lai -- bao gồm
+FL++~v2, mô hình tiền nhiệm trực tiếp của đề tài này. Để đạt hiệu năng cao, các
+kiến trúc ấy chồng ghép nhiều nhánh truyền tin, nhiều đầu giải mã và nhiều giai
+đoạn huấn luyện phụ trợ. Cái giá phải trả có ba mặt: số tham số khả huấn tăng
+nhanh; nguy cơ quá khớp trên các đồ thị thưa như SuppKG tăng theo; và quan
+trọng nhất, không còn cách nào quy trách nhiệm cho từng cơ chế -- khi mô hình
+thắng, ta không biết nhờ thành phần nào, và khi nó thua, ta không biết phải bỏ
+cái gì. Chính nghiên cứu cắt bỏ của FL++~v2 đã cho thấy có những giai đoạn
+huấn luyện mà việc loại bỏ chúng \emph{không} làm giảm điểm.
+
+Đề tài này đặt câu hỏi ngược lại với xu hướng cộng dồn mô-đun: \emph{liệu có
+thể bỏ bớt mà vẫn mạnh hơn không?}
+
+\modausec{2. Mục tiêu và câu hỏi nghiên cứu}
+
+Mục tiêu tổng quát của đề tài là thiết kế, hiện thực và đánh giá một kiến trúc
+dự đoán liên kết trên KG y sinh \emph{tinh gọn hơn} thế hệ tiền nhiệm về số
+tham số và số giai đoạn huấn luyện, nhưng \emph{không kém hơn} về mọi chỉ số đo
+được, và \emph{diễn giải được} về mặt phân vai giữa các cơ chế.
+
+Mục tiêu đó được cụ thể hóa thành bốn câu hỏi nghiên cứu:
+
+\begin{description}[leftmargin=2.6em,style=nextline,font=\normalfont\bfseries]
+  \item[Q1.] Dưới giao thức xếp hạng toàn bộ có lọc -- tức xếp hạng đáp án đúng
+        trên \emph{toàn bộ} tập thực thể chứ không trên một nhúm mẫu âm được
+        lấy mẫu -- khoảng cách thực sự giữa một mô hình học được và hai mốc
+        tham chiếu nghiêm khắc là bao nhiêu? Hai mốc đó là mô hình độ phổ biến
+        (Pop), vốn không học gì ngoài tần suất, và mười mô hình KGE/GNN tiêu
+        chuẩn được tinh chỉnh siêu tham số trên cùng phân chia dữ liệu.
+  \item[Q2.] Có thể khai thác văn bản của \emph{láng giềng một bước} của một
+        thực thể -- một nguồn tín hiệu giàu hơn hẳn mô tả nội tại -- mà không
+        vô tình tạo ra lối tắt cho phép mô hình đọc được đáp án hay không? Nếu
+        có thì cơ chế nào bảo đảm điều đó, và bảo đảm ấy kiểm chứng được bằng
+        cách nào?
+  \item[Q3.] Một kiến trúc hỗn hợp chuyên gia gồm \emph{ba} chuyên gia phân vai
+        rõ ràng trên \emph{một} bộ mã hóa chung có thay thế được kiến trúc chồng
+        ghép bốn giai đoạn của thế hệ trước hay không? Và nếu có, từng chuyên
+        gia đóng góp bao nhiêu -- đo bằng nghiên cứu cắt bỏ khớp hạt giống, chứ
+        không bằng lập luận thiết kế?
+  \item[Q4.] Mô hình có \emph{đáng tin} hay không khi được phép \emph{từ chối
+        trả lời}? Nghĩa là: thứ tự độ tin cậy do mô hình sinh ra có cho phép bỏ
+        qua những truy vấn khó để giảm rủi ro trên phần còn lại hay không (đo
+        bằng đường cong rủi ro--độ phủ và AURC), và giá trị của mô hình có còn
+        giữ được khi rời khỏi phân chia ngẫu nhiên, sang các bối cảnh đánh giá
+        theo thời gian và theo bằng chứng lâm sàng độc lập hay không?
+\end{description}
+
+Bốn câu hỏi này được trả lời tường minh, bằng số và bằng tham chiếu tới bảng
+cụ thể, ở Chương~\ref{ch:ketluan}.
+
+\modausec{3. Đối tượng, phạm vi và phương pháp nghiên cứu}
+
+\textbf{Đối tượng.} Bài toán dự đoán liên kết trên bốn đồ thị tri thức y sinh
+công khai: KEGG50k, Hetionet, SuppKG v1 và PrimeKG; cùng với kiến trúc
+\FLmoe{} do đề tài đề xuất và các mô hình đối sánh.
+
+\textbf{Phạm vi.} Đề tài giới hạn ở sáu hạng mục công việc: (1) kiểm toán và
+chuẩn hóa dữ liệu, bao gồm phát hiện và loại bỏ các đường rò rỉ trong quy trình
+tiền nhiệm; (2) xây dựng biểu diễn văn bản hai góc nhìn chống rò rỉ; (3) thiết
+kế và hiện thực kiến trúc \FLmoe{}; (4) đánh giá đối sánh với mười mô hình
+KGE/GNN tiêu chuẩn, FuseLinker gốc, KLaR và mô hình độ phổ biến, kèm nghiên cứu
+cắt bỏ; (5) đánh giá năng lực phân biệt và dự đoán chọn lọc; (6) ba nghiên cứu
+tình huống ứng dụng. Đề tài \emph{không} bao gồm việc thu thập dữ liệu y sinh
+mới, không bao gồm kiểm chứng thực nghiệm ướt, và không đưa ra khuyến nghị lâm
+sàng.
+
+\textbf{Phương pháp.} Đề tài theo phương pháp thực nghiệm có đối chứng: mọi mô
+hình được huấn luyện và đánh giá trên cùng một phân chia dữ liệu, cùng một
+nguồn văn bản, cùng một giao thức xếp hạng; mọi kết quả chính được chạy lại
+trên nhiều hạt giống và báo cáo kèm độ lệch; và mọi nghiên cứu tình huống đều
+cố định tiêu chí đánh giá \emph{trước} khi xem kết quả. Các tính chất mà đề tài
+tuyên bố về mặt thiết kế -- đặc biệt là bất biến khởi đầu lạnh và tính không rò
+rỉ của bộ máy đường đi -- được bảo chứng bằng kiểm thử tự động chạy được, chứ
+không chỉ bằng lập luận.
+
+\modausec{4. Những đóng góp chính của đề tài}
+
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=2.4em]
+  \item \textbf{Một kiến trúc hỗn hợp chuyên gia phân cấp ba chuyên gia, thống
+        nhất và gọn nhẹ.} \FLmoe{} dùng một bộ mã hóa chung duy nhất -- chuẩn
+        hóa z-score, một phép chiếu tuyến tính và một xương sống R-GCN dư -- cấp
+        biểu diễn cho hai chuyên gia nơ-ron ở tầng thứ nhất (\cs{Sem-ComplEx}
+        quy nạp thuần và \cs{RotatE} Euclid với phần dư bị chặn) qua một bộ định
+        tuyến có điều kiện theo truy vấn, rồi dung hợp ở tầng thứ hai với
+        chuyên gia đường đi bốn kênh. Toàn bộ hệ thống chỉ dùng
+        $9{,}32$--$34{,}05$ triệu tham số khả huấn.
+  \item \textbf{Một cuộc kiểm toán pháp y đối với quy trình đánh giá tiền
+        nhiệm.} Đề tài chỉ ra bốn khuyết tật định lượng được trong quy trình
+        FuseLinker gốc -- rò rỉ đồ thị kiểm tra, mẫu âm sai kiểu, rò rỉ cạnh
+        đảo ngược và suy biến nhúng hình học -- và dựng lại bốn bộ dữ liệu
+        chuẩn sạch làm nền cho mọi so sánh về sau. Đây là đóng góp dùng lại
+        được cho cộng đồng, độc lập với kiến trúc đề xuất.
+  \item \textbf{Cơ chế chống rò rỉ \emph{out-of-fold} và bất biến khởi đầu
+        lạnh.} Biểu diễn văn bản hai góc nhìn sinh theo ba lớp \emph{out-of-fold},
+        cổng nhận thức bậc ngữ cảnh, hàm mất mát khởi đầu lạnh song phương và
+        bước hiệu chỉnh đường đi \emph{leave-target-out} cùng bảo đảm rằng một
+        thực thể bậc 0 nhận đúng một biểu diễn thuần văn bản. Tính chất này
+        được phát biểu thành mệnh đề, chứng minh và kiểm thử tự động.
+  \item \textbf{Cơ chế thích ứng trực tiếp với hai đặc thù cấu trúc của KG y
+        sinh.} Chuẩn hóa cân bằng quan hệ trong xương sống R-GCN ngăn các quan
+        hệ chiếm đa số lấn át quan hệ hiếm; việc lọc láng giềng ưu tiên nút bậc
+        thấp, dùng khoảng cách Euclid bị chặn và chuẩn hóa đối xứng làm giảm
+        thiên vị hub. Nhờ đó mô hình vượt toàn bộ đối chuẩn ở cả 12/12 tổ hợp
+        bộ dữ liệu $\times$ bộ mã hóa.
+  \item \textbf{Đánh giá độ tin cậy dưới góc nhìn dự đoán chọn lọc.} Ngoài các
+        chỉ số xếp hạng quen thuộc, đề tài đánh giá mô hình bằng
+        $\mathrm{AUC}_{\mathrm{rank}}$, ROC/PR trên xác suất hậu nghiệm và
+        đường cong rủi ro--độ phủ (AURC, E-AURC) -- tức trả lời câu hỏi mô hình
+        có biết lúc nào nên im lặng hay không. Đây là góc đánh giá mà các công
+        trình tiền nhiệm trên cùng bộ dữ liệu chưa thực hiện.
+\end{enumerate}
+
+\modausec{5. Bố cục của báo cáo}
+
+Báo cáo gồm tám chương và ba phụ lục.
+\textbf{Chương~\ref{ch:tongquan}} trình bày bài toán, giao thức đánh giá, hệ
+thước đo -- trong đó có các thước đo phân biệt và dự đoán chọn lọc -- và lược
+khảo các công trình liên quan, kết bằng một bảng đối sánh đa chiều.
+\textbf{Chương~\ref{ch:dulieu}} trình bày cuộc kiểm toán dữ liệu, đặc tả bốn bộ
+chuẩn sạch và cơ chế nhúng văn bản hai góc nhìn.
+\textbf{Chương~\ref{ch:tinhgon}} là chương bản lề của đề tài: chẩn đoán độ phức
+tạp dư thừa của FL++~v2 và sáu quyết định tinh gọn dẫn tới \FLmoe{}.
+\textbf{Chương~\ref{ch:phuongphap}} đặc tả kiến trúc và quy trình huấn luyện
+hai bước.
+\textbf{Chương~\ref{ch:thucnghiem}} báo cáo kết quả đối sánh và nghiên cứu cắt
+bỏ.
+\textbf{Chương~\ref{ch:auc}} đánh giá năng lực phân biệt, dự đoán chọn lọc và
+giải phẫu hoạt động nội tại của hỗn hợp chuyên gia.
+\textbf{Chương~\ref{ch:cs}} trình bày ba nghiên cứu tình huống ứng dụng.
+\textbf{Chương~\ref{ch:ketluan}} trả lời bốn câu hỏi nghiên cứu, nêu tám nhóm
+hạn chế và năm hướng phát triển.
+Ba phụ lục lần lượt cung cấp siêu tham số và lệnh tái lập, khuôn mẫu văn bản
+hóa, và các bảng số liệu chi tiết.

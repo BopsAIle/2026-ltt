@@ -1,0 +1,104 @@
+% Hinh 2 -- kien truc FuseLinker-MoE tinh gon
+\begin{figure}[htbp]
+\centering
+\def\ttl{\footnotesize\bfseries}%
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,
+  every node/.style={font=\sffamily\scriptsize,text=black},
+  base/.style={rounded corners=2.5pt,align=center,inner sep=3pt,line width=0.6pt},
+  tab/.style={base,draw=klar,fill=white,text width=3.45cm,minimum height=0.95cm,
+    double copy shadow={shadow xshift=2pt,shadow yshift=-2pt,fill=boxgray,draw=klar!60}},
+  blk/.style={base,draw=accent,fill=white,text width=3.35cm},
+  key/.style={base,draw=accent,fill=accentlight,text width=7.3cm},
+  cblk/.style={base,draw=flpp!75,fill=white,text width=3.35cm},
+  ckey/.style={base,draw=flpp!75,fill=flpp!7,text width=4.2cm},
+  sblk/.style={base,draw=okgreen!80!black,fill=okgreen!7,text width=4.2cm},
+  lossb/.style={base,draw=pop!85!black,fill=pop!9,minimum height=0.9cm},
+  arr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,accent},
+  carr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,flpp!80},
+  sarr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,okgreen!80!black},
+  larr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,pop!85!black},
+  garr/.style={-{Stealth[length=3.5pt,width=3pt]},line width=0.5pt,klar},
+  share/.style={densely dashed,line width=0.75pt,okgreen},
+  lbl/.style={font=\sffamily\tiny,fill=white,inner sep=1pt},
+  stepc/.style={circle,fill=accentlight,draw=accent,line width=0.6pt,text=black,font=\sffamily\scriptsize\bfseries,inner sep=1.2pt,minimum size=11pt},
+  steplbl/.style={font=\sffamily\tiny\bfseries,align=center,text width=1.25cm}]
+%---------------- toa do
+\def\xL{3.65}\def\xR{8.05}\def\xM{5.85}
+\def\xc{13.45}
+\def\rA{0}\def\rB{-1.65}\def\rC{-3.3}\def\rD{-5.15}\def\rE{-7.2}\def\rF{-9.6}\def\rG{-11.4}
+%---------------- thanh buoc (trai)
+\foreach \y/\n/\t in {\rA/1/Đầu vào\\(đóng băng),\rB/2/Chiếu tuyến\\tính (z-score),\rC/3/Cổng nhận\\thức bậc,\rD/4/R-GCN dư\\duy nhất,
+                      \rE/5/Ba chuyên\\gia \& Router,\rF/6/Dung hợp\\MoE,\rG/7/Hàm\\mất mát}{
+  \node[stepc] (s\n) at (0.7,\y+0.12) {\n};
+  \node[steplbl,anchor=north] at (s\n.south) {\t};}
+%================ 1. Dau vao
+\node[font=\sffamily\tiny] (encnote) at (\xM,1.22) {bộ mã hoá văn bản đóng băng: \textbf{PubMedBERT} / BERT / Flan-T5, 768 chiều};
+\node[tab] (xb) at (\xL,\rA) {{\ttl Bảng nhúng góc nhìn B}\\láng giềng 1-hop theo quan hệ\\[1pt]{\tiny\itshape sinh 3-fold OOF khi train,\\bảng full khi đánh giá}};
+\node[tab] (xa) at (\xR,\rA) {{\ttl Bảng nhúng góc nhìn A}\\hồ sơ y sinh, không dùng cạnh\\[1pt]{\tiny\itshape tên, đồng nghĩa, mô tả\\có cho mọi thực thể (kể cả bậc 0)}};
+%================ 2. Chieu tuyen tinh
+\node[blk,minimum height=1.0cm] (pb) at (\xL,\rB) {{\ttl Chiếu góc nhìn B}\\{\tiny Linear + LayerNorm + Dropout $\to g^{u}$}};
+\node[blk,minimum height=1.0cm] (pa) at (\xR,\rB) {{\ttl Chiếu góc nhìn A}\\{\tiny Linear + LayerNorm + Dropout $\to t^{u}$}};
+%================ 3. Cong theo bac
+\node[key,minimum height=1.15cm] (gate) at (\xM,\rC) {{\ttl Cổng nhận thức bậc} $\gamma_v=\sigma(\text{gate}([g^u_v;t^u_v]))\cdot\mathbb{I}[\deg_{\mathrm{tr}}(v)>0]$\\[2pt]
+  $z_v=\sqrt{d}\,(\gamma_v\odot g^u_v+(1-\gamma_v)\odot t^u_v)$ \quad (bậc 0 chỉ dùng góc nhìn A)};
+%================ 4. Mot xuong song R-GCN duy nhat
+\node[key,minimum height=1.25cm] (rgcn) at (\xM,\rD) {{\ttl Xương sống Residual R-GCN duy nhất} ($L=2$ tầng; $1$ tầng trên PrimeKG)\\[2pt]
+  chuẩn hoá cân bằng quan hệ dày--thưa trên $\mathcal{G}_{\mathrm{tr}}$ + kết nối tắt $\to H_{\mathrm{sem}}$};
+%================ 5. Chuyen gia 1 & 2 + Router
+\node[blk,minimum height=1.45cm] (exp1) at (\xL,\rE) {{\ttl Chuyên gia 1: Sem-ComplEx}\\quy nạp thuần trên $H_{\mathrm{sem}}$\\{\tiny không dùng ID thực thể ($E_{\mathrm{id}}=0$)}};
+\node[blk,minimum height=1.45cm] (exp2) at (\xR,\rE) {{\ttl Chuyên gia 2: RotatE Euclid}\\$H_{\mathrm{rot}}=W_{\mathrm{rot}}H_{\mathrm{sem}}+\mathbb{I}[\deg>0]\odot E_{\mathrm{rot}}$\\{\tiny quay pha $\theta_r$, khoảng cách $-\tau_r\|q-h_o\|_2$}};
+%================ 6. Router & MoE Mix
+\node[key,minimum height=1.35cm] (mix) at (\xM,\rF) {{\ttl Bộ định tuyến MoE bị chặn} ($\pi\in[0{,}30,\,0{,}70]$)\\[1pt]
+  $\pi = \pi_{\min} + (1{-}2\pi_{\min})\,\mathrm{softmax}(\mathrm{MLP}_{\mathrm{rt}}([e_r,\log(1{+}\deg), \mathbb{I}_{\mathrm{cold}}]))$\\[1pt]
+  Tầng 1: $s_{\mathrm{neural}} = 2(\pi_0 s_{\mathrm{ind}} + \pi_1 s_{\mathrm{rot}})$;\enspace Tầng 2 (B2b): $s = s_{\mathrm{neural}} + \beta s_{\mathrm{path}}$};
+%================ Nhanh lanh + Chuyen gia 3
+\node[ckey,minimum height=1.1cm] (zc) at (\xc,\rC) {{\ttl Đầu vào bậc 0}\\chỉ dùng $z^c_v = \sqrt{d}\,t^u_v$\\{\tiny bất biến tuyệt đối với $\mathcal{G}_{\mathrm{tr}}$}};
+\node[ckey,minimum height=1.2cm] (rgcnc) at (\xc,\rD) {{\ttl R-GCN bậc 0 (dùng chung)}\\chỉ biến đổi tự thân $\to H_{\mathrm{cold}}$\\{\tiny $H^{\mathrm{rot}}_{\mathrm{cold}}=W_{\mathrm{rot}}H_{\mathrm{cold}}$}};
+\node[sblk,minimum height=1.65cm] (path4) at (\xc,\rE) {{\ttl Chuyên gia 3: Path-4Ch}\\4 kênh Leave-Target-Out từ $\mathcal{G}_{\mathrm{tr}}, S_{\mathrm{text}}$:\\
+  {\tiny \textbullet\ aa\_2hop \textbullet\ ppr\_sym (qua cổng $P_{\mathrm{type}}$)\\\textbullet\ rel\_collab \textbullet\ text\_hom + bù $S_{\mathrm{text}}$ bậc 0}\\
+  {\tiny hiệu chỉnh trên logit OOF (tắt $E_{\mathrm{rot}}$) ở Bước 2a}};
+%================ 7. Ham mat mat
+\node[lossb,text width=4.0cm] (lmain) at (\xL+0.3,\rG) {{\ttl Mất mát chính + KL \& L2}\\1-vs-All CE ($\epsilon=0{,}05$) + $\mathcal{L}_{\mathrm{bal}}$ + $10^{-4}\|E_{\mathrm{rot}}\|_2^2$};
+\node[lossb,text width=3.5cm] (lcold) at (\xR+0.55,\rG) {{\ttl Mất mát lạnh song phương}\\$\lambda_{\mathrm{cold}}\cdot\frac{1}{2}(\mathcal{L}_{\mathrm{cold},q}+\mathcal{L}_{\mathrm{cold},a})$};
+\node[lossb,text width=3.9cm,fill=pop!18] (ltot) at (\xc,\rG) {{\ttl Tổng Bước 1}\\$\mathcal{L}_{\mathrm{main}}+\mathcal{L}_{\mathrm{bal}}+\mathcal{L}_{\mathrm{reg}}+\lambda_{\mathrm{cold}}\mathcal{L}_{\mathrm{cold}}$};
+%================ Mui ten luong chinh
+\draw[arr] (xb)--(pb); \draw[arr] (xa)--(pa);
+\draw[arr] (pb)--(gate.north-|pb); \draw[arr] (pa)--(gate.north-|pa);
+\draw[arr] (gate)--(rgcn);
+\draw[arr] (rgcn.south-|exp1)--(exp1); \draw[arr] (rgcn.south-|exp2)--(exp2);
+\draw[arr] (exp1)--(mix.north-|exp1); \draw[arr] (exp2)--(mix.north-|exp2);
+\draw[arr] (mix.south-|lmain)--(lmain);
+%================ Mui ten nhanh lanh & Path
+\coordinate (tap) at (\xR,{(\rB-0.5+\rC+0.57)/2});
+\fill[flpp!80] (tap) circle (1.4pt);
+\draw[carr,rounded corners=3pt] (tap)-|(zc.north) node[pos=0.32,above,lbl,fill=none]{chỉ góc nhìn A};
+\draw[carr] (zc)--(rgcnc);
+\draw[share] (rgcn.east)--(rgcnc.west) node[midway,above,lbl,fill=none]{dùng chung};
+\draw[carr,rounded corners=3pt] (rgcnc.east)--++(0.35,0)|-($(path4.south)+(0,-0.18)$)-|(lcold.north);
+\draw[sarr,rounded corners=3pt] (path4.south)--++(0,-0.45)-|(mix.east) node[pos=0.22,below,lbl,fill=none]{Bước 2b: $+\beta\,s_{\mathrm{path}}$};
+\draw[larr] (lmain)--(lcold); \draw[larr] (lcold)--(ltot);
+%================ Khung nen & Lich huan luyen 2 buoc
+\begin{scope}[on background layer]
+\node[fit=(encnote)(xb)(xa)(gate)(rgcn)(exp1)(exp2)(mix),fill=accent!4,draw=accent!35,rounded corners=5pt,inner xsep=10pt,inner ysep=8pt,
+  label={[font=\sffamily\scriptsize\bfseries,anchor=south west,inner sep=2pt]north west:Luồng MoE neural chính (hai chuyên gia neural + bộ định tuyến)}] {};
+\node[fit=(zc)(rgcnc),fill=flpp!4,draw=flpp!35,rounded corners=5pt,inner xsep=8pt,inner ysep=6pt] {};
+\node[fit=(path4),fill=okgreen!4,draw=okgreen!35,rounded corners=5pt,inner xsep=8pt,inner ysep=6pt] {};
+\node[fit=(lmain)(lcold)(ltot),fill=pop!4,draw=pop!45,rounded corners=5pt,inner xsep=8pt,inner ysep=5pt] {};
+\end{scope}
+\node[base,draw=klar!60,fill=white,align=left,text width=5.25cm,anchor=north west,inner sep=4pt] (sched) at (10.75,1.45)
+  {{\ttl Huấn luyện hai bước gọn nhẹ}\\[2pt]
+  \begin{tabular}{@{}l@{\enspace}l@{}}
+  \textbf{Bước 1} & Huấn luyện End-to-End Neural MoE\\
+                  & (Chuyên gia 1 + 2 + Router + lạnh)\\
+  \textbf{Bước 2a}& Hiệu chỉnh Path-4Ch trên logit OOF\\
+                  & (tắt $E_{\mathrm{rot}}$ để chống học thuộc)\\
+  \textbf{Bước 2b}& Chọn hệ số $\beta$ trên tập valid\\
+                  & (0 bước gradient trên valid/test)
+  \end{tabular}};
+\draw[arr] ([shift={(0.05,-0.25)}]sched.south west)--++(0.4,0) node[right,font=\sffamily\tiny]{luồng chính};
+\draw[carr] ([shift={(1.55,-0.25)}]sched.south west)--++(0.4,0) node[right,font=\sffamily\tiny]{nhánh lạnh};
+\draw[sarr] ([shift={(2.95,-0.25)}]sched.south west)--++(0.4,0) node[right,font=\sffamily\tiny]{Path-4Ch};
+\end{tikzpicture}}%
+\caption{Kiến trúc \FLmoe{}: một xương sống R-GCN dư duy nhất, ba chuyên gia bổ trợ phân cấp hai tầng và quy trình huấn luyện hai bước.}\label{fig:arch}
+\end{figure}

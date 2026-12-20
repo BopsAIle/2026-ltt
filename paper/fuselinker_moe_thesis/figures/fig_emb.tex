@@ -1,0 +1,25 @@
+% Hinh: dung bieu dien van ban hai goc nhin out-of-fold.
+% Chep tu paper/fuselinker_moe_vi/sections/03_method.tex, gian cho mot cot.
+\begin{tikzpicture}[
+  every node/.style={font=\sffamily\footnotesize},
+  src/.style={draw=klar,fill=boxgray,rounded corners=2pt,align=left,text width=5.4cm,inner sep=5pt},
+  emb/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,text width=5.4cm,inner sep=5pt},
+  arr/.style={-{Stealth[length=5pt]},thick,accent}]
+\node[src] (sa) at (0,0) {\textbf{Hồ sơ thực thể}: tên chuẩn, đồng nghĩa, mô tả\\ (NCBI Gene, KEGG REST, UMLS/iDISK, \ldots)\\ \emph{Cấm}: TARGET, EFFICACY, SRDEF};
+\node[src] (sb) at (6.4,0) {\textbf{Cạnh huấn luyện} chia 3 fold theo \emph{cặp đỉnh không thứ tự}\\ bảng full: $\Etr$\\ bảng fold $k$: $\Etr\setminus\mathrm{fold}_k$};
+\node[emb,below=0.5cm of sa] (va) {\textbf{Góc nhìn A} $x^{\mathrm{name}}_v$\\ hồ sơ nội tại, độc lập với cạnh\\ phủ 100\% thực thể, kể cả bậc 0};
+\node[emb,below=0.5cm of sb] (vb) {\textbf{Góc nhìn B} $x^{\mathrm{gt}}_v$\\ mỏ neo định danh + tối đa 5 láng giềng mỗi quan hệ\\ (2 hub + 3 nút đặc thù bậc thấp)};
+\node[draw=flpp!70,fill=flpp!6,rounded corners=2pt,align=center,text width=11.4cm,inner sep=5pt]
+  (enc) at ($(va.south)!0.5!(vb.south)+(0,-0.95)$)
+  {\textbf{Bộ mã hóa ngôn ngữ cố định} (PubMedBERT / BERT Base / Flan-T5 Base)\\
+   \cs{max\_len}$=256$ (0\% cắt cụt) $\to$ masked mean pooling\\
+   $\to$ gộp đoạn theo trọng số $w_r=\log(1+n_r)$ $\to$ chuẩn hóa $L_2$};
+\node[draw=okgreen!70,fill=okgreen!6,rounded corners=2pt,align=center,text width=11.4cm,inner sep=5pt]
+  (chk) at ($(enc.south)+(0,-0.85)$)
+  {\textbf{Kiểm toán tự động} (\cs{checks\_rich.py}): 44 kiểm thử, 0 vi phạm\\
+   khớp thứ tự \cs{entity2index.pkl} $\cdot$ $\lVert x\rVert_2=1\pm10^{-5}$ $\cdot$ không NaN/Inf\\
+   0 cạnh \cs{fold}$_k$ trong bảng OOF $\cdot$ 0 rò rỉ ở mức bộ bốn $(h,r,\mathrm{dir},t)$};
+\draw[arr] (sa)--(va); \draw[arr] (sb)--(vb);
+\draw[arr] (va.south)--(va.south|-enc.north); \draw[arr] (vb.south)--(vb.south|-enc.north);
+\draw[arr] (enc)--(chk);
+\end{tikzpicture}

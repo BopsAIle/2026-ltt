@@ -1,0 +1,167 @@
+% !TEX program = xelatex
+%=====================================================================
+% Preamble ban do an FuseLinker-MoE (mot cot, kho A4)
+% Chep tu paper/fuselinker_moe_vi/main.tex, bo phan hai cot,
+% them geometry do an + titlesec cho \chapter.
+%=====================================================================
+
+%---------------------------------------------------------------------
+% Phong chu va trang
+%---------------------------------------------------------------------
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{fontspec}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[Scale=0.95,AutoFakeBold=1.15]
+\setmathfont{TeX Gyre Termes Math}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3.0cm,right=2.0cm,headsep=0.5cm]{geometry}
+
+\usepackage{booktabs,multirow,array,tabularx,makecell,graphicx}
+\usepackage{longtable}
+\usepackage[table]{xcolor}
+\usepackage{caption,subcaption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{placeins}
+\usepackage{pdflscape}
+\usepackage{setspace}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.82}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{6}
+\linespread{1.15}
+% Tieng Viet khong co mau ngat tu trong TeX: noi long do gian dong
+% thay vi ngat tu, de tranh Overfull \hbox trong van ban can le hai ben.
+\tolerance=2000
+\emergencystretch=2em
+\hyphenpenalty=10000
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows,decorations.pathreplacing}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black]{hyperref}
+
+%---------------------------------------------------------------------
+% Mau sac (giong bai bao)
+%---------------------------------------------------------------------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{E8EFF7}
+\definecolor{flpp}{HTML}{C0392B}
+\definecolor{klar}{HTML}{5D6D7E}
+\definecolor{pop}{HTML}{B7950B}
+\definecolor{ppr}{HTML}{2E86C1}
+\definecolor{okgreen}{HTML}{1E8449}
+\definecolor{boxgray}{HTML}{F4F6F7}
+\definecolor{rowgray}{HTML}{F2F4F6}
+
+%---------------------------------------------------------------------
+% Kieu chu tieu de chuong / muc
+%---------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries}
+  {\normalfont\sffamily\large\color{accent}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {6pt}
+  {\color{accent}\LARGE}
+\titlespacing*{\chapter}{0pt}{-12pt}{22pt}
+\titleformat{\section}{\sffamily\bfseries\large\color{black}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{black}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\small}{\thesubsubsection}{0.5em}{}
+\titleformat{\paragraph}[runin]{\bfseries}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{2.0ex plus .5ex minus .2ex}{1.0ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus .4ex minus .2ex}{0.7ex}
+\titlespacing*{\paragraph}{0pt}{0.8ex plus .2ex}{0.6em}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period,skip=5pt}
+\captionsetup[table]{position=top}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.5em}
+\setlength{\parskip}{2pt plus 0.5pt minus 0.5pt}
+\setlength{\parindent}{1.0em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+%---------------------------------------------------------------------
+% Ten tieng Viet cho cac phan tu tu dong
+%---------------------------------------------------------------------
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\providecommand{\refname}{}\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\renewcommand{\listtablename}{Danh mục bảng biểu}
+\renewcommand{\proofname}{Chứng minh}
+\newtheorem{proposition}{Mệnh đề}[chapter]
+\newtheorem{definition}{Định nghĩa}[chapter]
+
+%---------------------------------------------------------------------
+% Dau trang / chan trang kieu do an
+%---------------------------------------------------------------------
+\pagestyle{fancy}
+\setlength{\headheight}{20pt}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\sffamily\thepage}}
+
+%---------------------------------------------------------------------
+% Hop nhan manh
+%---------------------------------------------------------------------
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.5pt,arc=1.5pt,
+  left=5pt,right=5pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=white,title={#1},fontupper=\small}
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
+  left=5pt,right=5pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=klar!15,title={#1},fontupper=\small}
+
+%---------------------------------------------------------------------
+% Lenh viet tat (chep nguyen tu bai bao)
+%---------------------------------------------------------------------
+\newcommand{\FLmoe}{FuseLinker-MoE}
+\newcommand{\Etr}{\mathcal{E}_{\mathrm{tr}}}
+\newcommand{\Eva}{\mathcal{E}_{\mathrm{va}}}
+\newcommand{\Ete}{\mathcal{E}_{\mathrm{te}}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\degtr}{\mathrm{deg}_{\mathrm{tr}}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\cs}[1]{\texttt{\small #1}}
+
+% Tieu de khong danh so, van vao muc luc (loi cam doan, tom tat...)
+\newcommand{\unchapter}[1]{%
+  \cleardoublepage
+  \phantomsection
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}%
+}
+
+\AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
+\hypersetup{%
+  pdftitle={FuseLinker-MoE: Kien truc hon hop chuyen gia tinh gon cho du doan lien ket tren do thi tri thuc y sinh},
+  pdfauthor={[Ho va ten tac gia - PLACEHOLDER]},
+  bookmarksnumbered=true}
+
+% Trang chi chua float: dat float sat le tren thay vi can giua theo chieu doc,
+% de khong con khoang trang lon phia tren mot bang dung rieng mot trang.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother

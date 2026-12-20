@@ -1,0 +1,3 @@
+# Cac so duoc mien tru khoi kiem tra nguon goc.
+# Moi dong: <so o dang TeX hoac thap phan> <khoang trang> <ly do>
+# Dung cho so the thuc (nam, so trang, co chu...), khong dung cho so ket qua.

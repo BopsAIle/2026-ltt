@@ -1,0 +1,50 @@
+%=====================================================================
+% Hinh: MRR c4 cua KLaR va FL-MoE theo bo du lieu x bo ma hoa
+% Chep tu sections/04_experiments.tex cua bai bao FL-MoE,
+% doi group size 4 by 1 -> 2 by 2 cho ban mot cot.
+%=====================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.5cm,
+    vertical sep=1.7cm},
+  width=6.3cm,height=5.0cm,ybar,/pgf/bar width=8pt,ymin=0,
+  symbolic x coords={PB,BERT,T5},xtick=data,xticklabels={PubMedBERT,BERT,Flan-T5},
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  ylabel style={font=\scriptsize},axis lines*=left,enlarge x limits=0.25,
+  scaled y ticks=false,/pgf/number format/use comma,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  legend style={font=\tiny,draw=none,fill=none,legend columns=3},
+  nodes near coords,every node near coord/.append style={font=\tiny,rotate=90,anchor=west,/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=3,/pgf/number format/use comma}]
+\nextgroupplot[title={KEGG50k},ymax=0.80,ylabel={MRR ($c_4$)},legend to name=mainleg]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.4417) (BERT,0.4328) (T5,0.4330)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.6009) (BERT,0.6000) (T5,0.5979)};
+\addlegendentry{KLaR}\addlegendentry{\FLmoe{}}
+\addlegendimage{ybar,ybar legend,fill=ppr!65,draw=ppr}\addlegendentry{\FLmoe{} (600 b., PrimeKG)}
+\addlegendimage{pop,dashed,thick,line legend}\addlegendentry{Pop (không học)}
+\addlegendimage{okgreen,densely dotted,thick,line legend}\addlegendentry{KGE/GNN tốt nhất}
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0711})--({rel axis cs:1,0}|-{axis cs:PB,0.0711});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.5804})--({rel axis cs:1,0}|-{axis cs:PB,0.5804});
+\nextgroupplot[title={Hetionet},ymax=0.165]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.0552) (BERT,0.0551) (T5,0.0556)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.1207) (BERT,0.1204) (T5,0.1207)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0368})--({rel axis cs:1,0}|-{axis cs:PB,0.0368});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.1021})--({rel axis cs:1,0}|-{axis cs:PB,0.1021});
+\nextgroupplot[title={SuppKG},ymax=0.145,ylabel={MRR ($c_4$)}]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.0621) (BERT,0.0622) (T5,0.0617)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.1055) (BERT,0.1021) (T5,0.1033)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0610})--({rel axis cs:1,0}|-{axis cs:PB,0.0610});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0939})--({rel axis cs:1,0}|-{axis cs:PB,0.0939});
+\nextgroupplot[title={PrimeKG (600 \& 1\,200 bước)},ymax=0.43,/pgf/bar width=5.4pt]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.1759) (BERT,0.1970) (T5,0.1791)};
+\addplot[fill=ppr!65,draw=ppr] coordinates {(PB,0.2788) (BERT,0.2711) (T5,0.2820)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.2928) (BERT,0.2984) (T5,0.3037)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.2123})--({rel axis cs:1,0}|-{axis cs:PB,0.2123});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.2784})--({rel axis cs:1,0}|-{axis cs:PB,0.2784});
+\end{groupplot}
+\end{tikzpicture}\\[2pt]
+\pgfplotslegendfromname{mainleg}
+\caption{MRR $c_4$ của KLaR và \FLmoe{} theo bộ dữ liệu và bộ mã hóa. Đường
+đứt nét là mốc Pop không học, đường chấm là mô hình KGE/GNN mạnh nhất của
+từng bộ dữ liệu. Trên PrimeKG hiển thị cả hai mốc ngân sách công bằng:
+600 bước (ngang KLaR) và 1\,200 bước (ngang 10 KGE/GNN).}\label{fig:main}
+\end{figure}

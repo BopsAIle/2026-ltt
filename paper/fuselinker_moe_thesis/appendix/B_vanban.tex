@@ -1,0 +1,125 @@
+%=====================================================================
+\chapter{Khuôn mẫu văn bản hóa và quy tắc làm sạch}\label{app:text}
+%=====================================================================
+
+Phụ lục này ghi lại đầy đủ khuôn mẫu sinh hai góc nhìn văn bản đã mô tả ở
+Mục~\ref{sec:dualview}, để người đọc có thể đối chiếu từng ký tự trong chuỗi
+đầu vào của bộ mã hóa ngôn ngữ với đồ thị huấn luyện sinh ra nó.
+
+%---------------------------------------------------------------------
+\section{Khuôn mẫu đoạn mở đầu (\textit{anchor})}
+%---------------------------------------------------------------------
+
+Mỗi đỉnh $v$ nhận đúng một đoạn mở đầu, đặt ở vị trí $0$ trong danh sách
+đoạn và mang trọng số gộp $w_0 = \log\big(1 + \max(1, d_v)\big)$. Đoạn này
+chỉ dùng bậc và tên, không liệt kê láng giềng:
+
+\begin{notebox}[Khuôn mẫu \cs{anchor\_text}]
+\ttfamily\small
+\textrm{\textbf{Nút có cạnh:}}\\
+Graph Context: Node '\{name\}' (\{type\}) has \{d\} connections\\
+(in: \{n\_in\}, out: \{n\_out\}, undirected: \{n\_sym\}, role: \{role\}).\\[4pt]
+\textrm{\textbf{Nút bậc $0$:}}\\
+Graph Context: Node '\{name\}' (\{type\}) is an isolated entity\\
+with 0 connections in the training network.
+\end{notebox}
+
+Trường \cs{role} là hàm bậc thang của bậc $d_v$ tính trên đúng tập cạnh đang
+dùng (\cs{train} cho góc nhìn \cs{full}, $\Etr \setminus \text{nếp } k$ cho
+góc nhìn \cs{fold}$k$), gồm bốn mức: \cs{leaf node} khi $d_v \le 1$,
+\cs{sparse node} khi $d_v \le 5$, \cs{moderate-degree bridge} khi
+$d_v \le 50$ và \cs{hub node} khi $d_v > 50$. Cụm \cs{in}/\cs{out} chỉ xuất
+hiện khi đồ thị có ít nhất một quan hệ có hướng; cụm \cs{undirected} chỉ xuất
+hiện khi đỉnh có cạnh đối xứng hoặc khi toàn đồ thị là vô hướng. Danh từ
+\cs{connection} được chia số ít/số nhiều đúng ngữ pháp, vì mọi bộ mã hóa đều
+được huấn luyện trước trên văn bản tự nhiên.
+
+%---------------------------------------------------------------------
+\section{Khuôn mẫu đoạn quan hệ và chiến lược chọn láng giềng}
+%---------------------------------------------------------------------
+
+Với mỗi cặp (quan hệ $r$, chiều $\in \{\text{out}, \text{in}, \text{sym}\}$)
+mà $v$ có ít nhất một láng giềng, sinh đúng một đoạn:
+
+\begin{notebox}[Khuôn mẫu đoạn quan hệ]
+\ttfamily\small
+\{phrase[r][dir]\} (\{n\} connections): \{tên nút đặc thù, cách nhau bằng "; "\};\\
+general hubs: \{tên hub, cách nhau bằng "; "\}.
+\end{notebox}
+
+Trọng số gộp của đoạn là $w_r = \log(1 + n_r)$ với $n_r$ là số láng giềng
+riêng biệt theo cặp quan hệ--chiều đó; các đoạn được sắp giảm dần theo $n_r$
+nên quan hệ đông láng giềng nhất đứng ngay sau đoạn mở đầu. Cụm
+\cs{general hubs} chỉ xuất hiện khi phải cắt bớt danh sách.
+
+Hàm chọn láng giềng \cs{select\_neighbours} thực thi chiến lược lai đã nêu ở
+Mục~\ref{sec:dualview}, với $K = 5$ và $N_{\mathrm{hubs}} = 2$:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+  \item Nếu số ứng viên $\le K$: liệt kê toàn bộ, sắp theo
+        $(\deg, \mathrm{idx})$ tăng dần, không có mục \cs{general hubs}.
+  \item Ngược lại: lấy $N_{\mathrm{hubs}} = 2$ đỉnh bậc cao nhất theo
+        $(-\deg, \mathrm{idx})$ làm hub, rồi lấy $K - N_{\mathrm{hubs}} = 3$
+        đỉnh bậc thấp nhất trong phần còn lại theo $(\deg, \mathrm{idx})$ làm
+        nút đặc thù. Khóa phụ $\mathrm{idx}$ -- thứ tự đỉnh cố định của bộ dữ
+        liệu -- bảo đảm kết quả tất định, không phụ thuộc thứ tự duyệt.
+\end{enumerate}
+
+Ba bước tiền xử lý chạy trước khi đếm bậc và sắp láng giềng, cùng trên tập
+cạnh ấy: khử trùng lặp cạnh; chuẩn hóa cạnh của quan hệ đối xứng để
+$(a, r, b)$ và $(b, r, a)$ là một; loại bỏ cạnh tự vòng. Ngoài ra, mọi láng
+giềng trùng tên với chính $v$ (so sánh sau khi chuẩn hóa chữ thường và cắt
+khoảng trắng) đều bị loại khỏi danh sách -- đây là lá chắn chống rò rỉ bí danh
+đã bàn ở Mục~\ref{sec:audit}.
+
+%---------------------------------------------------------------------
+\section{Quy tắc làm sạch chuỗi}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:clean} liệt kê từng quy tắc làm sạch đã áp dụng cho góc nhìn A.
+Nguyên tắc chung: quy tắc nào loại bỏ thông tin \emph{chính là} cạnh của đồ
+thị thì bắt buộc, quy tắc nào chỉ cắt nhiễu định dạng thì nhằm tiết kiệm độ
+dài chuỗi cho bộ mã hóa.
+
+\begin{table}[htbp]
+\centering\small\renewcommand{\arraystretch}{1.22}
+\caption{Quy tắc làm sạch chuỗi văn bản của góc nhìn A.}\label{tab:clean}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.5cm}X@{}}
+\toprule
+\textbf{Vấn đề} & \textbf{Quy tắc} & \textbf{Ý nghĩa} \\
+\midrule
+Trường KEGG \cs{TARGET} & Loại bỏ toàn bộ trường khỏi hồ sơ thuốc & Trường này
+\emph{chính là} danh sách cạnh \cs{DRUG\_TARGET\_GENE}; giữ lại là đưa nhãn
+cần dự đoán vào đầu vào \\
+\rowcolor{rowgray}
+Trường KEGG \cs{EFFICACY} / \cs{DISEASE} & Loại bỏ toàn bộ & Tương ứng với
+cạnh \cs{DRUG\_EFFICACY\_DISEASE}; đây là quan hệ mà nghiên cứu tình huống~1
+đánh giá \\
+Trường KEGG \cs{PATHWAY} trong hồ sơ thuốc và gen & Loại bỏ toàn bộ & Tương
+ứng với \cs{DRUG\_TARGET\_PATHWAY} và \cs{PATHWAY\_GENE} \\
+\rowcolor{rowgray}
+Trường \cs{SRDEF} của UMLS & Loại bỏ & Định nghĩa loại ngữ nghĩa làm lộ nhãn
+loại thực thể, trong khi cổng $P_{\mathrm{type}}$ phải học ranh giới loại từ
+đồ thị \\
+Hậu tố quy chế \cs{(JP18/USP)}, \cs{(TN)} & Cắt khỏi tên & Nhiễu hành chính
+(dược điển, tên thương mại); không mang thông tin sinh học, chỉ làm dài chuỗi
+\\
+\rowcolor{rowgray}
+Tiền tố \cs{Category:} & Cắt khỏi tên & Dấu vết cấu trúc tệp nguồn \\
+Thực thể khuyết tên & Thay bằng \cs{an unnamed <type>} kèm cờ \cs{no\_name} &
+Trung thực hơn là bịa tên; $47$ thực thể trên KEGG50k rơi vào nhóm này \\
+\rowcolor{rowgray}
+Tên chứa dấu phẩy (quy ước IUPAC) & Dùng \cs{``; ''} làm dấu phân cách láng
+giềng & Dấu phẩy không còn phân tách được các mục trong danh sách \\
+Khoảng trắng thừa, chữ hoa/thường không nhất quán & Chuẩn hóa trước khi so
+khớp tên & Để lá chắn chống trùng tên ở trên không bị qua mặt bởi khác biệt
+hình thức \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Toàn bộ quy trình trên là hàm thuần túy của một tập cạnh duy nhất: mọi bậc,
+mọi số đếm và mọi thứ hạng láng giềng đều tính trên đúng tập cạnh được truyền
+vào. Nhờ đó, bản văn bản hóa của nếp $k$ không thể chứa dấu vết của cạnh
+thuộc nếp $k$ -- tính chất đã được kiểm chứng định lượng ở
+Mục~\ref{sec:oof}.

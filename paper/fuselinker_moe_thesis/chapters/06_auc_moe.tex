@@ -1,0 +1,339 @@
+%=====================================================================
+\chapter{Năng lực phân biệt, dự đoán chọn lọc và giải phẫu MoE}\label{ch:auc}
+%=====================================================================
+
+MRR trả lời câu hỏi ``đáp án đúng nằm ở hạng mấy''. Nó không trả lời hai câu
+hỏi mà bất kỳ ai muốn \emph{dùng} hệ thống đều phải hỏi: \emph{mô hình phân
+biệt dương với âm tốt đến đâu}, và \emph{khi nào thì nên tin thứ hạng nó đưa
+ra}. Một hệ thống đề xuất $10$ cặp thuốc--bệnh để đưa vào thí nghiệm ướt
+không cần MRR cao; nó cần biết $10$ cặp nào đáng tin.
+
+Chương này trả lời hai câu đó bằng ba nhóm thước đo đã định nghĩa ở
+Mục~\ref{sec:metrics}: $\mathrm{AUC}_{\mathrm{rank}}$, ROC/PR chuẩn hóa xác
+suất, và đường cong Risk--Coverage với AURC. Sau đó, Mục~\ref{sec:moe_internals}
+mở nắp kiến trúc ra để xem ba chuyên gia thực sự chia việc với nhau như thế
+nào, và Mục~\ref{sec:beta} khảo sát động lực huấn luyện cùng độ nhạy của siêu
+tham số duy nhất được quét ở Bước~2b.
+
+%---------------------------------------------------------------------
+\section{AUC, PR-AUC và dự đoán chọn lọc}\label{sec:auc}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:auc_aurc} và Hình~\ref{fig:aurc_roc} tổng hợp kết quả trên ba
+bộ dữ liệu KEGG50k, Hetionet và SuppKG, trung bình ba hạt giống
+$\{42,43,44\}$ với PubMedBERT. Điểm đặc biệt của bảng này là nó đặt mô hình
+đầy đủ cạnh \emph{từng chuyên gia được tách hậu nghiệm} từ chính checkpoint
+huấn luyện chung --- tức không huấn luyện lại, chỉ lấy riêng nhánh điểm của
+từng chuyên gia rồi xếp hạng. Cách tách này khác về bản chất với thí nghiệm
+cắt bỏ ở Bảng~\ref{tab:abl}, nơi mô hình được huấn luyện lại từ đầu sau khi
+gỡ bỏ chuyên gia. Hai cách trả lời hai câu hỏi khác nhau: bảng ở đây hỏi
+``một mình chuyên gia này biết gì?'', còn bảng cắt bỏ hỏi ``thiếu nó thì hệ
+thống mất gì?''.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Đánh giá AUC xếp hạng ($\mathrm{AUC}_{\mathrm{rank}}$), ROC-AUC /
+PR-AUC chuẩn hóa xác suất và AURC dự đoán chọn lọc. Với AURC và E-AURC, giá
+trị càng nhỏ càng tốt. Trung bình ba hạt giống, PubMedBERT.}\label{tab:auc_aurc}
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\toprule
+Bộ DL & Mô hình / Biến thể & $\mathrm{AUC}_{\mathrm{rk}}$ & $\mathrm{ROC}_{\mathrm{pr}}$ & $\mathrm{PR}_{1:1}$ & $\mathrm{PR}_{1:100}$ & $\mathrm{AURC}^{\mathrm{M}}_{@10}$ & $\mathrm{E\text{-}AURC}$ & $\mathrm{AURC}^{\mathrm{M}}_{\mathrm{MRR}}$ & $\mathrm{AURC}^{\mathrm{g}}_{@10}$ \\
+\midrule
+\multirow{8}{*}{KEGG50k}
+ & ComplEx (KGE) & 0,98959 & 0,9842 & 0,9871 & 0,7779 & 0,0998 & 0,0549 & 0,1922 & 0,1226 \\
+ & RotatE (KGE) & 0,99131 & 0,9866 & 0,9889 & 0,7860 & 0,1048 & 0,0580 & 0,2108 & 0,1272 \\
+ & TransE (KGE) & 0,99221 & 0,9707$^\dagger$ & 0,9722$^\dagger$ & -- & 0,1022 & 0,0554 & 0,2022 & 0,1291 \\
+\cmidrule(lr){2-10}
+ & Sem-ComplEx (CG1)$^\ddagger$ & 0,82678 & 0,7737 & 0,8000 & 0,1081 & 0,8513 & 0,2740 & 0,9210 & 0,8493 \\
+ & RotatE (CG2)$^\ddagger$ & 0,96494 & 0,9589 & 0,9665 & 0,6901 & 0,1574 & 0,0788 & 0,2755 & 0,1744 \\
+ & Path-4Ch (CG3)$^\ddagger$ & 0,99366 & 0,9827 & 0,9861 & 0,7818 & 0,1653 & 0,1083 & 0,2752 & 0,1542 \\
+ & Neural MoE (CG1+2)$^\ddagger$ & 0,99277 & 0,9887 & 0,9890 & 0,7784 & 0,1086 & 0,0587 & 0,2143 & 0,1324 \\
+ & \cellcolor{accentlight}\textbf{\FLmoe{} (đủ, 3s)} & \cellcolor{accentlight}\textbf{0,99494} & \cellcolor{accentlight}\textbf{0,9936} & \cellcolor{accentlight}\textbf{0,9939} & \cellcolor{accentlight}\textbf{0,8524} & \cellcolor{accentlight}\textbf{0,0822} & \cellcolor{accentlight}\textbf{0,0481} & \cellcolor{accentlight}\textbf{0,1619} & \cellcolor{accentlight}\textbf{0,1005} \\
+\midrule
+\multirow{8}{*}{Hetionet}
+ & RGCN (KGE) & 0,94318 & 0,8488$^\dagger$ & 0,8443$^\dagger$ & -- & 0,7086 & 0,1675 & 0,8418 & 0,7951 \\
+ & ComplEx (KGE) & 0,94209 & 0,9411 & 0,9432 & 0,3856 & 0,6635 & 0,1458 & 0,8064 & 0,7641 \\
+ & RotatE (KGE) & 0,94079 & 0,9392 & 0,9415 & 0,3858 & \textbf{0,6495} & 0,1430 & 0,7973 & 0,7851 \\
+\cmidrule(lr){2-10}
+ & Sem-ComplEx (CG1)$^\ddagger$ & 0,79899 & 0,7363 & 0,6785 & 0,0457 & 0,9447 & \textbf{0,0262} & 0,9758 & 0,9704 \\
+ & RotatE (CG2)$^\ddagger$ & 0,91413 & 0,9091 & 0,9126 & 0,2585 & 0,7865 & 0,1289 & 0,8882 & 0,8632 \\
+ & Path-4Ch (CG3)$^\ddagger$ & 0,94419 & 0,9294 & 0,9338 & 0,3200 & 0,7614 & 0,2409 & 0,8548 & 0,7913 \\
+ & Neural MoE (CG1+2)$^\ddagger$ & 0,94398 & 0,9438 & 0,9450 & 0,3752 & 0,6790 & 0,1360 & 0,8311 & 0,7842 \\
+ & \cellcolor{accentlight}\textbf{\FLmoe{} (đủ, 3s)} & \cellcolor{accentlight}\textbf{0,95140} & \cellcolor{accentlight}\textbf{0,9481} & \cellcolor{accentlight}\textbf{0,9504} & \cellcolor{accentlight}\textbf{0,4198} & \cellcolor{accentlight}0,6572 & \cellcolor{accentlight}0,1925 & \cellcolor{accentlight}\textbf{0,7759} & \cellcolor{accentlight}\textbf{0,7263} \\
+\midrule
+\multirow{7}{*}{SuppKG}
+ & RGCN (KGE) & 0,94671 & 0,8783$^\dagger$ & 0,8747$^\dagger$ & -- & 0,7830 & 0,2376 & 0,8651 & 0,8155 \\
+ & ComplEx (KGE) & 0,90967 & 0,8900 & 0,9059 & 0,2981 & 0,7772 & 0,2291 & 0,8560 & 0,8112 \\
+\cmidrule(lr){2-10}
+ & Sem-ComplEx (CG1)$^\ddagger$ & 0,88924 & 0,8630 & 0,8635 & 0,1261 & 0,9683 & \textbf{0,0793} & 0,9847 & 0,9753 \\
+ & RotatE (CG2)$^\ddagger$ & 0,95035 & 0,9210 & 0,9253 & 0,2925 & 0,8123 & 0,1939 & 0,8884 & 0,8356 \\
+ & Path-4Ch (CG3)$^\ddagger$ & 0,94297 & 0,8895 & 0,9009 & 0,2246 & 0,8478 & 0,2427 & 0,9133 & 0,8502 \\
+ & Neural MoE (CG1+2)$^\ddagger$ & 0,96711 & \textbf{0,9443} & 0,9478 & 0,3880 & 0,7592 & 0,2199 & 0,8626 & 0,8024 \\
+ & \cellcolor{accentlight}\textbf{\FLmoe{} (đủ, 3s)} & \cellcolor{accentlight}\textbf{0,96862} & \cellcolor{accentlight}0,9434 & \cellcolor{accentlight}\textbf{0,9479} & \textbf{\cellcolor{accentlight}0,4126} & \cellcolor{accentlight}\textbf{0,7247} & \cellcolor{accentlight}0,2375 & \cellcolor{accentlight}\textbf{0,8302} & \cellcolor{accentlight}\textbf{0,7546} \\
+\bottomrule
+\multicolumn{10}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^\dagger$ Tính trên logit thô, cùng quy ước với các KGE chuẩn hóa trực tiếp. $^\ddagger$ Điểm của từng chuyên gia được tách hậu nghiệm từ checkpoint huấn luyện đồng thời, khác với Bảng~\ref{tab:abl} nơi mô hình được huấn luyện lại từ đầu sau khi cắt bỏ. Ký hiệu cột: $\mathrm{AUC}_{\mathrm{rk}}=\mathrm{AUC}_{\mathrm{rank}}$; $\mathrm{ROC}_{\mathrm{pr}}=\mathrm{ROC}_{\mathrm{prob}}$; mũ $\mathrm{M}$ là độ tin cậy $\kappa_{\mathrm{MSP}}$, mũ $\mathrm{g}$ là biên điểm $\kappa_{\mathrm{margin}}$; $\mathrm{E\text{-}AURC}$ lấy theo $\mathrm{AURC}_{@10}$ dưới $\kappa_{\mathrm{MSP}}$. ``CG'' là chuyên gia.}
+\end{tabular*}
+\end{table}
+
+\input{figures/fig_aurc_roc}
+
+\textbf{$\mathrm{AUC}_{\mathrm{rank}}$ so với toàn bộ 10 mô hình KGE/GNN.}
+Tính lại $\mathrm{AUC}_{\mathrm{rank}}$ từ các tệp hạng đã lưu của cả mười mô
+hình đối chuẩn cho thấy \FLmoe{} đứng đầu trên cả bốn bộ dữ liệu:
+$0{,}99494$ trên KEGG50k (TransE $0{,}99233$, RotatE $0{,}99140$, RGCN
+$0{,}98547$), $0{,}95140$ trên Hetionet (RGCN $0{,}94276$, ComplEx
+$0{,}94233$, RotatE $0{,}94151$), $0{,}96862$ trên SuppKG (ConvE $0{,}95045$,
+RGCN $0{,}94724$, RotatE $0{,}94400$) và $0{,}99626$ trên PrimeKG (RGCN
+$0{,}99298$).
+
+Cần đọc các giá trị này với đúng tỷ lệ của chúng. $\mathrm{AUC}_{\mathrm{rank}}$
+trên $|\V|$ lớn luôn nằm sát $1$, vì một hạng $1\,000$ trong $129\,375$ ứng
+viên đã tương ứng với $\mathrm{AUC}_{\mathrm{rank}}$ xấp xỉ $0{,}992$. Nói
+cách khác, chênh lệch $0{,}99494$ so với $0{,}98547$ trông nhỏ nhưng tương
+ứng với việc cắt gần hai phần ba phần hạng còn lại. Chỉ số này hữu ích để
+xếp thứ tự, không hữu ích để cảm nhận độ lớn của khác biệt --- đó là việc
+của AURC.
+
+\subsection*{KEGG50k: dẫn đầu trên mọi thước đo}
+
+Trên KEGG50k, \FLmoe{} đứng nhất ở cả tám cột: $\mathrm{ROC}_{\mathrm{prob}}
+= 0{,}9936$, $\mathrm{PR}_{1:100} = 0{,}8524$ --- tức gấp khoảng $86\times$
+nền ngẫu nhiên $0{,}0099$ của bài toán một dương trên một trăm âm --- và
+$\mathrm{AURC}_{@10}$ giảm còn $0{,}0822$, thấp hơn ComplEx ($0{,}0998$) và
+RotatE ($0{,}1048$) từ $17{,}6\%$ đến $21{,}6\%$ rủi ro tích lũy.
+
+Ý nghĩa triển khai của con số cuối nằm ở đường cong Hình~\ref{fig:aurc_roc}a:
+ở độ phủ $20\%$, Hits@10 chọn lọc của \FLmoe{} đạt $99{,}4\%$; ở độ phủ
+$50\%$ vẫn còn $93{,}8\%$. Nghĩa là nếu một nhóm nghiên cứu chỉ có ngân sách
+kiểm chứng $20\%$ số truy vấn, họ có thể dùng $\kappa_{\mathrm{MSP}}$ để chọn
+$20\%$ nào, và gần như chắc chắn đáp án đúng nằm trong $10$ đề xuất đầu.
+
+\subsection*{SuppKG: cộng hưởng vượt mọi chuyên gia đơn}
+
+Trên SuppKG, \FLmoe{} vượt cả ba chuyên gia tách riêng lẫn hai mô hình KGE
+mạnh nhất: $\mathrm{AUC}_{\mathrm{rank}} = 0{,}96862$,
+$\mathrm{PR}_{1:100} = 0{,}4126$, và $\mathrm{AURC}_{@10}$(MSP) kéo từ
+$0{,}7772$ (ComplEx) và $0{,}7830$ (RGCN) xuống $0{,}7247$; với biên điểm
+$\kappa_{\mathrm{margin}}$ còn $0{,}7546$. Ở độ phủ $20\%$, Hits@10 chọn lọc
+đạt $31{,}8\%$.
+
+Đây là bằng chứng rõ nhất cho luận điểm cộng hưởng: chuyên gia \cs{RotatE}
+tách riêng đạt $0{,}95035$, \cs{Path-4Ch} đạt $0{,}94297$, \cs{Neural MoE}
+(gộp hai chuyên gia nơ-ron) đạt $0{,}96711$ --- và mô hình đầy đủ vượt tất
+cả. Không chuyên gia nào một mình giải thích được kết quả cuối.
+
+\subsection*{Hetionet: dẫn đầu phần lớn, nhưng có hai ô thua}
+
+Trên Hetionet, \FLmoe{} đứng đầu ở $\mathrm{AUC}_{\mathrm{rank}}$
+($0{,}95140$), $\mathrm{ROC}_{\mathrm{prob}}$ ($0{,}9481$),
+$\mathrm{PR}_{1:1}$ ($0{,}9504$), $\mathrm{PR}_{1:100}$ ($0{,}4198$),
+$\mathrm{AURC}_{\mathrm{MRR}}$ ($0{,}7759$) và $\mathrm{AURC}_{@10}$ dưới
+biên điểm ($0{,}7263$). Riêng việc bộ định tuyến được cân bằng đã kéo chuyên
+gia quy nạp \cs{Sem-ComplEx} từ $\mathrm{ROC}_{\mathrm{prob}}$ $0{,}588$ lên
+$0{,}7363$ --- tức nhánh quy nạp không bị bỏ đói gradient như trong một MoE
+không ràng buộc.
+
+Hai ô \FLmoe{} \emph{không} dẫn đầu, và đề tài nêu thẳng cả hai:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{$\mathrm{AURC}_{@10}$ dưới $\kappa_{\mathrm{MSP}}$:} RotatE
+        đạt $0{,}6495$, thấp hơn \FLmoe{} ($0{,}6572$). Nguyên nhân nhìn thấy
+        được ở Hình~\ref{fig:aurc_roc}b: ở vùng độ phủ rất thấp, nhánh
+        \cs{Neural MoE} có đường rủi ro nằm \emph{dưới} mô hình đầy đủ ---
+        tại độ phủ $20\%$ nó đạt Hits@10 chọn lọc $45{,}2\%$ với
+        $\mathrm{E\text{-}AURC}_{@10} = 0{,}1360$. Lý do là phép cộng tuyến
+        tính $\beta\cdot s_{\mathrm{path}}$ ở Bước~2b làm tù bớt độ sắc của
+        phân bố softmax, nên $\kappa_{\mathrm{MSP}}$ --- vốn đọc trực tiếp
+        xác suất cực đại --- mất một phần khả năng phân loại truy vấn dễ với
+        truy vấn khó. Khi đổi sang biên điểm $\kappa_{\mathrm{margin}}$, vốn
+        không phụ thuộc độ sắc softmax, \FLmoe{} đầy đủ lại dẫn đầu rõ
+        ($0{,}7263$ so với $0{,}7641$ của ComplEx và $0{,}7851$ của RotatE).
+        Kết luận đúng là: \emph{chọn hàm độ tin cậy phù hợp quan trọng ngang
+        chọn mô hình}, và với \FLmoe{} thì $\kappa_{\mathrm{margin}}$ là lựa
+        chọn đúng.
+  \item \textbf{$\mathrm{E\text{-}AURC}_{@10}$:} \cs{Sem-ComplEx} đạt
+        $0{,}0262$ trên Hetionet và $0{,}0793$ trên SuppKG, thấp hơn hẳn
+        \FLmoe{} ($0{,}1925$ và $0{,}2375$). Con số này \emph{không} nói
+        chuyên gia quy nạp tốt hơn. E-AURC trừ đi phần rủi ro mà một bộ xếp
+        hạng lý tưởng cũng phải chịu; khi độ chính xác tuyệt đối đã rất thấp
+        ($\mathrm{AURC}_{@10} = 0{,}9447$), phần dư để cải thiện gần như
+        không còn, nên E-AURC nhỏ một cách cơ học. Đây là một cái bẫy đọc số
+        của chính thước đo, và đề tài ghi lại để người đọc sau không rơi vào.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\section{Giải phẫu nội tại của bộ hỗn hợp chuyên gia}\label{sec:moe_internals}
+%---------------------------------------------------------------------
+
+Mọi con số ở trên đều nói về đầu ra. Mục này hỏi câu hỏi bên trong: bộ định
+tuyến có thực sự \emph{định tuyến} không, hay nó chỉ học một hằng số? Và bốn
+kênh đường đi có thực sự phân biệt được các đồ thị khác nhau không?
+Hình~\ref{fig:moe_internals} trả lời bằng cách đọc trực tiếp trọng số từ toàn
+bộ tập kiểm thử.
+
+\input{figures/fig_moe_internals}
+
+\subsection*{Bộ định tuyến thích ứng theo bậc nút}
+
+Trên KEGG50k, trọng số quy nạp $\pi_{\mathrm{ind}}$ tăng đều theo bậc của
+thực thể truy vấn: $0{,}4661$ ở nhóm bậc $1$--$2$, $0{,}4804$ ở nhóm
+$3$--$10$, $0{,}4947$ ở nhóm $11$--$50$ và $0{,}4985$ ở nhóm $>50$. Biên độ
+nhỏ nhưng dấu nhất quán và đơn điệu.
+
+Trên hai đồ thị nhiều hub, hành vi khác hẳn. Hetionet cho
+$\pi_{\mathrm{ind}} = 0{,}3260$ ở các thực thể khởi đầu lạnh ($\deg = 0$) rồi
+giảm dần xuống $0{,}3012$ ở nhóm hub $>50$; SuppKG đi theo đúng hình dạng đó
+($0{,}3087 \to 0{,}3025$). Nghĩa là trên đồ thị nhiều hub, router dồn quyền
+cho nhánh \cs{RotatE} tới sát trần $0{,}70$ ở các nút giàu cạnh, và chỉ nhả
+lại cho \cs{Sem-ComplEx} đúng ở chỗ nhánh nhúng theo chỉ số không có gì để
+nói --- thực thể chưa từng thấy.
+
+Điểm cần ghi nhận: trên Hetionet và SuppKG, $\pi_{\mathrm{ind}}$ nằm sát biên
+dưới $\pi_{\min} = 0{,}30$ ở hầu hết các nhóm bậc. Nếu không có ràng buộc đơn
+hình của Phương trình~\ref{eq:router}, router rất có thể đã trượt xuống $0$
+và nhánh quy nạp sẽ chết hoàn toàn --- kéo theo mọi kết quả trên lát $c_2$ và
+$c_3$ về mức của các mô hình KGE. Ràng buộc đó không làm mô hình chính xác
+hơn, nhưng nó giữ cho mô hình không tự đánh mất một năng lực.
+
+\subsection*{Bộ định tuyến thích ứng theo từng quan hệ}
+
+Hình~\ref{fig:moe_internals}b cho thấy $\pi_{\mathrm{ind}}$ biến thiên theo
+từng quan hệ của KEGG50k chứ không phải một hằng số: từ $0{,}4157$ ở
+\cs{NETWORK\_PATHWAY} chiều thuận tới $0{,}5290$ ở \cs{DRUG\_TARGET\_GENE}
+chiều nghịch. Hai chiều của cùng một quan hệ cũng được xử lý khác nhau ---
+chẳng hạn \cs{Dis-Net} nhận $0{,}5027$ ở chiều thuận nhưng chỉ $0{,}4415$ ở
+chiều nghịch.
+
+Đây chính là bằng chứng cho thấy bộ định tuyến \emph{làm việc}: biên độ biến
+thiên theo quan hệ ($0{,}4157$--$0{,}5290$) lớn hơn hẳn biên độ biến thiên
+theo bậc ($0{,}4661$--$0{,}4985$). Nói cách khác, cái mà router học được chủ
+yếu là ``quan hệ này nên hỏi ai'', chứ không phải ``nút này giàu cạnh hay
+không''. Kết quả này cũng giải thích vì sao ở Bảng~\ref{tab:abl}, router cố
+định $0{,}5/0{,}5$ bám sát được router học: trung bình của dải
+$0{,}4157$--$0{,}5290$ nằm rất gần $0{,}5$, nên trên một đồ thị mà phần lớn
+truy vấn thuộc vài quan hệ phổ biến, hai cấu hình gần như trùng nhau.
+
+\subsection*{Bốn kênh Path-4Ch tự nhận diện cấu trúc từng KG}
+
+Không có một lần tinh chỉnh thủ công nào, Bước~2a đặt trọng số kênh rất khác
+nhau trên bốn đồ thị (Hình~\ref{fig:moe_internals}c):
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{KEGG50k}: ưu thế thuộc về \cs{text\_hom} ($0{,}578$) và
+        \cs{aa\_2hop} ($0{,}414$). Đúng với bản chất của đồ thị: hồ sơ văn
+        bản đầy đủ, mật độ thấp, láng giềng chung hai bước giàu thông tin.
+  \item \textbf{Hetionet}: ưu thế thuộc về \cs{rel\_collab} ($0{,}551$),
+        bỏ xa ba kênh còn lại. Đây là mạng đa quan hệ dày đặc, nơi tín hiệu
+        ``những thực thể nào hay cùng xuất hiện với quan hệ này'' mạnh hơn
+        tín hiệu láng giềng hình học.
+  \item \textbf{SuppKG và PrimeKG}: bốn kênh gần cân bằng
+        ($0{,}121$--$0{,}249$ và $0{,}203$--$0{,}310$), phản ánh cấu trúc
+        hỗn tạp và lược đồ lỏng hơn.
+\end{itemize}
+
+Hệ quả thiết kế: bốn kênh này không thừa. Nếu chỉ giữ kênh mạnh nhất của
+KEGG50k ($\cs{text\_hom}$) thì Hetionet sẽ mất đúng kênh quan trọng nhất của
+nó, và ngược lại.
+
+\subsection*{Phân tầng theo 13 quan hệ y sinh trên Hetionet}
+
+Hình~\ref{fig:moe_internals}d giải thích một điều mà bảng tổng hợp ở
+Chương~\ref{ch:thucnghiem} không nói được: vì sao MRR toàn cục trên Hetionet
+chỉ $0{,}1207$ trong khi hệ thống lại hữu dụng trên các bài toán y sinh thật.
+
+Câu trả lời nằm ở một quan hệ duy nhất. Quan hệ điều hòa gen--gen \cs{Gr>G}
+chiếm $47\%$ toàn bộ truy vấn test và có MRR chỉ $0{,}0404$ --- dù
+$\mathrm{AUC}_{\mathrm{rank}}$ của nó vẫn đạt $0{,}9601$. Nghĩa là trên quan
+hệ này, mô hình xếp đáp án đúng vào khoảng $4\%$ đầu của $19\,930$ ứng viên,
+nhưng gần như không bao giờ đặt được nó vào top-$10$. Điều đó hợp lý: điều
+hòa gen--gen là quan hệ gần như không xác định được từ cấu trúc đồ thị, và
+một gen có thể điều hòa hàng trăm gen khác.
+
+Trên các quan hệ đích y sinh cốt lõi, bức tranh hoàn toàn khác:
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+Quan hệ & MRR & $\mathrm{AUC}_{\mathrm{rank}}$ \\
+\midrule
+\cs{CrC} (hợp chất--hợp chất giống nhau) & 0,5246 & 0,9984 \\
+\cs{CbG} (hợp chất gắn gen) & 0,3777 & 0,9938 \\
+\cs{CtD} (thuốc điều trị bệnh) & 0,3671 & 0,9970 \\
+\cs{DrD} (bệnh giống bệnh) & 0,3602 & 0,9995 \\
+\cs{CpD} (hợp chất gây đáp ứng bệnh) & 0,2913 & 0,9952 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Quan hệ \cs{CtD} --- thuốc điều trị bệnh, tức đúng bài toán tái định vị thuốc
+--- đạt $0{,}3671$, gấp hơn chín lần MRR toàn cục. Đây là lý do
+Chương~\ref{ch:cs} chọn các case study theo từng quan hệ đích chứ không theo
+MRR tổng, và cũng là lời cảnh báo rằng một con số MRR duy nhất trên một KG
+y sinh đa quan hệ có thể nói rất ít về giá trị sử dụng thực tế.
+
+%---------------------------------------------------------------------
+\section{Động lực hội tụ, độ nhạy \texorpdfstring{$\beta$}{beta} và hiệu quả
+tham số}\label{sec:beta}
+%---------------------------------------------------------------------
+
+\input{figures/fig_dynamics}
+
+\textbf{Hội tụ Bước~1.} Đường cong valid MRR trên KEGG50k
+(Hình~\ref{fig:dynamics}a) tăng đơn điệu và phẳng dần, không có dao động lớn
+hay sụp giữa chừng --- dấu hiệu rằng việc huấn luyện ba chuyên gia đồng thời
+dưới một bộ định tuyến bị chặn không gây mất ổn định. Khoảng cách giữa các
+biến thể cũng khớp với kết quả cắt bỏ: bỏ \cs{RotatE} tạo một đường thấp hơn
+rõ rệt suốt quá trình (kết thúc ở $0{,}4812$ so với $0{,}5387$ của cấu hình
+đầy đủ), bỏ \cs{R-GCN} dừng sớm hơn ở mức thấp hơn, còn bỏ bảng OOF gần như
+trùng đường đầy đủ ở phần đầu rồi mới tách ra.
+
+\textbf{Độ nhạy $\beta$ và câu hỏi quá khớp valid.} Bước~2b quét hệ số trộn
+$\beta$ trên tập valid rồi dùng giá trị thắng cho test. Thủ tục này luôn đặt
+ra một nghi vấn chính đáng: liệu $\beta$ có đang quá khớp vào valid không?
+Hình~\ref{fig:dynamics}b trả lời trực tiếp bằng cách vẽ cả hai đường. Cực đại
+của đường valid và đường test \emph{trùng khít}: $\beta = 0{,}65$ trên
+KEGG50k và $\beta = 2{,}15$ trên Hetionet. Hơn nữa cả hai đường đều trơn và
+có một đỉnh duy nhất, nên sai lệch nhỏ khi chọn $\beta$ cũng chỉ gây mất mát
+nhỏ.
+
+Hai giá trị $\beta$ rất khác nhau giữa hai đồ thị ($0{,}65$ so với $2{,}15$)
+cũng có ý nghĩa: trên Hetionet, điểm đường đi cần trọng số gấp hơn ba lần
+mới cân bằng được với điểm nơ-ron. Đó là một cách đo gián tiếp mức độ mà
+Hetionet phụ thuộc tín hiệu cấu trúc, và nó nhất quán với việc kênh
+\cs{rel\_collab} chiếm ưu thế trên chính đồ thị đó.
+
+\textbf{Hiệu quả tham số.} Hình~\ref{fig:dynamics}c đặt MRR đối diện số tham
+số khả huấn: $10{,}71$ triệu trên KEGG50k, $9{,}32$ triệu trên Hetionet,
+$16{,}66$ triệu trên SuppKG và $34{,}05$ triệu trên PrimeKG. So với quy mô
+$20{,}86$--$136{,}76$ triệu của kiến trúc tiền nhiệm đã trình bày ở
+Bảng~\ref{tab:params_cmp}, mọi kết quả trong hai chương vừa rồi đạt được với
+ít hơn từ $48{,}7\%$ đến $75{,}1\%$ tham số.
+
+Điều đáng chú ý là \emph{không} có tương quan dương giữa số tham số và MRR:
+cấu hình nhỏ nhất (Hetionet, $9{,}32$ triệu) cho MRR thấp nhất, nhưng cấu
+hình lớn nhất (PrimeKG, $34{,}05$ triệu) cũng không cho MRR cao nhất --- vị
+trí đó thuộc về KEGG50k với $10{,}71$ triệu tham số. Quy mô tham số ở đây bị
+quyết định bởi $|\V|$ và $d$ của từng đồ thị, không bởi độ khó của bài toán.
+Kết luận đúng là: trong dải này, thêm tham số không mua thêm độ chính xác,
+và đó chính là tiền đề của toàn bộ Chương~\ref{ch:tinhgon}.
+
+%---------------------------------------------------------------------
+\section{Tổng kết chương}\label{sec:auc_summary}
+%---------------------------------------------------------------------
+
+Chương này bổ sung ba điều mà MRR không nói được. Thứ nhất, \FLmoe{} dẫn đầu
+về $\mathrm{AUC}_{\mathrm{rank}}$ trên cả bốn bộ dữ liệu và dẫn đầu phần lớn
+các thước đo xác suất; những chỗ nó không dẫn đầu đều có nguyên nhân giải
+thích được, và được nêu thẳng. Thứ hai, với $\kappa_{\mathrm{margin}}$ làm
+hàm độ tin cậy, hệ thống dùng được cho dự đoán chọn lọc: ở độ phủ $20\%$ trên
+KEGG50k, Hits@10 đạt $99{,}4\%$. Thứ ba, bộ định tuyến và bốn kênh đường đi
+thực sự thích ứng theo quan hệ và theo cấu trúc từng KG, chứ không rơi về một
+hằng số.
+
+Một phát hiện của chương này sẽ định hình toàn bộ Chương~\ref{ch:cs}: giá trị
+sử dụng của hệ thống tập trung ở một số quan hệ đích cụ thể --- \cs{CtD} đạt
+$0{,}3671$ trong khi \cs{Gr>G} chỉ $0{,}0404$ --- nên các case study phải
+được thiết kế theo quan hệ, với tiêu chí thành công đặt ra \emph{trước} khi
+chạy.

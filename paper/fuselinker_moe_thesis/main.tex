@@ -1,0 +1,79 @@
+% !TEX program = xelatex
+%=====================================================================
+% DO AN TOT NGHIEP -- FuseLinker-MoE (tieng Viet, mot cot, A4)
+% Bien dich: bash build.sh   (xelatex 3 luot)
+%=====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+%=====================================================================
+% PHAN DAU: hai trang bia (khong danh so trang)
+%=====================================================================
+\input{frontmatter/01_bia1}
+\input{frontmatter/02_bia2}
+
+%=====================================================================
+% PHAN DAU: danh so La Ma
+%=====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\input{frontmatter/03_camdoan}
+\input{frontmatter/04_camon}
+\input{frontmatter/05_tomtat}
+\input{frontmatter/06_abstract}
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\contentsname}
+\markboth{\contentsname}{\contentsname}
+\tableofcontents
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\markboth{\listfigurename}{\listfigurename}
+\listoffigures
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
+\markboth{\listtablename}{\listtablename}
+\listoftables
+
+\input{frontmatter/07_viettat}
+\input{frontmatter/08_kyhieu}
+
+%=====================================================================
+% PHAN THAN: danh so A Rap
+%=====================================================================
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/00_modau}
+\input{chapters/01_tongquan}
+\input{chapters/02_dulieu}
+\input{chapters/03_tinhgon}
+\input{chapters/04_phuongphap}
+\input{chapters/05_thucnghiem}
+\input{chapters/06_auc_moe}
+\input{chapters/07_casestudy}
+\input{chapters/08_ketluan}
+
+%=====================================================================
+% TAI LIEU THAM KHAO
+%=====================================================================
+\input{bib/references}
+
+%=====================================================================
+% PHU LUC
+%=====================================================================
+\appendix
+\input{appendix/A_sieuthamso}
+\input{appendix/B_vanban}
+\input{appendix/C_solieu}
+
+\end{document}

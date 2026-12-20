@@ -1,0 +1,375 @@
+%=====================================================================
+\chapter{Kiểm toán dữ liệu, bộ chuẩn sạch và nhúng hai góc nhìn}\label{ch:dulieu}
+%=====================================================================
+
+Một mô hình học sâu phức tạp vẫn có thể đạt hiệu năng cao \emph{giả tạo} nếu
+tồn tại rò rỉ giữa đồ thị truyền tin và tập kiểm tra, hoặc nếu giao thức đánh
+giá dùng mẫu âm tầm thường. Vì vậy, trước khi thiết kế bất kỳ kiến trúc nào,
+đề tài tiến hành một cuộc kiểm toán pháp y đối với tập dữ liệu, mã nguồn và
+biểu diễn đầu vào mà FuseLinker công bố -- nguồn mà phần lớn các công trình
+sau đó dùng lại nguyên trạng.
+
+Chương này trình bày bốn phát hiện định lượng của cuộc kiểm toán
+(Mục~\ref{sec:audit}), đặc tả bốn bộ chuẩn sạch được dựng lại từ đó
+(Mục~\ref{sec:cleandata}), và mô tả quy trình xây dựng biểu diễn văn bản hai
+góc nhìn cùng cơ chế chống rò rỉ \emph{out-of-fold}
+(Mục~\ref{sec:dualview}--\ref{sec:oof}). Toàn bộ kết quả ở các chương sau đều
+đứng trên nền này; một con số trong Chương~\ref{ch:thucnghiem} chỉ có nghĩa
+nếu chương này đúng.
+
+%---------------------------------------------------------------------
+\section{Kiểm toán pháp y quy trình tiền nhiệm}\label{sec:audit}
+%---------------------------------------------------------------------
+
+\subsection{Rò rỉ đồ thị kiểm tra và lỗ hổng mẫu âm 20 ứng viên}
+
+Trên KEGG50k, giao thức đánh giá tiền nhiệm mắc đồng thời hai lỗi độc lập
+nhau, và mỗi lỗi đều đủ sức làm sai lệch toàn bộ bảng kết quả.
+
+\textbf{Rò rỉ cạnh kiểm tra vào đồ thị truyền tin.} Khi dựng đồ thị đầu vào
+cho R-GCN mà thiếu bước cách ly nghiêm ngặt $\Ete$, phần lớn bộ ba kiểm tra
+trở thành láng giềng trực tiếp ngay trong đồ thị truyền tin -- nghĩa là mô
+hình được phép \emph{nhìn thấy} đáp án nó phải đoán. Thí nghiệm đối chứng cho
+thấy một mốc tham chiếu chỉ đọc lân cận trực tiếp trên đồ thị có rò rỉ đạt tới
+$0{,}997$ MRR. Cùng mô hình cơ sở đó, chạy trên đồ thị sạch dưới chuẩn xếp
+hạng toàn bộ có lọc, chỉ còn $0{,}2712$ MRR. Khoảng cách $3{,}68$ lần này
+không phải sai số đo; nó là toàn bộ phần điểm mà rò rỉ tặng không.
+
+\textbf{Mẫu âm sai kiểu thực thể.} Kịch bản đánh giá gốc lấy ngẫu nhiên $20$
+thực thể âm từ toàn bộ $16\,201$ đỉnh mà không ràng buộc kiểu sinh học
+$\tau(t')=\tau(t)$. Thống kê trực tiếp cho thấy $73{,}8\%$ ứng viên âm sai
+kiểu -- chẳng hạn lấy một hợp chất hóa học làm ứng viên cho câu hỏi về bệnh.
+Hệ quả đã nêu ở Mục~\ref{sec:fullrank}: một quy tắc thuần túy, chỉ dựa vào
+kiểu thực thể và bậc nút, đạt $0{,}598$ MRR dưới chuẩn 20 mẫu âm, trong khi
+năng lực xếp hạng thực chất theo độ phổ biến trên toàn từ vựng chỉ là
+$0{,}071$ MRR.
+
+\subsection{Rò rỉ cạnh đảo ngược trên SuppKG nguyên bản}
+
+Bộ dữ liệu SuppKG nguyên thủy, trích xuất bằng hệ thống SemRep, gồm $43\,474$
+đỉnh và $305\,986$ bộ ba, chia ngẫu nhiên 80/10/10 theo \emph{cạnh có hướng}.
+Hai quan hệ chiếm $49\%$ tổng số cạnh -- \cs{COEXISTS\_WITH} và
+\cs{INTERACTS\_WITH} -- mang tính đối xứng về mặt sinh học nhưng bị lưu thành
+hai chiều riêng rẽ $(u,r,v)$ và $(v,r,u)$.
+
+Khi chia ngẫu nhiên theo cạnh có hướng, $39{,}3\%$ bộ ba kiểm tra có sẵn bản
+sao đảo chiều nằm trong $\Etr$; tính cả các cặp đỉnh trùng qua quan hệ khác
+hoặc cạnh song song, tổng tỷ lệ rò rỉ gián tiếp lên tới $51{,}9\%$. Kẽ hở này
+đủ để mốc không học Pop đạt $0{,}414$ MRR -- một con số trông như của một mô
+hình học sâu tốt. Sau khi hợp nhất cạnh đối xứng và chia lại sạch thành
+\cs{suppkg\_v1}, cùng mốc Pop đó rơi xuống $0{,}061$.
+
+\subsection{Kiểm toán ADInt và lý do loại khỏi tập chuẩn}
+
+ADInt ($162\,212$ đỉnh, $1\,294\,814$ dòng về can thiệp bệnh Alzheimer) mang
+ba khuyết tật không thể khắc phục ở mức hậu xử lý:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+  \item \textbf{Trùng lặp và rò rỉ nặng.} Chỉ có $949\,787$ bộ ba phân biệt,
+        tức $26{,}6\%$ là bản sao. Chia tập theo dòng dẫn tới $34{,}3\%$ bộ ba
+        valid/test xuất hiện nguyên văn trong train, $52{,}8\%$ ở dạng nguyên
+        văn hoặc đảo chiều, $56{,}6\%$ trùng ở mức cặp đỉnh, và $14{,}4\%$ tập
+        test nằm ngay trong valid.
+  \item \textbf{Lệch kích thước ma trận nhúng.} Tệp nhúng văn bản và Poincaré
+        kèm theo có $196\,617$ hàng trong khi đồ thị chỉ có $162\,212$ đỉnh --
+        thừa $34\,405$ hàng. Bộ phân loại kiểu nút trên nhúng văn bản chỉ đạt
+        độ chính xác khoảng $0{,}50$, tức ngang với xáo trộn ngẫu nhiên.
+  \item \textbf{Khuyết thông tin kiểu và chồng lấn.} Khoảng $77{,}6\%$ đỉnh
+        chỉ có mã CUI trơn, không kèm kiểu thực thể và không có từ điển tên;
+        đồng thời $77{,}6\%$ bộ ba của SuppKG, sau khi bỏ hậu tố, đã nằm gọn
+        trong ADInt.
+\end{enumerate}
+
+Ba khuyết tật này cộng lại khiến việc giữ ADInt sẽ gây sai lệch không kiểm
+soát được. Đề tài loại bỏ hoàn toàn ADInt và thay bằng PrimeKG, một bộ dữ liệu
+quy mô triệu cạnh sạch.
+
+\subsection{Suy biến của nhúng Poincaré và lệch chỉ số hàng}
+
+Kiểm tra trực tiếp các tệp nhúng Poincaré $200$ chiều mà FuseLinker công bố
+cho thấy một hiện tượng sụp đổ về một tập rất nhỏ các giá trị rời rạc:
+
+\begin{itemize}
+  \item \textbf{KEGG50k} ($16\,201$ đỉnh): toàn bộ ma trận chỉ chứa đúng $41$
+        vector phân biệt; năm cụm lớn nhất trùng khớp với năm kiểu thực thể --
+        chẳng hạn $6\,476$ gen dùng chung một vector giống hệt nhau.
+  \item \textbf{Hetionet} ($19\,930$ đỉnh): chỉ có $38$ vector phân biệt,
+        trong đó $91\%$ số đỉnh dùng chung đúng \emph{một} vector. Nghiêm
+        trọng hơn, phép kiểm định phân loại kiểu thực thể cho thấy thứ tự hàng
+        bị lệch hoàn toàn: nhận diện kiểu Compound chỉ đạt $6$--$7\%$, so với
+        $89$--$99\%$ trên KEGG50k làm đối chứng.
+  \item \textbf{SuppKG gốc} ($43\,474$ đỉnh) và \textbf{ADInt}: chỉ có tương
+        ứng $89$ và $112$ vector phân biệt.
+\end{itemize}
+
+Nói cách khác, nhúng Poincaré trong quy trình gốc thoái hóa thành một bảng tra
+mã kiểu thực thể thô, và trên Hetionet thì còn lệch hàng. Đề tài do đó loại bỏ
+hoàn toàn nhúng Poincaré khỏi \FLmoe{}; nó chỉ được giữ ở dòng đối chiếu
+``FuseLinker (gốc)'' trong Chương~\ref{ch:thucnghiem}, để phản ánh trung thực
+nguyên bản công bố năm 2024 khi chạy trên dữ liệu sạch.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Bốn nhóm khuyết tật phát hiện trong quy trình tiền nhiệm và biện pháp
+chuẩn hóa tương ứng của đề tài.}\label{tab:audit}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Bằng chứng định lượng} & \textbf{Biện pháp chuẩn hóa}\\
+\midrule
+Rò rỉ đồ thị & Mốc kề test đạt $0{,}997$ MRR, gấp $3{,}68$ lần mức sạch $0{,}2712$; $39{,}3\%$ chiều ngược trên SuppKG cũ ($51{,}9\%$ cùng cặp); $52{,}8\%$ trùng hoặc ngược trên ADInt. & Tách theo cặp đỉnh không thứ tự; hợp nhất cạnh đối xứng; kiểm toán đạt $0/0/0$ bộ ba trùng / ngược / cùng cặp.\\
+\rowcolor{rowgray}
+Giao thức xếp hạng & $73{,}8\%$ mẫu âm (20 ứng viên) trên KEGG50k sai kiểu; quy tắc kiểu $+$ bậc đạt $0{,}598$ với 20 mẫu âm so với $0{,}071$ khi xếp hạng toàn bộ. & Chuẩn hóa về xếp hạng toàn bộ có lọc trên $100\%$ $|\V|$; luôn phân tách $c_1$--$c_4$ (gồm $c_{2q}/c_{2a}$) và luôn kèm mốc Pop.\\
+Nhúng Poincaré & Suy biến còn $41/38/89/112$ vector phân biệt; $91\%$ đỉnh Hetionet dùng chung một vector. & Loại bỏ hoàn toàn khỏi \FLmoe{}; chỉ giữ ở dòng đối chiếu FuseLinker (gốc).\\
+\rowcolor{rowgray}
+Lệch chỉ số nhúng & Hetionet gốc lệch thứ tự hàng (nhận diện Compound đúng $6$--$7\%$); ADInt thừa $34\,405$ hàng ($196\,617$ so với $162\,212$ đỉnh). & Dựng mới đồng bộ bảng \cs{entity2index.pkl} cho cả ba bộ tái dựng; loại bỏ ADInt.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Bốn bộ dữ liệu chuẩn sạch}\label{sec:cleandata}
+%---------------------------------------------------------------------
+
+Hệ thực nghiệm được dựng quanh bốn bộ chuẩn sạch, bao phủ đồng thời bốn trục
+biến thiên: quy mô (từ $16\,201$ tới $129\,375$ đỉnh), nguồn gốc (biên soạn
+thủ công so với trích xuất tự động giàu nhiễu), chế độ suy luận (từ hoàn toàn
+truyền dẫn tới có cả quy nạp bậc $0$), và khả năng kiểm chứng theo trục thời
+gian. Bảng~\ref{tab:data} tổng hợp các con số.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Thống kê bốn bộ dữ liệu chuẩn sạch và phân bổ truy vấn kiểm tra theo
+lát cắt.}\label{tab:data}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}*{4}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{KEGG50k} & \textbf{Hetionet\_aligned} & \textbf{SuppKG v1} & \textbf{PrimeKG}\\
+\midrule
+Nguồn gốc & KEGG, biên soạn thủ công & 29 CSDL kiểm duyệt, bản lọc 3 loại & SemRep $+$ iDISK, tái dựng sạch & 20 nguồn, đã khử chiều ngược\\
+\rowcolor{rowgray}
+$|\V|$ (số kiểu) & 16\,201 (5) & 19\,930 (3) & 38\,915 (126 tổ hợp) & 129\,375 (10)\\
+$|\R|$ & 9 (lược đồ chặt) & 13 (chặt) & 15 (lỏng) & 30\\
+\rowcolor{rowgray}
+Tổng cạnh sạch & 63\,080 & 562\,106 & 335\,883 & 4\,050\,064\\
+Train / valid / test & 57\,080 / 3\,000 / 3\,000 & 449\,520 / 56\,208 / 56\,378 & 268\,692 / 33\,579 / 33\,612 & 3\,240\,037 / 405\,009 / 405\,018\\
+\rowcolor{rowgray}
+Rò rỉ (trùng / ngược / cặp) & 0 / 0 / 0 & 0 / $0{,}5\%$ / $1{,}09\%$ & 0 / 0 / 0 & 0 / 0 / 0\\
+Truy vấn test & 6\,000 & 112\,756 & 67\,224 & 100\,000$^{\ast}$\\
+\rowcolor{rowgray}
+Phân bổ $c_1/c_2/c_3$ & 6\,000 / 0 / 0 & 112\,384 / 370 / 2 & 64\,116 / 3\,040 / 68 & 99\,008 / 970 / 22\\
+Cạnh test có đỉnh mới & 0 & 186 (287 nút mới) & 1\,554 (1\,478 nút mới) & 4\,077\\
+\bottomrule
+\multicolumn{5}{@{}p{\dimexpr\textwidth-2\tabcolsep\relax}@{}}{\scriptsize $^{\ast}$ Mọi mô hình dùng chung một tập con cố định $50\,000$ cạnh test (sinh $100\,000$ truy vấn hai chiều), vì xếp hạng toàn bộ trên $129\,375$ ứng viên cho toàn bộ tập test vượt ngân sách tính toán.}
+\end{tabularx}
+\end{table}
+
+\subsection{KEGG50k}
+
+KEGG50k~\cite{kegg50k}, dựng từ cơ sở dữ liệu KEGG~\cite{kegg}, gồm
+$16\,201$ thực thể thuộc năm kiểu được định danh chặt qua tiền tố
+mã: $8\,881$ gen ($54{,}8\%$), $4\,670$ thuốc ($28{,}8\%$), $1\,873$ bệnh
+($11{,}6\%$), $448$ mạng rối loạn ($2{,}8\%$) và $329$ con đường chuyển hóa
+($2{,}0\%$), cùng $63\,080$ bộ ba phân theo chín quan hệ.
+
+Đồ thị có bậc trung bình $7{,}8$, trung vị $3$, và $60{,}7\%$ đỉnh có không
+quá ba cạnh -- tức đuôi dài rõ rệt. Hai mươi hub bậc cao nhất đều là con
+đường chuyển hóa, dẫn đầu là \cs{hsa04080} với $2\,169$ cạnh. Một đặc điểm
+đáng lưu ý cho các chương sau: ba quan hệ nối tới con đường tồn tại lối tắt
+hai bước hợp lệ qua một gen trung gian, chiếm $17{,}5\%$ tập test; trong khi
+quan hệ lâm sàng \cs{DRUG\_EFFICACY\_DISEASE} chỉ chiếm $3{,}4\%$. Phân chia
+$57\,080/3\,000/3\,000$ hoàn toàn sạch và $100\%$ thuộc lát $c_1$, nhưng
+$20{,}1\%$ bộ ba test có chứa nút bậc thấp. KEGG50k vì vậy đóng vai trò kép:
+vừa là chuẩn lõi để phát triển và cắt bỏ kiến trúc, vừa là một mốc chụp lịch
+sử dùng cho kiểm chứng theo thời gian ở Chương~\ref{ch:cs}.
+
+\subsection{Hetionet\_aligned}
+
+Theo đúng bài toán của FuseLinker~\cite{fuselinker}, đồ thị Hetionet
+v1.0~\cite{hetionet} được lọc giữ ba nhóm
+thực thể cốt lõi: $18\,270$ gen ($91{,}7\%$), $1\,524$ hợp chất ($7{,}6\%$) và
+$136$ bệnh ($0{,}7\%$), cùng mười ba quan hệ với $562\,106$ cạnh. Đề tài tái
+đồng bộ toàn bộ từ điển thực thể và bảng đặc trưng để khắc phục lỗi lệch hàng
+đã nêu ở Mục~\ref{sec:audit}; bản tái dựng này được gọi là
+\cs{hetionet\_aligned}.
+
+Đặc trưng nổi bật là mật độ cao gấp khoảng bảy lần KEGG50k: bậc trung bình
+$56{,}4$, trung vị $18$; hai hub lớn nhất là \cs{UBC} với $8\,791$ cạnh và
+\cs{APP} với $1\,989$ cạnh. Đi kèm là sự mất cân đối quan hệ cực đoan đã nhắc
+ở Chương~\ref{ch:tongquan}: ba quan hệ gen--gen chiếm $84{,}4\%$ tổng số cạnh
+(\cs{Gr>G} $47{,}3\%$, \cs{GiG} $26{,}2\%$, \cs{GcG} $11{,}0\%$), trong khi
+hai quan hệ điều trị thuốc--bệnh chỉ có $755$ và $390$ cạnh, cộng lại
+$0{,}2\%$. Có $287$ đỉnh mới ngoài train, tạo $370$ truy vấn $c_2$ (chia đều
+$185$ cho mỗi chiều) và $2$ truy vấn $c_3$. Con số $370$ này nhỏ, và
+Chương~\ref{ch:thucnghiem} sẽ nêu rõ hệ quả của nó đối với độ tin cậy của các
+kết luận về lát $c_2$ trên bộ dữ liệu này.
+
+\subsection{SuppKG v1}
+
+SuppKG v1~\cite{suppkg} được tái dựng sạch từ dữ liệu SemRep~\cite{semrep}
+kèm lọc BERT trên khoảng
+$1{,}24$ triệu câu PubMed tích hợp iDISK~\cite{idisk}, qua sáu quy tắc chặt: (1) giữ đúng
+$15$ vị từ SemRep chuẩn; (2) hợp nhất mỗi CUI thành một đỉnh duy nhất, cho
+$38\,915$ đỉnh thuộc $126$ tổ hợp kiểu ngữ nghĩa; (3) bỏ $89$ vòng tự nối;
+(4) hợp nhất hai quan hệ đối xứng, chỉ giữ một chiều chuẩn hóa theo thứ tự
+CUI, triệt tiêu toàn bộ $39{,}3\%$ rò rỉ đảo chiều; (5) chia 80/10/10 theo cặp
+đỉnh không thứ tự, kiểm toán đạt $0/0/0$; và (6) \emph{chủ động giữ} toàn bộ
+$2\,877$ đỉnh bậc $0$ ngoài train -- $1\,478$ đỉnh mới trong test tạo $3\,040$
+truy vấn $c_2$ và $68$ truy vấn $c_3$.
+
+Quy tắc (6) là một lựa chọn có chủ ý: nó làm bộ dữ liệu khó hơn, nhưng là bộ
+duy nhất trong bốn bộ cho phép đo năng lực khởi đầu lạnh trên một số lượng
+truy vấn đủ lớn để kết luận có ý nghĩa. Đổi lại, SuppKG v1 cũng đại diện cho
+độ nhiễu thực tế của KG trích xuất tự động: $56\%$ cạnh test chạm top $1\%$
+hub, $289$ đỉnh chia sẻ $115$ tên ngắn, và $24{,}9\%$ cạnh \cs{TREATS} có đuôi
+là sinh vật hoặc người.
+
+\subsection{PrimeKG}
+
+PrimeKG~\cite{primekg} tổng hợp từ hai mươi nguồn y sinh, gồm $129\,375$ thực thể thuộc mười
+kiểu và ba mươi loại quan hệ đa tầng. Do tệp gốc lưu cả hai chiều thuận--ngược
+($8\,100\,498$ dòng), quy trình chuẩn hóa mỗi quan hệ về đúng một hướng và bỏ
+vòng tự nối, còn $4\,050\,064$ cạnh sạch, rồi chia 80/10/10 theo cặp đỉnh
+không thứ tự. Để xếp hạng toàn từ vựng trên $129\,375$ ứng viên trong ngân
+sách khả thi, mọi mô hình dùng chung một tập con kiểm chứng $25\,000$ cạnh và
+một tập con kiểm tra $50\,000$ cạnh. PrimeKG là bộ duy nhất mà ngân sách huấn
+luyện trở thành ràng buộc thật sự, nên mọi kết quả trên nó được báo cáo kèm số
+bước huấn luyện -- xem Chương~\ref{ch:thucnghiem}.
+
+%---------------------------------------------------------------------
+\section{Nhúng ngữ nghĩa hai góc nhìn}\label{sec:dualview}
+%---------------------------------------------------------------------
+
+Thay cho nhúng văn bản nhiễu và nhúng Poincaré suy biến, mỗi thực thể $v\in\V$
+được biểu diễn bằng \emph{hai} vector $768$ chiều tách bạch, mã hóa thống nhất
+trên ba bộ khung Transformer (PubMedBERT, BERT Base, Flan-T5 Base) với
+\cs{max\_len}$=256$ đạt $0\%$ cắt cụt, masked mean pooling và chuẩn hóa $L_2$
+(Hình~\ref{fig:emb}).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig_emb}}
+\caption{Quy trình dựng biểu diễn văn bản hai góc nhìn không rò rỉ, kèm hệ
+kiểm toán tự động.}\label{fig:emb}
+\end{figure}
+
+\paragraph{Góc nhìn A -- hồ sơ nội tại} Góc nhìn A chỉ mô tả bản thân thực thể
+$v$, hoàn toàn độc lập với tập cạnh, nên phủ trọn $100\%$ đỉnh kể cả nút cô
+lập bậc $0$. Nguồn tên tuân thủ nguyên tắc truy xuất nguồn gốc: NCBI
+\cs{gene\_info} và KEGG REST trên KEGG50k; tệp nút gốc kèm NCBI trên Hetionet;
+từ điển \cs{cui2name} phủ $97{,}5\%$ trên SuppKG v1. Bốn mươi bảy thực thể
+khuyết tên trên KEGG50k được gắn nhãn trung thực \cs{an unnamed <type>} kèm cờ
+\cs{no\_name}, thay vì bịa tên.
+
+\paragraph{Góc nhìn B -- ngữ cảnh một bước} Góc nhìn B chuyển lân cận trực
+tiếp quanh $v$ thành văn bản có cấu trúc, theo bốn quy tắc:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \textbf{Mỏ neo định danh và giới hạn một bước.} Tách riêng chiều đi,
+        chiều đến và quan hệ đối xứng; phân cách láng giềng bằng dấu
+        \cs{``; ''} chứ không bằng dấu phẩy, vì tên hợp chất theo quy ước
+        IUPAC chứa sẵn dấu phẩy.
+  \item \textbf{Chiến lược chọn láng giềng lai.} Giữ $2$ hub và $3$ nút đặc
+        thù bậc thấp cho mỗi quan hệ. Lý do: nếu chỉ lấy theo bậc cao nhất,
+        top $1\%$ hub chiếm tới $36$--$49\%$ số ô láng giềng, và văn bản ngữ
+        cảnh trở thành bản mô tả của hub chứ không của thực thể. Nút bậc $0$
+        nhận nhãn chuẩn \cs{No known connections}.
+  \item \textbf{Mã hóa thống nhất} trên cả ba bộ khung PLM.
+  \item \textbf{Gộp đoạn theo trọng số thông tin logarit:}
+        \begin{equation}\label{eq:wr}
+        p^{\mathrm{raw}}_v=\frac{\sum_{j} w_j\,v_j}{\sum_{j} w_j},
+        \qquad
+        x^{\mathrm{gt}}_v=\frac{p^{\mathrm{raw}}_v}{\lVert p^{\mathrm{raw}}_v\rVert_2}\in\mathbb{R}^{768},
+        \end{equation}
+        với trọng số đoạn mở đầu $w_0=\log\big(1+\max(1,d_v)\big)$ và trọng số
+        đoạn của quan hệ $r$ là $w_r=\log(1+n_r)$, trong đó $n_r$ là số láng
+        giềng theo quan hệ đó.
+\end{enumerate}
+
+Các trường có nguy cơ rò rỉ đáp án -- \cs{TARGET}, \cs{EFFICACY},
+\cs{SRDEF} -- bị loại bỏ triệt để khỏi quy trình trích xuất, cùng với nhiễu
+định dạng hành chính như \cs{(JP18/USP)}, \cs{(TN)} hay tiền tố
+\cs{Category:}. Chi tiết khuôn mẫu văn bản hóa và bảng quy tắc làm sạch đặt ở
+Phụ lục~\ref{app:text}.
+
+%---------------------------------------------------------------------
+\section{Cơ chế out-of-fold và bằng chứng định lượng}\label{sec:oof}
+%---------------------------------------------------------------------
+
+Góc nhìn B tạo ra một nguy cơ cụ thể. Nếu bảng góc nhìn B được dựng từ
+$100\%$ $\Etr$, thì khi huấn luyện trên chính cạnh mục tiêu $(u,r,v)\in\Etr$,
+tên của $v$ đã nằm sẵn trong văn bản mô tả $u$. Mô hình chỉ cần học cách
+\emph{đọc lại} tên đó là đạt điểm cao trên tập huấn luyện -- một lối tắt hoàn
+toàn vô dụng khi sang valid và test.
+
+Để triệt tiêu lối tắt này, $\Etr$ được phân hoạch theo \emph{cặp đỉnh không
+thứ tự} thành ba phần rời nhau $\mathrm{fold}_0,\mathrm{fold}_1,
+\mathrm{fold}_2$. Với mỗi $k$, đồ thị $G_k=\Etr\setminus\mathrm{fold}_k$ là
+đầu vào \emph{duy nhất} sinh ra bảng $x^{\mathrm{gt},(k)}$. Khi hiệu chỉnh
+trọng số đường đi cho một cạnh thuộc $\mathrm{fold}_k$, mô hình chỉ được đọc
+đúng bảng $x^{\mathrm{gt},(k)}$.
+
+Việc phân hoạch theo \emph{cặp đỉnh không thứ tự} -- chứ không theo cạnh có
+hướng -- là chi tiết quyết định: nếu chia theo cạnh có hướng, cạnh $(v,r,u)$
+có thể rơi vào fold khác và tên của $v$ vẫn lọt vào văn bản của $u$.
+
+\paragraph{Bằng chứng: Probe AUC} Lối tắt nói trên đo được. Bài kiểm tra Probe
+AUC phân biệt cạnh thật trong $\mathrm{fold}_k$ với mẫu âm cùng kiểu, cùng
+nhóm bậc, trên các nút bậc $1$--$2$. Nếu bảng góc nhìn B có ghi nhớ cạnh mục
+tiêu, độ tương đồng cosine giữa hai đầu cạnh sẽ cao giả tạo trên bảng full so
+với bảng fold. Bảng~\ref{tab:probe_oof} cho thấy đúng hiệu ứng đó, với mức
+chênh từ $+0{,}056$ đến $+0{,}118$ trên cả ba bộ dữ liệu và cả ba bộ mã hóa.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Probe AUC của độ tương đồng cosine giữa hai đầu cạnh, so sánh bảng
+\emph{fold} với bảng \emph{full} trên các nút bậc $1$--$2$ thuộc
+$\mathrm{fold}_k$. Mức chênh dương chính là lối tắt văn bản mà cơ chế
+out-of-fold loại bỏ.}\label{tab:probe_oof}
+\begin{tabularx}{\textwidth}{@{}l*{3}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Bộ mã hóa} & \textbf{Hetionet\_aligned} & \textbf{KEGG50k} & \textbf{SuppKG v1}\\
+ & fold $\to$ full & fold $\to$ full & fold $\to$ full\\
+\midrule
+PubMedBERT & $0{,}546\to0{,}664$ \;($+0{,}118$) & $0{,}648\to0{,}751$ \;($+0{,}103$) & $0{,}538\to0{,}617$ \;($+0{,}079$)\\
+\rowcolor{rowgray}
+BERT Base & $0{,}550\to0{,}651$ \;($+0{,}101$) & $0{,}578\to0{,}660$ \;($+0{,}082$) & $0{,}540\to0{,}620$ \;($+0{,}080$)\\
+Flan-T5 Base & $0{,}536\to0{,}635$ \;($+0{,}099$) & $0{,}537\to0{,}639$ \;($+0{,}102$) & $0{,}522\to0{,}578$ \;($+0{,}056$)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Văn bản một mình là không đủ} Bảng~\ref{tab:probe_vt} đo Probe AUC
+trên cạnh valid/test sạch, với mẫu âm kiểm soát chặt cùng loại và cùng nhóm
+bậc. Hai kết luận rút ra. Thứ nhất, góc nhìn B bổ sung từ $+0{,}02$ đến
+$+0{,}06$ AUC so với góc nhìn A, nên nó đáng giá. Thứ hai -- và quan trọng
+hơn -- mọi AUC thuần văn bản vẫn chỉ nằm trong khoảng $0{,}50$--$0{,}64$,
+tức gần mức ngẫu nhiên trên hai bộ dữ liệu. Văn bản một mình không giải được
+bài toán; việc học cấu trúc đồ thị ở Chương~\ref{ch:phuongphap} là thiết yếu,
+chứ không phải một lớp trang trí.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Probe AUC trên cạnh valid/test với mẫu âm kiểm soát chặt (góc nhìn A
+\emph{name} / góc nhìn B \emph{graphtext}).}\label{tab:probe_vt}
+\begin{tabularx}{\textwidth}{@{}l*{3}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Bộ mã hóa} & \textbf{Hetionet\_aligned} & \textbf{KEGG50k} & \textbf{SuppKG v1}\\
+\midrule
+PubMedBERT & $0{,}521$ / $0{,}561$ & $0{,}576$ / $0{,}639$ & $0{,}538$ / $0{,}539$\\
+\rowcolor{rowgray}
+BERT Base & $0{,}515$ / $0{,}550$ & $0{,}528$ / $0{,}583$ & $0{,}516$ / $0{,}538$\\
+Flan-T5 Base & $0{,}509$ / $0{,}548$ & $0{,}535$ / $0{,}552$ & $0{,}499$ / $0{,}522$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Kiểm toán tự động} Toàn bộ quy trình được bảo chứng bằng $44$ kiểm
+thử đơn vị, tất cả đều đạt $0$ vi phạm: khớp thứ tự chỉ số với bảng
+\cs{entity2index.pkl}, chuẩn $L_2$ bằng $1\pm10^{-5}$, không có giá trị
+NaN hay vô cực, không có cạnh thuộc $\mathrm{fold}_k$ trong bảng OOF tương
+ứng, và không có rò rỉ ở mức bộ bốn $(h,r,\mathrm{dir},t)$. Đây là điểm mà đề
+tài cố ý không dừng ở lập luận: một tuyên bố về tính không rò rỉ chỉ đáng tin
+khi có một chương trình chạy được phủ định nó nếu nó sai.

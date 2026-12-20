@@ -1,0 +1,26 @@
+%=====================================================================
+% Hinh: anh huong cua viec cat bo tung thanh phan (xbar)
+% Chep tu sections/04_experiments.tex, doi \columnwidth -> \textwidth.
+%=====================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.92\textwidth,height=7.4cm,/pgf/bar width=4.2pt,
+  xmin=-0.076,xmax=0.008,axis lines*=left,
+  symbolic y coords={norot,nopair,nocal,nognn,nooof,noind,nocold,noptype,fixr},
+  ytick={norot,nopair,nocal,nognn,nooof,noind,nocold,noptype,fixr},
+  yticklabels={bỏ RotatE,bỏ Path-4Ch,bỏ h.chỉnh B2a,bỏ R-GCN,bỏ OOF,bỏ Sem-ComplEx,bỏ $\mathcal{L}_{\mathrm{cold}}$,bỏ $P_{\mathrm{type}}$,router 0{,}5/0{,}5},
+  y tick label style={font=\scriptsize\sffamily},x tick label style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma},
+  xlabel={$\Delta$MRR so với \FLmoe{} đầy đủ (cùng hạt giống 42)},xlabel style={font=\small},
+  scaled x ticks=false,legend columns=2,legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,draw=none,fill=none},
+  enlarge y limits=0.08,extra x ticks={0},extra x tick style={grid=major,tick label style={opacity=0}}]
+\addplot[fill=accent!70,draw=accent] coordinates {(-0.0687,norot) (-0.0512,nopair) (-0.0163,nocal) (-0.0129,nognn) (-0.0045,nooof) (-0.0038,noind) (-0.0003,noptype) (-0.0014,fixr)};
+\addplot[fill=flpp!75,draw=flpp] coordinates {(-0.0248,norot) (-0.0405,nopair) (-0.0204,nocal) (-0.0021,nognn) (-0.0002,nooof) (-0.0014,noind) (-0.0034,nocold) (0.0000,noptype) (0.0003,fixr)};
+\legend{KEGG50k $c_4$,Hetionet $c_4$}
+\end{axis}
+\end{tikzpicture}
+\caption{Thay đổi MRR $c_4$ khi cắt bỏ từng thành phần của \FLmoe{}, đối chiếu
+khớp hạt giống 42. Thanh càng âm thì thành phần bị tắt càng quan trọng; hai
+thanh dương bên phải trục $0$ là hai kết quả ngược giả định được bàn ở
+Mục~\ref{sec:ablation}.}\label{fig:abl}
+\end{figure}

@@ -1,0 +1,67 @@
+% Hinh -- Truc quan hoa ba nghien cuu tinh huong
+% Chep tu sections/fig_casestudies.tex; figure* -> figure,
+% luoi 3 by 1 (19,3cm, tran le) -> 1 by 3 xep doc, moi panel rong 10,4cm.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 3,vertical sep=1.75cm},
+  width=10.4cm,height=4.8cm,
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  label style={font=\scriptsize},axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+
+% (a) Case Study 1: KEGG post-2020 (8 cells)
+\nextgroupplot[title={(a) Tái phát hiện cạnh KEGG hậu-2020 (MRR, 8 ô)},
+  ybar,/pgf/bar width=4.0pt,ymin=0,ymax=0.42,enlarge x limits=0.08,
+  symbolic x coords={c1,c2,g1,g2,s1,s2,n1,n2},xtick=data,
+  xticklabels={ded-c T>B,ded-c B>T,dg-s B>G,dg-s G>B,ded-s T>B,ded-s B>T,dg19 B>G,dg19 G>B},
+  x tick label style={rotate=25,anchor=east,font=\tiny},
+  ylabel={MRR (\texttt{typed=1})},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=3}]
+\addplot[fill=klar!45,draw=klar] coordinates {(c1,0.1036) (c2,0.0419) (g1,0.0418) (g2,0.1059) (s1,0.1956) (s2,0.0566) (n1,0.0134) (n2,0.0556)};
+\addlegendentry{KLaR}
+\addplot[fill=accent!80,draw=accent] coordinates {(c1,0.1626) (c2,0.0697) (g1,0.0788) (g2,0.2281) (s1,0.2793) (s2,0.0820) (n1,0.0365) (n2,0.1419)};
+\addlegendentry{\FLmoe{}}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(c1,0.1692) (c2,0.0650) (g1,0.0845) (g2,0.2327) (s1,0.2954) (s2,0.0830) (n1,0.0419) (n2,0.1474)};
+\addlegendentry{\texttt{S2}}
+
+% (b) Case Study 2: Hetionet Drug Repurposing (10 queries)
+\nextgroupplot[title={(b) Tái định vị thuốc trên Hetionet (số trúng trong Top-10)},
+  ybar,/pgf/bar width=4.0pt,ymin=0,ymax=13.0,enlarge x limits=0.06,
+  symbolic x coords={Sor,Ima,Sir,Met,Sil,Ato,Tha,Val,AD,MS},xtick=data,
+  xticklabels={Sora,Imat,Siro,Metf,Sild,Ator,Thal,Valp,Alzh,MS},
+  x tick label style={rotate=25,anchor=east,font=\tiny},
+  ylabel={Số trúng lâm sàng / 10},ytick={0,2,4,6,8,10},
+  yticklabel style={/pgf/number format/precision=0},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=3}]
+\addplot[fill=pop!65,draw=pop] coordinates {(Sor,4) (Ima,4) (Sir,6) (Met,10) (Sil,6) (Ato,8) (Tha,7) (Val,4) (AD,1) (MS,1)};
+\addlegendentry{Pop}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(Sor,6) (Ima,5) (Sir,8) (Met,7) (Sil,5) (Ato,8) (Tha,8) (Val,7) (AD,2) (MS,5)};
+\addlegendentry{PPR-rw}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(Sor,10) (Ima,10) (Sir,9) (Met,9) (Sil,8) (Ato,8) (Tha,7) (Val,6) (AD,6) (MS,1)};
+\addlegendentry{\FLmoe{}}
+
+% (c) Case Study 3: No short path (path > 2 vs path <= 2)
+\nextgroupplot[title={(c) Cặp không có đường đi ngắn ($\mathrm{path}>2$) so với đối chứng ($\le 2$)},
+  ybar,/pgf/bar width=7.0pt,ymin=0,ymax=0.92,enlarge x limits=0.22,
+  symbolic x coords={P1gt,P1le,P2gt,P2le},xtick=data,
+  xticklabels={P1 ($>2$),P1 ($\le 2$),P2 ($>2$),P2 ($\le 2$)},
+  ylabel={MRR (\texttt{typed=2})},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=3}]
+\addplot[fill=klar!50,draw=klar] coordinates {(P1gt,0.3706) (P1le,0.5036) (P2gt,0.0606) (P2le,0.2230)};
+\addlegendentry{KLaR}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(P1gt,0.3094) (P1le,0.5644) (P2gt,0.0853) (P2le,0.3988)};
+\addlegendentry{PPR-rw}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(P1gt,0.5004) (P1le,0.6915) (P2gt,0.0961) (P2le,0.3527)};
+\addlegendentry{\FLmoe{}}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Tổng hợp trực quan ba nghiên cứu tình huống. (a) Tái phát hiện cạnh
+KEGG bổ sung sau năm 2020 trên tám ô, với biên vượt rõ nhất ở hai ô phát
+hiện hậu-2019 \cs{dg$\ge$2019}. (b) Số ứng viên trong top-10 có bằng chứng
+thử nghiệm lâm sàng can thiệp trên ClinicalTrials.gov; cột cuối (MS, đa xơ
+cứng) là trường hợp \FLmoe{} thua rõ PPR-rw. (c) Hiệu năng trên các cặp
+không có đường đi độ dài $\le 2$ so với lát đối chứng; cột \mbox{P2 ($\le2$)}
+là lát duy nhất \FLmoe{} thấp hơn PPR.}\label{fig:casestudies}
+\end{figure}

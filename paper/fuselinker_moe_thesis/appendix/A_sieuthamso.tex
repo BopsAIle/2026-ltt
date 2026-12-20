@@ -1,0 +1,79 @@
+%=====================================================================
+\chapter{Siêu tham số và lệnh tái lập}\label{app:hp}
+%=====================================================================
+
+Phụ lục này ghi đầy đủ cấu hình đã dùng để sinh mọi con số trong
+Chương~\ref{ch:thucnghiem}--\ref{ch:cs}, đủ để một người đọc khác chạy lại
+từ đầu.
+
+\begin{table}[htbp]
+\centering\scriptsize\renewcommand{\arraystretch}{1.14}
+\caption{Siêu tham số mặc định của \FLmoe{} theo từng bộ dữ liệu. Khi một ô
+có bốn giá trị, thứ tự là KEGG50k / Hetionet / SuppKG /
+PrimeKG.}\label{tab:hp}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Giá trị} \\
+\midrule
+Chiếu đầu vào & Z-score từng chiều $\to$ \cs{Linear(768, d)} $\to$
+\cs{LayerNorm} $\to$ \cs{Dropout(0,2)} $\to$ chuẩn hóa $L_2$, dùng chung cho
+cả góc nhìn A và góc nhìn B; bảng nhúng gốc đóng băng; xoay vòng 3 nếp OOF
+theo epoch ở Bước~1 và mặt nạ $\deg_{G_k}(v)>0$ theo đúng nếp ở Bước~2a \\
+\rowcolor{rowgray}
+Chiều ẩn $d$ & $512$ / $384$ / $384$ / $256$ \\
+Xương sống R-GCN & $L = 2$ tầng dư ($L = 1$ trên PrimeKG); số cơ sở khối
+$B = 32 / 24 / 24 / 16$ (kích thước khối đồng nhất $16 \times 16$);
+$\alpha_{\mathrm{rel}} = 0{,}5$; \cs{drop\_edge} $= 0{,}15$ \\
+\rowcolor{rowgray}
+Bộ định tuyến MoE & MLP $(34 \to 32 \to 2$, GELU$)$, đơn hình bị chặn
+$\pi \in [0{,}30,\,0{,}70]$, điều chuẩn cân bằng KL
+$\lambda_{\mathrm{bal}} = 0{,}25$ \\
+Chuyên gia đường đi & $4$ kênh leave-target-out (\cs{aa\_2hop},
+\cs{ppr\_sym} với $K = 2\dots6$, \cs{rel\_collab}, \cs{text\_hom} với
+$k = 15$), cổng $P_{\mathrm{type}}$ và bù đường đi đồng đẳng
+$S_{\mathrm{text}}$ cho nút bậc $0$; tổng cộng $4(2|\R| + 1)$ tham số \\
+\rowcolor{rowgray}
+Tối ưu Bước 1 & Adam cho phần thưa (\cs{lr\_sparse}: $3{\times}10^{-3}$ /
+$1{,}2{\times}10^{-3}$ / $1{,}2{\times}10^{-3}$ / $3{\times}10^{-3}$) và
+AdamW~\cite{adamw} cho phần nơ-ron (\cs{lr\_neural}: $1{,}2{\times}10^{-3}$
+trên ba bộ đầu, $2{\times}10^{-3}$ trên PrimeKG; \cs{wd} $= 10^{-4}$); làm
+mịn nhãn~\cite{labelsmooth} $\epsilon = 0{,}05$; điều chuẩn
+$10^{-4}\lVert E_{\mathrm{rot}}\rVert_2^2$ \\
+Lịch Bước 1 & Cỡ lô $1\,024$ / $2\,048$ / $1\,024$ / $2\,048$; số epoch tối
+đa (patience) $120(5)$ / $52(4)$ / $60(4)$ / $4(2)$; \cs{gnn\_refresh}
+$8 / 32 / 32 / 64$ với \cs{cold\_refresh} $= \min(\text{\cs{gnn\_refresh}},8)$;
+$\lambda_{\mathrm{cold}}$ $0{,}10 / 0{,}40 / 0{,}30 / 0{,}30$; tập con valid
+nhanh: toàn bộ / $5\,000$ / $5\,000$ / $5\,000$ \\
+\rowcolor{rowgray}
+Bước 2a (Path-OOF) & AdamW với \cs{lr} $= 0{,}05$, \cs{wd} $= 10^{-3}$;
+$160 / 140 / 140 / 80$ bước (trên PrimeKG, cả hai ngân sách $1\,200$ và
+$600$ bước đều dùng $60$ bước hiệu chỉnh); cỡ lô $256 / 128 / 64 / 64$; đặt
+$E_{\mathrm{rot}} = 0$ trên logit OOF \\
+Bước 2b (trộn) & Quét lưới $\beta \in \{0{,}20,\allowbreak 0{,}40,\allowbreak
+0{,}65,\allowbreak 0{,}90,\allowbreak 1{,}25,\allowbreak 1{,}65,\allowbreak
+2{,}15,\allowbreak 2{,}75,\allowbreak 3{,}50,\allowbreak 4{,}50\}$ trên tập
+valid; không một bước gradient nào \\
+\rowcolor{rowgray}
+Hạt giống & $\{42, 43, 44\}$ cho cả ba bộ mã hóa trên KEGG50k, Hetionet và
+SuppKG ($27$ lượt độc lập); trên PrimeKG, ba hạt giống cho PubMedBERT ở
+$1\,200$ bước và hạt giống $42$ cho các cấu hình còn lại \\
+Phần cứng & Một GPU NVIDIA RTX 4090 ($24$~GB), PyTorch \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{notebox}[Lệnh tái lập chính]
+\ttfamily\small
+python3 -m unittest discover -s tests/fuselinker\_moe -v\\
+bash fuselinker\_moe/run\_experiments.sh bench\\
+bash fuselinker\_moe/run\_experiments.sh ablation\\
+python3 fuselinker\_moe/case\_studies/run\_kegg2026.py --cpu\\
+python3 fuselinker\_moe/case\_studies/run\_hetionet\_cs8.py\\
+python3 fuselinker\_moe/case\_studies/run\_kegg\_extra.py
+\end{notebox}
+
+\paragraph{Mã nguồn và bộ kiểm thử} Toàn bộ mã nguồn độc lập, bộ kiểm thử
+đơn vị và kịch bản thực nghiệm được lưu tại \cs{fuselinker\_moe/}
+(\cs{train.py}, \cs{model.py}, \cs{path\_expert.py}, \cs{eval\_auc\_aurc.py},
+\cs{eval\_prob\_and\_diag.py}, \cs{run\_experiments.sh}, \cs{summarize.py})
+và \cs{tests/fuselinker\_moe/test\_fuselinker\_moe.py}.

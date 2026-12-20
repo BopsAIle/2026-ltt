@@ -1,0 +1,564 @@
+%=====================================================================
+\chapter{Ba nghiên cứu tình huống ứng dụng}\label{ch:cs}
+%=====================================================================
+
+Mọi kết quả ở Chương~\ref{ch:thucnghiem} và Chương~\ref{ch:auc} đều đo trên
+phân chia \emph{ngẫu nhiên}. Phân chia ngẫu nhiên là chuẩn mực của lĩnh vực,
+nhưng nó mô phỏng sai kịch bản sử dụng thật: trong thực tế, cạnh cần dự đoán
+không được rút ngẫu nhiên khỏi đồ thị, mà là cạnh \emph{chưa tồn tại ở thời
+điểm huấn luyện} và được phát hiện sau đó.
+
+Chương này kiểm chứng \FLmoe{} trên ba tình huống gần với kịch bản thật hơn:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Tái phát hiện cạnh KEGG bổ sung sau năm 2020}
+        (Mục~\ref{sec:cs_kegg}) --- một phép thử tách theo thời gian thực sự.
+  \item \textbf{Tái định vị thuốc trên Hetionet} (Mục~\ref{sec:cs_het}) ---
+        đối chiếu đề xuất của mô hình với thử nghiệm lâm sàng can thiệp đã
+        đăng ký trên ClinicalTrials.gov.
+  \item \textbf{Cặp thực thể không có đường đi ngắn} (Mục~\ref{sec:cs_nopath})
+        --- kiểm tra xem mô hình có chỉ đang ``đi theo đường'' hay không.
+\end{enumerate}
+
+Bốn ràng buộc phương pháp luận áp dụng cho cả ba tình huống:
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Không huấn luyện lại.} Cả ba dùng đúng bộ ba checkpoint
+        \FLmoe{} (PubMedBERT, hạt giống $\{42,43,44\}$) đã lưu từ thí nghiệm
+        chuẩn. Không một bước gradient nào được chạy thêm.
+  \item \textbf{Tiêu chí đăng ký trước.} Mỗi tình huống có tiêu chí thành
+        công được phát biểu \emph{trước} khi chạy, và chương này báo cáo cả
+        tiêu chí đạt lẫn tiêu chí không đạt.
+  \item \textbf{Có đường nền không học.} Mỗi phép so sánh đều kèm các mô hình
+        không học (Pop, AA, PPR, PPR-rw, nncopy, DWPC). Nếu một bộ đếm bậc
+        hay một bộ lan truyền ngẫu nhiên làm được việc đó, thì mô hình học
+        không mang thêm giá trị nào.
+  \item \textbf{Khoảng tin cậy bootstrap.} Mọi hiệu số đều kèm
+        $\mathrm{CI}_{95}$ bootstrap $10\,000$ lần theo thực thể truy vấn,
+        chứ không chỉ chênh lệch điểm.
+\end{itemize}
+
+\input{figures/fig_casestudies}
+
+%---------------------------------------------------------------------
+\section{Tình huống 1: tái phát hiện cạnh KEGG bổ sung sau năm 2020}\label{sec:cs_kegg}
+%---------------------------------------------------------------------
+
+\subsection*{Thiết kế dữ liệu}
+
+KEGG50k là ảnh chụp cơ sở dữ liệu KEGG tới mốc \mbox{2020-08-04}. Đối chiếu
+với ảnh chụp KEGG năm 2026 cho ra các tập cạnh \emph{tương lai} --- những
+liên kết mà cộng đồng y sinh phát hiện \emph{sau} khi mô hình đã khóa dữ
+liệu huấn luyện:
+
+\begin{center}\small
+\begin{tabular}{llr}
+\toprule
+Tập cạnh & Định nghĩa & Số cạnh \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$bệnh mới, đã loại cạnh có lối tắt & 1\,103 \\
+\cs{ded\_strict} & mọi cạnh thuốc$\to$bệnh mới & 1\,644 \\
+\cs{dg\_strict} & mọi cạnh bệnh$\to$gen mới & 1\,016 \\
+\cs{dg$\ge$2019} & tập con \cs{dg\_strict} có bài báo gốc từ 2019 & 275 \\
+\cs{dtg\_strict} & thuốc$\to$gen đích mới (chỉ tham khảo) & 75 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Việc loại $541$ cạnh ``lối tắt'' khỏi \cs{ded\_clean} là một quyết định có
+chủ ý: đó là những cạnh mà một thuốc khác cùng tập đích, hoặc cùng dạng muối,
+đã điều trị bệnh đó ngay trong tập huấn luyện. Giữ chúng lại thì bài toán
+biến thành sao chép láng giềng, và mọi mô hình đều ``thắng'' mà không nói lên
+điều gì.
+
+\subsection*{Giao thức}
+
+Xếp hạng toàn bộ có lọc theo kiểu thực thể (\cs{typed=1}: $1\,873$ bệnh,
+$4\,670$ thuốc, $8\,881$ gen), lọc mọi bộ ba đã biết trong cả KEGG50k lẫn
+KEGG 2026 trừ đáp án đang xét. Đối chuẩn gồm KLaR và bảy mô hình không học
+(Pop, PC, AA, PPR~\cite{pagerank}, PPR-rw, nncopy, DWPC~\cite{hetionet}).
+
+Ngoài mô hình đơn, đề tài khớp ba bộ xếp hạng lai bằng hồi quy logit có điều
+kiện ($L_2 = 10^{-2}$):
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \cs{S1}: $14$ đặc trưng đồ thị và văn bản \emph{không học};
+  \item \cs{S1+KLaR}: \cs{S1} cộng điểm KLaR;
+  \item \cs{S2}: \cs{S1} cộng điểm \FLmoe{} chuẩn hóa $z$, trung bình trên
+        ba hạt giống (MRR test $0{,}6004 / 0{,}6019 / 0{,}6002$).
+\end{itemize}
+
+Cả ba được khớp \emph{độc lập} trên valid${}+{}$test của KEGG50k, rồi
+\textbf{khóa} trước khi chấm các cạnh 2026. Toàn bộ tám ô đều vượt kiểm tra
+tương đương đường nền (\cs{exact\_pop=OK}, \cs{S1} khớp chuẩn).
+
+Câu hỏi mà \cs{S2} so với \cs{S1} trả lời rất cụ thể: \emph{sau khi đã dùng
+hết $14$ đặc trưng đồ thị không học, điểm của \FLmoe{} còn thêm được gì
+không?} Đây là một phép thử khắt khe hơn nhiều so với so sánh trực tiếp
+\FLmoe{} với PPR.
+
+\begin{table}[htbp]
+\centering\tiny
+\caption{Tình huống 1: tái phát hiện các cạnh KEGG bổ sung sau năm 2020
+(MRR theo kiểu thực thể \cs{typed=1}; bốn dòng trên là bốn ô
+chính).}\label{tab:cs_kegg}
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccrr@{}}
+\toprule
+Tập cạnh & Chiều truy vấn & Đơn mạnh nhất & KLaR & \FLmoe{} & S1 & S2 & \multicolumn{1}{c}{S2$-$S1 [CI95]} & \multicolumn{1}{c}{\FLmoe{}$-$DWPC [CI95]} \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & PPR-rw 0,1472 & 0,1036 & \textbf{0,1626} & 0,1564 & \textbf{0,1692} & +0,0128 [+0,0033, +0,0228] & +0,0656 [+0,0461, +0,0875] \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & PPR-rw 0,0551 & 0,0419 & \textbf{0,0697} & 0,0639 & \textbf{0,0650} & +0,0011 [$-$0,0052, +0,0072] & +0,0160 [+0,0053, +0,0268] \\
+\cs{dg\_strict} & bệnh$\to$?gen & PPR 0,0526 & 0,0418 & \textbf{0,0788} & 0,0672 & \textbf{0,0845} & +0,0173 [+0,0095, +0,0262] & +0,0358 [+0,0231, +0,0492] \\
+\cs{dg\_strict} & gen$\to$?bệnh & PPR-rw 0,1844 & 0,1059 & \textbf{0,2281} & 0,2062 & \textbf{0,2327} & +0,0265 [+0,0173, +0,0361] & +0,1177 [+0,0979, +0,1386] \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & PPR-rw 0,2396 & 0,1956 & \textbf{0,2793} & 0,2851 & \textbf{0,2954} & +0,0103 [+0,0009, +0,0203] & +0,1537 [+0,1309, +0,1779] \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & PPR-rw 0,0654 & 0,0566 & \textbf{0,0820} & 0,0795 & \textbf{0,0830} & +0,0035 [$-$0,0018, +0,0091] & +0,0222 [+0,0140, +0,0309] \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & PPR 0,0167 & 0,0134 & \textbf{0,0365} & 0,0227 & \textbf{0,0419} & +0,0192 [+0,0046, +0,0375] & +0,0293 [+0,0134, +0,0492] \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & nncopy 0,1381 & 0,0556 & \textbf{0,1419} & 0,1234 & \textbf{0,1474} & +0,0240 [+0,0108, +0,0396] & +0,0681 [+0,0362, +0,1026] \\
+\bottomrule
+\multicolumn{9}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize Cột \cs{S1+KLaR} của bài báo gốc được lược bỏ vì không thay đổi kết luận: giá trị của nó nằm giữa \cs{S1} và \cs{S2} ở cả tám ô ($0{,}1610$; $0{,}0632$; $0{,}0675$; $0{,}2118$; $0{,}2912$; $0{,}0792$; $0{,}0224$; $0{,}1293$).}
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{AUROC ghép cùng thập phân vị bậc trên tám ô KEGG hậu-2020. Ghép
+theo bậc loại trừ khả năng mô hình thắng chỉ nhờ ưu ái nút phổ
+biến.}\label{tab:cs_kegg_cmp}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Tập cạnh & Chiều truy vấn & PPR-rw & \FLmoe{} (3s) & \cs{S1} & \cs{S2} (\FLmoe{}) \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & 0,855 & 0,883--0,908 & 0,870 & \textbf{0,899--0,915} \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & 0,859 & 0,880--0,896 & 0,872 & \textbf{0,895--0,901} \\
+\cs{dg\_strict} & bệnh$\to$?gen & 0,767 & \textbf{0,812--0,828} & 0,769 & 0,813--0,821 \\
+\cs{dg\_strict} & gen$\to$?bệnh & 0,779 & \textbf{0,841--0,849} & 0,781 & 0,832--0,835 \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & 0,897 & 0,924--0,937 & 0,920 & \textbf{0,937--0,947} \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & 0,882 & 0,908--0,911 & 0,896 & \textbf{0,914--0,920} \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & 0,653 & 0,684--0,742 & 0,635 & \textbf{0,687--0,745} \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & 0,649 & 0,807--0,833 & 0,742 & \textbf{0,833--0,840} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection*{Đánh giá theo bốn tiêu chí đăng ký trước}
+
+\begin{keybox}[Kết quả: đạt 3 trên 4 tiêu chí]
+\textbf{G --- ĐẠT.} \FLmoe{} đơn lẻ vượt DWPC tốt nhất với
+$\mathrm{CI}_{95}>0$ ở \textbf{4/4} ô chính.
+
+\textbf{C1 --- ĐẠT.} \cs{S2} vượt \cs{S1} với $\mathrm{CI}_{95}>0$ ở
+\textbf{3/4} ô chính ($+0{,}0128$; $+0{,}0173$; $+0{,}0265$) và không âm ở ô
+còn lại.
+
+\textbf{C3 --- ĐẠT.} Ngay ở hạt giống có biên nhỏ nhất, hiệu
+$\mathrm{S2}-\mathrm{S1}$ vẫn dương ở cả ba ô đạt C1 ($+0{,}0119$;
+$+0{,}0133$; $+0{,}0261$).
+
+\textbf{C2 --- KHÔNG ĐẠT.} Tiêu chí đòi \cs{S2} vượt \emph{mô hình đơn mạnh
+nhất} có ý nghĩa thống kê ở $\ge 3/4$ ô chính. Thực tế chỉ \textbf{1/4} ô đạt
+mức đó.
+\end{keybox}
+
+Tiêu chí C2 cần được giải thích đầy đủ chứ không làm mềm. Hiệu
+$\mathrm{S2}-\max_{\text{đơn}}$ trên bốn ô chính lần lượt là:
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \cs{dg\_strict} bệnh$\to$?gen: $+0{,}0057$ $[+0{,}0001,\,+0{,}0112]$
+        --- có ý nghĩa, nhưng biên dưới chỉ cách $0$ đúng một chữ số cuối;
+  \item \cs{ded\_clean} thuốc$\to$?bệnh: $+0{,}0066$
+        $[-0{,}0004,\,+0{,}0140]$ --- sát ngưỡng, chưa đạt;
+  \item \cs{dg\_strict} gen$\to$?bệnh: $+0{,}0046$ $[-0{,}0024,\,+0{,}0124]$
+        --- chưa đạt;
+  \item \cs{ded\_clean} bệnh$\to$?thuốc: không đạt.
+\end{itemize}
+
+Nguyên nhân là một nghịch lý thú vị chứ không phải một thất bại kỹ thuật:
+\emph{mô hình đơn mạnh nhất trong phép so này chính là \FLmoe{}}. Vì \FLmoe{}
+đơn lẻ đã nhảy lên $0{,}1626$ và $0{,}2281$ --- bỏ xa PPR-rw ($0{,}1472$,
+$0{,}1844$) --- nên phần dư mà $14$ đặc trưng không học của \cs{S1} còn có
+thể bổ sung đã rất mỏng. Nói cách khác, C2 không đạt \emph{bởi vì} G đạt quá
+rõ. Điều này vẫn là một kết quả âm theo đúng nghĩa đăng ký trước, và nó được
+ghi nhận như vậy.
+
+Ở ô ngoài nhóm chính, \cs{ded\_strict} thuốc$\to$?bệnh đạt $+0{,}0161$
+$[+0{,}0091,\,+0{,}0237]$, có ý nghĩa rõ. Đề tài \emph{không} dùng ô này để
+tuyên bố C2 đạt, vì nó không nằm trong bốn ô chính đã đăng ký.
+
+\textbf{Vượt KLaR ở toàn bộ 8/8 ô.} \FLmoe{} đơn lẻ vượt KLaR ở cả tám ô, và
+nổi bật nhất đúng ở hai ô khó nhất --- \cs{dg$\ge$2019}, tức các liên kết
+bệnh--gen được công bố từ năm 2019 trở đi: $0{,}0365$ và $0{,}1419$, trong đó
+giá trị sau vượt cả \cs{nncopy} ($0{,}1381$). Bộ lai \cs{S2} đạt $0{,}0419$
+và $0{,}1474$.
+
+\subsection*{Kiểm soát độ phổ biến và rò rỉ từ tên đồng nghĩa}
+
+Một lo ngại chính đáng: liệu kết quả trên có chỉ phản ánh việc mô hình đề
+xuất các nút phổ biến? Bảng~\ref{tab:cs_kegg_cmp} loại trừ khả năng đó bằng
+cách ghép mỗi cặp dương với một cặp âm \emph{cùng thập phân vị bậc}. Cả ba
+hạt giống của \FLmoe{} vượt toàn bộ mô hình không học ở $8/8$ ô, rõ nhất ở
+\cs{dg$\ge$2019} gen$\to$?bệnh: $0{,}807$--$0{,}833$ so với $0{,}649$ của
+PPR-rw.
+
+Lo ngại thứ hai nghiêm trọng hơn. Hồ sơ gen NCBI năm 2026 có thể chứa chính
+tên bệnh trong phần mô tả, khiến chuyên gia văn bản ``đọc được đáp án''. Đề
+tài kiểm toán điều này bằng cách gắn cờ mọi cạnh có hiện tượng trùng tên
+đồng nghĩa:
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Tập cạnh & Số cạnh bị gắn cờ & Tổng \\
+\midrule
+\cs{dg\_strict} & 453 & 1\,016 \\
+\cs{dg$\ge$2019} & 201 & 275 \\
+\cs{ded\_clean} & 0 & 1\,103 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tỷ lệ gắn cờ ở nhánh bệnh--gen rất cao --- $44\%$ và $73\%$ --- nên mọi kết
+luận về nhánh này phải được kiểm lại trên phần sạch. Trên \textbf{563 cạnh
+\cs{dg\_strict} không bị gắn cờ}, kết luận vẫn giữ: \cs{S2} vượt \cs{S1} có ý
+nghĩa ở cả hai chiều ($+0{,}0111$ $[+0{,}0026,\,+0{,}0206]$ ở bệnh$\to$?gen
+và $+0{,}0200$ $[+0{,}0075,\,+0{,}0322]$ ở gen$\to$?bệnh), và \FLmoe{} đơn lẻ
+đạt $0{,}0741$ so với $0{,}0485$ của PPR --- chênh $+0{,}0255$
+$[+0{,}0105,\,+0{,}0412]$. Ở chiều ngược lại, \FLmoe{} đạt $0{,}1918$, cao
+hơn PPR-rw ($0{,}1794$). Trên $74$ cạnh sạch của \cs{dg$\ge$2019}, \FLmoe{}
+và \cs{S2} đạt $0{,}0368 / 0{,}0459$ (bệnh$\to$?gen) và $0{,}1166 / 0{,}1269$
+(gen$\to$?bệnh).
+
+Cách đọc đúng: với nhánh bệnh--gen, các con số trong Bảng~\ref{tab:cs_kegg}
+\emph{có} bị thổi lên bởi rò rỉ đồng nghĩa, nhưng kết luận định tính không
+đổi khi loại rò rỉ. Với nhánh thuốc--bệnh (\cs{ded\_clean}), không có cạnh
+nào bị gắn cờ, nên các con số ở đó đứng vững nguyên trạng.
+
+\subsection*{Ba ví dụ định tính}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Gatifloxacin $\to$ viêm bờ mi} (\cs{ded\_clean}, $1\,873$
+        bệnh). Ở mốc 2018, thuốc nhỏ mắt gatifloxacin chỉ liên kết với viêm
+        kết mạc do vi khuẩn và gần như không có đường dẫn ngắn tới viêm bờ
+        mi. Hệ quả: PPR, PPR-rw, DWPC, nncopy và Pop \emph{đồng hạng}
+        $312{,}0$ --- tức không mô hình không học nào phân tách được. KLaR
+        dao động dữ dội qua ba hạt giống ($6$ / $54$ / $328$). \FLmoe{} giữ
+        hạng ổn định $11$--$20$ (\cs{S2}: $15$--$25$), trong khi \cs{S1} chỉ
+        đạt $251{,}0$.
+  \item \textbf{Viêm kết mạc do vi khuẩn $\to$ levofloxacin}
+        (\cs{ded\_clean}, $4\,670$ thuốc). \FLmoe{} xếp levofloxacin --- cùng
+        nhóm fluoroquinolone với gatifloxacin --- ở hạng $1$ / $1$ / $8$
+        (\cs{S2}: $5$--$9$), so với \cs{S1} $71{,}5$, KLaR $93$--$124$ và các
+        mô hình không học $113{,}5$--$124{,}5$. Trên cặp
+        Tobramycin $\to$ viêm kết mạc do vi khuẩn, \FLmoe{} đạt $1$ / $3$ /
+        $3$, so với KLaR $60$--$756$ và PPR $1\,651{,}0$.
+  \item \textbf{Phát hiện bệnh--gen hậu-2019} (\cs{dg$\ge$2019}). Với cặp
+        AK9 $\to$ suy tinh trùng, \FLmoe{} đạt hạng $5$ / $6$ / $10$
+        (\cs{S2}: $6$--$12$) so với KLaR $142$--$338$, PPR-rw $184{,}0$ và
+        \cs{S1} $103{,}0$. Với DAAM2 $\to$ hội chứng thận hư, \FLmoe{} đạt
+        $8$ / $8$ / $13$ (\cs{S2}: $15$--$22$) so với KLaR $425$--$510$,
+        \cs{S1} $174{,}0$ và PPR-rw $134{,}0$.
+\end{enumerate}
+
+Điểm chung của cả ba: chúng đều là những trường hợp mà cấu trúc đồ thị
+\emph{không} đủ, và phần thắng đến từ việc chuyên gia ngữ nghĩa nhận ra quan
+hệ cùng nhóm dược lý hoặc cùng cơ chế bệnh học.
+
+%---------------------------------------------------------------------
+\section{Tình huống 2: tái định vị thuốc trên Hetionet}\label{sec:cs_het}
+%---------------------------------------------------------------------
+
+\subsection*{Giao thức}
+
+Lấy trung bình hạng của ba checkpoint Hetionet (hạt giống $42$/$43$/$44$,
+MRR test $0{,}1222 / 0{,}1190 / 0{,}1209$) trên $8$ thuốc ($133$--$136$ bệnh
+ứng viên) và $2$ bệnh ($1\,514$--$1\,523$ hợp chất ứng viên). \textbf{Toàn bộ
+cạnh \cs{CtD} bị loại khỏi đồ thị huấn luyện}, nên mô hình không nhìn thấy
+bất kỳ quan hệ ``thuốc điều trị bệnh'' nào.
+
+Mỗi ứng viên trong top-$10$ được chấm bằng cách tra ClinicalTrials.gov theo
+bộ lọc nghiêm ngặt: chỉ tính thử nghiệm \emph{can thiệp} (interventional)
+đúng cặp thuốc--bệnh. Đường nền là tỷ lệ ứng viên có bằng chứng trong toàn bộ
+danh sách, và $p$ là xác suất đạt được số trúng đó hoặc hơn nếu chọn ngẫu
+nhiên.
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.10}
+\caption{Tình huống 2: tổng hợp $10$ truy vấn tái định vị trên Hetionet của
+\FLmoe{} (tập hợp ba hạt giống). Cột ``Nền'' là tỷ lệ trúng kỳ vọng nếu chọn
+ngẫu nhiên.}\label{tab:cs_het}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrcccccccp{3.1cm}@{}}
+\toprule
+Truy vấn & \#ứv & \FLmoe{} & 3 hạt giống & Nền & Pop & AA & PPR-rw & $p$ (ens) & Cạnh held-out (hạng 42/43/44)\\
+\midrule
+Sorafenib & 134 & \textbf{10} & 10/10/10 & 0,29 & 4 & 6 & 6 & $1{,}7\times10^{-6}$ & ung thư gan (\textbf{8}/17/\textbf{8}, hạng \#10 ens)\\
+Imatinib & 135 & \textbf{10} & 10/10/10 & 0,30 & 4 & 4 & 5 & $2{,}8\times10^{-6}$ & --\\
+Sirolimus & 136 & \textbf{9} & 9/9/9 & 0,43 & 6 & 8 & 8 & $2{,}4\times10^{-3}$ & --\\
+Metformin & 133 & 9 & 9/9/8 & 0,52 & \textbf{10} & 8 & 7 & $1{,}2\times10^{-2}$ & --\\
+Sildenafil & 136 & \textbf{8} & 8/8/8 & 0,21 & 6 & 6 & 5 & $6{,}0\times10^{-5}$ & --\\
+Atorvastatin & 134 & 8 & 8/8/8 & 0,37 & 8 & \textbf{9} & 8 & $4{,}9\times10^{-3}$ & --\\
+Thalidomide & 135 & 7 & 6/8/7 & 0,30 & 7 & 7 & \textbf{8} & $8{,}8\times10^{-3}$ & bệnh phong (52/71/44)\\
+Valproic Acid & 134 & 6 & 6/6/7 & 0,27 & 4 & 6 & \textbf{7} & $2{,}3\times10^{-2}$ & --\\
+\midrule
+Bệnh Alzheimer & 1\,523 & \textbf{6} & 6/5/4 & 0,14 & 1 & 1 & 2 & $8{,}6\times10^{-4}$ & Rivastigmine (61/37/134), Memantine (198/256/329), Galantamine (506/271/621)\\
+Đa xơ cứng & 1\,514 & 1 & 1/1/2 & 0,07 & 1 & 0 & \textbf{5} & $5{,}4\times10^{-1}$ & Fingolimod (321/717/487)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection*{Kết quả định lượng, kể cả phần không thuận lợi}
+
+\textbf{Điều đạt được.} Ở chiều thuốc$\to$bệnh, \FLmoe{} vượt tỷ lệ nền ngẫu
+nhiên với $p < 0{,}05$ trên \textbf{toàn bộ $8/8$ thuốc}, kể cả hai trường
+hợp yếu nhất là Valproic Acid ($6/10$, $p = 0{,}023$) và Thalidomide
+($7/10$, $p = 0{,}0088$). Độ đồng thuận top-$10$ giữa các hạt giống cao:
+$9/10$ ở Sorafenib, $8$--$9/10$ ở Imatinib, $7$--$9/10$ ở Sildenafil và
+Atorvastatin.
+
+Ở chiều bệnh$\to$hợp chất --- bài toán khó hơn nhiều với $1\,523$ ứng viên
+--- bệnh Alzheimer đạt $6/10$ hợp chất có thử nghiệm lâm sàng can thiệp
+($p = 8{,}6\times10^{-4}$), so với $1/10$ của Pop và AA, $2/10$ của PPR-rw.
+
+\textbf{Điều không đạt được, nói thẳng.} Hai hạn chế quan trọng:
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Chỉ vượt cả ba mô hình không học ở $4/8$ thuốc.} Ở bốn thuốc
+        còn lại, một bộ đếm bậc hoặc một bộ lan truyền ngẫu nhiên làm ngang
+        hoặc tốt hơn: Metformin ($9$ so với Pop $10$), Atorvastatin ($8$ so
+        với AA $9$), Thalidomide ($7$ so với PPR-rw $8$), Valproic Acid
+        ($6$ so với PPR-rw $7$). Với nhóm thuốc đã được nghiên cứu rộng rãi,
+        mức độ phổ biến trong đồ thị đã là một dự báo rất mạnh, và mô hình
+        học không thêm được gì.
+  \item \textbf{Đa xơ cứng thất bại hoàn toàn.} \FLmoe{} chỉ đạt $1/10$ với
+        $p = 0{,}54$ --- không phân biệt được với ngẫu nhiên --- trong khi
+        PPR-rw đạt $5/10$. Cạnh held-out Fingolimod bị xếp ở hạng $321$ /
+        $717$ / $487$, tức hoàn toàn ngoài tầm nhìn. Đây là một thất bại
+        thật, không phải nhiễu: nó lặp lại ở cả ba hạt giống.
+\end{itemize}
+
+Diễn giải khả dĩ cho trường hợp đa xơ cứng: các thuốc điều hòa miễn dịch dùng
+cho bệnh này có hồ sơ cơ chế rất khác với nhóm thuốc mà \FLmoe{} học được từ
+các quan hệ còn lại của Hetionet, trong khi PPR-rw khai thác được cấu trúc
+cụm bệnh tự miễn vốn dày đặc trong đồ thị. Nói cách khác, đây là chỗ mà tín
+hiệu cấu trúc mạnh hơn tín hiệu ngữ nghĩa, và bộ định tuyến đã không chuyển
+đủ trọng số.
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.10}
+\caption{Ứng viên tái định vị trong top-$10$ do \FLmoe{} đề xuất cho Imatinib
+và bệnh Alzheimer.}\label{tab:cs_moe_top10}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rlllc@{}}
+\multicolumn{5}{c}{\textbf{(a) Bệnh có thể điều trị bằng Imatinib (hạt giống 10/10/10)}}\\
+\toprule
+ & Bệnh (hạng 3s) & Bằng chứng & Pha & NCT \\
+\midrule
+1 & Lung cancer (2/1/2) & Thử nghiệm & 2 & NCT00248482 \\
+2 & Breast cancer (1/2/3) & Thử nghiệm & 4 & NCT00372476 \\
+3 & Kidney cancer (3/3/4) & Thử nghiệm & 2 & NCT00193258 \\
+4 & Melanoma (5/4/1) & Thử nghiệm & 2 & NCT00027586 \\
+5 & PNS neoplasm (4/5/5) & Thử nghiệm & 2 & NCT00030667 \\
+6 & Hypertension (8/6/6)$^{a}$ & Liên quan (PAH) & 3 & NCT00477269 \\
+7 & Pancreatic cancer (6/8/7) & Thử nghiệm & 2 & NCT00161213 \\
+8 & Skin cancer (7/11/8) & Thử nghiệm & 2 & NCT00027586 \\
+9 & Lymphatic cancer (9/7/12) & Thử nghiệm (ALL) & 3 & NCT02881086 \\
+10 & Head \& neck cancer (10/10/15) & Thử nghiệm & 2 & NCT00045669 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{7pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rlllc@{}}
+\multicolumn{5}{c}{\textbf{(b) Thuốc cho bệnh Alzheimer (6/10; hạt giống 6/5/4)}}\\
+\toprule
+ & Thuốc (hạng 3s) & Bằng chứng & Pha & NCT / PMID \\
+\midrule
+1 & Riluzole (1/6/1) & Thử nghiệm (AD nhẹ) & 2 & NCT01703117 \\
+2 & Topiramate (8/5/6) & Chưa có CT (RCT)$^{b}$ & -- & 20075646 \\
+3 & Simvastatin (9/16/2) & Thử nghiệm (CLASP) & 4 & NCT00303277 \\
+4 & Valproic Acid (28/2/5) & Thử nghiệm (kích động) & 4 & NCT00208819 \\
+5 & Zonisamide (22/4/9) & Chưa có & -- & -- \\
+6 & Gabapentin (2/10/24) & Thử nghiệm (kích động) & 4 & NCT03082755 \\
+7 & Betamethasone (16/9/14) & Chưa có & -- & -- \\
+8 & Dexamethasone (14/8/17) & Thử nghiệm (viêm TK) & 3 & NCT05738486 \\
+9 & Pravastatin (32/3/7) & Thử nghiệm ($A\beta$) & 4 & NCT00303277 \\
+10 & Captopril (33/7/4) & Chưa có & -- & -- \\
+\bottomrule
+\multicolumn{5}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^{a}$ Thử nghiệm trên tăng áp động mạch phổi (PAH), không phải tăng huyết áp hệ thống. $^{b}$ Bộ lọc tự động ClinicalTrials.gov trả về $0$; văn liệu y khoa có thử nghiệm ngẫu nhiên có đối chứng về hành vi (PMID 20075646).}
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.10}
+\caption{Mười bệnh xếp đầu cho Sorafenib bởi \FLmoe{} ($10/10$ ở cả ba hạt
+giống), đối chiếu FuseLinker nguyên bản ($6/10$).}\label{tab:cs_moe_sora}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rllcc@{}}
+\toprule
+ & Bệnh dự đoán & NCT tiêu biểu & Pha & Hạng 3 hạt giống \\
+\midrule
+1 & Hematologic cancer (AML) & NCT01371981 & 3 & 1 / 2 / 1 \\
+2 & Lung cancer (NSCLC) & NCT00300885 & 3 & 4 / 1 / 2 \\
+3 & Breast cancer & NCT01234337 & 3 & 2 / 3 / 3 \\
+4 & Pancreatic cancer & NCT00541021 & 3 & 3 / 4 / 4 \\
+5 & Ovarian cancer & NCT00096200 & 2 & 5 / 6 / 5 \\
+6 & Prostate cancer & NCT00093457 & 2 & 7 / 7 / 6 \\
+7 & Colon cancer & NCT00326495 & 2 & 6 / 8 / 10 \\
+8 & Melanoma & NCT00111007 & 3 & 9 / 5 / 11 \\
+9 & PNS neoplasm (Neuroblastoma) & NCT02559778 & 2 & 10 / 10 / 9 \\
+10 & Liver cancer (HCC, held-out) & NCT01098760 & 4 & 8 / 17 / 8 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection*{Phân tích định tính}
+
+Toàn bộ $10/10$ bệnh xếp đầu cho \textbf{Sorafenib} đều có bằng chứng lâm
+sàng pha $2$--$4$, so với $6/10$ của FuseLinker nguyên bản. Đáng chú ý nhất:
+chỉ định chuẩn bị giấu khỏi tập huấn luyện --- ung thư gan (HCC, pha $4$) ---
+được khôi phục trực tiếp vào vị trí $\#10$ của tổ hợp ba hạt giống
+($8$ / $17$ / $8$). Đây là một phép thử ``giấu rồi tìm lại'' rất sạch: nhãn
+đúng đã bị gỡ khỏi đồ thị, và mô hình vẫn tìm lại được.
+
+\textbf{Imatinib} đạt tuyệt đối $10/10$ ở cả ba hạt giống, trải từ ung thư vú
+pha $4$ (NCT00372476), bạch cầu/ung thư hạch pha $3$ (NCT02881086) tới tăng
+áp động mạch phổi pha $3$ (NCT00477269). Trường hợp cuối đáng chú ý vì nó
+nằm ngoài nhóm ung thư --- tức mô hình không chỉ học được ``imatinib là thuốc
+ung thư''.
+
+Trên \textbf{bệnh Alzheimer}, \FLmoe{} đưa Riluzole --- thuốc điều hòa
+glutamatergic đã có thử nghiệm pha $2$ trực tiếp trên bệnh nhân Alzheimer nhẹ
+(NCT01703117) --- lên vị trí $\#1$, đi cùng nhóm statin pha $4$ (Simvastatin,
+Pravastatin), thuốc chống co giật/kích động pha $4$ (Valproic Acid,
+Gabapentin) và Dexamethasone pha $3$ (NCT05738486). Bốn ứng viên còn lại
+chưa có bằng chứng thử nghiệm; đề tài không coi đó là ``phát hiện mới'' mà
+chỉ là ứng viên chưa được kiểm chứng.
+
+%---------------------------------------------------------------------
+\section{Tình huống 3: cặp thực thể không có đường đi ngắn}\label{sec:cs_nopath}
+%---------------------------------------------------------------------
+
+\subsection*{Giả thuyết đăng ký trước}
+
+Chương~\ref{ch:phuongphap} đã trao cho \FLmoe{} một chuyên gia đường đi bốn
+kênh, và Chương~\ref{ch:auc} cho thấy chuyên gia đó quan trọng. Câu hỏi tự
+nhiên: \emph{liệu toàn bộ ưu thế của mô hình có chỉ là ưu thế của việc đếm
+đường đi hay không?}
+
+Phép thử trực tiếp: giới hạn đánh giá vào các cặp thực thể \emph{không có
+đường đi độ dài $\le 2$} trong đồ thị huấn luyện ($\mathrm{path}>2$). Trên
+lát này, cả ba kênh cấu trúc của Path-4Ch đều gần như câm, và điểm số phải
+đến từ nơi khác.
+
+Giao thức là \cs{typed=2}, có lọc sạch đồng nghĩa tên thực thể và đồng nghĩa
+bệnh--gen 2026. Hai phép thử chính:
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{P1}: tập valid KEGG50k sạch, không đường đi $\le 2$
+        ($n = 3\,076$).
+  \item \textbf{P2}: tập gộp KEGG-2026 sạch (\cs{ded\_clean} ${}+{}$
+        \cs{dg\_strict}, không cờ đồng nghĩa), không đường đi $\le 2$
+        ($n = 2\,954$).
+\end{itemize}
+
+Tiêu chí đăng ký trước cho cả hai: \FLmoe{} vượt mô hình đối chuẩn tốt nhất
+với $\mathrm{CI}_{95}>0$, và hiệu số vẫn dương ở hạt giống có biên nhỏ nhất.
+
+\begin{table}[htbp]
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.12}
+\caption{Tình huống 3: hiệu năng trên các cặp không có đường đi ngắn
+($\mathrm{path}>2$, giao thức \cs{typed=2}). Hai dòng in nghiêng là lát đối
+chứng có đường đi ngắn.}\label{tab:cs7}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
+\toprule
+Phép thử & Số truy vấn & \FLmoe{} & KLaR & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] & Kết quả \\
+\midrule
+\textbf{P1}: valid sạch, $\mathrm{path}>2$ & 3\,076 (1\,800) & \textbf{0,5004} & 0,3706 & 0,3621 & 0,3094 & 0,3550 & +0,1298 [+0,1174, +0,1423] & \textbf{ĐẠT} \\
+\textit{Đối chứng}: valid, $\mathrm{path}\le 2$ & 2\,914 (1\,871) & \textbf{0,6915} & 0,5036 & 0,6706 & 0,5644 & 0,3882 & +0,0209 [+0,0006, +0,0401] & \textbf{ĐẠT} \\
+\midrule
+\textbf{P2}: 2026 sạch, $\mathrm{path}>2$ & 2\,954 (1\,217) & \textbf{0,0961} & 0,0606 & 0,0773 & 0,0853 & 0,0611 & +0,0108 [+0,0041, +0,0175] & \textbf{ĐẠT} \\
+\textit{Đối chứng}: 2026, $\mathrm{path}\le 2$ & 378 (276) & 0,3527 & 0,2230 & \textbf{0,4221} & 0,3988 & 0,1491 & $-$0,0694 [$-$0,1196, $-$0,0186] & -- \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection*{Kết quả}
+
+\textbf{Cả P1 lẫn P2 đều ĐẠT}, kể cả khi xét ở hạt giống có biên nhỏ nhất
+($+0{,}1282$ ở P1 và $+0{,}0096$ ở P2). Trên P1, \FLmoe{} đạt $0{,}5004$ so
+với $0{,}3706$ của KLaR và $0{,}3621$ của PPR --- biên $+0{,}1298$ là biên
+lớn nhất của toàn chương. Trên P2, biên nhỏ hơn nhiều ($+0{,}0108$ so với
+PPR-rw $0{,}0853$) nhưng vẫn có ý nghĩa thống kê.
+
+Giả thuyết ``chỉ thắng nhờ đếm đường đi'' do đó bị bác bỏ: khi mọi đường đi
+ngắn bị lấy đi, khoảng cách với các mô hình đối chuẩn \emph{giãn ra} chứ
+không co lại.
+
+\textbf{Mặt trái, nêu thẳng.} Trên lát đối chứng \cs{path$\le$2} của tập
+2026, \FLmoe{} đạt $0{,}3527$ --- \emph{thấp hơn} PPR ($0{,}4221$) với
+$-0{,}0694$ $[-0{,}1196,\,-0{,}0186]$, tức thua có ý nghĩa thống kê. Lát này
+chỉ có $378$ truy vấn nên ước lượng kém ổn định, nhưng khoảng tin cậy không
+chứa $0$ và kết quả phải được ghi nhận. Diễn giải: ở những cặp \emph{đã} có
+đường đi độ dài $\le 2$ trong một đồ thị 2026 rất thưa, phép lan truyền ngẫu
+nhiên thuần cấu trúc là công cụ phù hợp hơn, và việc trộn thêm tín hiệu ngữ
+nghĩa làm nhiễu.
+
+Hệ quả triển khai rất cụ thể: một hệ thống thực tế nên \emph{định tuyến theo
+lát} --- dùng PPR cho các cặp có đường đi ngắn và \FLmoe{} cho phần còn lại
+--- thay vì dùng một mô hình duy nhất cho mọi truy vấn.
+
+\begin{notebox}[Phạm vi tuyên bố khoa học]
+\textbf{Được phép khẳng định, dựa trên ba tình huống trên:}
+\begin{itemize}[leftmargin=1.2em,nosep]
+  \item \FLmoe{} xếp hạng các cạnh KEGG tương lai tốt hơn KLaR ($8/8$ ô) và
+        tốt hơn DWPC tốt nhất ($4/4$ ô chính, $\mathrm{CI}_{95}>0$), kể cả
+        sau khi kiểm soát độ phổ biến và loại rò rỉ đồng nghĩa.
+  \item Điểm của \FLmoe{} bổ sung thông tin cho một bộ $14$ đặc trưng không
+        học ($3/4$ ô chính, $\mathrm{CI}_{95}>0$).
+  \item Trên các cặp không có đường đi ngắn, ưu thế của \FLmoe{} \emph{tăng}
+        chứ không giảm.
+  \item Danh sách top-$10$ cho $8$ thuốc có tỷ lệ trúng thử nghiệm lâm sàng
+        cao hơn ngẫu nhiên với $p<0{,}05$ ở $8/8$ trường hợp.
+\end{itemize}
+
+\textbf{KHÔNG được suy diễn từ các kết quả trên:}
+\begin{itemize}[leftmargin=1.2em,nosep]
+  \item Rằng \FLmoe{} ``phát hiện thuốc mới''. Mọi ứng viên trong
+        Bảng~\ref{tab:cs_moe_top10}--\ref{tab:cs_moe_sora} được chấm bằng
+        thử nghiệm \emph{đã có}; việc một ứng viên chưa có thử nghiệm không
+        có nghĩa nó là phát hiện mới.
+  \item Rằng \FLmoe{} tốt hơn các mô hình không học trong mọi tình huống.
+        Nó thua ở $4/8$ thuốc trước ít nhất một đường nền, thua rõ PPR-rw
+        trên đa xơ cứng ($1/10$ so với $5/10$, $p=0{,}54$), và thua PPR có ý
+        nghĩa trên lát \cs{path$\le$2} của tập 2026 ($-0{,}0694$).
+  \item Rằng tiêu chí C2 đã đạt. Nó không đạt, và lý do được phân tích ở
+        Mục~\ref{sec:cs_kegg}.
+  \item Rằng các con số bệnh--gen trong Bảng~\ref{tab:cs_kegg} không chịu
+        ảnh hưởng của rò rỉ đồng nghĩa. Chúng có chịu; chỉ kết luận định
+        tính trên $563$ cạnh sạch mới đứng vững.
+  \item Bất kỳ kết luận lâm sàng nào. Kết quả ở đây là xếp hạng giả thuyết
+        để ưu tiên kiểm chứng, không phải bằng chứng hiệu lực điều trị.
+\end{itemize}
+\end{notebox}
+
+%---------------------------------------------------------------------
+\section{Tổng kết chương}\label{sec:cs_summary}
+%---------------------------------------------------------------------
+
+Ba tình huống cho một bức tranh nhất quán và có giới hạn rõ. \FLmoe{} hữu
+dụng nhất ở đúng chỗ các phương pháp không học bất lực: cặp thực thể không có
+đường đi ngắn, liên kết bệnh--gen mới công bố, chỉ định thuốc nằm ngoài nhóm
+bệnh quen thuộc. Nó kém hữu dụng --- đôi khi vô dụng --- ở những chỗ cấu trúc
+đồ thị đã đủ: thuốc phổ biến đã được nghiên cứu rộng, cặp có đường đi ngắn
+trên đồ thị thưa.
+
+Một tiêu chí đăng ký trước không đạt (C2), một truy vấn thất bại hoàn toàn
+(đa xơ cứng), và một lát mà mô hình thua có ý nghĩa thống kê
+(\cs{path$\le$2} trên tập 2026). Cả ba được báo cáo nguyên trạng, vì một bản
+đồ án chỉ kể phần thắng thì không cho người đọc sau biết nên dùng công cụ này
+ở đâu.
+
+Chương~\ref{ch:ketluan} tổng kết toàn bộ đóng góp, đặt các hạn chế này vào
+một danh sách thống nhất, và đề xuất hướng phát triển tiếp theo.

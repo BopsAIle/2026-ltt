@@ -1,0 +1,51 @@
+% Hinh: bon lat cat danh gia theo trang thai quan sat cua hai dau canh.
+% So trong o: so truy van kiem tra, theo thu tu KEGG50k / Hetionet / SuppKG / PrimeKG
+% (lay tu Bang tab:data; c2 duoc bao cao gop nen hai o lech duong cheo dung chung tong).
+\begin{tikzpicture}[
+  font=\small,
+  cell/.style={rectangle,draw=klar!70,line width=0.5pt,minimum width=5.1cm,
+               minimum height=2.15cm,align=center,inner sep=3pt},
+  c1/.style={cell,fill=accentlight},
+  c2/.style={cell,fill=pop!12},
+  c3/.style={cell,fill=flpp!10},
+  hdr/.style={font=\small\sffamily\bfseries,align=center},
+  num/.style={font=\scriptsize\ttfamily,text=klar!90!black}
+]
+
+% --- cac o ---
+\node[c1] (A) at (0,0)
+  {\sffamily\bfseries $c_1$ -- truyền dẫn\\[2pt]
+   \scriptsize cả hai đầu đã thấy\\[3pt]
+   \scriptsize\ttfamily 6\,000 / 112\,384\\\scriptsize\ttfamily 64\,116 / 99\,008};
+\node[c2] (B) at (5.4,0)
+  {\sffamily\bfseries $c_{2a}$ -- đáp án mới\\[2pt]
+   \scriptsize khó: xếp nút mới lên trên\\ nút quen mặt};
+\node[c2] (C) at (0,-2.5)
+  {\sffamily\bfseries $c_{2q}$ -- truy vấn mới\\[2pt]
+   \scriptsize dễ hơn: đáp án là nút\\ đã biết, có thể phổ biến};
+\node[c3] (D) at (5.4,-2.5)
+  {\sffamily\bfseries $c_3$ -- quy nạp song phương\\[2pt]
+   \scriptsize cả hai đầu đều mới\\[3pt]
+   \scriptsize\ttfamily 0 / 2 / 68 / 22};
+
+% --- nhan truc ---
+\node[hdr,above=6pt of A] {Đáp án đã thấy};
+\node[hdr,above=6pt of B] {Đáp án mới ($\degtr=0$)};
+\node[font=\footnotesize\sffamily\bfseries,align=center,rotate=90,anchor=center]
+  at (-3.05,0) {Truy vấn\\đã thấy};
+\node[font=\footnotesize\sffamily\bfseries,align=center,rotate=90,anchor=center]
+  at (-3.05,-2.5) {Truy vấn\\mới};
+
+% --- gop hai o lech duong cheo thanh c2 ---
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},klar!80,line width=0.6pt]
+  ($(C.south west)+(0,-0.12)$) -- ($(D.south east)+(0,-0.12)$)
+  node[midway,below=7pt,font=\scriptsize,align=center]
+  {$c_2=c_{2q}\sqcup c_{2a}$ \;:\; \ttfamily 0 / 370 / 3\,040 / 970 \ \ (báo cáo gộp)};
+
+% --- ghi chu c4 ---
+\node[draw=accent,line width=0.6pt,fill=white,rounded corners=2pt,
+      font=\scriptsize,align=center,anchor=north]
+  at (2.7,-4.45)
+  {$c_4 = c_1\sqcup c_2\sqcup c_3$: toàn bộ tập kiểm tra, theo phân bố thực.};
+
+\end{tikzpicture}

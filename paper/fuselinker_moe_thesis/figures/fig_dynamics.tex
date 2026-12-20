@@ -1,0 +1,78 @@
+% Hinh -- Dong luc hoi tu, do nhay he so blend beta va tuong quan tham so - MRR
+% Chep tu sections/fig_dynamics.tex; figure* -> figure. Luoi 3 by 1 (19,1cm, tran le)
+% duoc tach thanh mot groupplot 2 by 1 cho (a)-(b) va mot truc rieng cho (c).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.35cm},
+  width=7.2cm,height=5.0cm,
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  label style={font=\scriptsize},axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+
+% (a) Step 1 training convergence on KEGG50k
+\nextgroupplot[title={(a) Hội tụ Bước 1 (KEGG50k, hạt giống 42)},
+  xlabel={Epoch},ylabel={Valid MRR (trước Path-4Ch)},
+  xmin=4,xmax=120,ymin=0.34,ymax=0.56,
+  legend style={font=\tiny,at={(0.97,0.04)},anchor=south east,draw=klar!40,fill=white,fill opacity=0.9}]
+\addplot[flpp,very thick] coordinates {
+  (4,0.3898) (8,0.4466) (12,0.4672) (16,0.4871) (20,0.4890) (24,0.4994) (28,0.5094) (32,0.5137) (36,0.5206) (40,0.5167) (48,0.5213) (56,0.5287) (64,0.5270) (72,0.5358) (80,0.5400) (88,0.5332) (96,0.5382) (100,0.5387)};
+\addlegendentry{\FLmoe{} đầy đủ}
+\addplot[accent,thick,densely dashed] coordinates {
+  (4,0.4082) (8,0.4494) (12,0.4713) (16,0.4920) (20,0.4921) (24,0.5035) (28,0.5067) (32,0.5031) (36,0.5191) (40,0.5163) (48,0.5204) (56,0.5265) (64,0.5249) (72,0.5298) (80,0.5366) (88,0.5245) (96,0.5356) (104,0.5336) (112,0.5368) (120,0.5393)};
+\addlegendentry{bỏ OOF}
+\addplot[okgreen,thick,densely dotted] coordinates {
+  (4,0.4010) (8,0.4379) (12,0.4547) (16,0.4746) (20,0.4880) (24,0.4871) (28,0.4926) (32,0.4994) (36,0.5092) (40,0.5058) (48,0.5152) (56,0.5193) (64,0.5123) (72,0.5157) (76,0.5170)};
+\addlegendentry{bỏ R-GCN}
+\addplot[klar,thick,dashdotted] coordinates {
+  (4,0.3567) (8,0.3942) (12,0.4058) (16,0.4205) (20,0.4289) (24,0.4285) (28,0.4350) (32,0.4500) (36,0.4549) (40,0.4525) (48,0.4511) (56,0.4569) (64,0.4597) (72,0.4630) (80,0.4633) (88,0.4727) (96,0.4685) (104,0.4739) (112,0.4810) (120,0.4812)};
+\addlegendentry{bỏ RotatE}
+
+% (b) Step 2b Blend beta sensitivity curve (normalized / dual)
+\nextgroupplot[title={(b) Độ nhạy hệ số $\beta$ (Bước 2b, 3 hạt giống)},
+  xlabel={Hệ số $\beta$ ($\beta=0$: chỉ Neural MoE)},ylabel={$\Delta\mathrm{MRR}$ so với $\beta{=}0$},
+  xmin=0,xmax=4.5,ymin=-0.003,ymax=0.062,
+  legend style={font=\tiny,at={(0.97,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9}]
+\addplot[flpp,very thick,mark=*,mark size=1.3pt] coordinates {
+  (0.00,0.0000) (0.20,0.0322) (0.40,0.0453) (0.65,0.0510) (0.90,0.0518) (1.25,0.0495) (1.65,0.0436) (2.15,0.0372) (2.75,0.0296) (3.50,0.0222) (4.50,0.0149)};
+\addlegendentry{KEGG test}
+\addplot[flpp,thick,densely dashed] coordinates {
+  (0.00,0.0000) (0.20,0.0311) (0.40,0.0422) (0.65,0.0465) (0.90,0.0454) (1.25,0.0434) (1.65,0.0372) (2.15,0.0311) (2.75,0.0237) (3.50,0.0150) (4.50,0.0061)};
+\addlegendentry{KEGG valid}
+\addplot[accent,very thick,mark=square*,mark size=1.3pt] coordinates {
+  (0.00,0.0000) (0.20,0.0131) (0.40,0.0222) (0.65,0.0292) (0.90,0.0334) (1.25,0.0368) (1.65,0.0386) (2.15,0.0392) (2.75,0.0389) (3.50,0.0379) (4.50,0.0363)};
+\addlegendentry{Het test}
+\addplot[accent,thick,densely dashed] coordinates {
+  (0.00,0.0000) (0.20,0.0138) (0.40,0.0235) (0.65,0.0302) (0.90,0.0339) (1.25,0.0368) (1.65,0.0386) (2.15,0.0389) (2.75,0.0383) (3.50,0.0370) (4.50,0.0349)};
+\addlegendentry{Het valid}
+\end{groupplot}
+\end{tikzpicture}
+
+\vspace{10pt}
+
+\begin{tikzpicture}
+\begin{axis}[title={(c) Tương quan số tham số khả huấn -- MRR của \FLmoe{}},
+  width=9.4cm,height=5.2cm,
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  label style={font=\scriptsize},axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  xmode=log,xlabel={Số tham số khả huấn (triệu)},ylabel={MRR ($c_4$)},
+  xmin=6,xmax=70,ymin=0.02,ymax=0.69,
+  xtick={8,10,16,24,36},xticklabels={8,10,16,24,36},
+  legend style={font=\tiny,at={(0.97,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9}]
+\addplot[flpp,only marks,mark=*,mark size=2.6pt] coordinates {(10.71,0.6009) (9.32,0.1207) (16.66,0.1055) (34.05,0.2928)};
+\addlegendentry{\FLmoe{}}
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:11.3,0.6009) {KEGG50k ($10{,}71$M)};
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:9.9,0.138) {Hetionet ($9{,}32$M)};
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:17.5,0.1055) {SuppKG ($16{,}66$M)};
+\node[font=\tiny\sffamily,anchor=south] at (axis cs:34.05,0.312) {PrimeKG ($34{,}05$M)};
+\end{axis}
+\end{tikzpicture}
+\caption{(a) Đường cong hội tụ Bước~1 trên KEGG50k, kèm ba biến thể cắt bỏ;
+(b) độ nhạy của hệ số trộn $\beta$ ở Bước~2b, với cực đại trên tập valid và
+tập test trùng khít ($\beta=0{,}65$ trên KEGG50k, $\beta=2{,}15$ trên
+Hetionet); (c) tương quan giữa số tham số khả huấn và MRR ($c_4$) của
+\FLmoe{} trên bốn KG.}\label{fig:dynamics}
+\end{figure}

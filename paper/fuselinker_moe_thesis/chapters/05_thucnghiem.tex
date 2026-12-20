@@ -1,0 +1,487 @@
+%=====================================================================
+\chapter{Thực nghiệm đối sánh và nghiên cứu cắt bỏ}\label{ch:thucnghiem}
+%=====================================================================
+
+Chương~\ref{ch:phuongphap} đã mô tả \FLmoe{} như một kiến trúc. Chương này
+hỏi một câu duy nhất: \emph{kiến trúc đó có thực sự tốt hơn không, và tốt hơn
+nhờ cái gì?} Hai câu hỏi ấy đòi hai loại bằng chứng khác nhau. Câu thứ nhất
+cần một cuộc đối chuẩn mà mọi mô hình đều đứng trên cùng một vạch xuất phát
+(Mục~\ref{sec:fairsetup}--\ref{sec:kgecold}). Câu thứ hai cần một thí nghiệm
+phá hủy: tắt lần lượt từng thành phần và đo xem cái gì rơi
+(Mục~\ref{sec:ablation}).
+
+Đề tài báo cáo cả hai, kể cả những chỗ bằng chứng không ủng hộ giả định ban
+đầu. Có hai chỗ như vậy trong chương này, và chúng được nêu thẳng ở
+Mục~\ref{sec:ablation} chứ không bị giấu trong bảng.
+
+%---------------------------------------------------------------------
+\section{Năm nguyên tắc đối chuẩn công bằng}\label{sec:fairsetup}
+%---------------------------------------------------------------------
+
+Phần lớn khoảng cách giữa các con số được công bố trong tài liệu dự đoán liên
+kết trên KG y sinh không đến từ mô hình, mà đến từ giao thức. Một mô hình
+xếp hạng trên $50$ ứng viên âm lấy mẫu sẽ luôn \emph{trông} tốt hơn một mô
+hình xếp hạng trên toàn bộ $|\V|$; một mô hình đọc embedding văn bản từ một
+PLM mạnh hơn sẽ luôn trông tốt hơn một mô hình đọc từ PLM yếu hơn, dù phần
+đồ thị của nó tệ hơn. Vì vậy đề tài cố định năm nguyên tắc sau cho \emph{mọi}
+con số xuất hiện trong chương này.
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Đồng bộ phân chia dữ liệu.} Mọi mô hình đọc đúng cùng một bộ
+        ba $(\Etr,\Eva,\Ete)$ đã mô tả ở Bảng~\ref{tab:data}, không mô hình
+        nào được phép tự chia lại. Trên PrimeKG, do chi phí xếp hạng toàn bộ
+        trên $129\,375$ thực thể, mọi mô hình dùng \emph{chung} một tập con
+        $50\,000$ cạnh test được rút cố định một lần.
+  \item \textbf{Đồng bộ nguồn văn bản.} Khi so \FLmoe{} với FuseLinker gốc và
+        KLaR, cả ba đọc cùng một bộ embedding văn bản, sinh từ cùng một PLM,
+        trên cùng một chuỗi mô tả thực thể (Mục~\ref{sec:dualview}). Mỗi lần
+        đổi PLM thì cả ba cùng đổi. Nhờ vậy chênh lệch còn lại là chênh lệch
+        kiến trúc, không phải chênh lệch bộ mã hóa.
+  \item \textbf{Đa hạt giống.} Trên KEGG50k, Hetionet và SuppKG, \FLmoe{}
+        chạy đủ ba hạt giống $\{42,43,44\}$ cho cả ba bộ mã hóa --- $27$ lượt
+        huấn luyện độc lập --- và mọi giá trị MRR báo cáo kèm độ lệch chuẩn.
+        Trên PrimeKG, chạy ba hạt giống cho PubMedBERT ở mức $1\,200$ bước và
+        hạt giống $42$ cho các cấu hình còn lại; những ô một hạt giống được
+        ghi rõ là một hạt giống.
+  \item \textbf{Xếp hạng toàn bộ có lọc.} Không lấy mẫu ứng viên âm. Mọi truy
+        vấn xếp hạng trên toàn bộ $|\V|$, lọc hết các đáp án đúng khác đã biết,
+        tính cả hai chiều đoán đầu và đoán đuôi, ties tính $0{,}5$
+        (Mục~\ref{sec:fullrank}). Kèm theo đó là bốn lát quy nạp $c_1$--$c_4$
+        của Bảng~\ref{tab:slices}.
+  \item \textbf{Ngân sách tối ưu khớp từng nhóm đối chuẩn.} PrimeKG là chỗ
+        duy nhất mà hai nhóm đối chuẩn công bố ở hai ngân sách khác nhau. Để
+        không mượn lợi thế của bên nào, \FLmoe{} được đánh giá ở \emph{cả
+        hai}: \textbf{600 bước} ($540$ bước Bước~1 cộng $60$ bước Bước~2a,
+        khớp đúng ngân sách công bố của KLaR) và \textbf{1\,200 bước}
+        ($1\,140+60$, khớp đúng ngân sách ngắn của $10$ mô hình KGE/GNN).
+        Cả hai dòng đều có mặt trong Bảng~\ref{tab:main}.
+\end{enumerate}
+
+\textbf{Cấu hình phần cứng và siêu tham số.} Mọi thí nghiệm chạy trên một GPU
+NVIDIA RTX~4090 ($24$~GB) với PyTorch. \FLmoe{} dùng $d=512$ (KEGG50k),
+$d=384$ (Hetionet, SuppKG) và $d=256$ với $L=1$ (PrimeKG); đơn hình định
+tuyến bị chặn $[0{,}30,\,0{,}70]$ với $\lambda_{\mathrm{bal}}=0{,}25$; bước
+hiệu chỉnh đường đi lần lượt $160/140/140/60$. Bảng siêu tham số đầy đủ nằm ở
+Phụ lục~\ref{app:hp}. Số liệu đối chuẩn của Pop, $10$ mô hình KGE/GNN,
+FuseLinker nguyên bản và KLaR giữ nguyên theo giao thức chuẩn của từng công
+trình.
+
+%---------------------------------------------------------------------
+\section{Kết quả chính trên bốn bộ dữ liệu và ba bộ mã hóa}\label{sec:mainres}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:main} và Hình~\ref{fig:main} tổng hợp kết quả xếp hạng toàn bộ
+có lọc trên $4$ bộ dữ liệu $\times$ $3$ bộ mã hóa.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Kết quả xếp hạng toàn bộ có lọc trên bốn bộ dữ liệu (in đậm giá trị
+tốt nhất mỗi cột trong từng bộ dữ liệu).}\label{tab:main}
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllcccccccc@{}}
+\toprule
+Bộ dữ liệu & Bộ mã hóa & Mô hình & MRR ($c_4$) & H@1 & H@3 & H@10 & MR & $c_1$ & $c_2$ & $c_3$ \\
+\midrule
+\multirow{11}{*}{KEGG50k} & -- & Pop (không học) & 0,0711 & 0,039 & 0,060 & 0,123 & 1\,224 & 0,0711 & -- & -- \\
+ & -- & RGCN (KGE tốt nhất) & 0,5804 $\pm$ 0,0038 & 0,504 & 0,619 & 0,726 & 235 & 0,5804 & -- & -- \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{PubMedBERT} & FuseLinker (gốc) & 0,3183 $\pm$ 0,0010 & 0,229 & 0,349 & 0,490 & 271 & 0,3183 & -- & -- \\
+ &  & KLaR & 0,4417 $\pm$ 0,0054 & 0,349 & 0,478 & 0,630 & 173 & 0,4417 & -- & -- \\
+ &  & \textcolor{flpp}{\FLmoe{}} & \textbf{0,6009} $\pm$ 0,0009 & 0,5213 & \textbf{0,6426} & \textbf{0,7504} & \textbf{82,4} & \textbf{0,6009} & -- & -- \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{BERT Base} & FuseLinker (gốc) & 0,2770 $\pm$ 0,0030 & 0,194 & 0,305 & 0,440 & 368 & 0,2770 & -- & -- \\
+ &  & KLaR & 0,4328 $\pm$ 0,0004 & 0,339 & 0,472 & 0,623 & 189 & 0,4328 & -- & -- \\
+ &  & \textcolor{flpp}{\FLmoe{}} & 0,6000 $\pm$ 0,0018 & \textbf{0,5227} & 0,6373 & 0,7492 & 109,5 & 0,6000 & -- & -- \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{Flan-T5 Base} & FuseLinker (gốc) & 0,2945 $\pm$ 0,0029 & 0,213 & 0,321 & 0,454 & 325 & 0,2945 & -- & -- \\
+ &  & KLaR & 0,4330 $\pm$ 0,0013 & 0,340 & 0,469 & 0,621 & 206 & 0,4330 & -- & -- \\
+ &  & \textcolor{flpp}{\FLmoe{}} & 0,5979 $\pm$ 0,0011 & 0,5194 & 0,6403 & 0,7456 & 107,2 & 0,5979 & -- & -- \\
+\midrule
+\multirow{11}{*}{Hetionet} & -- & Pop (không học) & 0,0368 & 0,018 & 0,032 & 0,066 & 1\,472 & 0,0367 & 0,0769 & 0,0001 \\
+ & -- & RotatE (KGE tốt nhất) & 0,1021 $\pm$ 0,0007 & 0,058 & 0,109 & 0,185 & 1\,148 & 0,1022 & 0,0694 & 0,0001 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{PubMedBERT} & FuseLinker (gốc) & 0,0121 $\pm$ 0,0005 & 0,004 & 0,009 & 0,023 & 3\,053 & 0,0120 & 0,0575 & 0,0142 \\
+ &  & KLaR & 0,0552 $\pm$ 0,0006 & 0,022 & 0,053 & 0,116 & 1\,093 & 0,0553 & 0,0380 & 0,0003 \\
+ &  & \textcolor{flpp}{\FLmoe{}} & \textbf{0,1207} $\pm$ 0,0016 & 0,0745 & \textbf{0,1276} & \textbf{0,2085} & \textbf{953,6} & \textbf{0,1208} & \textbf{0,1017} & 0,0002 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{BERT Base} & FuseLinker (gốc) & 0,0085 $\pm$ 0,0003 & 0,002 & 0,006 & 0,016 & 3\,441 & 0,0083 & 0,0661 & \textbf{0,0222} \\
+ &  & KLaR & 0,0551 $\pm$ 0,0008 & 0,022 & 0,052 & 0,116 & 1\,081 & 0,0551 & 0,0460 & 0,0002 \\
+ &  & \textcolor{flpp}{\FLmoe{}} & 0,1204 $\pm$ 0,0016 & 0,0744 & 0,1270 & 0,2082 & 970,6 & 0,1205 & 0,0929 & 0,0003 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{Flan-T5 Base} & FuseLinker (gốc) & 0,0098 $\pm$ 0,0004 & 0,003 & 0,007 & 0,019 & 3\,245 & 0,0097 & 0,0597 & 0,0207 \\
+ &  & KLaR & 0,0556 $\pm$ 0,0005 & 0,023 & 0,053 & 0,116 & 1\,073 & 0,0557 & 0,0414 & 0,0006 \\
+ &  & \textcolor{flpp}{\FLmoe{}} & \textbf{0,1207} $\pm$ 0,0007 & \textbf{0,0751} & 0,1267 & 0,2076 & 975,9 & 0,1207 & 0,0991 & 0,0001 \\
+\midrule
+\multirow{11}{*}{SuppKG} & -- & Pop (không học) & 0,0610 & 0,031 & 0,061 & 0,111 & 3\,198 & 0,0618 & 0,0461 & 0,0000 \\
+ & -- & RotatE (KGE tốt nhất) & 0,0939 $\pm$ 0,0001 & 0,053 & 0,097 & 0,171 & 2\,174 & 0,0972 & 0,0260 & 0,0000 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{PubMedBERT} & FuseLinker (gốc) & 0,0050 $\pm$ 0,0002 & 0,002 & 0,004 & 0,009 & 6\,679 & 0,0043 & 0,0185 & \textbf{0,0255} \\
+ &  & KLaR & 0,0621 $\pm$ 0,0025 & 0,028 & 0,060 & 0,124 & 2\,085 & 0,0645 & 0,0113 & 0,0069 \\
+ &  & \textcolor{flpp}{\FLmoe{}} & \textbf{0,1055} $\pm$ 0,0004 & \textbf{0,0593} & \textbf{0,1085} & \textbf{0,1944} & \textbf{1\,217,9} & \textbf{0,1078} & \textbf{0,0605} & 0,0018 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{BERT Base} & FuseLinker (gốc) & 0,0044 $\pm$ 0,0004 & 0,002 & 0,003 & 0,007 & 7\,280 & 0,0035 & 0,0222 & 0,0101 \\
+ &  & KLaR & 0,0622 $\pm$ 0,0010 & 0,028 & 0,061 & 0,123 & 2\,155 & 0,0650 & 0,0028 & 0,0067 \\
+ &  & \textcolor{flpp}{\FLmoe{}} & 0,1021 $\pm$ 0,0007 & 0,0573 & 0,1054 & 0,1875 & 1\,374,2 & 0,1044 & 0,0564 & 0,0005 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{Flan-T5 Base} & FuseLinker (gốc) & 0,0051 $\pm$ 0,0007 & 0,002 & 0,004 & 0,008 & 6\,707 & 0,0043 & 0,0222 & 0,0138 \\
+ &  & KLaR & 0,0617 $\pm$ 0,0015 & 0,028 & 0,059 & 0,123 & 2\,115 & 0,0642 & 0,0097 & 0,0014 \\
+ &  & \textcolor{flpp}{\FLmoe{}} & 0,1033 $\pm$ 0,0001 & 0,0588 & 0,1062 & 0,1886 & 1\,401,1 & 0,1058 & 0,0526 & 0,0003 \\
+\midrule
+\multirow{11}{*}{\makecell[l]{PrimeKG\\ngân sách\\ngắn}} & -- & Pop (không học) & 0,2123 & 0,171 & 0,223 & 0,286 & 2\,196 & 0,2141 & 0,0359 & 0,0000 \\
+ & -- & RGCN (KGE tốt nhất, 1\,200 b.) & 0,2784 $\pm$ 0,0026 & 0,204 & 0,303 & 0,422 & 896 & 0,2809 & 0,0364 & 0,0000 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{PubMedBERT} & KLaR (600 bước) & 0,1759 & 0,107 & 0,193 & 0,313 & 700 & 0,1775 & 0,0070 & 0,0198 \\
+ &  & \textcolor{flpp}{\FLmoe{}} (600 bước) & 0,2788 & 0,1944 & 0,3148 & 0,4447 & 491,9 & 0,2797 & 0,1895 & 0,1613 \\
+ &  & \textcolor{flpp}{\FLmoe{}} (1\,200 b., 3s) & 0,2928 $\pm$ 0,0063 & 0,2089 & 0,3269 & 0,4561 & \textbf{474,7} & 0,2942 & 0,1561 & \textbf{0,1701} \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{BERT Base} & KLaR (600 bước) & 0,1970 & 0,129 & 0,216 & 0,330 & 779 & 0,1989 & 0,0010 & 0,0105 \\
+ &  & \textcolor{flpp}{\FLmoe{}} (600 bước) & 0,2711 & 0,1878 & 0,3034 & 0,4333 & 529,9 & 0,2718 & 0,2030 & 0,1082 \\
+ &  & \textcolor{flpp}{\FLmoe{}} (1\,200 b.) & 0,2984 & 0,2146 & 0,3325 & 0,4570 & 507,0 & 0,2998 & 0,1523 & 0,1549 \\
+\cmidrule(lr){2-11}
+ & \multirow{3}{*}{Flan-T5 Base} & KLaR (600 bước) & 0,1791 & 0,112 & 0,193 & 0,318 & 825 & 0,1809 & 0,0023 & 0,0077 \\
+ &  & \textcolor{flpp}{\FLmoe{}} (600 bước) & 0,2820 & 0,1984 & 0,3150 & 0,4409 & 520,0 & 0,2828 & \textbf{0,2134} & 0,0649 \\
+ &  & \textcolor{flpp}{\FLmoe{}} (1\,200 b.) & \textbf{0,3037} & \textbf{0,2162} & \textbf{0,3421} & \textbf{0,4683} & 488,2 & \textbf{0,3048} & 0,1956 & 0,0478 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\input{figures/fig_main}
+
+\subsection*{Nhất quán trên toàn bộ 12 tổ hợp và cả hai ngân sách PrimeKG}
+
+\FLmoe{} vượt KLaR, FuseLinker nguyên bản, $10$ mô hình KGE/GNN và Pop trên
+\emph{tất cả} $4$ bộ dữ liệu $\times$ $3$ bộ mã hóa: cao hơn KLaR
+$+0{,}159$--$0{,}167$ MRR trên KEGG50k, gần $2{,}2\times$ trên Hetionet và
+$+0{,}040$--$0{,}043$ trên SuppKG. Trên PrimeKG, điều đáng chú ý nằm ở dòng
+$600$ bước: tại \emph{đúng} ngân sách của KLaR, \FLmoe{} đạt $0{,}2788$
+(PubMedBERT), $0{,}2711$ (BERT) và $0{,}2820$ (Flan-T5) --- vượt KLaR
+$+0{,}074$--$0{,}103$ MRR và đã ngang ngửa RGCN chạy $1\,200$ bước
+($0{,}2784$) chỉ với một nửa số bước tối ưu. Khi nâng lên $1\,200$ bước, MRR
+tiếp tục tăng lên $0{,}2928$--$0{,}3037$.
+
+Điểm cần nói rõ về cách đọc bảng: con số $0{,}2788$ ở dòng $600$ bước và con
+số $0{,}2928$ ở dòng $1\,200$ bước \emph{không} phải hai cách trình bày cùng
+một lượt chạy. Chúng là hai lượt riêng, và đề tài báo cáo cả hai vì mỗi lượt
+chỉ công bằng với một nhóm đối chuẩn. Một bài báo chỉ công bố dòng $1\,200$
+bước rồi so với KLaR $600$ bước sẽ hưởng lợi từ ngân sách chứ không phải từ
+kiến trúc.
+
+\subsection*{Ít phụ thuộc bộ mã hóa văn bản}
+
+Biên độ lệch giữa ba bộ mã hóa rất hẹp: không quá $0{,}011$ MRR trên bất kỳ
+bộ dữ liệu nào trong ba bộ chạy đủ ba hạt giống. Độ lệch chuẩn ba hạt giống
+chỉ từ $\pm 0{,}0001$ đến $\pm 0{,}0018$. Hai quan sát này cùng nói một điều:
+phần lớn tín hiệu mà \FLmoe{} khai thác đến từ \emph{cấu trúc đồ thị và cơ
+chế hợp nhất}, không từ chất lượng riêng của PLM. Đây là khác biệt rõ với
+FuseLinker nguyên bản, nơi đổi PubMedBERT sang BERT Base làm MRR trên KEGG50k
+rơi từ $0{,}3183$ xuống $0{,}2770$.
+
+Hệ quả thực dụng: một phòng thí nghiệm không có quyền truy cập PLM y sinh
+chuyên biệt vẫn triển khai được \FLmoe{} với BERT Base phổ thông mà gần như
+không mất gì.
+
+\subsection*{Hiệu năng trên KG thưa và KG nhiều hub}
+
+Bốn bộ dữ liệu phủ hai chế độ đồ thị rất khác nhau, và \FLmoe{} không sụp ở
+chế độ nào. Trên KEGG50k --- đồ thị thưa, lược đồ chặt, giàu đường đi ---
+\FLmoe{} đạt $0{,}6009\pm0{,}0009$ với MR chỉ $82{,}4$, tức trung bình đáp án
+đúng nằm trong $0{,}5\%$ đầu danh sách $16\,201$ ứng viên. Trên SuppKG ---
+đồ thị nhiều hub, lược đồ lỏng, nhiễu trích xuất --- \FLmoe{} vượt rõ RotatE
+($0{,}0939$) ở cả ba bộ mã hóa qua ba hạt giống ($0{,}1055/0{,}1021/0{,}1033$)
+và kéo hạng trung bình từ $2\,174$ xuống $1\,217{,}9$.
+
+Giá trị tuyệt đối trên Hetionet và SuppKG thấp hơn hẳn KEGG50k. Đề tài không
+coi đó là lỗi đo đạc: cả hai đồ thị này chứa những quan hệ mà bản thân bài
+toán gần như không xác định được từ cấu trúc, và Mục~\ref{sec:moe_internals}
+sẽ chỉ ra chính xác quan hệ nào kéo trung bình xuống.
+
+%---------------------------------------------------------------------
+\section{Đối chiếu với 10 mô hình KGE/GNN và các lát lạnh}\label{sec:kgecold}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:kge_full} đối chiếu \FLmoe{} với toàn bộ $10$ mô hình KGE/GNN
+truyền thống đã tinh chỉnh. Vì $17$ cột không đọc nổi trên khổ một cột, bảng
+được tách làm hai khối theo bộ dữ liệu, giữ nguyên thứ tự hàng để so sánh
+theo chiều dọc.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{So sánh \FLmoe{} với $10$ mô hình KGE/GNN trên lát $c_4$ (in đậm
+hạng nhất, gạch chân hạng nhì mỗi cột). Khối trên: KEGG50k và Hetionet;
+khối dưới: SuppKG và PrimeKG ở ngân sách $1\,200$ bước.}\label{tab:kge_full}
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{KEGG50k} & \multicolumn{4}{c}{Hetionet} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Mô hình & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 \\
+\midrule
+RGCN~\cite{rgcn} & 0,5804 & 0,5037 & 0,6191 & 0,7256 & 0,0857 & 0,0447 & 0,0882 & 0,1638 \\
+ComplEx~\cite{complex} & 0,5793 & 0,5048 & 0,6154 & 0,7194 & 0,0974 & 0,0557 & 0,1026 & 0,1750 \\
+DistMult~\cite{distmult} & 0,5770 & 0,5027 & 0,6153 & 0,7161 & 0,0786 & 0,0397 & 0,0795 & 0,1525 \\
+Analogy~\cite{analogy} & 0,5757 & 0,4994 & 0,6144 & 0,7169 & 0,0963 & 0,0555 & 0,1011 & 0,1726 \\
+TransE~\cite{transe} & 0,5648 & 0,4864 & 0,6036 & 0,7116 & 0,0651 & 0,0278 & 0,0695 & 0,1313 \\
+RotatE~\cite{rotate} & 0,5605 & 0,4808 & 0,6008 & 0,7099 & 0,1021 & 0,0577 & 0,1092 & 0,1852 \\
+RESCAL~\cite{rescal} & 0,5538 & 0,4798 & 0,5899 & 0,6907 & 0,0848 & 0,0441 & 0,0875 & 0,1618 \\
+ConvE~\cite{conve} & 0,5317 & 0,4584 & 0,5657 & 0,6713 & 0,0878 & 0,0469 & 0,0903 & 0,1653 \\
+TransR~\cite{transr} & 0,4895 & 0,4142 & 0,5243 & 0,6298 & 0,0795 & 0,0417 & 0,0818 & 0,1493 \\
+ProjE~\cite{proje} & 0,4836 & 0,3709 & 0,5547 & 0,6767 & 0,0728 & 0,0313 & 0,0766 & 0,1510 \\
+\midrule
+\rowcolor{accentlight}
+\FLmoe{} (PubMedBERT) & \textbf{0,6009} & \underline{0,5213} & \textbf{0,6426} & \textbf{0,7504} & \textbf{0,1207} & \underline{0,0745} & \textbf{0,1276} & \textbf{0,2085} \\
+\rowcolor{accentlight}
+\FLmoe{} (BERT Base) & \underline{0,6000} & \textbf{0,5227} & 0,6373 & \underline{0,7492} & \underline{0,1204} & 0,0744 & \underline{0,1270} & \underline{0,2082} \\
+\rowcolor{accentlight}
+\FLmoe{} (Flan-T5) & 0,5979 & 0,5194 & \underline{0,6403} & 0,7456 & \textbf{0,1207} & \textbf{0,0751} & 0,1267 & 0,2076 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{7pt}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{SuppKG} & \multicolumn{4}{c}{PrimeKG (1\,200 b.)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Mô hình & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 \\
+\midrule
+RGCN~\cite{rgcn} & 0,0810 & 0,0438 & 0,0820 & 0,1497 & 0,2784 & 0,2045 & 0,3035 & 0,4223 \\
+ComplEx~\cite{complex} & 0,0785 & 0,0444 & 0,0800 & 0,1410 & 0,2621 & 0,1920 & 0,2876 & 0,3978 \\
+DistMult~\cite{distmult} & 0,0717 & 0,0388 & 0,0720 & 0,1315 & 0,2359 & 0,1696 & 0,2560 & 0,3643 \\
+Analogy~\cite{analogy} & 0,0766 & 0,0421 & 0,0768 & 0,1409 & 0,2617 & 0,1913 & 0,2859 & 0,3995 \\
+TransE~\cite{transe} & 0,0752 & 0,0384 & 0,0751 & 0,1438 & 0,2326 & 0,1809 & 0,2480 & 0,3294 \\
+RotatE~\cite{rotate} & 0,0939 & 0,0534 & 0,0966 & 0,1707 & 0,1749 & 0,1243 & 0,1856 & 0,2721 \\
+RESCAL~\cite{rescal} & 0,0805 & 0,0447 & 0,0813 & 0,1454 & 0,1911 & 0,1289 & 0,2088 & 0,3114 \\
+ConvE~\cite{conve} & 0,0868 & 0,0490 & 0,0881 & 0,1563 & 0,2117 & 0,1545 & 0,2283 & 0,3204 \\
+TransR~\cite{transr} & 0,0747 & 0,0397 & 0,0744 & 0,1387 & 0,2049 & 0,1477 & 0,2201 & 0,3151 \\
+ProjE~\cite{proje} & 0,0789 & 0,0403 & 0,0798 & 0,1504 & 0,1926 & 0,1296 & 0,2148 & 0,3098 \\
+\midrule
+\rowcolor{accentlight}
+\FLmoe{} (PubMedBERT) & \textbf{0,1055} & \textbf{0,0593} & \textbf{0,1085} & \textbf{0,1944} & 0,2928 & 0,2089 & 0,3269 & 0,4561 \\
+\rowcolor{accentlight}
+\FLmoe{} (BERT Base) & 0,1021 & 0,0573 & 0,1054 & 0,1875 & \underline{0,2984} & \underline{0,2146} & \underline{0,3325} & \underline{0,4570} \\
+\rowcolor{accentlight}
+\FLmoe{} (Flan-T5) & \underline{0,1033} & \underline{0,0588} & \underline{0,1062} & \underline{0,1886} & \textbf{0,3037} & \textbf{0,2162} & \textbf{0,3421} & \textbf{0,4683} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Ba quan sát đáng chú ý. Thứ nhất, \emph{không có một mô hình KGE/GNN nào
+thắng trên cả bốn bộ dữ liệu}: RGCN mạnh nhất trên KEGG50k và PrimeKG, RotatE
+mạnh nhất trên Hetionet và SuppKG, và RotatE lại rơi xuống $0{,}1749$ trên
+PrimeKG --- thấp hơn cả Pop ($0{,}2123$). Thứ hai, khoảng cách giữa mười mô
+hình trên KEGG50k rất hẹp ($0{,}4836$--$0{,}5804$), cho thấy lớp mô hình này
+đã bão hòa trên đồ thị thưa có lược đồ chặt. Thứ ba, \FLmoe{} đứng nhất hoặc
+nhì ở hầu hết các cột, và điều này đúng với cả ba bộ mã hóa chứ không chỉ với
+PubMedBERT.
+
+\subsection*{Lát khởi đầu lạnh: tách \texorpdfstring{$c_{2q}$}{c2q} và
+\texorpdfstring{$c_{2a}$}{c2a}}
+
+MRR tổng hợp trên lát $c_2$ che giấu một bất đối xứng rất lớn, như
+Mục~\ref{sec:slices} đã cảnh báo. Bảng~\ref{tab:cold} tách $c_2$ thành chiều
+truy vấn mới ($c_{2q}$: thực thể truy vấn chưa từng xuất hiện trong $\Etr$)
+và chiều đáp án mới ($c_{2a}$: đáp án đúng chưa từng xuất hiện).
+
+\begin{table}[htbp]
+\centering\small
+\caption{MRR trên lát $c_2$ tách theo chiều ($c_{2q}$: truy vấn mới;
+$c_{2a}$: đáp án mới). Dấu ``--'' nghĩa là bộ dữ liệu đó không có cấu hình
+tương ứng.}\label{tab:cold}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Hetionet} & \multicolumn{2}{c}{SuppKG} & \multicolumn{2}{c}{PrimeKG} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Mô hình & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ \\
+\midrule
+Pop & 0,154 & 0,000 & 0,092 & 0,000 & 0,072 & 0,000 \\
+KGE tốt nhất (1\,200 b.) & 0,139 & 0,000 & 0,052 & 0,000 & 0,073 & 0,000 \\
+\midrule
+\FLmoe{} (PB, 600 b.) & -- & -- & -- & -- & 0,2721 & 0,1069 \\
+\FLmoe{} (Flan-T5, 600 b.) & -- & -- & -- & -- & \textbf{0,3031} & \textbf{0,1236} \\
+\midrule
+\FLmoe{} (PB, chuẩn) & \textbf{0,1941} & \textbf{0,0093} & \textbf{0,1185} & \textbf{0,0026} & 0,2465 & 0,0657 \\
+\FLmoe{} (BERT, chuẩn) & 0,1773 & 0,0084 & 0,1123 & 0,0006 & 0,2396 & 0,0650 \\
+\FLmoe{} (Flan-T5, chuẩn) & 0,1908 & 0,0074 & 0,1044 & 0,0007 & 0,2834 & 0,1078 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Bảng này phải được đọc trung thực theo hai hướng ngược nhau.
+
+\textbf{Hướng tích cực.} Mọi mô hình đối chuẩn --- kể cả KGE mạnh nhất sau
+tinh chỉnh --- đạt đúng $0{,}000$ trên $c_{2a}$ ở cả ba bộ dữ liệu. Đó không
+phải con số làm tròn xấu, mà là hệ quả tất yếu: một mô hình chỉ có nhúng theo
+chỉ số thực thể không thể xếp hạng một thực thể chưa từng thấy. \FLmoe{} phá
+được mức $0$ này nhờ hai cơ chế của Chương~\ref{ch:phuongphap}: chuyên gia
+\cs{Sem-ComplEx} quy nạp thuần ($E_{id}=0$) và phép bù đường đi đồng đẳng
+$S_{\mathrm{text}}$ cho ứng viên bậc $0$ (Phương trình~\ref{eq:hom_impute}).
+Trên PrimeKG, $c_2$ đạt $0{,}1895$--$0{,}2134$ ở $600$ bước (với
+$c_{2a}=0{,}1069$--$0{,}1236$) và $0{,}1523$--$0{,}1956$ ở $1\,200$ bước,
+vượt xa $0{,}0364$ của RGCN; lát hai đầu đều mới $c_3$ đạt
+$0{,}1549$--$0{,}1701$.
+
+\textbf{Hướng tiêu cực, và đề tài nói thẳng.} Trên Hetionet và SuppKG, giá
+trị $c_{2a}$ của \FLmoe{} là $0{,}0093$ và $0{,}0026$. Đúng là lớn hơn $0$
+một cách có ý nghĩa, nhưng xét về giá trị sử dụng thực tế thì vẫn rất thấp:
+nó có nghĩa là với một thực thể hoàn toàn mới, hệ thống hiếm khi đặt nó vào
+nhóm đầu danh sách. Khác biệt giữa hai bộ dữ liệu này và PrimeKG nằm ở chất
+lượng hồ sơ văn bản: PrimeKG có mô tả thực thể dài và đặc trưng, còn Hetionet
+--- theo đúng thiết kế đã kiểm toán ở Mục~\ref{sec:audit} --- chỉ có tên
+hợp chất. Khi văn bản nghèo, chuyên gia quy nạp không có gì để bám. Đây là
+giới hạn thật của kiến trúc, không phải của phép đo.
+
+\subsection*{Phân tầng theo bậc của nút đáp án}
+
+Một mô hình có thể đạt MRR cao chỉ bằng cách luôn đề xuất các nút hub. Để
+loại trừ khả năng đó, Bảng~\ref{tab:deg} phân tầng kết quả theo bậc của nút
+đáp án đúng trong $\Etr$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{MRR phân tầng theo bậc $\degtr$ của nút đáp án đúng (PubMedBERT).
+Trên PrimeKG, RGCN chỉ công bố hai nhóm bậc thấp.}\label{tab:deg}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+Bộ dữ liệu & Mô hình & $\degtr\le2$ & $\degtr\in[3,10]$ & $\degtr>10$ \\
+\midrule
+\multirow{2}{*}{KEGG50k} & RGCN (KGE tốt nhất) & 0,155 & 0,441 & 0,701 \\
+ & \textcolor{flpp}{\FLmoe{}} & \textbf{0,1841} & \textbf{0,4662} & \textbf{0,7180} \\
+\midrule
+\multirow{3}{*}{PrimeKG} & RGCN (1\,200 b.) & 0,007 & 0,028 & -- \\
+ & \textcolor{flpp}{\FLmoe{}} (600 bước) & \textbf{0,0775} & \textbf{0,0924} & 0,2870 \\
+ & \textcolor{flpp}{\FLmoe{}} (1\,200 b.) & 0,0598 & 0,0832 & \textbf{0,3021} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Kết quả bác bỏ giả thuyết ``chỉ thắng nhờ hub''. Trên KEGG50k, \FLmoe{} vượt
+RGCN ở cả ba tầng bậc, và biên độ vượt \emph{lớn nhất} ở tầng thấp nhất
+($0{,}1841$ so với $0{,}155$). Trên PrimeKG khoảng cách còn rõ hơn: ở nhóm
+$\degtr\le2$, RGCN gần như không làm được gì ($0{,}007$) trong khi \FLmoe{}
+đạt $0{,}0775$ ở $600$ bước.
+
+Một chi tiết đáng để ý và đề tài không làm mờ: trên PrimeKG, lượt $600$ bước
+\emph{tốt hơn} lượt $1\,200$ bước ở hai tầng bậc thấp ($0{,}0775$ so với
+$0{,}0598$; $0{,}0924$ so với $0{,}0832$), dù kém hơn ở tầng hub và kém hơn
+về MRR tổng. Diễn giải hợp lý: huấn luyện lâu hơn kéo mô hình về phía phân
+bố tần suất của đồ thị, tức là về phía các hub. Nếu mục tiêu triển khai là
+phát hiện liên kết ở vùng thưa --- đúng kịch bản của các case study ở
+Chương~\ref{ch:cs} --- thì ngân sách ngắn hơn có thể là lựa chọn đúng.
+
+%---------------------------------------------------------------------
+\section{Nghiên cứu cắt bỏ}\label{sec:ablation}
+%---------------------------------------------------------------------
+
+Bảng kết quả ở trên cho biết \FLmoe{} tốt hơn. Nó không cho biết \emph{nhờ
+cái gì}. Để trả lời, đề tài tắt lần lượt từng thành phần trên KEGG50k và
+Hetionet với PubMedBERT ở hạt giống $42$, rồi đo độ chênh $\Delta$ so với mô
+hình đầy đủ \emph{ở đúng hạt giống $42$} chứ không so với trung bình ba hạt
+giống. Việc khớp hạt giống là bắt buộc: chênh lệch giữa các hạt giống trên
+Hetionet ($0{,}1207$ ba hạt giống so với $0{,}1222$ ở hạt giống $42$) lớn hơn
+chính độ lớn của vài hiệu ứng cắt bỏ, nên so lệch hạt giống sẽ cho ra dấu
+sai.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cắt bỏ theo thành phần của \FLmoe{} (PubMedBERT, hạt giống $42$;
+$\Delta$ tính đối chiếu trực tiếp với cấu hình đầy đủ cùng hạt
+giống).}\label{tab:abl}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcrcrcr@{}}
+\toprule
+Cấu hình & \multicolumn{2}{c}{KEGG50k $c_4$} & \multicolumn{2}{c}{Het $c_4$} & \multicolumn{2}{c}{Het $c_2$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+& MRR & \multicolumn{1}{c}{$\Delta_{\mathrm{s42}}$} & MRR & \multicolumn{1}{c}{$\Delta_{\mathrm{s42}}$} & MRR & \multicolumn{1}{c}{$\Delta_{\mathrm{s42}}$} \\
+\midrule
+\FLmoe{} đầy đủ (3 hạt giống) & 0,6009 & -- & 0,1207 & -- & 0,1017 & -- \\
+\FLmoe{} đầy đủ (hạt giống 42) & 0,6005 & 0,0000 & 0,1222 & 0,0000 & 0,1033 & 0,0000 \\
+\midrule
+bỏ Path-4Ch & 0,5493 & $-$0,0512 & \textbf{0,0818} & $-$0,0405 & 0,1011 & $-$0,0022 \\
+bỏ hiệu chỉnh Bước 2a & 0,5842 & $-$0,0163 & 0,1019 & $-$0,0204 & 0,1045 & +0,0012 \\
+bỏ chuyên gia RotatE & \textbf{0,5318} & $-$0,0687 & 0,0974 & $-$0,0248 & 0,1012 & $-$0,0022 \\
+bỏ R-GCN (\cs{L=0}) & 0,5876 & $-$0,0129 & 0,1202 & $-$0,0021 & 0,1061 & +0,0028 \\
+bỏ bảng OOF góc nhìn B & 0,5960 & $-$0,0045 & 0,1220 & $-$0,0002 & 0,0982 & $-$0,0051 \\
+bỏ Sem-ComplEx & 0,5966 & $-$0,0038 & 0,1208 & $-$0,0014 & 0,0996 & $-$0,0037 \\
+bỏ cổng $P_{\mathrm{type}}$ & 0,6002 & $-$0,0003 & 0,1223 & +0,0000 & 0,1033 & $-$0,0000 \\
+router cố định 0,5/0,5 & 0,5991 & $-$0,0014 & 0,1226 & +0,0003 & 0,1052 & +0,0019 \\
+bỏ $\mathcal{L}_{\mathrm{cold}}$ ($\lambda{=}0$) & -- & -- & 0,1188 & $-$0,0034 & 0,1027 & $-$0,0006 \\
+bỏ bù bậc 0 ($S_{\mathrm{text}}$)$^\ast$ & -- & -- & 0,1223 & +0,0000 & 0,0997 & $-$0,0037 \\
+\bottomrule
+\multicolumn{7}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^\ast$ Bảo toàn tuyệt đối $c_1$, nhưng làm sụt $c_{2a}$ gần $4\times$ (từ $0{,}0099$ xuống $0{,}0025$). Ô ``--'' nghĩa là cấu hình đó không áp dụng trên KEGG50k, nơi mọi truy vấn test đều thuộc lát $c_1$.}
+\end{tabular*}
+\end{table}
+
+\input{figures/fig_abl}
+
+\subsection*{Bốn nhận định}
+
+\textbf{(1) RotatE và Path-4Ch là hai trụ cột.} Bỏ chuyên gia RotatE làm mất
+$-0{,}0687$ MRR trên KEGG50k và $-0{,}0248$ trên Hetionet; bỏ Path-4Ch làm
+mất $-0{,}0512$ và $-0{,}0405$. Thứ tự quan trọng đảo chiều giữa hai đồ thị:
+trên KEGG50k, phần dư hình học RotatE quan trọng hơn; trên Hetionet nhiều
+hub, bốn kênh đường đi quan trọng hơn. Đây chính là lý do kiến trúc giữ cả
+hai thay vì chọn một.
+
+\textbf{(2) Bước 2a và xương sống R-GCN đóng góp thực chất.} Hiệu chỉnh
+Path-4Ch trên logit OOF ở Bước~2a mang lại $+0{,}0163$ MRR trên KEGG50k và
+$+0{,}0204$ trên Hetionet so với bốn kênh thô không hiệu chỉnh. Bảng OOF góc
+nhìn B giữ $+0{,}0045$ trên KEGG50k và $+0{,}0051$ trên lát lạnh $c_2$ của
+Hetionet --- tức đóng góp của nó tập trung đúng vào chỗ nó được thiết kế cho.
+
+\textbf{(3) Hai kết quả ngược giả định, nêu thẳng.} Đề tài đã giả định rằng
+bộ định tuyến học được sẽ vượt rõ một bộ trộn cố định, và rằng cổng
+$P_{\mathrm{type}}$ sẽ cải thiện đáng kể nhờ loại bỏ ứng viên sai kiểu. Số
+liệu không ủng hộ cả hai:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Router cố định $0{,}5/0{,}5$ nhỉnh hơn router học trên
+        Hetionet}: $0{,}1226$ so với $0{,}1222$, tức $+0{,}0003$ \emph{về
+        phía cấu hình cố định}, và trên lát $c_2$ còn cao hơn ($0{,}1052$ so
+        với $0{,}1033$). Router học chỉ thắng trên KEGG50k ($+0{,}0014$).
+        Cách đọc đúng của con số này: trên Hetionet, cơ chế định tuyến
+        \emph{không} đem lại lợi ích đo được; đóng góp thực sự của thiết kế
+        định tuyến ở đây là \emph{ngăn sập} --- đơn hình bị chặn
+        $[0{,}30,\,0{,}70]$ cùng $\mathcal{L}_{\mathrm{bal}}$ giữ cho trọng
+        số không trôi về một chuyên gia, và kết quả là router học bám sát
+        cấu hình cố định thay vì tệ hơn nó. Đó là một bảo đảm về độ ổn định,
+        không phải một cải thiện về độ chính xác, và đề tài không nên tuyên
+        bố quá lên.
+  \item \textbf{Cổng $P_{\mathrm{type}}$ gần như không đổi kết quả}:
+        $-0{,}0003$ trên KEGG50k, $+0{,}0000$ trên Hetionet $c_4$ và
+        $-0{,}0000$ trên Hetionet $c_2$. Nói cách khác, mô hình đã tự học
+        được ràng buộc kiểu từ dữ liệu, nên việc áp thêm cổng kiểu tường minh
+        không thêm thông tin. Thành phần này được giữ lại vì nó rẻ và vì nó
+        bảo đảm tính hợp lệ về kiểu của danh sách đề xuất khi triển khai ---
+        một tính chất mà MRR không đo.
+\end{itemize}
+
+\textbf{(4) Bù đường đi đồng đẳng cứu đúng lát nó nhắm tới.} Bỏ phép bù
+$S_{\mathrm{text}}$ cho nút bậc $0$ làm MRR $c_4$ trên Hetionet \emph{không
+đổi} ($+0{,}0000$), nhưng kéo $c_2$ xuống $-0{,}0037$ và làm sụt $c_{2a}$ gần
+$4\times$, từ $0{,}0099$ còn $0{,}0025$. Đây là ví dụ rõ nhất trong toàn bộ
+đề tài về lý do phải báo cáo theo lát: một thành phần có thể vô hình trên chỉ
+số tổng hợp mà vẫn quyết định toàn bộ hành vi của hệ thống trên kịch bản sử
+dụng quan trọng nhất --- thực thể mới.
+
+%---------------------------------------------------------------------
+\section{Tổng kết chương}\label{sec:exp_summary}
+%---------------------------------------------------------------------
+
+Chương này đã cho thấy ba điều. Thứ nhất, dưới một giao thức đối chuẩn được
+siết chặt ở năm điểm, \FLmoe{} dẫn đầu trên toàn bộ $12$ tổ hợp bộ dữ liệu
+$\times$ bộ mã hóa, và dẫn đầu ở cả hai mức ngân sách trên PrimeKG. Thứ hai,
+ưu thế đó không đến từ việc ưu ái các nút hub: phân tầng theo bậc cho thấy
+biên độ vượt lớn nhất nằm ở tầng bậc thấp. Thứ ba, thí nghiệm cắt bỏ xác
+định được hai trụ cột thật (RotatE, Path-4Ch) và hai thành phần mà bằng chứng
+\emph{không} ủng hộ giả định ban đầu (bộ định tuyến học, cổng
+$P_{\mathrm{type}}$).
+
+Điều chương này chưa trả lời là chất lượng của \emph{thứ hạng} khi dùng để ra
+quyết định: một hệ thống có MRR cao vẫn có thể đưa ra danh sách mà người dùng
+không biết nên tin tới đâu. Chương~\ref{ch:auc} xử lý câu hỏi đó bằng AUC,
+PR-AUC và đường cong Risk--Coverage, đồng thời mổ xẻ bên trong bộ định tuyến
+để xem ba chuyên gia thực sự chia việc với nhau như thế nào.

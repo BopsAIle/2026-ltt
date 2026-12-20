@@ -1,0 +1,43 @@
+%=====================================================================
+% DANH MUC KY HIEU TOAN HOC
+%=====================================================================
+\unchapter{Danh mục ký hiệu}
+
+\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{@{}p{0.20\textwidth} p{0.76\textwidth}@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\V,\ \R$ & Tập thực thể và tập quan hệ của đồ thị tri thức\\
+$\Etr,\ \Eva,\ \Ete$ & Tập cạnh huấn luyện, kiểm chứng và kiểm tra\\
+$\degtr(v)$ & Bậc của thực thể $v$ tính \emph{chỉ} trên đồ thị huấn luyện\\
+$H_{\mathrm{sem}}$ & Biểu diễn ngữ nghĩa của thực thể sau bộ mã hóa chung\\
+$H_{\mathrm{cold}}$ & Biểu diễn khởi đầu lạnh, chỉ sinh từ văn bản, không dùng cạnh\\
+$H^{\mathrm{rot}}_{\mathrm{full}}$ & Biểu diễn đầy đủ dùng cho Chuyên gia 2 (\cs{RotatE})\\
+$E_{\mathrm{rot}}$ & Phần dư nhúng theo mã định danh của Chuyên gia 2, có chuẩn bị chặn\\
+$\gamma_v$ & Hệ số cổng nhận thức bậc của thực thể $v$\\
+$z_v,\ z^c_v$ & Vector đặc trưng góc nhìn nội tại và góc nhìn ngữ cảnh 1-hop của $v$\\
+$\pi,\ \pi_{\min}$ & Trọng số định tuyến giữa hai chuyên gia nơ-ron và cận dưới của nó\\
+$\beta$ & Hệ số pha trộn điểm đường đi vào điểm nơ-ron ở Bước 2b\\
+$S_{\mathrm{text}}$ & Ma trận tương đồng văn bản giữa các thực thể\\
+$P_{\mathrm{type}}$ & Cổng tương thích kiểu giữa quan hệ truy vấn và kiểu ứng viên\\
+$\tilde{A}^r_{vu}$ & Hệ số kề đã chuẩn hóa cân bằng quan hệ, từ $u$ sang $v$ theo quan hệ $r$\\
+$f_c$ & Giá trị thô của kênh đường đi thứ $c$ trong \cs{Path-4Ch}\\
+$w_{q_r,c}$ & Trọng số của kênh $c$ đối với quan hệ truy vấn $q_r$\\
+$r_q,\ N_{\mathrm{cand}}(q)$ & Hạng của đáp án đúng và số ứng viên hợp lệ của truy vấn $q$\\
+$c_1$ & Lát truyền dẫn: cả hai đầu của cạnh kiểm tra đều đã thấy khi huấn luyện\\
+$c_2$ & Lát bán quy nạp: đúng một đầu là thực thể mới\\
+$c_{2q},\ c_{2a}$ & Hai nửa của $c_2$: thực thể mới nằm ở phía truy vấn / phía đáp án\\
+$c_3$ & Lát quy nạp hoàn toàn: cả hai đầu đều là thực thể mới\\
+$c_4$ & Toàn bộ tập kiểm tra, không phân lát\\
+$\kappa_{\mathrm{MSP}},\ \kappa_{\mathrm{margin}}$ & Hai hàm điểm tin cậy dùng cho đường cong rủi ro--độ phủ\\
+\end{longtable}
+\normalsize

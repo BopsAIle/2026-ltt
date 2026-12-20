@@ -1,0 +1,248 @@
+%=====================================================================
+\chapter{Kết luận}\label{ch:ketluan}
+%=====================================================================
+
+Mở đầu đề tài đặt bốn câu hỏi nghiên cứu. Chương này trả lời từng câu bằng số
+liệu đã trình bày, liệt kê trung thực những gì chưa làm được, và đề xuất năm
+hướng phát triển.
+
+%---------------------------------------------------------------------
+\section{Trả lời bốn câu hỏi nghiên cứu}\label{sec:answers}
+%---------------------------------------------------------------------
+
+\subsection*{Q1 --- Khoảng cách thật giữa mô hình học và hai mốc nghiêm khắc}
+
+\textbf{Trả lời: khoảng cách thật tồn tại, nhưng nhỏ hơn nhiều so với con số
+mà giao thức lấy mẫu âm báo cáo, và nó phụ thuộc mạnh vào bộ dữ liệu.}
+
+Chương~\ref{ch:dulieu} cho thấy quy mô của ảo giác: dưới giao thức $20$ mẫu
+âm trên KEGG50k, một quy tắc chỉ dùng kiểu thực thể và bậc nút đạt $0{,}598$
+MRR --- gần bằng mọi mô hình học sâu từng công bố trên bộ này --- trong khi
+năng lực xếp hạng theo độ phổ biến trên toàn từ vựng chỉ là $0{,}071$. Rò rỉ
+cạnh kiểm tra vào đồ thị truyền tin còn đẩy một mốc kề đơn giản lên $0{,}997$
+MRR, gấp $3{,}68$ lần mức sạch $0{,}2712$.
+
+Sau khi dựng lại bốn bộ chuẩn sạch và chuẩn hóa về xếp hạng toàn bộ có lọc,
+khoảng cách còn lại là khoảng cách thật. Trên KEGG50k, \FLmoe{} đạt
+$0{,}6009$ so với Pop $0{,}0711$ --- hơn tám lần. Trên Hetionet, $0{,}1207$
+so với $0{,}0368$. Trên SuppKG, $0{,}1055$ so với $0{,}0610$ --- chỉ hơn
+$1{,}7$ lần, và đó là con số mà một công bố trung thực phải nêu.
+
+Mốc thứ hai --- mô hình KGE/GNN tốt nhất sau tinh chỉnh --- còn khắt khe hơn.
+\FLmoe{} vượt cả $10$ mô hình trên cả bốn bộ dữ liệu
+(Bảng~\ref{tab:kge_full}), nhưng biên vượt trên KEGG50k chỉ là
+$0{,}6009$ so với $0{,}5804$ của RGCN. Chương~\ref{ch:thucnghiem} nói rõ: lớp
+mô hình KGE cổ điển đã bão hòa trên đồ thị thưa có lược đồ chặt, nên phần
+đóng góp của kiến trúc mới nằm ở chỗ khác --- các lát quy nạp, các cặp không
+có đường đi ngắn, và độ tin cậy của thứ hạng.
+
+\subsection*{Q2 --- Khai thác văn bản láng giềng mà không tạo lối tắt}
+
+\textbf{Trả lời: có, bằng cơ chế out-of-fold ba nếp, và bảo đảm ấy kiểm chứng
+được bằng thí nghiệm chứ không chỉ bằng lập luận.}
+
+Góc nhìn B (Mục~\ref{sec:dualview}) chuyển lân cận một bước của mỗi thực thể
+thành văn bản có cấu trúc. Nguy cơ hiển nhiên: nếu văn bản ấy được dựng từ
+toàn bộ $\Etr$ rồi dùng để huấn luyện trên chính $\Etr$, mô hình đọc được
+đáp án. Cơ chế out-of-fold (Mục~\ref{sec:oof}) chia $\Etr$ thành ba nếp và
+dựng riêng một bảng biểu diễn cho mỗi nếp từ \emph{phần bù} của nếp đó, nên
+mọi cạnh huấn luyện đều được chấm bằng một biểu diễn chưa từng thấy nó.
+
+Bằng chứng định lượng nằm ở hai chỗ. Thứ nhất, bộ kiểm thử tự động của
+Chương~\ref{ch:dulieu} xác nhận không một cạnh nào của nếp $k$ xuất hiện
+trong văn bản dùng cho nếp $k$. Thứ hai, thí nghiệm cắt bỏ
+(Bảng~\ref{tab:abl}) cho thấy bỏ bảng OOF góc nhìn B làm mất $-0{,}0045$ MRR
+trên KEGG50k và $-0{,}0051$ trên lát lạnh $c_2$ của Hetionet. Nếu góc nhìn B
+chỉ là một lối tắt, con số thứ hai phải \emph{tăng} khi gỡ bỏ nó, không phải
+giảm.
+
+Bốn quy tắc dựng văn bản cũng đáng ghi nhận như đóng góp phương pháp, đặc
+biệt chiến lược chọn láng giềng lai ($2$ hub $+$ $3$ nút đặc thù bậc thấp):
+nếu chỉ chọn theo bậc cao nhất, top $1\%$ hub chiếm tới $36$--$49\%$ số ô
+láng giềng và văn bản ngữ cảnh trở thành bản mô tả của hub.
+
+\subsection*{Q3 --- Ba chuyên gia trên một bộ mã hóa chung có đủ thay thế kiến
+trúc bốn giai đoạn}
+
+\textbf{Trả lời: có, và còn cho kết quả tốt hơn với ít hơn 48,7\%--75,1\%
+tham số.}
+
+Chương~\ref{ch:tinhgon} cắt bỏ: bốn giai đoạn huấn luyện còn hai bước, hai
+nhánh GNN song song còn một xương sống Residual R-GCN, bốn đầu giải mã còn ba
+chuyên gia, bộ máy cấu trúc $11$ kênh còn $4$ kênh. Hệ quả tham số:
+$20\,863\,095 \to 10\,710\,336$ trên KEGG50k ($-48{,}7\%$),
+$24\,827\,279 \to 9\,322\,600$ trên Hetionet ($-62{,}5\%$),
+$44\,340\,763 \to 16\,664\,444$ trên SuppKG ($-62{,}4\%$) và
+$136\,762\,933 \to 34\,050\,642$ trên PrimeKG ($-75{,}1\%$).
+
+Đóng góp của từng chuyên gia, đo bằng cắt bỏ khớp hạt giống $42$:
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Thành phần bị tắt & $\Delta$MRR KEGG50k & $\Delta$MRR Hetionet \\
+\midrule
+Chuyên gia RotatE & $-$0,0687 & $-$0,0248 \\
+Path-4Ch & $-$0,0512 & $-$0,0405 \\
+Hiệu chỉnh Bước 2a & $-$0,0163 & $-$0,0204 \\
+Xương sống R-GCN & $-$0,0129 & $-$0,0021 \\
+Bảng OOF góc nhìn B & $-$0,0045 & $-$0,0002 \\
+Sem-ComplEx & $-$0,0038 & $-$0,0014 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thứ tự quan trọng đảo chiều giữa hai đồ thị --- RotatE quan trọng hơn trên
+KEGG50k, Path-4Ch quan trọng hơn trên Hetionet --- và đó chính là lý do kiến
+trúc giữ cả ba chuyên gia thay vì chọn một.
+
+Hai thành phần \emph{không} chứng minh được giá trị: bộ định tuyến học không
+thắng bộ trộn cố định $0{,}5/0{,}5$ trên Hetionet ($0{,}1222$ so với
+$0{,}1226$), và cổng $P_{\mathrm{type}}$ gần như không đổi kết quả
+($-0{,}0003$ và $+0{,}0000$). Cả hai được giữ lại vì lý do khác với độ chính
+xác --- ổn định và tính hợp lệ về kiểu --- và điều đó được nói rõ ở
+Mục~\ref{sec:ablation}.
+
+\subsection*{Q4 --- Mô hình có đáng tin khi được phép từ chối trả lời}
+
+\textbf{Trả lời: có, với điều kiện chọn đúng hàm độ tin cậy; và giá trị ứng
+dụng tồn tại thật nhưng chỉ ở một số kịch bản xác định được.}
+
+\textbf{Bằng chứng từ AURC.} Trên KEGG50k, \FLmoe{} đưa
+$\mathrm{AURC}_{@10}$ xuống $0{,}0822$, thấp hơn ComplEx ($0{,}0998$) và
+RotatE ($0{,}1048$) từ $17{,}6\%$ đến $21{,}6\%$. Ở độ phủ $20\%$, Hits@10
+chọn lọc đạt $99{,}4\%$; ở độ phủ $50\%$ vẫn còn $93{,}8\%$. Trên Hetionet,
+kết luận phụ thuộc hàm độ tin cậy: dưới $\kappa_{\mathrm{MSP}}$, RotatE nhỉnh
+hơn ($0{,}6495$ so với $0{,}6572$), nhưng dưới $\kappa_{\mathrm{margin}}$ thì
+\FLmoe{} dẫn đầu rõ ($0{,}7263$). Khuyến nghị triển khai là dùng
+$\kappa_{\mathrm{margin}}$.
+
+\textbf{Bằng chứng từ ba nghiên cứu tình huống.} Trên các cạnh KEGG bổ sung
+sau năm 2020, \FLmoe{} vượt KLaR ở $8/8$ ô và vượt DWPC tốt nhất với
+$\mathrm{CI}_{95}>0$ ở $4/4$ ô chính, kết luận giữ nguyên sau khi kiểm soát
+độ phổ biến và loại rò rỉ đồng nghĩa trên $563$ cạnh sạch. Trên Hetionet,
+$8/8$ thuốc đạt $p<0{,}05$, Alzheimer đạt $6/10$ với
+$p = 8{,}6\times10^{-4}$. Trên các cặp không có đường đi ngắn, ưu thế
+\emph{tăng} chứ không giảm ($+0{,}1298$ ở P1, $+0{,}0108$ ở P2).
+
+\textbf{Giới hạn của câu trả lời.} Giá trị ứng dụng không phổ quát:
+$4/8$ thuốc bị ít nhất một mô hình không học bắt kịp hoặc vượt, đa xơ cứng
+thất bại hoàn toàn ($1/10$, $p = 0{,}54$ so với $5/10$ của PPR-rw), và trên
+lát \cs{path$\le$2} của tập 2026 \FLmoe{} thua PPR có ý nghĩa
+($-0{,}0694$). Câu trả lời đúng cho Q4 vì vậy là có điều kiện: hệ thống đáng
+tin \emph{ở các truy vấn mà nó tự nhận là dễ}, và đáng dùng \emph{ở các kịch
+bản mà cấu trúc đồ thị không đủ}.
+
+%---------------------------------------------------------------------
+\section{Hạn chế}\label{sec:limits}
+%---------------------------------------------------------------------
+
+Đề tài tập hợp tám nhóm hạn chế thành một danh sách thống nhất, thay vì để
+chúng rải rác trong các chương.
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Ngân sách huấn luyện ngắn trên PrimeKG.} Mô hình mới được
+        đánh giá tối đa ở $1\,200$ bước với chiều ẩn thu gọn $d = 256$ và
+        $L = 1$. Giới hạn tiệm cận của kiến trúc không dùng $E_{id}$ trên đồ
+        thị bốn triệu cạnh vì vậy chưa được xác định. Một quan sát liên quan
+        và chưa giải thích được đầy đủ: ở hai tầng bậc thấp, lượt $600$ bước
+        \emph{tốt hơn} lượt $1\,200$ bước ($0{,}0775$ so với $0{,}0598$;
+        $0{,}0924$ so với $0{,}0832$).
+  \item \textbf{Lát $c_{2a}$ và $c_3$ còn rất thấp trên Hetionet và SuppKG.}
+        Giá trị $0{,}0093$ và $0{,}0026$ tuy lớn hơn $0$ một cách có ý nghĩa
+        --- mọi mô hình đối chuẩn đều đạt đúng $0{,}000$ --- nhưng không đủ
+        để dùng trong thực tế. Nguyên nhân đã xác định: hồ sơ văn bản nghèo
+        (Hetionet chỉ có tên hợp chất theo đúng thiết kế dữ liệu). Hạn chế
+        này là hạn chế của dữ liệu đầu vào nhiều hơn là của kiến trúc, nhưng
+        nó vẫn là hạn chế của kết quả.
+  \item \textbf{Hạng trung bình tuyệt đối còn lớn.} MR vẫn ở mức
+        $953{,}6$--$1\,401{,}1$ trên Hetionet và SuppKG. Với một danh sách
+        xếp hạng dùng để ưu tiên thí nghiệm, con số này nghĩa là phần lớn
+        truy vấn vẫn không cho kết quả dùng được --- chỉ phần được
+        $\kappa_{\mathrm{margin}}$ chọn ra mới dùng được.
+  \item \textbf{Tiêu chí C2 chưa đạt chặt.} Trong tình huống 1, \cs{S2} chỉ
+        vượt mô hình đơn mạnh nhất có ý nghĩa ở $1/4$ ô chính, so với yêu cầu
+        $\ge 3/4$. Nguyên nhân phân tích được (mô hình đơn mạnh nhất chính là
+        \FLmoe{}) không làm thay đổi kết quả đã đăng ký trước.
+  \item \textbf{Thất bại trên đa xơ cứng.} $1/10$ với $p = 0{,}54$, lặp lại ở
+        cả ba hạt giống, trong khi PPR-rw đạt $5/10$. Đây là một thất bại có
+        hệ thống chứ không phải nhiễu, và đề tài chưa có cơ chế phát hiện
+        trước những truy vấn thuộc loại này.
+  \item \textbf{Bộ định tuyến học không thắng bộ trộn cố định trên Hetionet.}
+        Giả thuyết trung tâm về lợi ích của định tuyến có điều kiện chỉ được
+        xác nhận trên KEGG50k ($+0{,}0014$). Trên Hetionet, đóng góp thực của
+        thiết kế định tuyến là \emph{ngăn sập}, không phải nâng độ chính xác.
+  \item \textbf{Hiệu chỉnh nhiệt độ liên tầng ở Bước 2b.} Phép cộng tuyến
+        tính $\beta \cdot s_{\mathrm{path}}$ làm tù độ sắc của phân bố
+        softmax, khiến $\kappa_{\mathrm{MSP}}$ mất một phần khả năng phân
+        loại truy vấn dễ với khó. Hệ quả là nhánh \cs{Neural MoE} có
+        $\mathrm{E\text{-}AURC}_{@10} = 0{,}1360$ tốt hơn mô hình đầy đủ ở
+        vùng độ phủ rất thấp trên Hetionet.
+  \item \textbf{Chưa đối sánh trực tiếp với BioPathNet và
+        LukePi.} Hai công trình này~\cite{biopathnet,lukepi} được khảo sát ở
+        Chương~\ref{ch:tongquan} nhưng không có trong bảng đối chuẩn, vì
+        chúng dùng phân chia dữ liệu và giao thức đánh giá khác. Một phép so
+        công bằng đòi tái lập cả hai dưới chuẩn xếp hạng toàn bộ có lọc của
+        đề tài, nằm ngoài phạm vi thời gian cho phép.
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\section{Năm hướng phát triển}\label{sec:future}
+%---------------------------------------------------------------------
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Học một tham số nhiệt độ cho Path-4Ch ở Bước 2b.} Chuẩn hóa
+        thang logit của chuyên gia đường đi trước khi lấy softmax hậu nghiệm
+        sẽ đồng bộ chất lượng hiệu chỉnh của $\kappa_{\mathrm{MSP}}$ với
+        $\kappa_{\mathrm{margin}}$, xử lý trực tiếp hạn chế thứ bảy. Chi phí
+        rất thấp: một tham số vô hướng, không thêm bước gradient nào ở
+        Bước~1.
+  \item \textbf{Huấn luyện PrimeKG tới hội tụ đầy đủ.} Xác định giới hạn
+        tiệm cận của kiến trúc không dùng $E_{id}$ trên quy mô bốn triệu
+        cạnh, đồng thời làm rõ nghịch lý ngân sách ngắn thắng ở tầng bậc
+        thấp. Nếu nghịch lý đó bền vững, nó gợi ý một cơ chế dừng sớm theo
+        tầng bậc thay vì theo MRR tổng.
+  \item \textbf{Định tuyến theo lát ở tầng hệ thống.} Kết quả tình huống 3
+        cho một quy tắc rõ: dùng PPR cho các cặp đã có đường đi độ dài
+        $\le 2$ và \FLmoe{} cho phần còn lại. Việc học một bộ chọn mô hình
+        trên chính các đặc trưng lát cắt ($\degtr$, có/không đường đi ngắn,
+        quan hệ) là một mở rộng tự nhiên và rẻ.
+  \item \textbf{Tích hợp ontology phân cấp bệnh.} Gắn MONDO hoặc MeSH vào
+        góc nhìn A sẽ cấp cho chuyên gia quy nạp một tín hiệu có cấu trúc ở
+        những chỗ tên gọi không đủ --- đúng kịch bản thất bại của đa xơ cứng
+        và của lát $c_{2a}$ trên Hetionet. Đây là hướng có khả năng xử lý
+        đồng thời hạn chế thứ hai và thứ năm.
+  \item \textbf{Tái lập BioPathNet và LukePi dưới chuẩn đánh giá của đề
+        tài.} Giá trị của việc này vượt ra ngoài một dòng thêm vào bảng: nếu
+        hai mô hình đó cũng mất phần lớn ưu thế khi chuyển sang xếp hạng toàn
+        bộ có lọc, thì kết luận của Chương~\ref{ch:dulieu} về mức độ nghiêm
+        trọng của vấn đề giao thức sẽ được củng cố trên một mẫu rộng hơn.
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\section{Kết luận chung}\label{sec:final}
+%---------------------------------------------------------------------
+
+Đề tài đã đề xuất \FLmoe{}, một kiến trúc hỗn hợp chuyên gia phân cấp hai
+tầng gồm một bộ mã hóa chung với một xương sống Residual R-GCN duy nhất, ba
+chuyên gia phân vai rõ ràng (\cs{Sem-ComplEx} quy nạp thuần, \cs{RotatE}
+Euclid với phần dư bị chặn, \cs{Path-4Ch} bốn kênh leave-target-out có bù
+đồng đẳng bậc $0$), một bộ định tuyến bị chặn với điều chuẩn cân bằng, và
+một quy trình huấn luyện hai bước không rò rỉ.
+
+Với $9{,}32$--$34{,}05$ triệu tham số khả huấn --- ít hơn kiến trúc tiền
+nhiệm từ $48{,}7\%$ đến $75{,}1\%$ --- \FLmoe{} dẫn đầu trên toàn bộ $12$ tổ
+hợp bốn bộ dữ liệu $\times$ ba bộ mã hóa dưới giao thức xếp hạng toàn bộ có
+lọc, đạt $0{,}6009$ trên KEGG50k, $0{,}1207$ trên Hetionet, $0{,}1055$ trên
+SuppKG và $0{,}2928$--$0{,}3037$ trên PrimeKG; dẫn đầu
+$\mathrm{AUC}_{\mathrm{rank}}$ trên cả bốn bộ; và giữ được ưu thế trên ba
+nghiên cứu tình huống gần với kịch bản sử dụng thật.
+
+Đóng góp mà đề tài cho là bền nhất không nằm ở một con số nào trong các bảng
+trên. Nó nằm ở việc cho thấy rằng, trên lớp bài toán này, \emph{bỏ bớt làm
+cho mạnh hơn}: bốn giai đoạn huấn luyện không tốt hơn hai, hai nhánh GNN
+không tốt hơn một, và mười một kênh cấu trúc không tốt hơn bốn kênh được
+chọn đúng. Và đóng góp thứ hai nằm ở việc báo cáo đầy đủ cả những chỗ kết
+luận ấy không đúng --- một tiêu chí đăng ký trước không đạt, một truy vấn
+thất bại hoàn toàn, một lát cắt mà mô hình thua --- vì một hệ thống chỉ hữu
+dụng khi người dùng biết được nó hỏng ở đâu.

@@ -1,0 +1,42 @@
+% Hinh: so tham so kha huan FL++ v2 vs FL-MoE tren 4 bo du lieu (thang log).
+% So lieu lay dung Bang tab:params_cmp; nhan hien thi la trieu tham so.
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=0.78\textwidth,
+  height=6.4cm,
+  xmode=log,
+  log basis x=10,
+  xmin=6e6, xmax=1.1e9,
+  bar width=8pt,
+  enlarge y limits=0.20,
+  symbolic y coords={PrimeKG,SuppKG v1,Hetionet,KEGG50k},
+  ytick=data,
+  y tick label style={font=\small\sffamily},
+  xlabel={Số tham số khả huấn (thang logarit)},
+  xlabel style={font=\small\sffamily},
+  x tick label style={font=\scriptsize},
+  point meta=explicit symbolic,
+  nodes near coords,
+  nodes near coords style={font=\tiny,anchor=west,xshift=2pt},
+  legend style={font=\small\sffamily,at={(0.5,-0.24)},anchor=north,
+                legend columns=2,draw=klar!60},
+  legend cell align=left,
+  grid=major,
+  major grid style={klar!18},
+  axis line style={klar!60},
+  tick style={klar!60},
+]
+\addplot+[draw=klar!70,fill=klar!45] coordinates {
+  (20863095,KEGG50k)   [20,86 M]
+  (24827279,Hetionet)  [24,83 M]
+  (44340763,SuppKG v1) [44,34 M]
+  (136762933,PrimeKG)  [136,76 M]};
+\addplot+[draw=flpp!80,fill=flpp!45] coordinates {
+  (10710336,KEGG50k)   [10,71 M]
+  (9322600,Hetionet)   [9,32 M]
+  (16664444,SuppKG v1) [16,66 M]
+  (34050642,PrimeKG)   [34,05 M]};
+\legend{FL++ v2 ($d=512$), FuseLinker-MoE (preset)}
+\end{axis}
+\end{tikzpicture}

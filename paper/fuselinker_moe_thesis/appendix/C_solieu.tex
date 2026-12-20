@@ -1,0 +1,182 @@
+%=====================================================================
+\chapter{Số liệu bổ sung}\label{app:extra}
+%=====================================================================
+
+Phụ lục này chứa các bảng số liệu được dẫn chiếu trong
+Chương~\ref{ch:thucnghiem}--\ref{ch:cs} nhưng không đặt trong thân bài để
+không làm đứt mạch lập luận. Riêng bảng đối chiếu số tham số ở chiều ẩn chuẩn
+$d = 512$ và ở cấu hình preset triển khai đã nằm trong thân bài, tại
+Bảng~\ref{tab:params} của Mục~\ref{sec:params}.
+
+%---------------------------------------------------------------------
+\section{Ảnh hưởng của chế độ ràng buộc kiểu}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:typed} đối chiếu ba chế độ lọc ứng viên trên \cs{ded\_clean}
+(thuốc $\to$ ?bệnh) và \cs{dg\_strict} (bệnh $\to$ ?gen) của nghiên cứu tình
+huống~1: \cs{typed=0} xếp hạng trên toàn đồ thị, \cs{typed=1} chỉ xếp hạng
+trong số thực thể cùng loại với đáp án, còn \cs{typed=2} thu hẹp về đúng tập
+láng giềng khớp ô quan hệ--chiều trong tập huấn luyện.
+
+Điểm đáng chú ý nằm ở hàng \cs{typed=0}. Khi không hề được cung cấp thông tin
+loại thực thể, \FLmoe{} đạt $0{,}1617$ và $0{,}0784$, trong khi PPR chỉ đạt
+$0{,}0104$ và $0{,}0139$ -- chênh lệch hơn một bậc độ lớn. Điều này nói rằng
+mô hình MoE tự học được ranh giới loại thực thể rất sắc nét từ chính đồ thị,
+chứ không cần ràng buộc kiểu áp từ bên ngoài. Ngược lại, khi ràng buộc kiểu
+được siết tới mức \cs{typed=2}, phần lớn ưu thế ấy biến mất: trên
+\cs{ded\_clean}, PPR-rw vượt lên ($0{,}1674$ so với $0{,}1647$, khoảng tin cậy
+chứa $0$); chỉ trên \cs{dg\_strict} bệnh $\to$ ?gen \FLmoe{} ($0{,}0907$) mới
+còn dẫn trước PPR ($0{,}0862$). Đây là một trong những căn cứ để chương~7 chỉ
+tuyên bố đạt ba trên bốn tiêu chí.
+
+\begin{table}[htbp]
+\centering\scriptsize\renewcommand{\arraystretch}{1.10}
+\caption{Ảnh hưởng của chế độ ràng buộc kiểu trên KEGG 2026 (MRR trung bình
+$3$ hạt giống, mô hình đơn).}\label{tab:typed}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccl@{}}
+\toprule
+\cs{typed} & \FLmoe{} & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{\cs{ded\_clean} thuốc $\to$ ?bệnh ($n=1\,103$)}} \\
+0 & \textbf{0,1617} & 0,0104 & 0,0122 & 0,0758 & +0,0859 [+0,0644, +0,1097] \\
+1 & \textbf{0,1626} & 0,1154 & 0,1472 & 0,0759 & +0,0154 [$-$0,0011, +0,0323] \\
+2 & 0,1647 & 0,1574 & \textbf{0,1674} & 0,0763 & $-$0,0027 [$-$0,0189, +0,0134] \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{\cs{dg\_strict} bệnh $\to$ ?gen ($n=1\,016$)}} \\
+0 & \textbf{0,0784} & 0,0139 & 0,0089 & 0,0426 & +0,0359 [+0,0233, +0,0492] \\
+1 & \textbf{0,0788} & 0,0526 & 0,0461 & 0,0426 & +0,0262 [+0,0147, +0,0383] \\
+2 & \textbf{0,0907} & 0,0862 & 0,0570 & 0,0427 & +0,0045 [$-$0,0134, +0,0216] \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Kết quả dưới giao thức 100 mẫu âm có lọc}
+%---------------------------------------------------------------------
+
+Nhiều nghiên cứu đi trước, kể cả FuseLinker gốc, chỉ báo cáo theo giao thức
+mẫu âm cục bộ. Để người đọc quy đổi trực tiếp sang hệ quy chiếu ấy,
+Bảng~\ref{tab:sampled} liệt kê kết quả của \FLmoe{} (PubMedBERT, hạt giống
+$42$) dưới giao thức $100$ mẫu âm có lọc (\cs{sampled-100}) trên cả bốn bộ dữ
+liệu, ở đầy đủ các lát $c_1$--$c_4$.
+
+Dưới giao thức nới lỏng này, mọi con số đều đẹp lên rất nhiều: MRR $0{,}8928$
+(H@10 $0{,}9802$) trên KEGG50k, $0{,}5050$ (H@10 $0{,}8059$) trên Hetionet,
+$0{,}5532$ (H@10 $0{,}8329$) trên SuppKG và $0{,}5952$ (H@10 $0{,}8278$) trên
+PrimeKG. Chênh lệch giữa hai giao thức là minh họa cụ thể nhất cho lập luận ở
+Mục~\ref{sec:fullrank}: lát $c_3$ trên PrimeKG nhảy từ mức rất thấp lên
+$0{,}9148$, vì trong $101$ ứng viên hiếm khi có mặt một ứng viên thực sự cạnh
+tranh. Vì vậy, mọi tuyên bố trong đồ án này đều dựa trên giao thức xếp hạng
+toàn bộ có lọc; bảng dưới đây chỉ có giá trị quy đổi.
+
+\begin{table}[htbp]
+\centering\scriptsize\renewcommand{\arraystretch}{1.10}
+\caption{\FLmoe{} dưới giao thức $100$ mẫu âm có lọc trên bốn KG (PubMedBERT,
+hạt giống $42$).}\label{tab:sampled}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+Bộ dữ liệu & $c_4$ MRR & H@1 & H@10 & $c_1$ & $c_2$ & $c_{2q}/c_{2a}$ & $c_3$ \\
+\midrule
+KEGG50k & 0,8928 & 0,8410 & 0,9802 & 0,8928 & -- & -- / -- & -- \\
+Hetionet & 0,5050 & 0,3555 & 0,8059 & 0,5054 & 0,3731 & 0,5945 / 0,1517 & 0,0170 \\
+SuppKG & 0,5532 & 0,4105 & 0,8329 & 0,5635 & 0,3442 & 0,5729 / 0,1156 & 0,1905 \\
+PrimeKG ($1\,200$ b.) & 0,5952 & 0,4615 & 0,8278 & 0,5927 & 0,8445 & 0,8982 / 0,7908 & 0,9148 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Bảng cắt bỏ chi tiết}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:abl} ở Mục~\ref{sec:ablation} chỉ báo cáo MRR và $\Delta$ để
+giữ bề ngang vừa khổ trang. Bảng~\ref{tab:abl_full} dưới đây bổ sung H@1,
+H@10 và Mean Rank cho đúng các lượt ấy, vì có những kết luận chỉ đọc được qua
+MR.
+
+Hai quan sát chỉ lộ ra ở cột MR. Thứ nhất, bỏ xương sống R-GCN trên KEGG50k
+làm MRR giảm ($0{,}6005 \to 0{,}5876$) nhưng lại làm MR \emph{tốt lên}
+($85{,}3 \to 76{,}4$): R-GCN kéo đáp án đúng lên những hạng đầu, song cũng đẩy
+một phần đuôi phân bố xuống sâu hơn. Thứ hai, bỏ Path-4Ch là cấu hình duy nhất
+làm hỏng cả bốn thước đo cùng lúc trên cả hai bộ dữ liệu, với MR trên Hetionet
+tăng từ $947{,}6$ lên $1\,090{,}8$; đây là bằng chứng mạnh nhất cho vai trò
+trụ cột của chuyên gia đường đi.
+
+\begin{table}[htbp]
+\centering\scriptsize\renewcommand{\arraystretch}{1.12}
+\caption{Cắt bỏ theo thành phần, đầy đủ bốn thước đo trên lát $c_4$
+(PubMedBERT, hạt giống $42$). Ô ``--'' nghĩa là cấu hình không áp dụng trên
+KEGG50k.}\label{tab:abl_full}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{KEGG50k} & \multicolumn{4}{c}{Hetionet} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Cấu hình & MRR & H@1 & H@10 & MR & MRR & H@1 & H@10 & MR \\
+\midrule
+\FLmoe{} đầy đủ & \textbf{0,6005} & \textbf{0,5203} & 0,7515 & 85,3 & 0,1222 & 0,0757 & \textbf{0,2112} & 947,6 \\
+bỏ Path-4Ch & 0,5493 & 0,4720 & 0,6995 & 121,5 & 0,0818 & 0,0380 & 0,1650 & 1\,090,8 \\
+bỏ hiệu chỉnh Bước 2a & 0,5842 & 0,5078 & 0,7333 & 105,8 & 0,1019 & 0,0598 & 0,1816 & 1\,126,4 \\
+bỏ chuyên gia RotatE & 0,5318 & 0,4407 & 0,7032 & 133,4 & 0,0974 & 0,0569 & 0,1736 & 1\,040,4 \\
+bỏ R-GCN (\cs{L=0}) & 0,5876 & 0,5037 & 0,7435 & \textbf{76,4} & 0,1202 & 0,0739 & 0,2087 & 966,5 \\
+bỏ bảng OOF góc nhìn B & 0,5960 & 0,5160 & 0,7492 & 93,0 & 0,1220 & 0,0757 & 0,2096 & 957,1 \\
+bỏ Sem-ComplEx & 0,5966 & 0,5157 & 0,7513 & 85,5 & 0,1208 & 0,0744 & 0,2092 & 971,5 \\
+bỏ cổng $P_{\mathrm{type}}$ & 0,6002 & 0,5198 & \textbf{0,7528} & 87,4 & \textbf{0,1223} & 0,0757 & \textbf{0,2112} & 949,6 \\
+router cố định 0,5/0,5 & 0,5991 & 0,5197 & 0,7483 & 88,1 & \textbf{0,1226} & \textbf{0,0764} & 0,2101 & \textbf{936,5} \\
+bỏ $\mathcal{L}_{\mathrm{cold}}$ & -- & -- & -- & -- & 0,1188 & 0,0722 & 0,2071 & 954,7 \\
+bỏ bù bậc 0 ($S_{\mathrm{text}}$) & -- & -- & -- & -- & \textbf{0,1223} & \textbf{0,0758} & \textbf{0,2112} & \textbf{946,9} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+%---------------------------------------------------------------------
+\section{Phân rã theo hạt giống và bộ mã hóa}
+%---------------------------------------------------------------------
+
+Bảng~\ref{tab:main} ở Mục~\ref{sec:mainres} báo cáo trung bình $\pm$ độ lệch
+chuẩn trên ba hạt giống. Bảng~\ref{tab:seeds} công bố từng con số thành phần,
+để người đọc tự kiểm chứng độ lệch chuẩn và tự đánh giá mức ổn định.
+
+Phân rã này cho thấy hai điều. Một là biên độ dao động theo hạt giống nhỏ hơn
+hẳn khoảng cách so với các đối chuẩn ở Chương~\ref{ch:thucnghiem}: trên
+KEGG50k, toàn bộ chín lượt nằm trong dải $0{,}5966$--$0{,}6020$, tức biên độ
+chưa tới $0{,}006$. Hai là thứ hạng giữa ba bộ mã hóa \emph{không ổn định}:
+trên KEGG50k, BERT Base ở hạt giống $43$ ($0{,}6020$) nhỉnh hơn PubMedBERT ở
+chính hạt giống đó ($0{,}6019$); trên Hetionet, Flan-T5 Base thắng ở hai trong
+ba hạt giống. Vì vậy, đồ án này không tuyên bố bộ mã hóa y sinh chuyên biệt
+vượt trội -- chênh lệch giữa chúng nằm trong nhiễu hạt giống.
+
+\begin{table}[htbp]
+\centering\scriptsize\renewcommand{\arraystretch}{1.12}
+\caption{MRR lát $c_4$ của \FLmoe{} theo từng hạt giống và từng bộ mã hóa
+(giao thức xếp hạng toàn bộ có lọc). Trên PrimeKG chỉ PubMedBERT ở ngân sách
+$1\,200$ bước có đủ ba hạt giống.}\label{tab:seeds}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccc c@{}}
+\toprule
+Bộ dữ liệu & Bộ mã hóa & Hạt giống 42 & Hạt giống 43 & Hạt giống 44 & Trung bình \\
+\midrule
+\multirow{3}{*}{KEGG50k}
+ & PubMedBERT   & 0,6005 & \textbf{0,6019} & 0,6002 & 0,6009 \\
+ & BERT Base    & 0,5990 & \textbf{0,6020} & 0,5989 & 0,6000 \\
+ & Flan-T5 Base & 0,5966 & 0,5985 & 0,5985 & 0,5979 \\
+\midrule
+\multirow{3}{*}{Hetionet}
+ & PubMedBERT   & \textbf{0,1222} & 0,1190 & 0,1209 & 0,1207 \\
+ & BERT Base    & 0,1210 & 0,1215 & 0,1186 & 0,1204 \\
+ & Flan-T5 Base & 0,1198 & 0,1211 & 0,1211 & 0,1207 \\
+\midrule
+\multirow{3}{*}{SuppKG}
+ & PubMedBERT   & 0,1055 & 0,1059 & 0,1051 & 0,1055 \\
+ & BERT Base    & 0,1016 & 0,1018 & 0,1029 & 0,1021 \\
+ & Flan-T5 Base & 0,1033 & 0,1033 & 0,1032 & 0,1033 \\
+\midrule
+\multirow{3}{*}{PrimeKG ($1\,200$ b.)}
+ & PubMedBERT   & 0,3000 & 0,2882 & 0,2902 & 0,2928 \\
+ & BERT Base    & 0,2984 & -- & -- & 0,2984 \\
+ & Flan-T5 Base & 0,3037 & -- & -- & 0,3037 \\
+\bottomrule
+\end{tabular*}
+\end{table}

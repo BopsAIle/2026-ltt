@@ -1,0 +1,371 @@
+%=====================================================================
+\chapter{Tổng quan bài toán và các công trình liên quan}\label{ch:tongquan}
+%=====================================================================
+
+Chương này đặt nền cho toàn bộ báo cáo. Mục~\ref{sec:kg} mô tả đối tượng
+nghiên cứu -- đồ thị tri thức y sinh -- và ba đặc thù cấu trúc chi phối mọi
+quyết định thiết kế về sau. Mục~\ref{sec:protocol} hình thức hóa bài toán và,
+quan trọng hơn, cố định giao thức đánh giá: đây là nơi phần lớn các so sánh
+trong văn học bị sai lệch, nên nó được trình bày trước cả khi nhắc tới mô hình
+nào. Mục~\ref{sec:metrics} bổ sung một hệ thước đo mà các công trình tiền
+nhiệm trên cùng bộ dữ liệu chưa dùng: thước đo năng lực phân biệt và độ tin cậy
+khi mô hình được phép từ chối trả lời. Hai mục cuối lược khảo các hướng tiếp
+cận và mổ xẻ hai công trình bản lề mà đề tài kế thừa và đối sánh trực tiếp.
+
+%---------------------------------------------------------------------
+\section{Đồ thị tri thức y sinh và ba đặc thù cấu trúc}\label{sec:kg}
+%---------------------------------------------------------------------
+
+\begin{definition}[Đồ thị tri thức có kiểu]\label{def:kg}
+Một đồ thị tri thức có kiểu là bộ năm
+$G=(\V,\R,\mathcal{E},\mathcal{T},\tau)$, trong đó $\V$ là tập thực thể,
+$\R$ là tập quan hệ, $\mathcal{E}\subseteq\V\times\R\times\V$ là tập bộ ba
+$(h,r,t)$ quan sát được, $\mathcal{T}$ là tập kiểu thực thể và
+$\tau:\V\to\mathcal{T}$ là hàm gán kiểu. Bộ ba $(h,r,t)$ đọc là ``thực thể
+$h$ có quan hệ $r$ với thực thể $t$''.
+\end{definition}
+
+Trên KG y sinh, $\mathcal{T}$ gồm các kiểu như gen, thuốc, bệnh, con đường
+sinh học, kiểu hình; còn $\R$ gồm các quan hệ như \cs{điều trị},
+\cs{tương tác}, \cs{biểu hiện quá mức}. Hàm kiểu $\tau$ không phải chi tiết
+hình thức thừa: nó quyết định tập ứng viên nào là \emph{hợp lệ} cho một truy
+vấn, và như sẽ thấy ở Mục~\ref{sec:fullrank}, việc bỏ qua $\tau$ khi sinh mẫu
+âm đủ để làm sai lệch mọi con số trong một bảng kết quả.
+
+Bài toán \emph{dự đoán liên kết} yêu cầu suy luận các bộ ba đúng nhưng chưa
+được quan sát. Ba đặc thù sau phân biệt KG y sinh với các KG tổng quát như
+Freebase hay WordNet, và cả ba đều để lại dấu vết trong kiến trúc đề xuất ở
+Chương~\ref{ch:phuongphap}.
+
+\paragraph{Phân bố bậc đuôi dài} Một số ít nút trung tâm (\emph{hub}) sở hữu
+hàng nghìn liên kết, trong khi phần lớn thực thể chỉ có từ một đến ba cạnh.
+Hệ quả trực tiếp: bất kỳ cơ chế nào học từ tần suất đều bị kéo về phía hub, và
+một mô hình chỉ cần đoán hub là đã có điểm số trông khả quan. Bonner và cộng
+sự đã chỉ ra rằng trên KG y sinh, các mô hình nhúng tiêu chuẩn thiên vị nút
+hub gần như bất kể truy vấn~\cite{bonner_topo}.
+
+\paragraph{Mất cân đối mật độ giữa các quan hệ} Trên Hetionet, ba quan hệ
+gen--gen chiếm $84{,}4\%$ tổng số cạnh, trong khi quan hệ điều trị -- đúng
+loại quan hệ mà ứng dụng tái định vị thuốc cần -- chỉ chiếm $0{,}2\%$. Một
+hàm mất mát tối ưu hóa trên toàn bộ cạnh có thể bỏ rơi hoàn toàn các quan hệ
+hiếm mà chỉ số tổng hợp vẫn đẹp. Đây là lý do Chương~\ref{ch:phuongphap} đưa
+chuẩn hóa cân bằng quan hệ vào ngay trong xương sống truyền tin, thay vì xử lý
+bằng trọng số mất mát ở đầu ra.
+
+\paragraph{Đồ thị mở theo thời gian} KG y sinh liên tục tiếp nhận thực thể mới
+chưa có cạnh quan sát nào. Với $\degtr(v)=0$, mọi tín hiệu cấu trúc đều vắng
+mặt, và mô hình chỉ còn văn bản để dựa vào. Đây là bài toán \emph{khởi đầu
+lạnh}; nó không phải một trường hợp biên hiếm gặp mà chính là tình huống sử
+dụng có giá trị nhất, bởi câu hỏi đáng tiền nhất thường được đặt về một thực
+thể vừa xuất hiện trong y văn.
+
+%---------------------------------------------------------------------
+\section{Hình thức hóa bài toán và giao thức đánh giá}\label{sec:protocol}
+%---------------------------------------------------------------------
+
+\subsection{Phân chia dữ liệu và hàm cho điểm}
+
+Tập cạnh quan sát được phân tách nghiêm ngặt \emph{theo cạnh} thành ba tập rời
+nhau: tập huấn luyện $\Etr$, tập kiểm chứng $\Eva$ và tập kiểm tra $\Ete$, thỏa
+$\Etr\cap\Eva=\Etr\cap\Ete=\Eva\cap\Ete=\varnothing$. Đặt
+$\V_{\mathrm{tr}}=\{v\in\V: \exists (h,r,t)\in\Etr,\ v\in\{h,t\}\}$ là tập thực
+thể \emph{đã thấy}, với $\degtr(v)>0$; phần còn lại
+$\V_{\mathrm{unseen}}=\V\setminus\V_{\mathrm{tr}}$ gồm các thực thể mới, có
+$\degtr(v)=0$.
+
+Bài toán yêu cầu học một hàm cho điểm $s:\V\times\R\times\V\to\mathbb{R}$ gán
+điểm cao hơn cho bộ ba đúng. Khi suy luận, mỗi bộ ba kiểm tra $(h,r,t)\in\Ete$
+sinh ra hai truy vấn đối xứng: truy vấn đuôi $(h,r,?)$ và truy vấn đầu
+$(?,r,t)$. Mọi chỉ số trong báo cáo này được tính trên cả hai chiều, nên số
+truy vấn luôn bằng $2|\Ete|$ -- trừ trên PrimeKG, nơi mọi mô hình dùng chung
+một tập con cố định của tập kiểm tra vì lý do chi phí tính toán.
+
+\subsection{Xếp hạng toàn bộ có lọc và mốc tham chiếu độ phổ
+biến}\label{sec:fullrank}
+
+Trong văn học dự đoán liên kết y sinh tồn tại hai chuẩn xếp hạng, và khoảng
+cách giữa chúng lớn tới mức chúng không so sánh được với nhau.
+
+\textbf{Xếp hạng lọc theo mẫu âm.} Với mỗi bộ ba, chỉ sinh ngẫu nhiên $N$ ứng
+viên âm (thường $N=20$ hoặc $N=100$) rồi xếp hạng đáp án đúng trong nhóm nhỏ
+đó. Nếu các mẫu âm được bốc từ toàn bộ $\V$ mà không ràng buộc
+$\tau(t')=\tau(t)$, phần lớn chúng trở thành mẫu nhiễu tầm thường: mô hình chỉ
+cần phân biệt ``một loại thực thể hoàn toàn khác'' chứ không phải ``một ứng
+viên cùng loại nhưng sai''. Mức độ nghiêm trọng của khác biệt này đo được: trên
+KEGG50k, một quy tắc \emph{không học gì}, chỉ dựa vào kiểu thực thể và bậc nút,
+đạt $0{,}598$ MRR dưới chuẩn 20 mẫu âm, nhưng chỉ còn $0{,}071$ MRR dưới xếp
+hạng toàn bộ. Nói cách khác, gần như toàn bộ điểm số dưới chuẩn mẫu âm là do
+giao thức tặng, không phải do mô hình kiếm được.
+
+\textbf{Xếp hạng toàn bộ có lọc.} Toàn bộ $\V$ được đưa vào xếp hạng; chỉ loại
+bỏ những thực thể tạo thành bộ ba dương \emph{đã biết khác} trong
+$\mathcal{E}_{\mathrm{all}}=\Etr\cup\Eva\cup\Ete$, ngoại trừ chính đáp án mục
+tiêu:
+\begin{equation}\label{eq:rank}
+\mathrm{rank}_t(h,r,t)=1+\!\!\sum_{\substack{t'\in\V,\ t'\neq t\\ (h,r,t')\notin\mathcal{E}_{\mathrm{all}}}}\!\!
+\mathbb{I}\big[s(h,r,t')\geq s(h,r,t)\big],
+\end{equation}
+và tương tự cho chiều đầu, với quy ước tính nửa hạng ($0{,}5$) khi đồng điểm.
+Từ tập thứ hạng $\{r_i\}_{i=1}^{|Q|}$ thu được bốn chỉ số chuẩn:
+\begin{equation}\label{eq:metrics}
+\mathrm{MRR}=\frac{1}{|Q|}\sum_{i=1}^{|Q|}\frac{1}{r_i},\quad
+\mathrm{Hits@}K=\frac{1}{|Q|}\sum_{i=1}^{|Q|}\mathbb{I}[r_i\leq K],\quad
+\mathrm{MR}=\frac{1}{|Q|}\sum_{i=1}^{|Q|}r_i,
+\end{equation}
+với $K\in\{1,3,10\}$. Toàn bộ báo cáo này dùng \emph{duy nhất} chuẩn xếp hạng
+toàn bộ có lọc; mọi số liệu đối chuẩn trích từ công bố gốc đều được chạy lại
+dưới chuẩn này thay vì chép nguyên.
+
+\textbf{Mốc tham chiếu độ phổ biến (Pop).} Để có một sàn khách quan cho mọi
+bảng, báo cáo luôn kèm mốc không học Pop: điểm của ứng viên $v$ cho truy vấn
+$(h,r,?)$ bằng số lần $v$ xuất hiện ở vị trí đuôi của quan hệ $r$ trong $\Etr$,
+áp cùng bộ lọc và cùng quy tắc nửa hạng. Mốc này không vô hại: như
+Chương~\ref{ch:thucnghiem} sẽ cho thấy, nó đủ sức vượt một số mô hình học sâu
+đã công bố. Mọi cải thiện chỉ có nghĩa khi đo tương đối so với nó.
+
+\subsection{Bốn lát cắt cấu trúc và việc tách hai chiều của
+$c_2$}\label{sec:slices}
+
+Một đóng góp phương pháp luận của đề tài là không gộp toàn bộ tập kiểm tra vào
+một con số duy nhất. Tập $\Ete$ được phân rã thành bốn lát cắt theo trạng thái
+quan sát của hai đầu cạnh (Hình~\ref{fig:slices}, Bảng~\ref{tab:slices}).
+
+Điểm đáng lưu ý nhất nằm ở lát $c_2$. Hai chiều của nó \emph{bất đối xứng về
+độ khó} tới mức gộp chung là che giấu thông tin. Ở chiều $c_{2q}$, truy vấn
+xuất phát từ một nút mới và đáp án là một nút đã biết: ngay cả Pop hay một mô
+hình nhúng thuần cấu trúc cũng đạt điểm khác $0$, đơn giản vì nút đáp án phổ
+biến. Ở chiều $c_{2a}$, truy vấn xuất phát từ nút đã biết và đáp án là nút
+mới: mô hình phải xếp một nút chưa từng thấy lên trên hàng chục nghìn nút quen
+mặt. Toàn bộ mười mô hình KGE truyền thống và Pop đều sụp đổ về mức
+$\leq 0{,}0001$ ở chiều này. Vì vậy, báo cáo tách rạch ròi $c_{2q}$ và $c_{2a}$
+ở mọi bảng có liên quan.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Đặc tả hình thức và ý nghĩa sinh học của bốn lát cắt đánh giá, kèm
+phân tách hai chiều của $c_2$.}\label{tab:slices}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Lát cắt} & \textbf{Điều kiện} & \textbf{Bản chất suy luận} & \textbf{Kịch bản y sinh tương ứng}\\
+\midrule
+$c_1$ & $h\in\V_{\mathrm{tr}}\wedge t\in\V_{\mathrm{tr}}$ & Truyền dẫn & Tái định vị thuốc giữa các thuốc và bệnh đã hiện diện trong KG.\\
+\rowcolor{rowgray}
+$c_2$ & $(h\in\V_{\mathrm{tr}})\oplus(t\in\V_{\mathrm{tr}})$ & Bán quy nạp & Gắn một thuốc hoặc gen mới phát hiện vào mạng đích đã biết.\\
+\quad $c_{2q}$ & Nút mới ở phía truy vấn & Bán quy nạp, dễ hơn & Cho một hợp chất mới, tìm đích protein đã biết.\\
+\rowcolor{rowgray}
+\quad $c_{2a}$ & Nút mới ở phía đáp án & Bán quy nạp, khó hơn & Cho một bệnh đã biết, đề xuất một hợp chất vừa được mô tả.\\
+$c_3$ & $h\notin\V_{\mathrm{tr}}\wedge t\notin\V_{\mathrm{tr}}$ & Quy nạp song phương, thuần văn bản & Nối hai thực thể đều mới, chưa có cạnh lịch sử nào.\\
+\rowcolor{rowgray}
+$c_4$ & $\Ete=c_1\sqcup c_2\sqcup c_3$ & Tổng hợp theo phân bố thực & Hiệu năng tổng thể trên toàn bộ tập kiểm tra sạch.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig_slices}
+\caption{Bốn lát cắt đánh giá theo trạng thái quan sát của hai đầu cạnh kiểm
+tra. Số trong mỗi ô là số \emph{truy vấn} kiểm tra thuộc lát đó, theo thứ tự
+KEGG50k / Hetionet / SuppKG / PrimeKG. Hai ô lệch đường chéo hợp thành lát
+$c_2$; bảng thống kê gốc (Bảng~\ref{tab:data}) báo cáo $c_2$ gộp, nên con số
+hiển thị cho hai ô này là tổng của chúng.}\label{fig:slices}
+\end{figure}
+
+%---------------------------------------------------------------------
+\section{Thước đo năng lực phân biệt và dự đoán chọn lọc}\label{sec:metrics}
+%---------------------------------------------------------------------
+
+MRR và Hits@$K$ đo \emph{thứ hạng} của đáp án đúng, nhưng không trả lời hai câu
+hỏi mà một hệ thống triển khai thật phải trả lời: mô hình phân tách dương với
+âm tốt đến đâu, và nó có biết khi nào mình không chắc hay không. Đề tài bổ sung
+hai nhóm thước đo sau; đây là điểm khác biệt về mặt đánh giá so với các công
+trình tiền nhiệm trên cùng bốn bộ dữ liệu.
+
+\paragraph{AUC xếp hạng có lọc} Với mỗi truy vấn $q$ có thứ hạng $r_q$ trong
+$N_{\mathrm{cand}}(q)$ ứng viên không bị lọc,
+\begin{equation}\label{eq:aucrank}
+\mathrm{AUC}_{\mathrm{rank}}(q)=1-\frac{r_q-1}{N_{\mathrm{cand}}(q)-1}.
+\end{equation}
+Giá trị này chính là xác suất mô hình xếp đáp án thật trên một thực thể âm lấy
+ngẫu nhiên. Khác với MRR -- vốn bị chi phối bởi một nhúm truy vấn hạng rất cao
+-- $\mathrm{AUC}_{\mathrm{rank}}$ phản ánh chất lượng của \emph{toàn bộ} phân
+bố thứ hạng, nên hai mô hình có MRR gần nhau vẫn có thể cách xa nhau ở đây.
+
+\paragraph{ROC-AUC và PR-AUC trên xác suất hậu nghiệm} Hai chỉ số trên đo khả
+năng phân tách \emph{liên truy vấn}, tính trên xác suất hậu nghiệm
+$P(v\mid q)=\mathrm{softmax}\big(s(q,\cdot)\big)_v$. Mỗi truy vấn dương được
+ghép với $100$ mẫu âm đã lọc, và chỉ số được báo cáo ở hai tỷ lệ: $1{:}1$
+(cân bằng, dễ diễn giải) và $1{:}100$ (gần với tỷ lệ thật khi sàng lọc, nơi
+PR-AUC là thước đo trung thực hơn ROC-AUC).
+
+\paragraph{Đường cong rủi ro--độ phủ và AURC} Đây là thước đo trả lời trực
+tiếp câu hỏi Q4. Giả sử hệ thống được phép \emph{từ chối trả lời}: nó sắp các
+truy vấn theo một hàm điểm tin cậy $\kappa(q)$ rồi chỉ trả lời tỷ lệ
+$c\in(0,1]$ truy vấn tin cậy nhất. Đề tài dùng hai hàm tin cậy không cần thêm
+tham số:
+\begin{equation}\label{eq:kappa}
+\kappa_{\mathrm{MSP}}(q)=\max_v P(v\mid q),\qquad
+\kappa_{\mathrm{margin}}(q)=s_{(1)}-s_{(2)},
+\end{equation}
+trong đó $s_{(1)},s_{(2)}$ là hai điểm cao nhất của truy vấn. Với hàm rủi ro
+top-10 $\ell_{@10}(q)=\mathbb{I}[r_q>10]$ hoặc rủi ro MRR
+$\ell_{\mathrm{MRR}}(q)=1-1/r_q$, diện tích dưới đường cong rủi ro--độ phủ là
+\begin{equation}\label{eq:aurc}
+\mathrm{AURC}=\frac{1}{Q}\sum_{m=1}^{Q}\frac{1}{m}\sum_{i=1}^{m}\ell\big(q_{(i)}\big),
+\qquad
+\mathrm{E\text{-}AURC}=\mathrm{AURC}-\mathrm{AURC}_{\mathrm{oracle}},
+\end{equation}
+với $q_{(i)}$ là các truy vấn đã sắp giảm dần theo $\kappa$. AURC càng nhỏ càng
+tốt. Dạng E-AURC trừ đi phần rủi ro mà \emph{không} hàm tin cậy nào tránh được
+-- tức sai số nội tại của mô hình -- nên nó đo riêng chất lượng của thứ tự tin
+cậy, tách khỏi chất lượng của bản thân dự đoán~\cite{aurc}.
+
+%---------------------------------------------------------------------
+\section{Lược khảo các hướng tiếp cận}\label{sec:survey}
+%---------------------------------------------------------------------
+
+\subsection{Nhúng đồ thị tri thức thuần cấu trúc}
+
+TransE~\cite{transe} mô hình hóa quan hệ như phép tịnh tiến
+$\mathbf{h}+\mathbf{r}\approx\mathbf{t}$; TransR~\cite{transr} chiếu thực thể
+sang không gian riêng của từng quan hệ. RESCAL~\cite{rescal} và
+DistMult~\cite{distmult} dùng tích song tuyến hoặc ba tuyến,
+$\phi_{\mathrm{DM}}(h,r,t)=\langle\mathbf{h},\mathbf{r},\mathbf{t}\rangle$.
+ComplEx~\cite{complex}, Analogy~\cite{analogy} và RotatE~\cite{rotate} chuyển
+sang không gian phức để biểu diễn đồng thời quan hệ đối xứng, phản đối xứng và
+hợp thành. ProjE~\cite{proje} và ConvE~\cite{conve} khai thác phép chiếu phi
+tuyến hoặc tích chập hai chiều, tương thích với huấn luyện 1-vs-All.
+
+Hạn chế cố hữu của cả nhóm là tính \emph{truyền dẫn}: một thực thể chưa xuất
+hiện trong $\Etr$ chỉ có vector khởi tạo ngẫu nhiên, nên không có cơ sở nào để
+xếp hạng nó. Thêm vào đó, Bonner và cộng sự chỉ ra rằng trên KG y sinh các mô
+hình này thiên vị hub~\cite{bonner_topo}, và chiến lược chia dữ liệu có thể làm
+\emph{đảo ngược} thứ tự xếp hạng giữa các mô hình~\cite{bonner_perf} -- một lý
+do nữa để cố định giao thức trước khi so sánh.
+
+\subsection{Mạng nơ-ron đồ thị đa quan hệ}
+
+R-GCN~\cite{rgcn} tham số hóa phép biến đổi theo từng quan hệ qua phân rã cơ sở
+hoặc khối đường chéo; CompGCN~\cite{compgcn} chia sẻ tham số bằng toán tử hợp
+thành thực thể--quan hệ; APPNP~\cite{appnp} tách bước biến đổi đặc trưng khỏi
+quá trình lan truyền,
+$Z^{(k+1)}=(1-\alpha)\tilde{A}Z^{(k)}+\alpha H^{(0)}$. Các thiết kế lai gần
+đây thường duy trì \emph{song song} một nhánh APPNP và một nhánh R-GCN để vừa
+có lan truyền tầm xa vừa có biến đổi theo quan hệ. Chương~\ref{ch:tinhgon} sẽ
+lập luận rằng đây chính là một trong những chỗ dư thừa đắt đỏ nhất, và
+Chương~\ref{ch:phuongphap} thay nó bằng một xương sống R-GCN duy nhất cộng với
+một chuyên gia đường đi tường minh.
+
+\subsection{Suy luận dựa trên đường đi}
+
+NBFNet~\cite{nbfnet} và BioPathNet~\cite{biopathnet} học biểu diễn \emph{theo
+cặp nút} từ tập đường đi nối hai đầu. Hướng này mạnh khi đồ thị kết nối tốt,
+nhưng lệ thuộc hoàn toàn vào cấu trúc của đồ thị truyền tin, nên không có
+đường nào để suy luận khi một đầu có bậc bằng $0$ -- đúng tình huống khởi đầu
+lạnh. Đề tài giữ lại ý tưởng tín hiệu đường đi nhưng đưa nó vào một chuyên gia
+riêng, có cơ chế bù cho ứng viên bậc $0$ (Mục~\ref{sec:path4ch}).
+
+\subsection{Mô hình ngôn ngữ và kiến trúc hỗn hợp chuyên gia}
+
+Hướng mã hóa trực tiếp bộ ba bằng mô hình ngôn ngữ, tiêu biểu là
+KG-BERT~\cite{kgbert}, đòi hỏi $O(|\V|)$ lượt suy luận cho mỗi truy vấn nên
+không khả thi ở quy mô KG y sinh. Hướng thực dụng hơn là dùng nhúng văn bản
+\emph{tĩnh} trích sẵn từ BioBERT~\cite{biobert}, PubMedBERT~\cite{pubmedbert},
+BERT~\cite{bert}, Flan-T5~\cite{flant5} hay Qwen3-Embedding~\cite{qwen3emb};
+BioBLP~\cite{bioblp} và Nadkarni cùng cộng sự~\cite{nadkarni} đi theo hướng
+này. LukePi~\cite{lukepi} thì tiền huấn luyện GNN tự giám sát qua bài toán
+phân loại bậc nút và khôi phục cạnh.
+
+Bên cạnh các mô hình học, các đặc trưng cấu trúc \emph{không học} --
+DWPC~\cite{hetionet}, Adamic--Adar~\cite{adamicadar}, PageRank cá nhân
+hóa~\cite{pagerank} và Pop -- đóng vai trò mốc đối chứng bắt buộc: chúng là
+cách duy nhất để biết một mô hình học sâu có thực sự học được gì ngoài cấu
+trúc hiển nhiên hay không~\cite{txgnn}.
+
+%---------------------------------------------------------------------
+\section{Hai công trình bản lề}\label{sec:hinge}
+%---------------------------------------------------------------------
+
+\subsection{FuseLinker và các hạn chế cố hữu}
+
+FuseLinker~\cite{fuselinker} ghép ba nguồn thông tin: nhúng văn bản sinh bởi mô
+hình ngôn ngữ lớn, nhúng hình học hyperbolic trên quả cầu Poincaré, và một
+mạng đồ thị quan hệ với bộ giải mã ConvE/DistMult. Khi được kiểm toán lại,
+công trình bộc lộ vấn đề ở hai tầng.
+
+Ở \emph{tầng dữ liệu và giao thức}: cạnh kiểm tra rò rỉ vào đồ thị truyền tin;
+mẫu âm 20 ứng viên sai kiểu tới $73{,}8\%$; nhúng Poincaré suy biến về mặt
+nghiệm số; và chỉ số hàng bị lệch pha. Bốn phát hiện này được trình bày định
+lượng ở Chương~\ref{ch:dulieu}, vì chúng không chỉ ảnh hưởng tới FuseLinker mà
+tới mọi công trình dùng lại dữ liệu công bố của nó.
+
+Ở \emph{tầng kiến trúc}: việc ghép cứng văn bản với cấu trúc không phân biệt
+bậc nút, cách hiện thực gây bùng nổ bộ nhớ vượt $13{,}2$~GB VRAM, và việc thiếu
+hẳn một lộ trình cho thực thể bậc $0$. Hệ quả là khi chạy lại trên đồ thị
+sạch, FuseLinker chỉ đạt $0{,}3183$ MRR trên KEGG50k, $0{,}0121$ trên Hetionet
+và $0{,}0050$ trên SuppKG với bộ mã hóa PubMedBERT -- thấp hơn cả mốc Pop trên
+hai bộ sau.
+
+\subsection{KLaR và ba điểm nghẽn}
+
+KLaR~\cite{klar} kết hợp bốn khối: GNN chú ý cộng theo quan hệ trên đồ thị con
+$k$-hop; văn bản hóa các bước đi ngẫu nhiên rồi mã hóa bằng một mô hình nhúng
+câu đóng băng; căn chỉnh InfoNCE kèm dung hợp có cổng; và một bộ giải mã hỗn
+hợp chuyên gia \emph{thưa} với $64$ chuyên gia chọn top-$K$, huấn luyện bằng
+mất mát biên trên $128$ mẫu âm cục bộ. Trên chuẩn sạch, ba điểm nghẽn bộc lộ:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+  \item \textbf{Không có cơ chế suy luận cho nút bậc $0$.} Khi $\degtr(v)=0$,
+        bước đi ngẫu nhiên suy biến thành một chuỗi đơn độc và bộ giải mã
+        không có ràng buộc bất biến nào cho nút mới; $c_2$ sụp xuống khoảng
+        $0{,}001$--$0{,}011$ trên SuppKG v1 và PrimeKG.
+  \item \textbf{Huấn luyện trên mẫu âm cục bộ thay vì hiệu chỉnh toàn từ
+        vựng.} Lấy $128$ mẫu âm cục bộ bỏ sót các mẫu âm cứng toàn cục -- cùng
+        kiểu thực thể hoặc cùng họ gen -- khi thực tế phải xếp hạng trên từ
+        mười sáu nghìn tới hơn một trăm hai mươi nghìn thực thể. Kết quả là
+        MRR và Hits@1 kém sắc nét hơn hẳn so với mục tiêu 1-vs-All
+        cross-entropy.
+  \item \textbf{Thiếu lan truyền tầm xa cân bằng quan hệ và tín hiệu đường đi
+        tường minh.} Chú ý $k$-hop cục bộ khó nắm chuỗi tín hiệu sinh học dài
+        và bị các quan hệ dày áp đảo; đồng thời việc nén mọi thứ vào một vector
+        nút làm rơi rụng tín hiệu đường đi thưa.
+\end{enumerate}
+
+Ba điểm nghẽn này ánh xạ gần như một--một sang ba quyết định thiết kế của
+\FLmoe{}: bất biến khởi đầu lạnh (điểm 1), mục tiêu 1-vs-All trên toàn từ vựng
+kèm mất mát lạnh song phương (điểm 2), và chuyên gia đường đi bốn kênh trên nền
+xương sống cân bằng quan hệ (điểm 3).
+
+\subsection{Đối sánh đa chiều}
+
+Bảng~\ref{tab:compare_works} tổng hợp sáu chiều kỹ thuật giữa các hướng tiếp
+cận nền tảng, hai công trình bản lề, hướng suy luận đường đi và kiến trúc đề
+xuất.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\caption{Đối sánh kỹ thuật đa chiều giữa các công trình tiêu biểu và kiến trúc
+đề xuất.}\label{tab:compare_works}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}*{5}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{KGE truyền thống} & \textbf{FuseLinker} & \textbf{KLaR} & \textbf{BioPathNet} & \textbf{\FLmoe{} (đề xuất)}\\
+\midrule
+Đầu vào văn bản & Không dùng & Nhúng LLM thô + Poincaré (suy biến) & Bước đi ngẫu nhiên văn bản hóa & Không dùng & Hai góc nhìn, 3-fold OOF, chuẩn z-score\\
+\rowcolor{rowgray}
+Lan truyền đồ thị & Không lan truyền & R-GCN / CompGCN & Chú ý quan hệ $k$-hop cục bộ & Bellman--Ford theo cặp & \textbf{Một} xương sống R-GCN dư, cân bằng quan hệ\\
+Bộ giải mã & Song tuyến / quay phức & ConvE / DistMult & MoE thưa, $64$ chuyên gia & MLP trên biểu diễn cặp & Ba chuyên gia + định tuyến bị chặn $[0{,}30;0{,}70]$\\
+\rowcolor{rowgray}
+Mục tiêu huấn luyện & Mẫu âm / 1-vs-All & Mẫu âm cục bộ & Biên $+$ $128$ mẫu âm $+$ InfoNCE & Mẫu âm cùng kiểu & 1-vs-All CE $+$ mất mát lạnh song phương\\
+Nút bậc $0$ & Sụp đổ ở $c_{2a}$ & Ghép cứng, rò rỉ trong bản gốc & Bước đi suy biến, yếu ở $c_2$ & Không có đường để suy luận & Bất biến khởi đầu lạnh, chứng minh và kiểm thử\\
+\rowcolor{rowgray}
+Quy mô & Nhỏ nhưng không quy nạp & Vượt $13{,}2$~GB VRAM & Nặng trên đồ thị triệu cạnh & Cao theo từng truy vấn & $9{,}32$--$34{,}05$ triệu tham số khả huấn\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cột cuối của bảng là bản tóm tắt sớm của toàn bộ phần đóng góp: mỗi ô trong đó
+tương ứng với một mục cụ thể của Chương~\ref{ch:phuongphap}, và mỗi tuyên bố
+trong đó được kiểm chứng bằng một bảng hoặc một kiểm thử ở các chương sau.

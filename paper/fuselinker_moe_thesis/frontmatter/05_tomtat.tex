@@ -1,0 +1,67 @@
+%=====================================================================
+% TOM TAT
+%=====================================================================
+\unchapter{Tóm tắt}
+
+\noindent\textbf{Mục tiêu.}
+Dự đoán liên kết trên đồ thị tri thức (KG) y sinh giữ vai trò trung tâm trong
+tái định vị thuốc và khám phá đích phân tử, song bị chi phối bởi ba đặc thù cấu
+trúc: phân bố bậc thực thể theo quy luật đuôi dài, độ lệch mật độ giữa các quan
+hệ, và bài toán khởi đầu lạnh đối với thực thể mới chưa có cạnh quan sát. Thế
+hệ kiến trúc lai gần đây -- trong đó có FL++~v2, mô hình tiền nhiệm trực tiếp
+của đề tài -- đạt hiệu năng cao bằng cách chồng ghép nhiều nhánh truyền tin,
+nhiều đầu giải mã và nhiều giai đoạn huấn luyện phụ trợ; cái giá phải trả là số
+tham số lớn, khó quy trách nhiệm cho từng cơ chế và nguy cơ quá khớp trên các
+KG thưa. Đề tài đặt câu hỏi ngược lại: \emph{có thể bỏ bớt mà vẫn mạnh hơn
+không?}
+
+\smallskip
+\noindent\textbf{Phương pháp.}
+Đề tài đề xuất \FLmoe{}, kiến trúc hỗn hợp chuyên gia phân cấp hai tầng gồm ba
+chuyên gia bổ trợ, huấn luyện theo quy trình hai bước gọn nhẹ. Một bộ mã hóa
+chung nhận biết bậc nhận đầu vào là biểu diễn văn bản hai góc nhìn -- hồ sơ nội
+tại của thực thể và ngữ cảnh một bước láng giềng, cả hai sinh theo cơ chế
+\emph{out-of-fold} (OOF) ba lớp để không tạo lối tắt -- rồi đi qua \emph{một}
+xương sống R-GCN dư duy nhất. Trên đó, \emph{Chuyên gia~1} (\cs{Sem-ComplEx})
+suy luận thuần quy nạp, không phụ thuộc mã định danh thực thể; \emph{Chuyên
+gia~2} (\cs{RotatE} Euclid) mô hình hóa quan hệ có hướng với phần dư thực thể
+bị chặn, và được hợp nhất với Chuyên gia~1 qua một bộ định tuyến có điều kiện
+theo truy vấn, bị chặn trong khoảng $[0{,}30;\,0{,}70]$ kèm điều chuẩn cân bằng
+KL; \emph{Chuyên gia~3} (\cs{Path-4Ch}) là bộ máy tín hiệu đường đi bốn kênh
+không rò rỉ (Adamic--Adar hai bước, PageRank cá nhân hóa, lọc cộng tác theo
+quan hệ và tương đồng văn bản), có cơ chế bù đường đi qua đồ thị đồng đẳng cho
+ứng viên bậc~0 và được hiệu chỉnh \emph{out-of-fold} ở Bước~2. Ở cấu hình triển
+khai, mô hình chỉ dùng $9{,}32$--$34{,}05$ triệu tham số khả huấn, tức cắt
+$48{,}7$--$75{,}1\%$ so với FL++~v2 trên cùng bộ dữ liệu.
+
+\smallskip
+\noindent\textbf{Kết quả.}
+Dưới giao thức xếp hạng toàn bộ có lọc trên bốn KG y sinh (KEGG50k, Hetionet,
+SuppKG, PrimeKG) với ba bộ mã hóa văn bản (PubMedBERT, BERT Base, Flan-T5
+Base), \FLmoe{} vượt toàn bộ mười mô hình KGE/GNN tiêu chuẩn, FuseLinker gốc,
+KLaR và mô hình độ phổ biến ở cả \textbf{12/12} tổ hợp (bộ dữ liệu $\times$ bộ
+mã hóa). Với PubMedBERT qua ba hạt giống, mô hình đạt MRR
+$0{,}6009\pm0{,}0009$ trên KEGG50k, $0{,}1207\pm0{,}0016$ trên Hetionet và
+$0{,}1055\pm0{,}0004$ trên SuppKG; trên PrimeKG đạt $0{,}2711$--$0{,}2820$ ở
+ngân sách công bằng 600 bước và $0{,}2928$--$0{,}3037$ ở 1\,200 bước. Trong
+đánh giá phân biệt, mô hình dẫn đầu $\mathrm{AUC}_{\mathrm{rank}}$ trên cả bốn
+KG ($0{,}99494$ / $0{,}95140$ / $0{,}96862$ / $0{,}99626$) và đạt
+$\mathrm{AURC}_{@10}=0{,}0822$ trên KEGG50k, nghĩa là xếp hạng độ tin cậy của
+nó dùng được để \emph{từ chối trả lời} những truy vấn khó. Ba nghiên cứu tình
+huống ứng dụng xác nhận giá trị ngoài phân chia ngẫu nhiên. Đồng thời, báo cáo
+nêu rõ các kết quả không đạt: tiêu chí C2 của nghiên cứu tình huống thứ nhất
+chưa đạt theo nghĩa chặt, lát $c_{2a}$ còn thấp trên Hetionet và SuppKG, và bộ
+định tuyến học được không thắng bộ định tuyến cố định trên Hetionet.
+
+\smallskip
+\noindent\textbf{Kết luận.}
+Việc tái cấu trúc hệ thống thành hỗn hợp ba chuyên gia phân tách rõ vai trò cho
+phép loại bỏ phần lớn độ phức tạp kiến trúc dư thừa của thế hệ trước mà vẫn
+nâng cao đồng thời độ chính xác xếp hạng, khả năng khái quát hóa khởi đầu lạnh
+và độ tin cậy của dự đoán chọn lọc. Kết quả ủng hộ luận điểm rằng trên KG y
+sinh, phân vai rõ ràng giữa một số ít cơ chế bổ trợ có giá trị hơn việc cộng
+dồn nhiều mô-đun.
+
+\smallskip
+\noindent\emph{Từ khóa:} đồ thị tri thức y sinh, dự đoán liên kết, hỗn hợp
+chuyên gia, khởi đầu lạnh, xếp hạng toàn bộ có lọc, dự đoán chọn lọc.
