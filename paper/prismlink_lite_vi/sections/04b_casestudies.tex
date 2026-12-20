@@ -1,1 +1,85 @@
-% TODO: 04b_casestudies
+%=====================================================================
+% Muc 5 -- Nghien cuu tinh huong
+%=====================================================================
+\section{Nghiên cứu tình huống}\label{sec:cs}
+MRR trên toàn bộ tập kiểm thử trả lời câu hỏi ``mô hình nào xếp hạng tốt hơn'', chứ chưa trả lời ``dùng nó có tiết kiệm được phép thử nào không''. Mục này báo cáo hai tình huống ứng dụng được \emph{tiền đăng ký}: tiêu chí đánh giá được viết ra trong \cs{PREREG.md} \textbf{trước khi} chạm vào tập kiểm thử tương ứng, theo đúng cách làm của nghiên cứu tình huống ``không có đường đi ngắn'' trong \PLfull{}.
+
+\paragraph{Giao thức thiên vị đối chứng} Mọi phương pháp dùng chung giao thức xếp hạng có lọc, nhưng ứng viên bị giới hạn theo kiểu (chỉ những nút từng điền đúng vị trí \emph{(quan hệ, chiều)} trong $\Etr$) và bảy đối chứng không học còn được thêm cơ chế phá hòa theo độ phổ biến, trong khi \PL{} thì không. Ràng buộc kiểu giúp các đối chứng vốn không biết kiểu nút, nên đây là so sánh nghiêng về phía đối chứng. Khoảng tin cậy 95\% là bootstrap lấy lại mẫu \emph{theo thực thể truy vấn}, không theo cạnh, vì một thuốc hay một bệnh xuất hiện trong nhiều cạnh kiểm thử. Bảy đối chứng: độ phổ biến (\cs{pop}), đếm đường 2 bước (\cs{pc}), Adamic--Adar (\cs{aa}), cosine embedding tên (\cs{textcos}), sao chép cạnh của 10 nút giống nhất về văn bản (\cs{nncopy}), và hai biến thể Personalized PageRank (\cs{ppr}, \cs{pprrw}).
+
+%---------------------------------------------------------------------
+\subsection{Tình huống 1 --- Sàng lọc đích tác dụng của thuốc}\label{sec:cs9}
+\textbf{Câu hỏi.} Trước khi chi tiền xác nhận thực nghiệm một thuốc tác động lên gen nào, cần một danh sách ngắn các gen đáng thử. Với ngân sách $k$ phép thử thì trúng được bao nhiêu?
+
+\textbf{Dữ liệu.} Toàn bộ 650 cạnh \cs{DRUG\_TARGET\_GENE} của tập kiểm thử KEGG50k (1\,300 truy vấn hai chiều).
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Tình huống 1: sàng lọc đích tác dụng trên 650 cạnh \cs{DRUG\_TARGET\_GENE} của tập kiểm thử KEGG50k.}\label{tab:cs9}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Phương pháp & MRR & H@1 & H@3 & H@10 \\
+\midrule
+\multicolumn{5}{l}{\textit{thuốc $\to$ gen} (540 thuốc truy vấn, 934 gen ứng viên)} \\
+\cellcolor{accentlight}\textbf{\PL{}} & \cellcolor{accentlight}\textbf{0,9130} & \cellcolor{accentlight}\textbf{0,862} & \cellcolor{accentlight}\textbf{0,938} & \cellcolor{accentlight}\textbf{0,969} \\
+PPR & 0,8713 & 0,834 & 0,892 & 0,937 \\
+PPR-rw & 0,8332 & 0,794 & 0,854 & 0,915 \\
+\cs{nncopy} & 0,5251 & 0,437 & 0,578 & 0,691 \\
+Adamic--Adar & 0,3153 & 0,246 & 0,334 & 0,435 \\
+độ phổ biến & 0,0643 & 0,018 & 0,038 & 0,146 \\
+\midrule
+\multicolumn{5}{l}{\textit{gen $\to$ thuốc} (269 gen truy vấn, 4\,064 thuốc ứng viên)} \\
+\cellcolor{accentlight}\textbf{\PL{}} & \cellcolor{accentlight}\textbf{0,7741} & \cellcolor{accentlight}\textbf{0,695} & \cellcolor{accentlight}\textbf{0,794} & \cellcolor{accentlight}\textbf{0,866} \\
+PPR & 0,7247 & 0,678 & 0,745 & 0,809 \\
+PPR-rw & 0,6730 & 0,625 & 0,686 & 0,769 \\
+\cs{nncopy} & 0,5346 & 0,497 & 0,555 & 0,598 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\PL{} vượt \emph{cả bảy} đối chứng ở \emph{cả hai} chiều với khoảng tin cậy dương: so với đối thủ mạnh nhất (PPR), hiệu số là $+0{,}0417$, CI95 $[+0{,}0264,+0{,}0575]$ ở chiều thuốc $\to$ gen và $+0{,}0494$, CI95 $[+0{,}0204,+0{,}0801]$ ở chiều gen $\to$ thuốc. Kết quả bền theo hạt giống: hạt kém nhất vẫn hơn PPR $+0{,}0391$ và $+0{,}0431$, tức không phải nhờ một hạt giống may mắn.
+
+\begin{keybox}[Ý nghĩa với ngân sách thí nghiệm]
+Với 934 gen ứng viên, chọn ngẫu nhiên $k$ gen cho tỉ lệ trúng $k/934$. Ở $k=1$, \PL{} trúng $86{,}2\%$ ($805\times$ so với ngẫu nhiên) so với $83{,}4\%$ của PPR; ở $k=10$ là $96{,}9\%$ so với $93{,}7\%$. Ở chiều gen $\to$ thuốc (4\,064 ứng viên), để chạm $80\%$ số liên kết thật, \PL{} cần \textbf{3} phép thử còn PPR cần \textbf{9} --- tiết kiệm 6 phép thử trên mỗi gen truy vấn.
+\end{keybox}
+
+Các ca \PL{} xếp đúng ở vị trí 1 trong khi PPR xếp rất xa đều kiểm chứng được về dược lý: Ritolukast $\to$ CYSLTR1 (hạng PPR 25), Limaprost $\to$ PTGER1 (24), Amiloride $\to$ SCNN1A (9), SLC5A2 $\to$ Sotagliflozin (\textbf{202}). Đây là những cặp không có đường đi ngắn trên đồ thị nên PPR không dò tới, còn \PL{} nhận ra nhờ phần văn bản mô tả thuốc và gen. Trong số các dự đoán \emph{mới} (cạnh không có trong train/valid/test), Theophylline $\to$ ADORA2A, Acetylcholine $\to$ ACHE và Amiodarone $\to$ CACNA1F/ADRB2/CACNA1C đều đúng cơ chế dược lý đã biết.
+
+%---------------------------------------------------------------------
+\subsection{Tình huống 2 --- Gán bệnh cho gen mới được mô tả}\label{sec:cs10}
+\textbf{Câu hỏi.} Khi một gen vừa được đặc tả, di truyền lâm sàng cần biết nó liên quan tới bệnh nào, để đưa vào bảng gen xét nghiệm hoặc để diễn giải biến thể. Đáp án của bài toán này \emph{thay đổi theo thời gian}, nên nó cho phép kiểm tra tiền cứu thật sự.
+
+\textbf{Tiêu chí chính (C1) --- tập kiểm thử: ĐẠT.} Trên 220 cạnh \cs{DISEASE\_GENE} của tập kiểm thử, chiều gen $\to$ bệnh (206 gen truy vấn, 1\,657 bệnh ứng viên), \PL{} đạt MRR $0{,}4260$ (H@1 $0{,}236$, H@10 $0{,}627$) so với $0{,}3450$ của PPR-rw: hiệu số $+0{,}0810$, CI95 $[+0{,}0401,+0{,}1233]$, thắng cả bảy đối chứng với CI dương. Chiều bệnh $\to$ gen cũng đạt ($+0{,}0521$ so với PPR, CI95 $[+0{,}0058,+0{,}0968]$). Để tìm $80\%$ số liên kết thật ở chiều gen $\to$ bệnh, \PL{} cần xét 27 bệnh còn PPR-rw cần 88.
+
+\textbf{Tiêu chí phụ (C2) --- dữ liệu tương lai: TRƯỢT theo câu chữ.} Lát cắt đã tiền đăng ký gồm các cạnh \cs{DISEASE\_GENE} mà KEGG bổ sung \emph{sau} khi chụp bộ dữ liệu, giới hạn ở năm trích dẫn đầu tiên $\ge 2019$ và đã loại các cạnh bị gắn cờ rò rỉ đồng nghĩa (tên đồng nghĩa của gen thường được đặt \emph{sau} khi liên kết được công bố, tạo rò rỉ văn bản theo thời gian). Sau lọc còn 74 cạnh, và ở đó \PL{} đứng \textbf{hạng 2/10}, kém \cs{nncopy} đúng $0{,}0017$ MRR ($0{,}1251$ so với $0{,}1268$).
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Tình huống 2, các lát cắt tiền cứu trên \cs{dg\_dated}. Chỉ hàng đầu là lát cắt đã tiền đăng ký.}\label{tab:cs10}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrl}
+\toprule
+Lát cắt & $n$ & Hạng \PL{} & MRR \\
+\midrule
+năm $\ge$ 2019, đã lọc rò rỉ \textbf{(tiền đăng ký)} & 74 & \textbf{2/10} & 0,1251 \\
+năm $\ge$ 2019, chưa lọc rò rỉ & 275 & 1/10 & 0,1419 \\
+mọi năm, đã lọc rò rỉ & 345 & 1/10 & 0,2057 \\
+\cs{dg\_strict} mọi năm, đã lọc rò rỉ & 563 & 1/10 & 0,1993 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hiệu số $-0{,}0017$ có CI95 $[-0{,}0417,+0{,}0425]$, tức hai phương pháp không phân biệt được ở cỡ mẫu 74. Nhưng tiền đăng ký viết là ``\PL{} có MRR \emph{cao nhất} trong 10 phương pháp'', nên theo đúng câu chữ, C2 trượt, và kết luận đã quy định sẵn cho trường hợp này là: \emph{đạt trên dữ liệu giữ lại, không xác nhận được trên dữ liệu tương lai}. Trên lát cắt 345 cạnh (mọi năm, đã lọc rò rỉ), \PL{} đứng đầu và thắng cả \PLfull{} ($+0{,}0272$, CI95 $[+0{,}0054,+0{,}0502]$) lẫn \cs{nncopy} ($+0{,}0567$, CI95 $[+0{,}0295,+0{,}0839]$); vấn đề của lát cắt tiền đăng ký nằm ở cỡ mẫu chứ không phải ở chỗ \PL{} yếu đi.
+
+%---------------------------------------------------------------------
+\subsection{Những lát cắt đã thử và thất bại}\label{sec:cs_fail}
+Theo cam kết tiền đăng ký, chúng tôi công bố toàn bộ không gian tìm kiếm: khoảng 105 lát cắt (7 nhóm quan hệ $\times$ 15 lát cắt) đã được dò trên tập \emph{valid} của PrimeKG và KEGG50k trước khi chọn hai tình huống trên. Trên PrimeKG, \PL{} \textbf{thua} ở gần như mọi nhóm quan hệ đã thử, và luôn thua cùng một đối thủ là \cs{nncopy}:
+
+\begin{notebox}[\PL{} thua trên PrimeKG (tập valid)]
+\cs{contraindication}: $0{,}204$ so với \cs{nncopy} $0{,}270$. \quad
+\cs{indication}+\cs{off-label}: $0{,}324$ so với $0{,}364$. \quad
+\cs{drug\_protein}: $0{,}248$ so với $0{,}279$. \quad
+Chỉ \cs{drug\_effect} thắng, và thắng mỏng ($0{,}174$ so với $0{,}165$ của \cs{pop}).
+\end{notebox}
+
+\cs{nncopy} --- sao chép cạnh của các nút giống nhau về văn bản --- là một phép tính không cần huấn luyện. Việc nó vượt \PL{} trên các quan hệ thuốc--bệnh của PrimeKG cho thấy: ở những quan hệ mà hồ sơ văn bản của thực thể đã chứa gần như toàn bộ thông tin cần thiết, phần học trên đồ thị không đóng góp thêm. Đây là giới hạn áp dụng, không phải là lỗi cài đặt, và nó khoanh vùng nơi \PL{} thực sự hữu ích: các quan hệ mà bằng chứng nằm ở cấu trúc đồ thị nhiều bước chứ không nằm sẵn trong văn bản.

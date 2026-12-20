@@ -1,1 +1,49 @@
-% TODO: 07_appendix
+%=====================================================================
+% Phu luc
+%=====================================================================
+\appendix
+\section{Siêu tham số và lệnh tái lập}\label{app:hp}
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Siêu tham số mặc định của \PL{} theo từng bộ dữ liệu (thứ tự bốn giá trị: KEGG50k / Hetionet / SuppKG / PrimeKG).}\label{tab:hp}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llp{3.0cm}}
+\toprule
+Siêu tham số & Cờ & Giá trị \\
+\midrule
+Số chiều ẩn $d$ & \cs{dim} & 512 / 384 / 384 / 256 \\
+Số tầng R-GCN & \cs{rgcn\_layers} & 2 / 2 / 2 / 1 \\
+Số cơ sở khối-đường chéo & \cs{num\_bases} & 32 / 24 / 24 / 16 \\
+Bước Giai đoạn 1A & \cs{stage1a\_steps} & 400 / 400 / 400 / 300 \\
+Bước hiệu chỉnh kênh & \cs{stage3\_steps} & 160 / 140 / 140 / 100 \\
+Epoch Giai đoạn 2 (trần) & \cs{stage2\_epochs} & 120 / 52 / 60 / 4 \\
+Kiên nhẫn dừng sớm & \cs{patience} & 4 / 4 / 4 / 2 \\
+Đánh giá mỗi & \cs{eval\_every} & 4 / 4 / 4 / 1 \\
+Kích thước lô & \cs{batch\_size} & 1024 / 2048 / 2048 / 2048 \\
+Tốc độ học (nơ-ron) & \cs{lr\_neural} & 1,2e\,--3 / 1,2e\,--3 / 1,2e\,--3 / 1,5e\,--3 \\
+Tốc độ học (thưa) & \cs{lr\_sparse} & 3e\,--3 / 1,2e\,--3 / 1,2e\,--3 / 1,5e\,--3 \\
+Tốc độ học (kênh) & \cs{lr\_stage3} & 5e\,--2 (cả bốn) \\
+Điều chuẩn N3 & \cs{reg\_n3} & 1e\,--3 / 0 / 0 / 0 \\
+Trọng số khởi đầu lạnh & \cs{lambda\_cold\_q/a} & 0,05 / 0,25 / 0,25 / 0,20 \\
+Làm mượt nhãn & -- & 0,05 (cả bốn)~\cite{labelsmooth} \\
+Bộ tối ưu & -- & AdamW~\cite{adamw} \\
+\cs{drop\_edge} & -- & 0,15 (cả bốn) \\
+Lưới chọn $\beta$ & -- & 8 giá trị, 0,20--2,75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lệnh tái lập} Mọi run trong bài dùng chung bảy cờ tối giản sau, đặt \emph{trước} các cờ riêng của từng biến thể (\cs{argparse} lấy giá trị cuối cùng):
+\begin{quote}\scriptsize\ttfamily
+-{}-stage1b\_epochs 0 -{}-lambda\_align 0\\
+-{}-use\_appnp 0 -{}-use\_knn\_hom 0\\
+-{}-use\_slot 0 -{}-simple\_proj 1\\
+-{}-channels 2,5,8,9,10
+\end{quote}
+Ví dụ, cấu hình chính trên KEGG50k:
+\begin{quote}\scriptsize\ttfamily
+python -m prismlink\_lite.train <7 cờ trên> \\
+\ \ -{}-data kegg50k -{}-encoder pubmedbert -{}-seed 42
+\end{quote}
+Toàn bộ khối cắt bỏ nằm trong \cs{prismlink\_lite/run\_ablation.sh}; bảng tổng hợp được sinh bởi \cs{summarize\_ablation.py} từ \cs{results/results\_<ds>.jsonl}.

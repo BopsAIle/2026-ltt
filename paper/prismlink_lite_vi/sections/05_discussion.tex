@@ -1,1 +1,37 @@
-% TODO: 05_discussion
+%=====================================================================
+% Muc 5 -- Thao luan, han che, ket luan
+%=====================================================================
+\section{Thảo luận, hạn chế và kết luận}\label{sec:disc}
+
+%---------------------------------------------------------------------
+\subsection{Vì sao cắt bớt lại không làm giảm chất lượng}
+\paragraph{Các mô-đun bị cắt phần lớn là dư thừa về mặt tín hiệu} Ba trong bảy mô-đun bị loại — nhánh APPNP, nhánh kNN đồng đẳng và sáu kênh cấu trúc dựa trên bước đi đối xứng hoặc bước đi ngẫu nhiên — đều mã hóa cùng một loại bằng chứng: \emph{mật độ đường đi nhiều bước giữa truy vấn và ứng viên}. Phần lõi của \PL{} vẫn giữ tín hiệu đó, nhưng chỉ ở dạng rẻ nhất và kiểm chứng được nhất: kênh $\mathrm{ppr}_{\mathrm{sym}}^{\ge2}$ cộng Adamic--Adar 2 bước, với tổng cộng dưới $1\,400$ tham số (Mục~\ref{sec:analysis}). Trọng số kênh đã học xác nhận điều này: trên cả ba bộ dữ liệu có checkpoint, năm kênh chia nhau khối lượng công việc khá đều ($0{,}139$--$0{,}285$ sau chuẩn hóa) chứ không có kênh nào bị bỏ rơi — tức tập năm kênh đã gần với tập tối thiểu, không phải một lựa chọn tùy tiện.
+
+\paragraph{Giai đoạn huấn luyện phụ trợ là chỗ tốn kém nhất mà ít lợi nhất} Giai đoạn 1B của \PLfull{} khởi động GNN quy nạp với $E_{\mathrm{id}}=0$ trước khi mở khóa bảng định danh. Trên KEGG50k nó chiếm một phần đáng kể ngân sách huấn luyện, nhưng chính bảng cắt bỏ của \PLfull{} cho thấy bỏ nó đi làm MRR \emph{tăng} nhẹ. Cách giải thích nhất quán với dữ liệu là Giai đoạn 2 vốn đã huấn luyện $E_{\mathrm{id}}$ từ 0 cùng hai thành phần mất mát khởi đầu lạnh hai phía, nên việc khởi động riêng chỉ làm mô hình bám sớm vào một cực trị cục bộ thuần ngữ nghĩa.
+
+\paragraph{Hạng trung bình cải thiện nhiều hơn MRR} Trên KEGG50k, MRR tăng $+0{,}0227$ so với \PLfull{} nhưng MR giảm từ $103{,}4$ xuống $74{,}7$ ($-28\%$). Hai chỉ số này nhạy với hai loại lỗi khác nhau: MRR chịu ảnh hưởng của phần đầu bảng xếp hạng, MR chịu ảnh hưởng của phần đuôi. Mức giảm MR cho thấy kiến trúc tối giản ít khi đặt đáp án đúng ở vị trí \emph{rất} xa — hành vi đáng giá khi mô hình được dùng để sàng lọc danh sách ứng viên.
+
+%---------------------------------------------------------------------
+\subsection{Hạn chế}\label{sec:limits}
+Chúng tôi liệt kê đầy đủ các kết quả bất lợi, kể cả khi chúng làm yếu thông điệp chính.
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Phần lớn mức tăng MRR không phải là mới.} Biến thể bỏ Giai đoạn 1B của chính \PLfull{} đã đạt $0{,}6171$ trên KEGG50k và $0{,}1266$ trên Hetionet, ngang hoặc nhỉnh hơn \PL{} ($0{,}6169$ và $0{,}1254$). Đóng góp của bài báo này vì vậy là \emph{tính tối giản có kiểm chứng}, không phải một kỷ lục độ chính xác: sáu mô-đun còn lại bỏ được mà không mất thêm gì.
+  \item \textbf{Thua trên lát khởi đầu lạnh $c_2$ của SuppKG.} \PL{} đạt $0{,}0450$, thấp hơn \FLmoe{} ($0{,}0605$), \PLfull{} ($0{,}0595$) và thậm chí thấp hơn mốc độ phổ biến Pop ($0{,}0460$). Đây là hệ quả trực tiếp của việc cắt nhánh kNN đồng đẳng và đầu slot văn bản — đúng bộ máy quy nạp dành cho thực thể mới. Với bài toán mà đúng một đầu là thực thể hoàn toàn mới, nên dùng \PLfull{} hoặc \FLmoe{}.
+  \item \textbf{Thua \PLfull{} trên PrimeKG.} Ở ngân sách 1\,200 bước, \PL{} đạt $0{,}3443$ so với $0{,}3529$ của \PLfull{} ($-0{,}0086$). PrimeKG là bộ dữ liệu lớn nhất ($3{,}24$ triệu cạnh huấn luyện) và là nơi các mô-đun dư có đủ dữ liệu để phát huy; kết quả này cảnh báo rằng kết luận ``mô-đun là dư thừa'' có thể phụ thuộc quy mô.
+  \item \textbf{Nghiên cứu điển hình \#10 trượt tiêu chí tiền đăng ký C2.} Mô hình vượt tiêu chí C1 nhưng không đạt C2 theo đúng câu chữ đã đăng ký trước khi chạy (Mục~\ref{sec:cs10}). Chúng tôi báo cáo nó là \emph{trượt}, không nới tiêu chí sau khi thấy số.
+  \item \textbf{Thua mốc sao chép láng giềng trên PrimeKG.} Trên mọi quan hệ PrimeKG đã thử trong khối nghiên cứu điển hình, mốc không học \cs{nncopy} — sao chép cạnh từ láng giềng gần nhất theo văn bản — cho độ chính xác đề xuất cao hơn \PL{} (Mục~\ref{sec:cs_fail}). Nói cách khác, ưu thế trên bảng xếp hạng toàn cục không tự động chuyển thành ưu thế ở bài toán đề xuất giả thuyết mới.
+  \item \textbf{Tối giản về mô-đun, không phải về số tham số.} Số tham số khả huấn là $19{,}55$ / $9{,}64$ / $67{,}33$ triệu trên KEGG50k / Hetionet / PrimeKG, tức không nhỏ hơn \FLmoe{}. Cái được cắt là số nhánh, số giai đoạn huấn luyện và số siêu tham số phải dò, chứ không phải dung lượng mô hình.
+  \item \textbf{Độ phủ thống kê của khối cắt bỏ không đồng đều.} Phần cắt bỏ trên KEGG50k chạy ba hạt giống nên $\Delta$ có độ lệch chuẩn; phần trên Hetionet chỉ chạy hạt giống 42 vì giới hạn GPU, nên các $\Delta$ ở đó là quan sát đơn lẻ và không kèm tuyên bố ý nghĩa thống kê. PrimeKG chỉ có một hạt giống ở mọi bảng.
+  \item \textbf{Không bao phủ các họ mô hình khác.} Chúng tôi không đối chiếu với NBFNet/BioPathNet hay LukePi trên cùng tệp chia tách; các con số trong Bảng~\ref{tab:main} chỉ nói về mười mô hình KGE/GNN đã tinh chỉnh, KLaR, Pop và hai kiến trúc tiền nhiệm.
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Hướng phát triển}
+Ba hướng nối tiếp trực tiếp từ các hạn chế trên. \emph{Thứ nhất}, khôi phục năng lực quy nạp mà không khôi phục độ phức tạp: thay vì một nhánh truyền tin kNN riêng, có thể đưa tín hiệu đồng đẳng văn bản vào thẳng tầng kênh dưới dạng một kênh thứ sáu — rẻ hơn hai bậc độ lớn và kiểm chứng được bằng chính quy trình hiệu chỉnh out-of-fold. \emph{Thứ hai}, kiểm tra giả thuyết phụ thuộc quy mô bằng cách chạy lại PrimeKG ở ngân sách lớn hơn và nhiều hạt giống, để biết khoảng cách $-0{,}0086$ là thật hay là nhiễu. \emph{Thứ ba}, đưa mốc \cs{nncopy} vào vòng huấn luyện như một thành phần cạnh tranh tường minh, thay vì chỉ dùng nó làm mốc đối chứng sau cùng.
+
+%---------------------------------------------------------------------
+\subsection{Kết luận}
+Chúng tôi lấy một kiến trúc lai nhiều mô-đun cho dự đoán liên kết trên KG y sinh và gỡ bỏ bảy mô-đun của nó — một giai đoạn huấn luyện, một mất mát phụ trợ, hai nhánh truyền tin, một đầu giải mã, phần dư của projector và sáu trên mười một kênh cấu trúc. Phần lõi còn lại, \PL{}, giữ nguyên hoặc cải thiện chất lượng xếp hạng trên lát $c_4$ của cả bốn KG và cả ba bộ mã hóa văn bản đóng băng, vượt toàn bộ mười mô hình KGE/GNN đã tinh chỉnh cũng như KLaR và mốc độ phổ biến, trong khi cải thiện hạng trung bình tới $28\%$ trên KEGG50k. Cái giá phải trả nằm đúng ở nơi lý thuyết dự đoán: lát khởi đầu lạnh có một đầu mới, và bộ dữ liệu lớn nhất. Kết quả này ủng hộ một kết luận phương pháp luận hơn là một kiến trúc: trên KG y sinh, mức tăng do \emph{thêm} mô-đun cần được kiểm chứng bằng chính thí nghiệm gỡ bỏ chúng, trên cùng dữ liệu, cùng tệp chia tách và cùng ngân sách.
+
+\paragraph{Tính tái lập} Toàn bộ mã nguồn, bộ kiểm thử đơn vị và kịch bản thí nghiệm nằm tại \cs{prismlink\_lite/} (\cs{train.py}, \cs{model.py}, \cs{structural.py}, \cs{evaluate.py}, \cs{run\_ablation.sh}, \cs{summarize\_ablation.py}, \cs{eval\_auc\_aurc.py}, \cs{analyze.py}, \cs{collect\_baselines.py}) và \cs{tests/prismlink\_lite/}. Mọi con số trong bài được sinh lại từ các tệp JSON/JSONL trong \cs{prismlink\_lite/results/}; không có giá trị nào được chép tay, trừ ba hàng Pop, KLaR và FuseLinker++ được trích từ báo cáo gốc và được đánh dấu rõ trong \cs{baselines\_reference.md}.

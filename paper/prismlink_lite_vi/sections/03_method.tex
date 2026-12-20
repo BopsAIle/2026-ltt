@@ -1,1 +1,89 @@
-% TODO: 03_method
+%=====================================================================
+% Muc 3 -- Phuong phap PrismLink-Lite
+%=====================================================================
+\PL{} giữ nguyên bài toán, bộ dữ liệu và giao thức đánh giá của \PLfull{}, nhưng rút kiến trúc xuống phần tối thiểu còn giữ được chất lượng xếp hạng. Mục~\ref{sec:cut} liệt kê chính xác những gì bị loại bỏ; các mục sau mô tả phần còn lại.
+
+%---------------------------------------------------------------------
+\subsection{Định nghĩa bài toán}\label{sec:task}
+\begin{definition}[KG y sinh có định kiểu]
+Một KG y sinh là bộ $G=(\V,\R,\mathcal{E},\mathcal{T},\tau)$, trong đó $\V$ là tập thực thể, $\R$ là tập quan hệ có hướng, $\mathcal{E}\subseteq\V\times\R\times\V$ là tập bộ ba đúng, $\mathcal{T}$ là tập kiểu thực thể (gen, thuốc, bệnh, con đường,~\ldots) và $\tau:\V\to\mathcal{T}$ gán mỗi thực thể đúng một kiểu.
+\end{definition}
+
+Tập bộ ba được chia rời nhau thành $\Etr,\Eva,\Ete$. Ký hiệu $\V_{\mathrm{tr}}$ là tập thực thể xuất hiện trong $\Etr$ và $\degtr(v)$ là bậc của $v$ trong $\Etr$. Mô hình học hàm điểm $s:\V\times\R\times\V\to\mathbb{R}$; với mỗi bộ ba cần dự đoán, mô hình xếp hạng toàn bộ $\V$ cho cả hai truy vấn \emph{đoán đuôi} $(h,r,?)$ và \emph{đoán đầu} $(?,r,t)$. Thực thể $v\notin\V_{\mathrm{tr}}$ có $\degtr(v)=0$ và được gọi là \emph{khởi đầu lạnh}.
+
+Theo quy ước của \PLfull{}, kết quả được báo cáo trên bốn lát cắt rời nhau của $\Ete$: $c_1$ (cả hai đầu đã thấy trong $\Etr$), $c_2$ (đúng một đầu mới), $c_3$ (cả hai đầu mới) và $c_4$ (toàn bộ). Lát $c_2$ còn được tách theo hướng thành $c_{2q}$ (thực thể mới nằm ở vị trí truy vấn) và $c_{2a}$ (thực thể mới nằm ở vị trí đáp án).
+
+%---------------------------------------------------------------------
+\subsection{Những mô-đun đã loại bỏ khỏi \PLfull{}}\label{sec:cut}
+\PLfull{} là kiến trúc lai gồm bốn giai đoạn huấn luyện, hai nhánh truyền tin trên đồ thị, ba đầu giải mã và mười một kênh bằng chứng cấu trúc. \PL{} loại bỏ bảy mô-đun trong số đó (Bảng~\ref{tab:cut}) và giữ lại đúng phần lõi.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Bảy mô-đun của \PLfull{} bị loại khỏi \PL{}.}\label{tab:cut}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llp{3.5cm}}
+\toprule
+Mô-đun & Cờ & Vai trò trong \PLfull{} \\
+\midrule
+Giai đoạn 1B & \cs{stage1b\_epochs 0} & Khởi động GNN quy nạp với $E_{\mathrm{id}}=0$ \\
+Mất mát căn chỉnh $\mathcal{L}_{\mathrm{align}}$ & \cs{lambda\_align 0} & Ràng buộc hai góc nhìn trong Bước 2 \\
+Nhánh APPNP & \cs{use\_appnp 0} & Lan truyền cá nhân hóa song song R-GCN \\
+Nhánh kNN đồng đẳng & \cs{use\_knn\_hom 0} & Truyền tin trên đồ thị kNN văn bản \\
+Đầu slot văn bản & \cs{use\_slot 0} & Tương hợp kiểu thực thể quy nạp \\
+Projector dư đầy đủ & \cs{simple\_proj 1} & LayerNorm + nhánh tắt nhiều tầng \\
+6/11 kênh cấu trúc & \cs{channels 2,5,8,9,10} & $p_{\mathrm{sym}}^{2}$, $p_{\mathrm{sym}}^{3}$, $p_{\mathrm{rw}}^{2}$, $\mathrm{ppr}_{\mathrm{rw}}$, hai kênh bắc cầu chéo quan hệ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Việc cắt giảm được dẫn dắt bởi một quan sát sẵn có trong chính thí nghiệm cắt bỏ của \PLfull{}: biến thể bỏ Giai đoạn 1B của \PLfull{} đã đạt $0{,}6171$ MRR trên KEGG50k và $0{,}1266$ trên Hetionet (3 hạt giống), tức ngang hoặc nhỉnh hơn cấu hình đầy đủ được công bố. Chúng tôi xem đó là bằng chứng cho thấy giai đoạn khởi động riêng biệt là dư thừa, và kiểm tra xem còn bao nhiêu mô-đun khác cũng dư thừa như vậy.
+
+%---------------------------------------------------------------------
+\subsection{Biểu diễn văn bản hai góc nhìn out-of-fold}\label{sec:emb}
+Mỗi thực thể $v$ được gắn hai vector 768 chiều \emph{đóng băng} từ cùng một mô hình ngôn ngữ tiền huấn luyện (PubMedBERT~\cite{pubmedbert}, BERT Base~\cite{bert} hoặc Flan-T5 Base~\cite{flant5}), qua masked mean pooling và chuẩn hóa L2:
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Góc nhìn A ($x^{\mathrm{name}}_v$):} hồ sơ nội tại gồm tên chuẩn, đồng nghĩa và mô tả, không đọc cạnh nào, nên hiện diện với mọi thực thể kể cả bậc 0.
+  \item \textbf{Góc nhìn B ($x^{\mathrm{gt}}_v$):} đoạn mô tả vai trò cấu trúc cùng tối đa 5 láng giềng 1-hop theo từng quan hệ, gộp có trọng số $w_r=\log(1+n_r)$.
+\end{itemize}
+Để chặn lối tắt ``tên đáp án đã nằm sẵn trong văn bản của truy vấn'', $\Etr$ được chia theo cặp đỉnh không thứ tự thành 3 fold, sinh ba bảng $x^{\mathrm{gt},(k)}$ chỉ từ $G_k=\Etr\setminus\mathrm{fold}_k$. Khi hiệu chỉnh trọng số kênh cho cạnh thuộc $\mathrm{fold}_k$, mô hình chỉ đọc đúng bảng $x^{\mathrm{gt},(k)}$; khi đánh giá thì dùng bảng đầy đủ trên $\Etr$.
+
+%---------------------------------------------------------------------
+\subsection{Bộ mã hóa}\label{sec:encoder}
+\paragraph{Chiếu tuyến tính đơn} Hai bảng đóng băng được chuẩn hóa z-score theo từng chiều, rồi mỗi góc nhìn đi qua \emph{đúng một} khối $\mathrm{Proj}(x)=\mathrm{Drop}(\mathrm{LN}(Wx+b))$ về $d$ chiều ($d=512$ trên KEGG50k; $384$ trên Hetionet và SuppKG; $256$ trên PrimeKG) và được chuẩn hóa L2. \PL{} bỏ nhánh tắt dư của \PLfull{}: ở đây một phép chiếu tuyến tính là đủ.
+
+\paragraph{Một xương sống R-GCN duy nhất} Biểu diễn đi qua R-GCN phân rã khối-đường chéo có kết nối dư --- hai tầng với 32 cơ sở trên KEGG50k, hai tầng với 24 cơ sở trên Hetionet và SuppKG, một tầng với 16 cơ sở trên PrimeKG --- với \cs{drop\_edge} $=0{,}15$. Không có nhánh APPNP, không có nhánh kNN văn bản. Mô hình duy trì song song hai biểu diễn: $H_{\mathrm{sem}}$ thuần ngữ nghĩa (không đọc mã định danh) và $H_{\mathrm{full}}=H_{\mathrm{sem}}+E_{\mathrm{id}}\odot\mathbf{1}[\degtr>0]$, trong đó bảng định danh $E_{\mathrm{id}}$ chỉ cộng vào các nút có cạnh huấn luyện. Nhờ vậy, mọi nút bậc 0 nhận đúng biểu diễn ngữ nghĩa bất biến.
+
+%---------------------------------------------------------------------
+\subsection{Bộ giải mã hai hình học đối ứng}\label{sec:decoder}
+Với truy vấn $(q,r)$, mỗi quan hệ có hai chỉ số (thuận và nghịch đảo), nên ma trận quan hệ có kích thước $[2|\R|,d]$ và hai hướng truy vấn được chấm điểm bằng tham số riêng. Điểm số cộng ba thành phần:
+\begin{equation}\label{eq:dec}
+s_{\mathrm{dec}}(q,r,v)=\underbrace{\sigma_r\,\langle \phi(H^q_{\mathrm{full}},W^{\mathrm{full}}_r),H^v_{\mathrm{full}}\rangle}_{\text{ComplEx chuyển dẫn}}+\underbrace{\langle \phi(H^q_{\mathrm{sem}},W^{\mathrm{sem}}_r),H^v_{\mathrm{sem}}\rangle}_{\text{ComplEx ngữ nghĩa quy nạp}}-\underbrace{\tau_r\,\lVert \rho(H^q_{\mathrm{rot}},\theta_r)-H^v_{\mathrm{rot}}\rVert}_{\text{RotatE Euclid}},
+\end{equation}
+trong đó $\phi$ là phép nhân phức, $\rho$ là phép quay pha, $\sigma_r=\mathrm{softplus}(\cdot)$ và $\tau_r=\mathrm{softplus}(\cdot)$ là thang đo học được theo từng quan hệ. Nhánh RotatE dùng khoảng cách Euclid tính bằng GEMM nên không tạo thiên lệch chuẩn-hub như tích vô hướng. \PL{} bỏ đầu slot văn bản của \PLfull{}.
+
+%---------------------------------------------------------------------
+\subsection{Năm kênh bằng chứng cấu trúc}\label{sec:channels}
+Song song với bộ giải mã, \PL{} chấm điểm theo cặp $(q,v)$ bằng năm kênh bằng chứng không âm, dựng \emph{chỉ} từ $\Etr$ và biểu diễn tên nội tại:
+\begin{itemize}[leftmargin=1.2em]
+  \item $\mathrm{ppr}_{\mathrm{sym}}^{\ge2}$ — tổng bước đi chuẩn hóa đối xứng nhiều bước $k=2..K$;
+  \item $\mathrm{aa}^{2}$ — Adamic--Adar 2 bước;
+  \item $\mathrm{collab}^{3}_{r}$ — lọc cộng tác 3 bước theo quan hệ truy vấn: $q\!\to\!v'\!\to\!u'\!\to\!v$;
+  \item $\mathrm{sim}_q$, $\mathrm{sim}_a$ — sao chép cạnh từ các thực thể đồng đẳng về văn bản, lần lượt ở phía truy vấn và phía đáp án, với đường chéo bị triệt tiêu.
+\end{itemize}
+Mọi kênh đều được tính theo nguyên tắc \emph{bỏ cặp đích} (leave-target-pair-out): đường đi 2 bước không bao giờ đọc cạnh $(q,v)$, và đếm slot quan hệ trừ đúng 1 ở đáp án đúng, nên ứng viên đúng và ứng viên sai chia sẻ cùng một phân bố. Bốn kênh không phụ thuộc hướng quan hệ được nhân với cổng kiểu thực thể
+\begin{equation}\label{eq:ptype}
+P_{\mathrm{type}}(r,v)=\max\!\big(\mathbf{1}[\mathrm{cnt}^{\mathrm{loo}}_r(v)>0\big],\;p^{\mathrm{hom}}_r(v)\big)\in[0,1],
+\end{equation}
+với $\mathrm{cnt}^{\mathrm{loo}}$ là số lần $v$ từng xuất hiện ở vị trí đáp án của $r$ (đã trừ cạnh đích) và $p^{\mathrm{hom}}$ là xác suất đồng đẳng theo văn bản, giúp nút bậc 1 và nút âm dùng chung cùng một cơ chế dự phòng.
+
+Điểm cuối là tổ hợp tuyến tính $s=s_{\mathrm{dec}}+\beta\cdot s_{\mathrm{ch}}$, trong đó $s_{\mathrm{ch}}$ là tổng log-tuyến tính có trọng số $\mathrm{softplus}$ không âm trên năm kênh. Toàn bộ phần kênh chỉ có $2\cdot 2|\R|\cdot 11$ tham số (396 trên KEGG50k, 572 trên Hetionet, 1\,320 trên PrimeKG).
+
+%---------------------------------------------------------------------
+\subsection{Ba giai đoạn huấn luyện}\label{sec:stages}
+\PLfull{} dùng bốn giai đoạn; \PL{} dùng ba, cộng một bước chọn vô hướng không có gradient:
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Giai đoạn 1A — căn chỉnh hai góc nhìn.} InfoNCE đối xứng giữa $x^{\mathrm{name}}$ và $x^{\mathrm{gt}}$ out-of-fold trong 300--400 bước, chỉ để học hai phép chiếu.
+  \item \textbf{Hiệu chỉnh kênh out-of-fold.} Năm trọng số kênh được khớp \emph{chỉ} trên logit out-of-fold với $E_{\mathrm{id}}=0$ (140--160 bước), nên không kênh nào học thuộc cạnh huấn luyện.
+  \item \textbf{Giai đoạn 2 — tinh chỉnh đồng thời.} $E_{\mathrm{id}}$ được mở khóa từ 0 và huấn luyện cùng xương sống GNN, với mất mát entropy chéo nhãn làm mượt $0{,}05$ cộng hai thành phần khởi đầu lạnh \emph{hai phía} $\lambda_q\mathcal{L}_{c2q}+\lambda_a\mathcal{L}_{c2a}$ ($\lambda=0{,}05$ trên KEGG50k, $0{,}25$ trên Hetionet và SuppKG), trong đó truy vấn hoặc đáp án lần lượt bị buộc dùng biểu diễn bậc-0.
+  \item \textbf{Chọn $\beta$ trên valid.} Hệ số trộn $\beta$ được quét trên lưới tám giá trị $\{0{,}20;\,0{,}40;\,0{,}65;\,0{,}90;\,1{,}25;\,1{,}65;\,2{,}15;\,2{,}75\}$ và chọn theo MRR trên $\Eva$. Không có bước gradient nào chạm vào $\Eva$ hay $\Ete$.
+\end{enumerate}

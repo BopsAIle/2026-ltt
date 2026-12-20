@@ -1,1 +1,21 @@
-% TODO: 01_intro
+%=====================================================================
+% Muc 1 -- Gioi thieu
+%=====================================================================
+\section{Giới thiệu}\label{sec:intro}
+%=====================================================================
+Đồ thị tri thức (knowledge graph, KG) y sinh như KEGG~\cite{kegg50k,kegg}, Hetionet~\cite{hetionet}, SuppKG~\cite{suppkg} và PrimeKG~\cite{primekg} gộp tri thức từ nhiều cơ sở dữ liệu thành các bộ ba $(h,r,t)$ nối gen, thuốc, bệnh, con đường sinh học và kiểu hình. Bài toán \emph{dự đoán liên kết} suy luận các bộ ba còn thiếu, qua đó thu hẹp không gian giả thuyết cho tái định vị thuốc~\cite{repurposing}, dự đoán tương tác thuốc--đích và chú giải chức năng gen~\cite{biopathnet}. So với KG tổng quát, KG y sinh có ba đặc thù: phân bố bậc nút đuôi dài, mất cân đối nặng giữa các loại quan hệ, và dòng thực thể mới liên tục chưa có cạnh nào trong tập huấn luyện — bài toán \emph{khởi đầu lạnh}.
+
+Dòng nghiên cứu mạnh nhất hiện nay ghép mạng nơ-ron đồ thị (GNN) với biểu diễn từ mô hình ngôn ngữ tiền huấn luyện (PLM/LLM). FuseLinker~\cite{fuselinker} ghép nhúng văn bản LLM, nhúng hyperbolic Poincaré và bộ mã hóa đồ thị; KLaR~\cite{klar} dùng GNN chú ý theo quan hệ cùng bộ giải mã hỗn hợp chuyên gia thưa; BioPathNet~\cite{biopathnet} học biểu diễn theo cặp nút trên không gian đường đi, mở rộng NBFNet~\cite{nbfnet}; LukePi~\cite{lukepi} tiền huấn luyện GNN tự giám sát đa tác vụ. Trên cùng mạch đó, hai kiến trúc lai gần đây — \PLfull{} và \FLmoe{} — đẩy độ chính xác lên cao hơn bằng cách \emph{chồng thêm mô-đun}: nhiều nhánh truyền tin song song, nhiều đầu giải mã khác hình học, một tầng kênh bằng chứng cấu trúc, và các giai đoạn huấn luyện phụ trợ.
+
+Việc chồng mô-đun đặt ra một câu hỏi mà bản thân các bài báo đó chưa trả lời dứt điểm: \emph{có bao nhiêu mô-đun thực sự đóng góp?} Câu hỏi này không chỉ mang tính học thuật. Mỗi nhánh thêm vào làm tăng số tham số khả huấn, kéo dài thời gian huấn luyện, nhân thêm siêu tham số phải dò, và làm việc tái lập khó hơn — trên các đồ thị thưa như SuppKG nó còn tăng nguy cơ quá khớp. Đáng chú ý, chính bảng cắt bỏ của \PLfull{} đã chứa một dấu hiệu: biến thể \emph{bỏ hẳn} Giai đoạn 1B của nó đạt MRR ngang hoặc nhỉnh hơn cấu hình đầy đủ được công bố. Nếu một trong bốn giai đoạn huấn luyện là dư thừa thì rất có thể không chỉ một.
+
+Bài báo này theo đuổi đúng câu hỏi đó theo hướng ngược với thường lệ: thay vì thêm, chúng tôi \emph{bớt}. \textbf{\PL{}} giữ nguyên bài toán, bộ dữ liệu, tệp chia tách và giao thức xếp hạng của \PLfull{}, nhưng loại bỏ bảy mô-đun — một giai đoạn huấn luyện, một mất mát phụ trợ, hai nhánh truyền tin, một đầu giải mã, phần dư của projector và sáu trên mười một kênh cấu trúc — rồi đo xem còn lại gì. Phần lõi giữ lại chỉ gồm: hai bảng nhúng văn bản đóng băng được chiếu tuyến tính một lần, một xương sống R-GCN hai tầng, một bộ giải mã đối ứng hai hình học, và năm kênh bằng chứng cấu trúc.
+
+\paragraph{Đóng góp chính}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Một kiến trúc tối giản đạt kết quả tốt nhất trên bốn KG y sinh.} \PL{} vượt toàn bộ mười mô hình KGE/GNN đã tinh chỉnh lưới siêu tham số, vượt KLaR và mốc độ phổ biến trên cả bốn bộ dữ liệu, với cả ba bộ mã hóa văn bản đóng băng; đồng thời vượt \FLmoe{} ở $4/4$ bộ và vượt \PLfull{} ở $3/4$ bộ về MRR trên lát $c_4$.
+  \item \textbf{Bằng chứng định lượng cho tính dư thừa của mô-đun.} Chúng tôi phân tách nguồn gốc mức tăng và chỉ ra phần lớn nó đến từ việc bỏ Giai đoạn 1B — một kết quả đã có sẵn trong dữ liệu của \PLfull{}; đóng góp thực chất của \PL{} nằm ở chỗ sáu mô-đun còn lại cũng bỏ được mà chất lượng xếp hạng không giảm thêm.
+  \item \textbf{Một bộ thí nghiệm cắt bỏ cho chính phần lõi}, gồm cả cắt theo thành phần lẫn cắt từng kênh một, cho thấy tầng kênh cấu trúc là thành phần không thể thiếu, trong khi nhánh RotatE lại \emph{không} có ích trên KEGG50k.
+  \item \textbf{Hai nghiên cứu điển hình có tiền đăng ký tiêu chí} trên sàng lọc thuốc--đích và dự đoán gen--bệnh, kèm báo cáo đầy đủ cả những lát cắt mà mô hình thất bại.
+  \item \textbf{Báo cáo thẳng các điểm yếu}: \PL{} xếp sau cả hai tiền nhiệm trên lát khởi đầu lạnh $c_2$ của SuppKG và thấp hơn \PLfull{} trên PrimeKG — đúng những chỗ các mô-đun quy nạp đã bị cắt phát huy tác dụng (Mục~\ref{sec:disc}).
+\end{itemize}

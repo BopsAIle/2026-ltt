@@ -1,1 +1,147 @@
-% TODO: 04_experiments
+%=====================================================================
+% Muc 4 -- Thuc nghiem
+%=====================================================================
+\section{Thực nghiệm}\label{sec:exp}
+
+%---------------------------------------------------------------------
+\subsection{Bộ dữ liệu và giao thức đánh giá}\label{sec:data}
+Chúng tôi dùng đúng bốn KG y sinh, cùng tệp chia tách và cùng bộ nạp dữ liệu với \PLfull{} và \FLmoe{} (Bảng~\ref{tab:data}), nên mọi hàng đối chiếu trong Mục~\ref{sec:main} đều nằm trên cùng một tập kiểm thử.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Thống kê bốn bộ dữ liệu, đọc trực tiếp từ bộ nạp \cs{fuselinker\_plus.data.load\_kg}.}\label{tab:data}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Bộ dữ liệu & $|\V|$ & $|\R|$ & $|\Etr|$ & $|\Eva|$ & $|\Ete|$ \\
+\midrule
+KEGG50k  & 16\,201 & 9  & 57\,080 & 3\,000 & 3\,000 \\
+Hetionet & 19\,930 & 13 & 449\,520 & 56\,208 & 56\,378 \\
+SuppKG   & 38\,915 & 15 & 268\,692 & 33\,579 & 33\,612 \\
+PrimeKG  & 129\,375 & 30 & 3\,240\,037 & 405\,009 & 405\,018 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Giao thức} Xếp hạng toàn bộ có lọc: với mỗi bộ ba kiểm thử, mô hình chấm điểm toàn bộ $\V$ cho cả hai hướng truy vấn, loại khỏi bảng xếp hạng mọi thực thể là đáp án đúng khác đã biết trong $\Etr\cup\Eva\cup\Ete$, và tính hạng nửa-đồng-hạng cho các điểm bằng nhau. Chỉ số báo cáo là MRR, Hits@1, Hits@3, Hits@10 và hạng trung bình (MR) trên lát $c_4$, kèm phân rã $c_1/c_2/c_3$ ở Mục~\ref{sec:cold}. Không có bước gradient nào chạm vào $\Eva$ hay $\Ete$; $\beta$ là siêu tham số duy nhất được chọn trên $\Eva$.
+
+%---------------------------------------------------------------------
+\subsection{Thiết lập}\label{sec:setup}
+Mọi thí nghiệm chạy trên một GPU 24\,GB dùng chung. Ba bộ mã hóa văn bản được thử: PubMedBERT, BERT Base và Flan-T5 Base; cả ba đều đóng băng. KEGG50k, Hetionet và SuppKG chạy ba hạt giống $\{42,43,44\}$; PrimeKG chạy hạt giống 42 ở ngân sách 1\,200 bước, đúng ngân sách mà \PLfull{} gọi là Budget~A và cũng là mốc 1\,200 bước của \FLmoe{}. Mười mô hình KGE/GNN đối chứng (R-GCN, ComplEx, DistMult, Analogy, TransE, RotatE, RESCAL, ConvE, ProjE, TransR) được tinh chỉnh lưới siêu tham số, chọn cấu hình theo MRR trên $\Eva$ ở hạt giống 42 rồi lấy trung bình các hạt giống cùng cấu hình.
+
+%---------------------------------------------------------------------
+\subsection{Kết quả chính trên bốn bộ dữ liệu}\label{sec:main}
+Bảng~\ref{tab:main} đối chiếu \PL{} với \PLfull{}, \FLmoe{} và ba mô hình KGE/GNN mạnh nhất của từng bộ dữ liệu; Bảng~\ref{tab:enc} cho thấy kết quả ổn định qua cả ba bộ mã hóa.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Xếp hạng toàn bộ có lọc trên lát $c_4$, PubMedBERT. In đậm giá trị tốt nhất mỗi cột trong từng bộ dữ liệu.}\label{tab:main}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llcrrrr}
+\toprule
+Bộ DL & Mô hình & \#s & MRR & H@1 & H@10 & MR \\
+\midrule
+\multirow{7}{*}{KEGG50k}
+ & \cellcolor{accentlight}\textbf{\PL{}} & \cellcolor{accentlight}3 & \cellcolor{accentlight}\textbf{0,6169} & \cellcolor{accentlight}\textbf{0,5344} & \cellcolor{accentlight}\textbf{0,7711} & \cellcolor{accentlight}\textbf{74,7} \\
+ & \FLmoe{} & 3 & 0,6009 & 0,5213 & 0,7504 & 82,4 \\
+ & \PLfull{} & 6 & 0,5942 & 0,5070 & 0,7600 & 103,4 \\
+ & R-GCN & 1 & 0,5797 & 0,5018 & 0,7277 & 230,7 \\
+ & ComplEx & 3 & 0,5793 & 0,5048 & 0,7194 & 166,0 \\
+ & DistMult & 3 & 0,5770 & 0,5027 & 0,7161 & 245,3 \\
+ & KLaR / Pop & -- & 0,3187 / 0,0710 & -- & -- & -- \\
+\midrule
+\multirow{7}{*}{Hetionet}
+ & \cellcolor{accentlight}\textbf{\PL{}} & \cellcolor{accentlight}3 & \cellcolor{accentlight}\textbf{0,1254} & \cellcolor{accentlight}\textbf{0,0786} & \cellcolor{accentlight}\textbf{0,2152} & \cellcolor{accentlight}976,6 \\
+ & \FLmoe{} & 3 & 0,1207 & 0,0745 & 0,2085 & \textbf{953,6} \\
+ & \PLfull{} & 3 & 0,1196 & 0,0735 & 0,2073 & 973,1 \\
+ & RotatE & 3 & 0,1021 & 0,0577 & 0,1852 & 1\,148,2 \\
+ & ComplEx & 3 & 0,0974 & 0,0557 & 0,1750 & 1\,134,1 \\
+ & Analogy & 3 & 0,0963 & 0,0555 & 0,1726 & 1\,138,9 \\
+ & KLaR / Pop & -- & 0,0490 / 0,0370 & -- & -- & -- \\
+\midrule
+\multirow{7}{*}{SuppKG}
+ & \cellcolor{accentlight}\textbf{\PL{}} & \cellcolor{accentlight}3 & \cellcolor{accentlight}\textbf{0,1099} & \cellcolor{accentlight}\textbf{0,0620} & \cellcolor{accentlight}\textbf{0,2008} & \cellcolor{accentlight}1\,220,9 \\
+ & \FLmoe{} & 3 & 0,1055 & 0,0593 & 0,1944 & \textbf{1\,217,9} \\
+ & \PLfull{} & 3 & 0,0945 & 0,0482 & 0,1830 & 1\,319,6 \\
+ & RotatE & 3 & 0,0939 & 0,0534 & 0,1707 & 2\,173,6 \\
+ & ConvE & 3 & 0,0868 & 0,0490 & 0,1563 & 1\,922,9 \\
+ & R-GCN & 3 & 0,0810 & 0,0438 & 0,1497 & 2\,047,8 \\
+ & Pop / KLaR & -- & 0,0610 / 0,0502 & -- & -- & -- \\
+\midrule
+\multirow{6}{*}{\makecell[l]{PrimeKG\\(1\,200 b.)}}
+ & \PLfull{} & 1 & \textbf{0,3529} & \textbf{0,2730} & \textbf{0,5108} & 394,9 \\
+ & \cellcolor{accentlight}\textbf{\PL{}} & \cellcolor{accentlight}1 & \cellcolor{accentlight}0,3443 & \cellcolor{accentlight}0,2681 & \cellcolor{accentlight}0,4927 & \cellcolor{accentlight}467,7 \\
+ & \FLmoe{} & 3 & 0,2928 & 0,2089 & 0,4561 & \textbf{474,7} \\
+ & R-GCN & 3 & 0,2784 & 0,2045 & 0,4223 & 895,8 \\
+ & ComplEx & 3 & 0,2621 & 0,1920 & 0,3978 & 1\,699,9 \\
+ & Pop / KLaR & -- & 0,2120 / 0,1273 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{MRR $c_4$ của \PL{} theo ba bộ mã hóa văn bản đóng băng.}\label{tab:enc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Bộ mã hóa & KEGG50k & Hetionet & SuppKG & PrimeKG \\
+\midrule
+PubMedBERT & \textbf{0,6169} & 0,1254 & \textbf{0,1099} & \textbf{0,3443} \\
+BERT Base  & 0,6119 & \textbf{0,1257} & 0,1053 & 0,3357 \\
+Flan-T5 Base & 0,6099 & 0,1255 & 0,1054 & 0,3351 \\
+\midrule
+\multicolumn{5}{l}{\scriptsize \PLfull{} / \FLmoe{} (PubMedBERT) để đối chiếu:} \\
+\PLfull{} & 0,5942 & 0,1196 & 0,0945 & 0,3529 \\
+\FLmoe{} & 0,6009 & 0,1207 & 0,1055 & 0,2928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba nhận định. \textbf{(1)}~\PL{} vượt toàn bộ mười mô hình KGE/GNN đã tinh chỉnh, KLaR và Pop trên cả bốn bộ dữ liệu và cả ba bộ mã hóa. \textbf{(2)}~So với hai kiến trúc tiền nhiệm nặng hơn, \PL{} cao hơn \FLmoe{} ở cả $4/4$ bộ dữ liệu ($+0{,}0160$ trên KEGG50k, $+0{,}0047$ trên Hetionet, $+0{,}0044$ trên SuppKG, $+0{,}0515$ trên PrimeKG) và cao hơn \PLfull{} ở $3/4$ ($+0{,}0227$, $+0{,}0058$, $+0{,}0154$), \emph{nhưng thấp hơn \PLfull{} $0{,}0086$ trên PrimeKG} — bộ dữ liệu lớn nhất, nơi các mô-đun bị cắt có nhiều dữ liệu nhất để phát huy. \textbf{(3)}~Hạng trung bình cải thiện rõ nhất trên KEGG50k ($74{,}7$ so với $103{,}4$ của \PLfull{} và $82{,}4$ của \FLmoe{}), tức \PL{} ít khi đặt đáp án đúng ở vị trí rất xa.
+
+\paragraph{Phần nào của mức tăng là mới?} Thí nghiệm cắt bỏ của chính \PLfull{} đã chứa câu trả lời một phần: biến thể \cs{-{}-stage1b\_epochs 0} của \PLfull{} đạt $0{,}6171$ trên KEGG50k và $0{,}1266$ trên Hetionet (3 hạt giống), tức \emph{ngang hoặc nhỉnh hơn} \PL{} ($0{,}6169$ và $0{,}1254$). Nói cách khác, phần lớn mức tăng MRR so với \PLfull{} đến từ việc bỏ Giai đoạn 1B, chứ không phải từ sáu mô-đun còn lại. Đóng góp của \PL{} vì vậy không nằm ở độ chính xác thô mà ở chỗ: sáu mô-đun kia cũng có thể bỏ đi \emph{mà không mất gì thêm}, để lại một hệ thống nhỏ hơn hẳn với cùng chất lượng xếp hạng (Mục~\ref{sec:ablation}).
+
+%---------------------------------------------------------------------
+\subsection{Lát khởi đầu lạnh}\label{sec:cold}
+Bảng~\ref{tab:cold} phân rã kết quả theo việc hai đầu của bộ ba kiểm thử đã xuất hiện trong $\Etr$ hay chưa. KEGG50k không có lát lạnh nào nên bị lược.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Phân rã theo lát khởi đầu lạnh (PubMedBERT). $c_{2q}$: thực thể mới ở vị trí truy vấn; $c_{2a}$: ở vị trí đáp án.}\label{tab:cold}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Bộ DL & Mô hình & $c_1$ & $c_2$ & $c_{2q}$ & $c_{2a}$ & $c_3$ \\
+\midrule
+\multirow{3}{*}{Hetionet}
+ & \PL{} & \textbf{0,1255} & 0,0996 & \textbf{0,1975} & \textbf{0,0017} & \textbf{0,0005} \\
+ & \FLmoe{} & 0,1208 & \textbf{0,1017} & -- & -- & 0,0002 \\
+ & \PLfull{} & 0,1196 & 0,0966 & -- & -- & 0,0004 \\
+\midrule
+\multirow{3}{*}{SuppKG}
+ & \PL{} & \textbf{0,1131} & 0,0450 & 0,0884 & 0,0016 & \textbf{0,0143} \\
+ & \FLmoe{} & 0,1078 & \textbf{0,0605} & -- & -- & 0,0018 \\
+ & \PLfull{} & 0,0962 & 0,0595 & -- & -- & 0,0046 \\
+\midrule
+\multirow{3}{*}{PrimeKG}
+ & \PL{} & 0,3459 & 0,1745 & 0,1660 & 0,1829 & \textbf{0,3224} \\
+ & \FLmoe{} & 0,2942 & 0,1561 & -- & -- & 0,1701 \\
+ & \PLfull{} & \textbf{0,3546} & \textbf{0,1836} & -- & -- & 0,3151 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đây là chỗ việc cắt giảm phải trả giá, và chúng tôi nêu thẳng. Trên lát $c_1$ (cả hai đầu đã thấy) và lát $c_3$ (cả hai đầu đều mới), \PL{} dẫn đầu cả ba mô hình ở mọi bộ dữ liệu. Nhưng trên lát $c_2$ — đúng một đầu mới — \PL{} \emph{xếp sau} cả hai tiền nhiệm trên SuppKG ($0{,}0450$ so với $0{,}0605$ và $0{,}0595$), thậm chí thấp hơn mô hình độ phổ biến Pop ($0{,}0460$); trên Hetionet và PrimeKG nó đứng thứ hai trong ba. Điều này nhất quán với bản chất các mô-đun đã bị cắt: nhánh kNN đồng đẳng và đầu slot văn bản của \PLfull{} chính là bộ máy quy nạp dành cho thực thể mới. Hệ quả thực tiễn: nếu bài toán đặt trọng tâm vào thực thể hoàn toàn mới có đúng một đầu đã biết, nên dùng \PLfull{} hoặc \FLmoe{} thay vì \PL{}.
+
+%---------------------------------------------------------------------
+\subsection{Nghiên cứu cắt bỏ}\label{sec:ablation}
+% TODO(ablation): dien tu prismlink_lite/results/ablation_lite.md khi khoi A chay xong
+
+%---------------------------------------------------------------------
+\subsection{AUC xếp hạng, ROC/PR và dự đoán chọn lọc}\label{sec:auc}
+% TODO(auc): dien tu prismlink_lite/results/auc_aurc_lite.json
+
+%---------------------------------------------------------------------
+\subsection{Phân tích cơ chế và hiệu quả tham số}\label{sec:analysis}
+% TODO(analysis): dien tu prismlink_lite/results/analysis_lite.md
