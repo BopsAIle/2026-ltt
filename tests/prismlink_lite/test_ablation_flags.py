@@ -64,6 +64,13 @@ class TestParserFlags(unittest.TestCase):
         self.assertEqual(a.use_ptype, 0)
         self.assertEqual(a.fixed_blend, 1.0)
 
+    def test_pair_calib_defaults_on_and_can_be_switched_off(self):
+        # `--stage3_steps 0` cannot express "channels kept but uncalibrated": it also skips the
+        # Stage-3 blend selection, which leaves the channels switched off entirely. This flag
+        # skips ONLY the OOF calibration.
+        self.assertEqual(build_parser().parse_args([]).pair_calib, 1)
+        self.assertEqual(build_parser().parse_args(["--pair_calib", "0"]).pair_calib, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

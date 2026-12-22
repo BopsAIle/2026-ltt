@@ -25,7 +25,7 @@ with 0 connections in the training network.
 \end{notebox}
 
 Trường \cs{role} là hàm bậc thang của bậc $d_v$ tính trên đúng tập cạnh đang
-dùng (\cs{train} cho góc nhìn \cs{full}, $\Etr \setminus \text{nếp } k$ cho
+dùng (\cs{train} cho góc nhìn \cs{full}, $\Etr \setminus \mathrm{fold}_k$ cho
 góc nhìn \cs{fold}$k$), gồm bốn mức: \cs{leaf node} khi $d_v \le 1$,
 \cs{sparse node} khi $d_v \le 5$, \cs{moderate-degree bridge} khi
 $d_v \le 50$ và \cs{hub node} khi $d_v > 50$. Cụm \cs{in}/\cs{out} chỉ xuất
@@ -120,6 +120,6 @@ hình thức \\
 
 Toàn bộ quy trình trên là hàm thuần túy của một tập cạnh duy nhất: mọi bậc,
 mọi số đếm và mọi thứ hạng láng giềng đều tính trên đúng tập cạnh được truyền
-vào. Nhờ đó, bản văn bản hóa của nếp $k$ không thể chứa dấu vết của cạnh
-thuộc nếp $k$ -- tính chất đã được kiểm chứng định lượng ở
+vào. Nhờ đó, bản văn bản hóa của fold $k$ không thể chứa dấu vết của cạnh
+thuộc fold $k$ -- tính chất đã được kiểm chứng định lượng ở
 Mục~\ref{sec:oof}.

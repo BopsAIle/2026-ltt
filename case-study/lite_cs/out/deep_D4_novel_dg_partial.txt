@@ -1,0 +1,38 @@
+[DISEASE_GENE] query heads in train = 1657 | candidate pool = 3289 | KEGG-today extra edges = 1193 (post-2020 1016)
+
+scorers: ['lite', 'ppr', 'pprrw', 'nncopy', 'aa', 'pc', 'pop'] 
+
+========================================================================================================
+PRECISION@k OF NOVEL PROPOSALS — DISEASE_GENE  (averaged over 1657 query entities)
+========================================================================================================
+model                P@1         P@5        P@10        P@20   | post-2020 only
+lite              0.0211      0.0129      0.0089      0.0058   | P@1=0.0187 P@5=0.0111 P@10=0.0078 P@20=0.0050
+ppr               0.0127      0.0084      0.0063      0.0046   | P@1=0.0127 P@5=0.0074 P@10=0.0056 P@20=0.0041
+pprrw             0.0109      0.0076      0.0053      0.0039   | P@1=0.0103 P@5=0.0070 P@10=0.0047 P@20=0.0035
+nncopy            0.0097      0.0075      0.0050      0.0032   | P@1=0.0097 P@5=0.0069 P@10=0.0046 P@20=0.0029
+pc                0.0012      0.0023      0.0021      0.0018   | P@1=0.0012 P@5=0.0022 P@10=0.0019 P@20=0.0016
+aa                0.0006      0.0025      0.0022      0.0017   | P@1=0.0006 P@5=0.0023 P@10=0.0020 P@20=0.0016
+pop               0.0006      0.0004      0.0005      0.0005   | P@1=0.0006 P@5=0.0004 P@10=0.0005 P@20=0.0005
+random            0.0001      0.0001      0.0001      0.0001
+
+   lite         top-20: 148 proposals confirmed by KEGG today, lift over random = 53.7x
+   ppr          top-20: 104 proposals confirmed by KEGG today, lift over random = 42.3x
+   pprrw        top-20: 88 proposals confirmed by KEGG today, lift over random = 36.1x
+   nncopy       top-20: 83 proposals confirmed by KEGG today, lift over random = 29.9x
+   pc           top-20: 35 proposals confirmed by KEGG today, lift over random = 16.5x
+   aa           top-20: 36 proposals confirmed by KEGG today, lift over random = 16.0x
+   pop          top-20: 8 proposals confirmed by KEGG today, lift over random = 4.2x
+
+confirmed novel proposals of 'lite' (first 12, * = added to KEGG after 2020):
+   * Tuberculosis [H00342]  ->  IFNG (interferon gamma) [HSA:3458]
+   * Cytochrome c oxidase (COX) deficiency [H01368]  ->  COA6 (cytochrome c oxidase assembly fact [HSA:388753]
+   * Hepatocellular carcinoma [H00048]  ->  APC (APC regulator of Wnt signaling path [HSA:324]
+   * Hypogonadotropic hypogonadism [H00255]  ->  FSHB (follicle stimulating hormone subun [HSA:2488]
+   * Optic atrophy [H01020]  ->  AFG3L2 (AFG3 like matrix AAA peptidase s [HSA:10939]
+     Deafness, autosomal recessive [H00605]  ->  COCH (cochlin) [HSA:1690]
+   * Deafness, autosomal recessive [H00605]  ->  PDZD7 (PDZ domain containing 7) [HSA:79955]
+     Deafness, autosomal recessive [H00605]  ->  CIB2 (calcium and integrin binding famil [HSA:10518]
+   * Ovarian cancer [H00027]  ->  AKT1 (AKT serine/threonine kinase 1) [HSA:207]
+     Primary ciliary dyskinesia [H00564]  ->  DNAH1 (dynein axonemal heavy chain 1) [HSA:25981]
+     Left ventricular noncompaction [H01216]  ->  TPM1 (tropomyosin 1) [HSA:7168]
+   * Disorders of mitochondrial fatty-acid ox [H00525]  ->  ACADSB (acyl-CoA dehydrogenase short/bra [HSA:36]

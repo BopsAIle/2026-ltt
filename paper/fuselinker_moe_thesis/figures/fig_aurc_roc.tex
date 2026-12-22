@@ -13,7 +13,7 @@
   xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
 
 % (a) Risk-Coverage KEGG50k
-\nextgroupplot[title={(a) Risk--Coverage trên KEGG50k},
+\nextgroupplot[title={(a) Rủi ro--độ phủ trên KEGG50k},
   xlabel={Độ phủ $c$},ylabel={$\mathrm{Risk}_{@10}=1-\mathrm{H}@10$},
   xmin=0.05,xmax=1.0,ymin=0.0,ymax=0.39,
   legend style={font=\tiny,at={(0.03,0.97)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.9,cells={anchor=west}}]
@@ -39,7 +39,7 @@
 \addlegendentry{Path-4Ch (0,1653)}
 
 % (b) Risk-Coverage Hetionet
-\nextgroupplot[title={(b) Risk--Coverage trên Hetionet},
+\nextgroupplot[title={(b) Rủi ro--độ phủ trên Hetionet},
   xlabel={Độ phủ $c$},ylabel={$\mathrm{Risk}_{@10}=1-\mathrm{H}@10$},
   xmin=0.05,xmax=1.0,ymin=0.38,ymax=0.94,
   legend style={font=\tiny,at={(0.97,0.03)},anchor=south east,draw=klar!40,fill=white,fill opacity=0.9,cells={anchor=west}}]
@@ -103,7 +103,7 @@
 \end{groupplot}
 \end{tikzpicture}
 \caption{Đánh giá dự đoán chọn lọc và cộng hưởng chuyên gia (trung bình 3 hạt
-giống, PubMedBERT). (a--b) Đường cong Risk--Coverage: trục hoành là tỷ lệ truy
+giống, PubMedBERT). (a--b) Đường cong rủi ro--độ phủ: trục hoành là tỷ lệ truy
 vấn được chấp nhận theo độ tin cậy $\kappa_{\mathrm{MSP}}$, trục tung là rủi
 ro $1-\mathrm{H}@10$ trên phần được chấp nhận; đường càng thấp càng tốt, và
 diện tích dưới đường chính là $\mathrm{AURC}_{@10}$ ghi trong chú giải.

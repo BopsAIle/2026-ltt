@@ -13,7 +13,7 @@ for s in 42 43 44; do
   echo "[RUN ] ${name} $(date +%T)"
   # shellcheck disable=SC2086
   if "${PY}" -m prismlink_lite.train ${LITE} --data suppkg_v1 --encoder pubmedbert --seed "${s}" \
-       --cold_batch_cap 32 --eval_batch_size 128 --save_ranks 1 --save_checkpoint 1 --tag _cs \
+       --cold_batch_cap 128 --eval_batch_size 256 --save_ranks 1 --save_checkpoint 1 --tag _cs \
        > "${LOG_DIR}/${name}.log" 2>&1; then
     touch "${LOG_DIR}/${name}.done"; echo "[DONE] ${name} $(date +%T)"
   else

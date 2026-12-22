@@ -1,0 +1,72 @@
+########## DISEASE_GENE  (test, E=220)
+
+1) PER-SEED ROBUSTNESS
+   head->tail: best baseline = ppr 0.2251 | Lite per seed s42=0.2719 s43=0.2873 s44=0.2721 | worst seed +0.2719 vs baseline = +0.0469 OK (every seed wins)
+   tail->head: best baseline = pprrw 0.3450 | Lite per seed s42=0.4107 s43=0.4342 s44=0.4332 | worst seed +0.4107 vs baseline = +0.0657 OK (every seed wins)
+
+2) CASES WHERE LITE IS RIGHT FIRST AND THE BEST BASELINE IS NOT
+
+   [drug/disease -> gene]  (best baseline = ppr)
+     Bullous congenital ichthyosiform erythroderma  [H00691]
+       -> KRT1 (keratin 1) [HSA:3848]   Lite rank 1 | ppr rank 40
+     Periodic paralysis [H00215]
+       -> SCN4A (sodium voltage-gated channel alpha subu [HSA:6329]   Lite rank 1 | ppr rank 29
+     Ectodermal dysplasia and immunodeficiency [H00095]
+       -> IKBKG (inhibitor of nuclear factor kappa B kin [HSA:8517]   Lite rank 1 | ppr rank 26
+     Hepatocellular carcinoma [H00048]
+       -> TP53 (tumor protein p53) [HSA:7157]   Lite rank 1 | ppr rank 17
+     Cap myopathy [H00702]
+       -> TPM3 (tropomyosin 3) [HSA:7170]   Lite rank 1 | ppr rank 13
+     High blood pressure [H01633]
+       -> SCNN1B (sodium channel epithelial 1 subunit be [HSA:6338]   Lite rank 1 | ppr rank 11
+
+   [gene -> drug/disease]  (best baseline = pprrw)
+     DVL1 (dishevelled segment polarity protein 1) [HSA:1855]
+       -> Robinow syndrome [H00485]   Lite rank 1 | pprrw rank 55
+     SCN4A (sodium voltage-gated channel alpha subu [HSA:6329]
+       -> Periodic paralysis [H00215]   Lite rank 1 | pprrw rank 35
+     MAP2K2 (mitogen-activated protein kinase kinas [HSA:5605]
+       -> Noonan syndrome and related disorders [H00523]   Lite rank 1 | pprrw rank 14
+     SFTPA2 (surfactant protein A2) [HSA:729238]
+       -> Idiopathic pulmonary fibrosis [H01299]   Lite rank 1 | pprrw rank 13
+     HLA-DQB1 (major histocompatibility complex, cl [HSA:3119]
+       -> Dilated cardiomyopathy [H00294]   Lite rank 1 | pprrw rank 12
+     SOS1 (SOS Ras/Rac guanine nucleotide exchange  [HSA:6654]
+       -> Noonan syndrome [H01738]   Lite rank 1 | pprrw rank 11
+
+3) TOP NOVEL PREDICTIONS (edge absent from train+valid+test)
+
+   Retinitis pigmentosa [H00527]  (55 known DISEASE_GENE edges in train)
+     1. GUCY2D (guanylate cyclase 2D, retinal) [HSA:3000]
+     2. GUCA1A (guanylate cyclase activator 1A) [HSA:2978]
+     3. RPGRIP1 (RPGR interacting protein 1) [HSA:57096]
+     4. RDH12 (retinol dehydrogenase 12) [HSA:145226]
+     5. PDE6C (phosphodiesterase 6C) [HSA:5146]
+
+   Autosomal dominant intellectual developmental  [H00773]  (50 known DISEASE_GENE edges in train)
+     1. GRIA3 (glutamate ionotropic receptor AMPA type [HSA:2892]
+     2. GRIN2A (glutamate ionotropic receptor NMDA typ [HSA:2903]
+     3. GRIN2D (glutamate ionotropic receptor NMDA typ [HSA:2906]
+     4. CALM1 (calmodulin 1) [HSA:801]
+     5. CALM2 (calmodulin 2) [HSA:805]
+
+   Early infantile epileptic encephalopathy [H00606]  (47 known DISEASE_GENE edges in train)
+     1. SCN1A (sodium voltage-gated channel alpha subu [HSA:6323]
+     2. GRIN2A (glutamate ionotropic receptor NMDA typ [HSA:2903]
+     3. GABRD (gamma-aminobutyric acid type A receptor [HSA:2563]
+     4. GRIN1 (glutamate ionotropic receptor NMDA type [HSA:2902]
+     5. GABRB2 (gamma-aminobutyric acid type A recepto [HSA:2561]
+
+   Hereditary spastic paraplegia [H00266]  (44 known DISEASE_GENE edges in train)
+     1. KIF1C (kinesin family member 1C) [HSA:10749]
+     2. PLA2G6 (phospholipase A2 group VI) [HSA:8398]
+     3. AFG3L2 (AFG3 like matrix AAA peptidase subunit [HSA:10939]
+     4. ALS2 (alsin Rho guanine nucleotide exchange fa [HSA:57679]
+     5. MARS2 (methionyl-tRNA synthetase 2, mitochondr [HSA:92935]
+
+   Charcot-Marie-Tooth disease [H00264]  (43 known DISEASE_GENE edges in train)
+     1. FARS2 (phenylalanyl-tRNA synthetase 2, mitocho [HSA:10667]
+     2. TRNL1 (tRNA-Leu) [HSA:4567]
+     3. TRNS2 (tRNA-Ser) [HSA:4575]
+     4. MARS2 (methionyl-tRNA synthetase 2, mitochondr [HSA:92935]
+     5. TRNK (tRNA-Lys) [HSA:4566]

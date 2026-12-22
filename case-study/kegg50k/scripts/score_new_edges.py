@@ -159,6 +159,23 @@ elif "flpp" in models:
             q = emb[b[:, 2]] * w[b[:, 1]] if side == 0 else emb[b[:, 0]] * w[b[:, 1]]
             return q @ emb.t()
         RES[f"flpp_s{sd}"] = ranks_from_scores(fn)
+if "lite" in models:   # PrismLink-Lite: prismlink_lite/runs/<kg>/pubmedbert_s{sd}_cs/best.pt
+    from types import SimpleNamespace
+    sys.path.insert(0, f"{ROOT}/case-study/lite_cs/scripts")
+    import common as _CL
+    _kv = SimpleNamespace(data_dir=kg.data_dir, N=N, R=kg.num_rels, train=tr, deg=np.asarray(kg.train_degree))
+    for sd in SEEDS:
+        _ck = os.environ.get("LITE_CKPT", f"{ROOT}/prismlink_lite/runs/{kg.name}/pubmedbert_s{{sd}}_cs/best.pt").format(sd=sd)
+        _m, _, _ = _CL.load_lite(_kv, _ck)
+        _ctx = _m.prepare()
+
+        def fn(side, b, _m=_m, _ctx=_ctx):
+            with torch.no_grad():
+                q = b[:, 2] if side == 0 else b[:, 0]
+                qr = b[:, 1] + _m.R if side == 0 else b[:, 1]
+                return _m.score_all(q, qr, _ctx)
+        RES[f"lite_s{sd}"] = ranks_from_scores(fn)
+        del _m, _ctx; torch.cuda.empty_cache()
 if "klar" in models:
     sys.path.insert(0, f"{ROOT}/klar")
     from klar.model.klar_net import KLaRLightningModule

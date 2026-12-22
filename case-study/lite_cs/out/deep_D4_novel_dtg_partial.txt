@@ -1,0 +1,38 @@
+[DRUG_TARGET_GENE] query heads in train = 4064 | candidate pool = 934 | KEGG-today extra edges = 1509 (post-2020 75)
+
+scorers: ['lite', 'ppr', 'pprrw', 'nncopy', 'aa', 'pc', 'pop'] 
+
+========================================================================================================
+PRECISION@k OF NOVEL PROPOSALS — DRUG_TARGET_GENE  (averaged over 4064 query entities)
+========================================================================================================
+model                P@1         P@5        P@10        P@20   | post-2020 only
+ppr               0.0081      0.0131      0.0090      0.0062   | P@1=0.0007 P@5=0.0004 P@10=0.0004 P@20=0.0003
+lite              0.0148      0.0110      0.0083      0.0058   | P@1=0.0010 P@5=0.0004 P@10=0.0005 P@20=0.0005
+aa                0.0308      0.0106      0.0065      0.0039   | P@1=0.0002 P@5=0.0003 P@10=0.0001 P@20=0.0001
+pprrw             0.0071      0.0054      0.0051      0.0038   | P@1=0.0005 P@5=0.0003 P@10=0.0003 P@20=0.0003
+pc                0.0308      0.0104      0.0066      0.0037   | P@1=0.0002 P@5=0.0003 P@10=0.0001 P@20=0.0001
+nncopy            0.0034      0.0021      0.0017      0.0010   | P@1=0.0010 P@5=0.0007 P@10=0.0007 P@20=0.0004
+pop               0.0000      0.0002      0.0001      0.0001   | P@1=0.0000 P@5=0.0001 P@10=0.0001 P@20=0.0000
+random            0.0002      0.0002      0.0002      0.0002
+
+   ppr          top-20: 366 proposals confirmed by KEGG today, lift over random = 32.9x
+   lite         top-20: 337 proposals confirmed by KEGG today, lift over random = 30.8x
+   aa           top-20: 263 proposals confirmed by KEGG today, lift over random = 20.4x
+   pprrw        top-20: 206 proposals confirmed by KEGG today, lift over random = 20.1x
+   pc           top-20: 269 proposals confirmed by KEGG today, lift over random = 19.8x
+   nncopy       top-20: 71 proposals confirmed by KEGG today, lift over random = 5.3x
+   pop          top-20: 6 proposals confirmed by KEGG today, lift over random = 0.5x
+
+confirmed novel proposals of 'ppr' (first 12, * = added to KEGG after 2020):
+     Olprinone hydrochloride hydrate [D02042]  ->  PDE3B (phosphodiesterase 3B) [HSA:5140]
+     Etrasimod [D10930]  ->  S1PR5 (sphingosine-1-phosphate receptor  [HSA:53637]
+   * Fenfluramine [D07945]  ->  HTR1D (5-hydroxytryptamine receptor 1D) [HSA:3352]
+     Fenfluramine [D07945]  ->  HTR2C (5-hydroxytryptamine receptor 2C) [HSA:3358]
+     Mirtazapine hydrate [D11056]  ->  HTR2C (5-hydroxytryptamine receptor 2C) [HSA:3358]
+     Amosulalol hydrochloride [D01469]  ->  ADRA1D (adrenoceptor alpha 1D) [HSA:146]
+     Amantadine hydrochloride [D00777]  ->  GRIN2D (glutamate ionotropic receptor NM [HSA:2906]
+     Vapreotide acetate [D09988]  ->  SSTR5 (somatostatin receptor 5) [HSA:6755]
+     Methylephedrine [D08206]  ->  ADRA1D (adrenoceptor alpha 1D) [HSA:146]
+     Pimobendan [D01133]  ->  PDE3B (phosphodiesterase 3B) [HSA:5140]
+     Trazodone [D08626]  ->  HTR2C (5-hydroxytryptamine receptor 2C) [HSA:3358]
+     Memantine [D08174]  ->  GRIN2D (glutamate ionotropic receptor NM [HSA:2906]

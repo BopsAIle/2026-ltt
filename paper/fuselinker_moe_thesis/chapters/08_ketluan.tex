@@ -38,23 +38,24 @@ có đường đi ngắn, và độ tin cậy của thứ hạng.
 
 \subsection*{Q2 --- Khai thác văn bản láng giềng mà không tạo lối tắt}
 
-\textbf{Trả lời: có, bằng cơ chế out-of-fold ba nếp, và bảo đảm ấy kiểm chứng
+\textbf{Trả lời: có, bằng cơ chế out-of-fold ba fold, và bảo đảm ấy kiểm chứng
 được bằng thí nghiệm chứ không chỉ bằng lập luận.}
 
 Góc nhìn B (Mục~\ref{sec:dualview}) chuyển lân cận một bước của mỗi thực thể
 thành văn bản có cấu trúc. Nguy cơ hiển nhiên: nếu văn bản ấy được dựng từ
 toàn bộ $\Etr$ rồi dùng để huấn luyện trên chính $\Etr$, mô hình đọc được
-đáp án. Cơ chế out-of-fold (Mục~\ref{sec:oof}) chia $\Etr$ thành ba nếp và
-dựng riêng một bảng biểu diễn cho mỗi nếp từ \emph{phần bù} của nếp đó, nên
+đáp án. Cơ chế out-of-fold (Mục~\ref{sec:oof}) chia $\Etr$ thành ba fold và
+dựng riêng một bảng biểu diễn cho mỗi fold từ \emph{phần bù} của fold đó, nên
 mọi cạnh huấn luyện đều được chấm bằng một biểu diễn chưa từng thấy nó.
 
 Bằng chứng định lượng nằm ở hai chỗ. Thứ nhất, bộ kiểm thử tự động của
-Chương~\ref{ch:dulieu} xác nhận không một cạnh nào của nếp $k$ xuất hiện
-trong văn bản dùng cho nếp $k$. Thứ hai, thí nghiệm cắt bỏ
-(Bảng~\ref{tab:abl}) cho thấy bỏ bảng OOF góc nhìn B làm mất $-0{,}0045$ MRR
-trên KEGG50k và $-0{,}0051$ trên lát lạnh $c_2$ của Hetionet. Nếu góc nhìn B
-chỉ là một lối tắt, con số thứ hai phải \emph{tăng} khi gỡ bỏ nó, không phải
-giảm.
+Chương~\ref{ch:dulieu} xác nhận không một cạnh nào của fold $k$ xuất hiện
+trong văn bản dùng cho fold $k$. Thứ hai, thí nghiệm cắt bỏ
+(Bảng~\ref{tab:abl}) cho thấy thay bảng OOF bằng bảng dựng trên toàn bộ
+$\Etr$ làm mất $0{,}0045$ MRR trên KEGG50k và $0{,}0051$ trên lát lạnh $c_2$
+của Hetionet. Nếu giá trị của góc nhìn B chỉ đến từ việc ghi nhớ cạnh huấn
+luyện, thì bỏ ràng buộc OOF phải làm điểm kiểm tra \emph{tăng}; thực tế nó
+giảm, và giảm đúng ở lát mà cơ chế này được thiết kế cho.
 
 Bốn quy tắc dựng văn bản cũng đáng ghi nhận như đóng góp phương pháp, đặc
 biệt chiến lược chọn láng giềng lai ($2$ hub $+$ $3$ nút đặc thù bậc thấp):

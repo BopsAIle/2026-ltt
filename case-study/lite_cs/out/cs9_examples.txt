@@ -1,0 +1,72 @@
+########## DRUG_TARGET_GENE  (test, E=650)
+
+1) PER-SEED ROBUSTNESS
+   head->tail: best baseline = ppr 0.8713 | Lite per seed s42=0.9144 s43=0.9141 s44=0.9104 | worst seed +0.9104 vs baseline = +0.0391 OK (every seed wins)
+   tail->head: best baseline = ppr 0.7247 | Lite per seed s42=0.7678 s43=0.7862 s44=0.7682 | worst seed +0.7678 vs baseline = +0.0431 OK (every seed wins)
+
+2) CASES WHERE LITE IS RIGHT FIRST AND THE BEST BASELINE IS NOT
+
+   [drug/disease -> gene]  (best baseline = ppr)
+     Ritolukast [D02849]
+       -> CYSLTR1 (cysteinyl leukotriene receptor 1) [HSA:10800]   Lite rank 1 | ppr rank 25
+     Limaprost [D02722]
+       -> PTGER1 (prostaglandin E receptor 1) [HSA:5731]   Lite rank 1 | ppr rank 24
+     Histamine [D08040]
+       -> HRH3 (histamine receptor H3) [HSA:11255]   Lite rank 1 | ppr rank 14
+     Nerelimomab [D05146]
+       -> TNF (tumor necrosis factor) [HSA:7124]   Lite rank 1 | ppr rank 14
+     Remoxipride hydrochloride [D02683]
+       -> DRD2 (dopamine receptor D2) [HSA:1813]   Lite rank 1 | ppr rank 10
+     Amiloride [D07447]
+       -> SCNN1A (sodium channel epithelial 1 subunit al [HSA:6337]   Lite rank 1 | ppr rank 9
+
+   [gene -> drug/disease]  (best baseline = ppr)
+     SLC5A2 (solute carrier family 5 member 2) [HSA:6524]
+       -> Sotagliflozin [D10669]   Lite rank 1 | ppr rank 202
+     ADRA1A (adrenoceptor alpha 1A) [HSA:148]
+       -> Bevantolol hydrochloride [D01369]   Lite rank 1 | ppr rank 78
+     SLC6A3 (solute carrier family 6 member 3) [HSA:6531]
+       -> Bupropion hydrobromide [D07938]   Lite rank 1 | ppr rank 61
+     AGTR1 (angiotensin II receptor type 1) [HSA:185]
+       -> Azilsartan kamedoxomil [D08865]   Lite rank 1 | ppr rank 42
+     AGTR1 (angiotensin II receptor type 1) [HSA:185]
+       -> Candesartan cilexetil [D00626]   Lite rank 1 | ppr rank 42
+     HRH2 (histamine receptor H2) [HSA:3274]
+       -> Histamine phosphate [D04445]   Lite rank 1 | ppr rank 38
+
+3) TOP NOVEL PREDICTIONS (edge absent from train+valid+test)
+
+   Topiramate [D00537]  (36 known DRUG_TARGET_GENE edges in train)
+     1. GRIN2B (glutamate ionotropic receptor NMDA typ [HSA:2904]
+     2. GRIN1 (glutamate ionotropic receptor NMDA type [HSA:2902]
+     3. CHRM4 (cholinergic receptor muscarinic 4) [HSA:1132]
+     4. GRIN2A (glutamate ionotropic receptor NMDA typ [HSA:2903]
+     5. HRH1 (histamine receptor H1) [HSA:3269]
+
+   Amiodarone [D02910]  (20 known DRUG_TARGET_GENE edges in train)
+     1. CACNA1F (calcium voltage-gated channel subunit [HSA:778]
+     2. ADRB2 (adrenoceptor beta 2) [HSA:154]
+     3. CACNA1C (calcium voltage-gated channel subunit [HSA:775]
+     4. ADRA2A (adrenoceptor alpha 2A) [HSA:150]
+     5. ADRA2B (adrenoceptor alpha 2B) [HSA:151]
+
+   Acetylcholine chloride [D00999]  (19 known DRUG_TARGET_GENE edges in train)
+     1. ACHE (acetylcholinesterase (Yt blood group)) [HSA:43]
+     2. ADRA1B (adrenoceptor alpha 1B) [HSA:147]
+     3. HRH2 (histamine receptor H2) [HSA:3274]
+     4. ADRA1A (adrenoceptor alpha 1A) [HSA:148]
+     5. HRH1 (histamine receptor H1) [HSA:3269]
+
+   Glatiramer acetate [D04318]  (19 known DRUG_TARGET_GENE edges in train)
+     1. TNF (tumor necrosis factor) [HSA:7124]
+     2. CD86 (CD86 molecule) [HSA:942]
+     3. CD80 (CD80 molecule) [HSA:941]
+     4. CD74 (CD74 molecule) [HSA:972]
+     5. IL10 (interleukin 10) [HSA:3586]
+
+   Theophylline [D06103]  (18 known DRUG_TARGET_GENE edges in train)
+     1. ADORA2A (adenosine A2a receptor) [HSA:135]
+     2. ATP5F1E (ATP synthase F1 subunit epsilon) [HSA:514]
+     3. AAMP (angio associated migratory cell protein) [HSA:14]
+     4. ADRA1A (adrenoceptor alpha 1A) [HSA:148]
+     5. AADAC (arylacetamide deacetylase) [HSA:13]

@@ -561,7 +561,9 @@ def train_and_evaluate(args):
                 break
 
     # Calibrate the 11 monotonic pairwise weights strictly on OOF non-memorized Stage 1B logits (`E_id = 0`)!
-    if s3_steps > 0 and args.use_struct_pairwise:
+    # `--pair_calib 0` is the paper's ablation: the channels stay in the score (Stage 3 still picks a
+    # blend) but keep their initial weights instead of OOF-calibrated ones.
+    if s3_steps > 0 and args.use_struct_pairwise and args.pair_calib:
         if best["state"] is not None:
             model.load_state_dict(best["state"])
         used_s3 = calibrate_pairwise_oof(
@@ -914,6 +916,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--channels", default="", help="comma list of structural channel ids to keep (default all 11)")
     p.add_argument("--use_struct_pairwise", type=int, default=1)
     p.add_argument("--use_ptype", type=int, default=1, help="0 = ablate the P_type entity-type gate")
+    p.add_argument(
+        "--pair_calib",
+        type=int,
+        default=1,
+        help="0 = keep the structural channels but skip their OOF calibration "
+        "(--stage3_steps 0 would also disable the channels entirely)",
+    )
     p.add_argument(
         "--fixed_blend",
         type=float,

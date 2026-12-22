@@ -1,0 +1,128 @@
+================================================================================================
+== dg_dated [PREREG: year>=2019, synleak-clean]  gene -> disease  (PRE-REGISTERED direction)
+   n_edges=74  n_query_entities=74
+================================================================================================
+    1. nncopy  seeds=1  MRR 0.1268  H@1 0.068  H@3 0.162  H@10 0.230
+    2. lite    seeds=3  MRR 0.1251  H@1 0.068  H@3 0.122  H@10 0.230   *LITE*
+    3. flpp    seeds=3  MRR 0.1089  H@1 0.027  H@3 0.122  H@10 0.216
+    4. pprrw   seeds=1  MRR 0.0701  H@1 0.041  H@3 0.041  H@10 0.176
+    5. ppr     seeds=1  MRR 0.0679  H@1 0.041  H@3 0.068  H@10 0.135
+    6. aa      seeds=1  MRR 0.0515  H@1 0.027  H@3 0.027  H@10 0.081
+    7. pc      seeds=1  MRR 0.0501  H@1 0.027  H@3 0.027  H@10 0.081
+    8. pop     seeds=1  MRR 0.0287  H@1 0.000  H@3 0.027  H@10 0.054
+    9. klar    seeds=3  MRR 0.0196  H@1 0.000  H@3 0.014  H@10 0.041
+   10. cn      seeds=1  MRR 0.0156  H@1 0.000  H@3 0.014  H@10 0.054
+   --> Lite rank among 10 methods: 2
+   lite - aa      = +0.0736  CI95 [+0.0341,+0.1210]  PASS
+   lite - cn      = +0.1095  CI95 [+0.0624,+0.1613]  PASS
+   lite - flpp    = +0.0162  CI95 [-0.0193,+0.0565]  ns  
+   lite - klar    = +0.1055  CI95 [+0.0565,+0.1596]  PASS
+   lite - nncopy  = -0.0016  CI95 [-0.0417,+0.0425]  ns     <= best rival
+   lite - pc      = +0.0751  CI95 [+0.0358,+0.1224]  PASS
+   lite - pop     = +0.0965  CI95 [+0.0418,+0.1583]  PASS
+   lite - ppr     = +0.0572  CI95 [+0.0110,+0.1086]  PASS
+   lite - pprrw   = +0.0550  CI95 [+0.0097,+0.1059]  PASS
+
+================================================================================================
+== dg_dated [PREREG: year>=2019, synleak-clean]  disease -> gene
+   n_edges=74  n_query_entities=52
+================================================================================================
+    1. ppr     seeds=1  MRR 0.0472  H@1 0.027  H@3 0.054  H@10 0.081
+    2. lite    seeds=3  MRR 0.0451  H@1 0.000  H@3 0.041  H@10 0.135   *LITE*
+    3. pprrw   seeds=1  MRR 0.0335  H@1 0.014  H@3 0.027  H@10 0.068
+    4. flpp    seeds=3  MRR 0.0253  H@1 0.000  H@3 0.027  H@10 0.095
+    5. cn      seeds=1  MRR 0.0117  H@1 0.000  H@3 0.000  H@10 0.041
+    6. aa      seeds=1  MRR 0.0108  H@1 0.000  H@3 0.000  H@10 0.054
+    7. pc      seeds=1  MRR 0.0108  H@1 0.000  H@3 0.000  H@10 0.054
+    8. klar    seeds=3  MRR 0.0059  H@1 0.000  H@3 0.000  H@10 0.014
+    9. nncopy  seeds=1  MRR 0.0010  H@1 0.000  H@3 0.000  H@10 0.000
+   10. pop     seeds=1  MRR 0.0009  H@1 0.000  H@3 0.000  H@10 0.000
+   --> Lite rank among 10 methods: 2
+   lite - aa      = +0.0343  CI95 [+0.0097,+0.0661]  PASS
+   lite - cn      = +0.0333  CI95 [+0.0092,+0.0657]  PASS
+   lite - flpp    = +0.0197  CI95 [+0.0016,+0.0412]  PASS
+   lite - klar    = +0.0391  CI95 [+0.0134,+0.0725]  PASS
+   lite - nncopy  = +0.0441  CI95 [+0.0172,+0.0790]  PASS
+   lite - pc      = +0.0343  CI95 [+0.0097,+0.0661]  PASS
+   lite - pop     = +0.0441  CI95 [+0.0173,+0.0791]  PASS
+   lite - ppr     = -0.0021  CI95 [-0.0426,+0.0366]  ns     <= best rival
+   lite - pprrw   = +0.0116  CI95 [-0.0230,+0.0414]  ns  
+
+================================================================================================
+== dg_dated [year>=2019, all (leak not removed)]  gene -> disease  (PRE-REGISTERED direction)
+   n_edges=275  n_query_entities=266
+================================================================================================
+    1. lite    seeds=3  MRR 0.1419  H@1 0.069  H@3 0.135  H@10 0.284   *LITE*
+    2. nncopy  seeds=1  MRR 0.1381  H@1 0.069  H@3 0.145  H@10 0.287
+    3. flpp    seeds=3  MRR 0.1288  H@1 0.036  H@3 0.142  H@10 0.262
+    4. pc      seeds=1  MRR 0.0840  H@1 0.040  H@3 0.073  H@10 0.156
+    5. aa      seeds=1  MRR 0.0813  H@1 0.040  H@3 0.069  H@10 0.145
+    6. pprrw   seeds=1  MRR 0.0789  H@1 0.036  H@3 0.062  H@10 0.182
+    7. pop     seeds=1  MRR 0.0763  H@1 0.015  H@3 0.120  H@10 0.175
+    8. ppr     seeds=1  MRR 0.0593  H@1 0.022  H@3 0.058  H@10 0.131
+    9. klar    seeds=3  MRR 0.0363  H@1 0.000  H@3 0.040  H@10 0.084
+   10. cn      seeds=1  MRR 0.0304  H@1 0.007  H@3 0.033  H@10 0.065
+   --> Lite rank among 10 methods: 1
+   lite - aa      = +0.0606  CI95 [+0.0334,+0.0885]  PASS
+   lite - cn      = +0.1115  CI95 [+0.0859,+0.1389]  PASS
+   lite - flpp    = +0.0131  CI95 [-0.0124,+0.0387]  ns  
+   lite - klar    = +0.1056  CI95 [+0.0782,+0.1346]  PASS
+   lite - nncopy  = +0.0038  CI95 [-0.0200,+0.0282]  ns     <= best rival
+   lite - pc      = +0.0579  CI95 [+0.0314,+0.0850]  PASS
+   lite - pop     = +0.0656  CI95 [+0.0309,+0.1008]  PASS
+   lite - ppr     = +0.0826  CI95 [+0.0598,+0.1062]  PASS
+   lite - pprrw   = +0.0630  CI95 [+0.0411,+0.0871]  PASS
+
+================================================================================================
+== dg_dated [year>=2019, all (leak not removed)]  disease -> gene
+   n_edges=275  n_query_entities=126
+================================================================================================
+    1. ppr     seeds=1  MRR 0.0369  H@1 0.018  H@3 0.036  H@10 0.069
+    2. lite    seeds=3  MRR 0.0369  H@1 0.000  H@3 0.036  H@10 0.102   *LITE*
+    3. pprrw   seeds=1  MRR 0.0211  H@1 0.007  H@3 0.018  H@10 0.044
+    4. flpp    seeds=3  MRR 0.0199  H@1 0.000  H@3 0.018  H@10 0.047
+    5. cn      seeds=1  MRR 0.0139  H@1 0.004  H@3 0.011  H@10 0.029
+    6. aa      seeds=1  MRR 0.0133  H@1 0.004  H@3 0.015  H@10 0.036
+    7. pc      seeds=1  MRR 0.0119  H@1 0.004  H@3 0.011  H@10 0.033
+    8. klar    seeds=3  MRR 0.0084  H@1 0.000  H@3 0.007  H@10 0.015
+    9. nncopy  seeds=1  MRR 0.0018  H@1 0.000  H@3 0.000  H@10 0.004
+   10. pop     seeds=1  MRR 0.0009  H@1 0.000  H@3 0.000  H@10 0.000
+   --> Lite rank among 10 methods: 2
+   lite - aa      = +0.0236  CI95 [+0.0126,+0.0374]  PASS
+   lite - cn      = +0.0230  CI95 [+0.0118,+0.0365]  PASS
+   lite - flpp    = +0.0170  CI95 [+0.0050,+0.0328]  PASS
+   lite - klar    = +0.0285  CI95 [+0.0153,+0.0462]  PASS
+   lite - nncopy  = +0.0351  CI95 [+0.0207,+0.0546]  PASS
+   lite - pc      = +0.0250  CI95 [+0.0138,+0.0390]  PASS
+   lite - pop     = +0.0360  CI95 [+0.0218,+0.0552]  PASS
+   lite - ppr     = -0.0000  CI95 [-0.0182,+0.0185]  ns     <= best rival
+   lite - pprrw   = +0.0158  CI95 [+0.0014,+0.0323]  PASS
+
+================================================================================================
+== dg_dated [all years, synleak-clean]  gene -> disease  (PRE-REGISTERED direction)
+   n_edges=345  n_query_entities=330
+================================================================================================
+    1. lite    seeds=3  MRR 0.2057  H@1 0.099  H@3 0.212  H@10 0.345   *LITE*
+    2. flpp    seeds=3  MRR 0.1785  H@1 0.070  H@3 0.200  H@10 0.304
+    3. nncopy  seeds=1  MRR 0.1490  H@1 0.090  H@3 0.171  H@10 0.261
+    4. pprrw   seeds=1  MRR 0.1355  H@1 0.084  H@3 0.130  H@10 0.255
+    5. ppr     seeds=1  MRR 0.1120  H@1 0.061  H@3 0.116  H@10 0.229
+    6. pc      seeds=1  MRR 0.0712  H@1 0.032  H@3 0.064  H@10 0.148
+    7. aa      seeds=1  MRR 0.0709  H@1 0.032  H@3 0.061  H@10 0.145
+    8. pop     seeds=1  MRR 0.0702  H@1 0.029  H@3 0.090  H@10 0.148
+    9. klar    seeds=3  MRR 0.0670  H@1 0.009  H@3 0.070  H@10 0.142
+   10. cn      seeds=1  MRR 0.0213  H@1 0.000  H@3 0.014  H@10 0.067
+   --> Lite rank among 10 methods: 1
+   lite - aa      = +0.1349  CI95 [+0.1037,+0.1664]  PASS
+   lite - cn      = +0.1845  CI95 [+0.1518,+0.2172]  PASS
+   lite - flpp    = +0.0272  CI95 [+0.0054,+0.0502]  PASS   <= best rival
+   lite - klar    = +0.1387  CI95 [+0.1095,+0.1678]  PASS
+   lite - nncopy  = +0.0567  CI95 [+0.0295,+0.0839]  PASS
+   lite - pc      = +0.1346  CI95 [+0.1037,+0.1657]  PASS
+   lite - pop     = +0.1355  CI95 [+0.0963,+0.1739]  PASS
+   lite - ppr     = +0.0938  CI95 [+0.0662,+0.1212]  PASS
+   lite - pprrw   = +0.0702  CI95 [+0.0454,+0.0952]  PASS
+
+================================================================================================
+== dg_dated [all years, synleak-clean]  disease -> gene
+   n_edges=345  n_query_entities=164

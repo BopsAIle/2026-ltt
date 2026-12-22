@@ -4,7 +4,7 @@
 
 Chương này là chương bản lề của đề tài. Nó không trình bày một kết quả mới mà
 trả lời một câu hỏi thiết kế: \emph{cái gì trong kiến trúc tiền nhiệm là thực
-sự cần, và cái gì chỉ đang ở đó?} Câu trả lời quyết định toàn bộ hình hài của
+sự cần, và cái gì chỉ còn nằm lại vì quán tính?} Câu trả lời quyết định toàn bộ hình hài của
 \FLmoe{} ở Chương~\ref{ch:phuongphap}.
 
 Thứ tự lập luận là: chẩn đoán độ phức tạp dư thừa của FL++~v2
@@ -66,7 +66,7 @@ làm giảm điểm}. Một giai đoạn huấn luyện mà việc loại bỏ n
 \section{Sáu quyết định tinh gọn}\label{sec:sixdecisions}
 %---------------------------------------------------------------------
 
-\FLmoe{} giữ lại ba trụ cột đã được ablation xác nhận là thực sự tạo ra hiệu
+\FLmoe{} giữ lại ba trụ cột đã được nghiên cứu cắt bỏ xác nhận là thực sự tạo ra hiệu
 năng, tổ chức chúng thành một hỗn hợp ba chuyên gia \emph{tường minh}, và loại
 bỏ toàn bộ phần còn lại. Bảng~\ref{tab:slim} liệt kê sáu quyết định, mỗi quyết
 định kèm lý do.
@@ -88,7 +88,7 @@ Xương sống GNN & Hai nhánh song song: R-GCN khối đường chéo $+$ APPN
 Đầu giải mã & 4 đầu cộng trực tiếp (\cs{ComplEx\_full}, \cs{ComplEx\_sem}, \cs{RotatE}, \cs{W\_slot\_text}) $+$ cờ \cs{use\_cplx\_id} theo bộ dữ liệu & \textbf{Ba chuyên gia rõ vai trò} $+$ bộ định tuyến có điều kiện theo truy vấn, bị chặn biên & Bỏ hoàn toàn bảng nhúng theo mã định danh của ComplEx và khe văn bản; một kiến trúc duy nhất cho cả bốn bộ dữ liệu, không còn cờ rẽ nhánh.\\
 Hàm mất mát và điều chuẩn & $L_{\mathrm{main}}$ $+$ mất mát căn chỉnh (MSE) $+$ điều chuẩn N3 $+$ lạnh song phương & $L_{\mathrm{main}}$ $+$ phạt $L_2$ nhẹ trên phần dư $E_{\mathrm{rot}}$ $+$ mất mát lạnh song phương & Bỏ mất mát căn chỉnh và N3; giữ đúng hai thành phần có tác dụng đo được.\\
 \rowcolor{rowgray}
-Bộ máy đường đi & \textbf{11 kênh} ($22$ tham số mỗi quan hệ có hướng $+$ $11$ hệ số thang đo) & \textbf{4 kênh} khử mục tiêu: \cs{aa\_2hop}, \cs{ppr\_sym}, \cs{rel\_collab}, \cs{text\_hom} ($4$ trọng số mỗi quan hệ có hướng $+$ $4$ hệ số thang đo chung) & Cắt khoảng $62\%$--$63\%$ tham số của bộ máy đường đi, giảm mạnh nguy cơ quá khớp và rút gọn công thức xuống mức đọc được.\\
+Bộ máy đường đi & \textbf{11 kênh} ($22$ tham số mỗi quan hệ có hướng $+$ $11$ hệ số thang đo) & \textbf{4 kênh} khử mục tiêu: \cs{aa\_2hop}, \cs{ppr\_sym}, \cs{rel\_collab}, \cs{text\_hom} ($4$ trọng số mỗi quan hệ có hướng $+$ $4$ hệ số thang đo chung) & Cắt $61{,}6\%$--$63{,}0\%$ tham số của bộ máy đường đi, giảm mạnh nguy cơ quá khớp và rút gọn công thức xuống mức đọc được.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -143,19 +143,20 @@ thuận với $|\V|$; đồ thị càng lớn thì phần đó càng chiếm t�
 cách khác, kiến trúc tinh gọn \emph{mở rộng tốt hơn}, chứ không chỉ nhỏ hơn.
 
 Thứ hai, \textbf{bộ máy đường đi gần như miễn phí}. Ở cả bốn bộ dữ liệu, số
-tham số của chuyên gia đường đi chỉ gồm vài trăm giá trị -- cụ thể là
-$4(2|\R|+1)$ tham số -- so với hàng triệu tham số của phần nơ-ron. Đây là lý
+tham số của chuyên gia đường đi chỉ gồm vài chục tới vài trăm giá trị -- cụ
+thể là $4(2|\R|+1)$, tức từ 76 tham số trên KEGG50k tới 244 trên PrimeKG --
+so với hàng triệu tham số của phần nơ-ron. Đây là lý
 do đề tài không ngần ngại giữ lại trụ cột này dù đã cắt mọi thứ khác.
 
 \paragraph{Ba trụ cột được giữ lại} Việc cắt bỏ được dẫn dắt bởi một nguyên
-tắc: giữ đúng ba cơ chế mà ablation của thế hệ trước xác nhận là có đóng góp
+tắc: giữ đúng ba cơ chế mà nghiên cứu cắt bỏ của thế hệ trước xác nhận là có đóng góp
 đo được, và bỏ phần còn lại.
 
 \begin{enumerate}[label=\textbf{Trụ cột \arabic*.},leftmargin=3.2em]
   \item \textbf{Chuyên gia hình học có hướng.} Quan hệ trong KG y sinh phần
         lớn là bất đối xứng (một thuốc điều trị một bệnh, không phải ngược
         lại). Một chuyên gia mô hình hóa quan hệ như phép quay nắm được tính
-        bất đối xứng ấy, và đó là thành phần mà ablation cho thấy mất nhiều
+        bất đối xứng ấy, và đó là thành phần mà nghiên cứu cắt bỏ cho thấy mất nhiều
         điểm nhất khi loại bỏ.
   \item \textbf{Bộ máy tín hiệu đường đi.} Tín hiệu ``hai thực thể nối với
         nhau qua bao nhiêu đường, qua những ai'' là tín hiệu rẻ nhất và mạnh

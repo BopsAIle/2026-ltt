@@ -10,7 +10,7 @@ không cần MRR cao; nó cần biết $10$ cặp nào đáng tin.
 
 Chương này trả lời hai câu đó bằng ba nhóm thước đo đã định nghĩa ở
 Mục~\ref{sec:metrics}: $\mathrm{AUC}_{\mathrm{rank}}$, ROC/PR chuẩn hóa xác
-suất, và đường cong Risk--Coverage với AURC. Sau đó, Mục~\ref{sec:moe_internals}
+suất, và đường cong rủi ro--độ phủ với AURC. Sau đó, Mục~\ref{sec:moe_internals}
 mở nắp kiến trúc ra để xem ba chuyên gia thực sự chia việc với nhau như thế
 nào, và Mục~\ref{sec:beta} khảo sát động lực huấn luyện cùng độ nhạy của siêu
 tham số duy nhất được quét ở Bước~2b.
@@ -185,14 +185,14 @@ nhỏ nhưng dấu nhất quán và đơn điệu.
 Trên hai đồ thị nhiều hub, hành vi khác hẳn. Hetionet cho
 $\pi_{\mathrm{ind}} = 0{,}3260$ ở các thực thể khởi đầu lạnh ($\deg = 0$) rồi
 giảm dần xuống $0{,}3012$ ở nhóm hub $>50$; SuppKG đi theo đúng hình dạng đó
-($0{,}3087 \to 0{,}3025$). Nghĩa là trên đồ thị nhiều hub, router dồn quyền
+($0{,}3087 \to 0{,}3025$). Nghĩa là trên đồ thị nhiều hub, bộ định tuyến dồn quyền
 cho nhánh \cs{RotatE} tới sát trần $0{,}70$ ở các nút giàu cạnh, và chỉ nhả
 lại cho \cs{Sem-ComplEx} đúng ở chỗ nhánh nhúng theo chỉ số không có gì để
 nói --- thực thể chưa từng thấy.
 
 Điểm cần ghi nhận: trên Hetionet và SuppKG, $\pi_{\mathrm{ind}}$ nằm sát biên
 dưới $\pi_{\min} = 0{,}30$ ở hầu hết các nhóm bậc. Nếu không có ràng buộc đơn
-hình của Phương trình~\ref{eq:router}, router rất có thể đã trượt xuống $0$
+hình của Phương trình~\ref{eq:router}, bộ định tuyến rất có thể đã trượt xuống $0$
 và nhánh quy nạp sẽ chết hoàn toàn --- kéo theo mọi kết quả trên lát $c_2$ và
 $c_3$ về mức của các mô hình KGE. Ràng buộc đó không làm mô hình chính xác
 hơn, nhưng nó giữ cho mô hình không tự đánh mất một năng lực.
@@ -208,10 +208,10 @@ chiều nghịch.
 
 Đây chính là bằng chứng cho thấy bộ định tuyến \emph{làm việc}: biên độ biến
 thiên theo quan hệ ($0{,}4157$--$0{,}5290$) lớn hơn hẳn biên độ biến thiên
-theo bậc ($0{,}4661$--$0{,}4985$). Nói cách khác, cái mà router học được chủ
+theo bậc ($0{,}4661$--$0{,}4985$). Nói cách khác, cái mà bộ định tuyến học được chủ
 yếu là ``quan hệ này nên hỏi ai'', chứ không phải ``nút này giàu cạnh hay
-không''. Kết quả này cũng giải thích vì sao ở Bảng~\ref{tab:abl}, router cố
-định $0{,}5/0{,}5$ bám sát được router học: trung bình của dải
+không''. Kết quả này cũng giải thích vì sao ở Bảng~\ref{tab:abl}, bộ định
+tuyến cố định $0{,}5/0{,}5$ bám sát được bộ định tuyến học: trung bình của dải
 $0{,}4157$--$0{,}5290$ nằm rất gần $0{,}5$, nên trên một đồ thị mà phần lớn
 truy vấn thuộc vài quan hệ phổ biến, hai cấu hình gần như trùng nhau.
 
@@ -268,9 +268,9 @@ Quan hệ & MRR & $\mathrm{AUC}_{\mathrm{rank}}$ \\
 \end{center}
 
 Quan hệ \cs{CtD} --- thuốc điều trị bệnh, tức đúng bài toán tái định vị thuốc
---- đạt $0{,}3671$, gấp hơn chín lần MRR toàn cục. Đây là lý do
-Chương~\ref{ch:cs} chọn các case study theo từng quan hệ đích chứ không theo
-MRR tổng, và cũng là lời cảnh báo rằng một con số MRR duy nhất trên một KG
+--- đạt $0{,}3671$, gấp hơn ba lần MRR toàn cục và gấp chín lần MRR của
+\cs{Gr>G}. Đây là lý do Chương~\ref{ch:cs} chọn các nghiên cứu tình huống
+theo từng quan hệ đích chứ không theo MRR tổng, và cũng là lời cảnh báo rằng một con số MRR duy nhất trên một KG
 y sinh đa quan hệ có thể nói rất ít về giá trị sử dụng thực tế.
 
 %---------------------------------------------------------------------
@@ -312,10 +312,10 @@ Bảng~\ref{tab:params_cmp}, mọi kết quả trong hai chương vừa rồi đ
 ít hơn từ $48{,}7\%$ đến $75{,}1\%$ tham số.
 
 Điều đáng chú ý là \emph{không} có tương quan dương giữa số tham số và MRR:
-cấu hình nhỏ nhất (Hetionet, $9{,}32$ triệu) cho MRR thấp nhất, nhưng cấu
-hình lớn nhất (PrimeKG, $34{,}05$ triệu) cũng không cho MRR cao nhất --- vị
-trí đó thuộc về KEGG50k với $10{,}71$ triệu tham số. Quy mô tham số ở đây bị
-quyết định bởi $|\V|$ và $d$ của từng đồ thị, không bởi độ khó của bài toán.
+MRR thấp nhất không thuộc về cấu hình nhỏ nhất (Hetionet, $9{,}32$ triệu) mà
+thuộc về SuppKG với $16{,}66$ triệu tham số; còn cấu hình lớn nhất (PrimeKG,
+$34{,}05$ triệu) cũng không cho MRR cao nhất --- vị trí đó thuộc về KEGG50k
+với $10{,}71$ triệu tham số. Quy mô tham số ở đây bị quyết định bởi $|\V|$ và $d$ của từng đồ thị, không bởi độ khó của bài toán.
 Kết luận đúng là: trong dải này, thêm tham số không mua thêm độ chính xác,
 và đó chính là tiền đề của toàn bộ Chương~\ref{ch:tinhgon}.
 
@@ -334,6 +334,6 @@ hằng số.
 
 Một phát hiện của chương này sẽ định hình toàn bộ Chương~\ref{ch:cs}: giá trị
 sử dụng của hệ thống tập trung ở một số quan hệ đích cụ thể --- \cs{CtD} đạt
-$0{,}3671$ trong khi \cs{Gr>G} chỉ $0{,}0404$ --- nên các case study phải
-được thiết kế theo quan hệ, với tiêu chí thành công đặt ra \emph{trước} khi
+$0{,}3671$ trong khi \cs{Gr>G} chỉ $0{,}0404$ --- nên các nghiên cứu tình
+huống phải được thiết kế theo quan hệ, với tiêu chí thành công đặt ra \emph{trước} khi
 chạy.

@@ -136,6 +136,7 @@ def main():
     ap.add_argument("--max_steps", type=int, default=0, help="stop after this many optimiser steps (budget runs)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--save_ranks", action="store_true")
+    ap.add_argument("--save_ckpt", default="", help="path to torch.save the best state_dict (for case studies)")
     args = ap.parse_args()
 
     sched = default_schedule(args.data)
@@ -226,6 +227,10 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     with open(OUT_DIR / f"results_{args.data}.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")
+    if args.save_ckpt:
+        os.makedirs(os.path.dirname(args.save_ckpt), exist_ok=True)
+        torch.save({"state_dict": best[1], "args": vars(args), "best_valid_mrr": best[0]}, args.save_ckpt)
+        print(f"  saved checkpoint -> {args.save_ckpt}", flush=True)
     if args.save_ranks:
         rd = OUT_DIR / "ranks"
         rd.mkdir(exist_ok=True)

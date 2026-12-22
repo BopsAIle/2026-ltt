@@ -17,8 +17,8 @@ PrimeKG.}\label{tab:hp}
 \midrule
 Chiếu đầu vào & Z-score từng chiều $\to$ \cs{Linear(768, d)} $\to$
 \cs{LayerNorm} $\to$ \cs{Dropout(0,2)} $\to$ chuẩn hóa $L_2$, dùng chung cho
-cả góc nhìn A và góc nhìn B; bảng nhúng gốc đóng băng; xoay vòng 3 nếp OOF
-theo epoch ở Bước~1 và mặt nạ $\deg_{G_k}(v)>0$ theo đúng nếp ở Bước~2a \\
+cả góc nhìn A và góc nhìn B; bảng nhúng gốc đóng băng; xoay vòng 3 fold OOF
+theo epoch ở Bước~1 và mặt nạ $\deg_{G_k}(v)>0$ theo đúng fold ở Bước~2a \\
 \rowcolor{rowgray}
 Chiều ẩn $d$ & $512$ / $384$ / $384$ / $256$ \\
 Xương sống R-GCN & $L = 2$ tầng dư ($L = 1$ trên PrimeKG); số cơ sở khối
@@ -46,8 +46,8 @@ $\lambda_{\mathrm{cold}}$ $0{,}10 / 0{,}40 / 0{,}30 / 0{,}30$; tập con valid
 nhanh: toàn bộ / $5\,000$ / $5\,000$ / $5\,000$ \\
 \rowcolor{rowgray}
 Bước 2a (Path-OOF) & AdamW với \cs{lr} $= 0{,}05$, \cs{wd} $= 10^{-3}$;
-$160 / 140 / 140 / 80$ bước (trên PrimeKG, cả hai ngân sách $1\,200$ và
-$600$ bước đều dùng $60$ bước hiệu chỉnh); cỡ lô $256 / 128 / 64 / 64$; đặt
+$160 / 140 / 140 / 60$ bước (giá trị mặc định cho PrimeKG là $80$, nhưng cả
+hai ngân sách $600$ và $1\,200$ bước đều dùng $60$ bước hiệu chỉnh); cỡ lô $256 / 128 / 64 / 64$; đặt
 $E_{\mathrm{rot}} = 0$ trên logit OOF \\
 Bước 2b (trộn) & Quét lưới $\beta \in \{0{,}20,\allowbreak 0{,}40,\allowbreak
 0{,}65,\allowbreak 0{,}90,\allowbreak 1{,}25,\allowbreak 1{,}65,\allowbreak

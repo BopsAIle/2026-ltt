@@ -1,0 +1,74 @@
+[CONFIRM] kegg50k test rels=['DISEASE_GENE'] E=220 seeds=[42, 43, 44]
+
+  [calc] lite_s42   (3s)
+  [calc] lite_s43   (2s)
+  [calc] lite_s44   (2s)
+  [calc] pop        (0s)
+  [calc] pc         (0s)
+  [calc] aa         (0s)
+  [calc] textcos    (1s)
+  [calc] nncopy     (0s)
+  [calc] ppr        (0s)
+  [calc] pprrw      (0s)
+====================================================================================================
+== kegg50k__test__DISEASE_GENE  [head -> tail]  n_edges=220  n_query_entities=179  candidate_pool=3289
+====================================================================================================
+   lite      MRR 0.2771  H@1 0.123  H@3 0.300  H@10 0.473  *LITE*
+   ppr       MRR 0.2251  H@1 0.118  H@3 0.259  H@10 0.441
+   pprrw     MRR 0.1856  H@1 0.091  H@3 0.200  H@10 0.373
+   pc        MRR 0.1325  H@1 0.077  H@3 0.127  H@10 0.268
+   aa        MRR 0.1250  H@1 0.064  H@3 0.132  H@10 0.259
+   nncopy    MRR 0.1153  H@1 0.055  H@3 0.127  H@10 0.255
+   textcos   MRR 0.0576  H@1 0.036  H@3 0.059  H@10 0.082
+   pop       MRR 0.0296  H@1 0.018  H@3 0.023  H@10 0.045
+
+   best non-learned baseline = ppr
+   lite - pop      = +0.2475  CI95 [+0.1977,+0.2988]  W/L 203/15  PASS
+   lite - pc       = +0.1446  CI95 [+0.0937,+0.1984]  W/L 164/49  PASS
+   lite - aa       = +0.1522  CI95 [+0.1026,+0.2046]  W/L 164/50  PASS
+   lite - textcos  = +0.2195  CI95 [+0.1669,+0.2740]  W/L 188/31  PASS
+   lite - nncopy   = +0.1618  CI95 [+0.1204,+0.2061]  W/L 188/23  PASS
+   lite - ppr      = +0.0521  CI95 [+0.0058,+0.0968]  W/L 125/84  PASS   <= BEST RIVAL
+   lite - pprrw    = +0.0915  CI95 [+0.0539,+0.1308]  W/L 142/65  PASS
+
+   screening budget (pool = 3289 candidates, random hit-rate = k/pool):
+       k                lite               ppr            random
+       1     0.123 (403.6x)   0.118 (388.7x)            0.0003
+       5     0.382 (251.2x)   0.323 (212.3x)            0.0015
+      10     0.473 (155.5x)   0.441 (145.0x)            0.0030
+      20     0.586 ( 96.4x)   0.573 ( 94.2x)            0.0061
+      50     0.695 ( 45.7x)   0.709 ( 46.6x)            0.0152
+   assays needed to recover 50% of true links: lite 11  vs  ppr 13  (saving +2)
+   assays needed to recover 80% of true links: lite 100  vs  ppr 134  (saving +34)
+
+====================================================================================================
+== kegg50k__test__DISEASE_GENE  [tail -> head]  n_edges=220  n_query_entities=206  candidate_pool=1657
+====================================================================================================
+   lite      MRR 0.4260  H@1 0.236  H@3 0.473  H@10 0.627  *LITE*
+   pprrw     MRR 0.3450  H@1 0.227  H@3 0.409  H@10 0.555
+   ppr       MRR 0.3302  H@1 0.218  H@3 0.395  H@10 0.545
+   nncopy    MRR 0.2426  H@1 0.177  H@3 0.277  H@10 0.364
+   aa        MRR 0.2349  H@1 0.145  H@3 0.259  H@10 0.405
+   pc        MRR 0.2215  H@1 0.141  H@3 0.232  H@10 0.395
+   textcos   MRR 0.0520  H@1 0.032  H@3 0.055  H@10 0.082
+   pop       MRR 0.0371  H@1 0.018  H@3 0.023  H@10 0.055
+
+   best non-learned baseline = pprrw
+   lite - pop      = +0.3889  CI95 [+0.3361,+0.4414]  W/L 196/23  PASS
+   lite - pc       = +0.2046  CI95 [+0.1486,+0.2597]  W/L 148/59  PASS
+   lite - aa       = +0.1912  CI95 [+0.1383,+0.2440]  W/L 143/61  PASS
+   lite - textcos  = +0.3740  CI95 [+0.3199,+0.4270]  W/L 206/13  PASS
+   lite - nncopy   = +0.1834  CI95 [+0.1381,+0.2307]  W/L 150/44  PASS
+   lite - ppr      = +0.0958  CI95 [+0.0458,+0.1476]  W/L 130/62  PASS
+   lite - pprrw    = +0.0810  CI95 [+0.0401,+0.1233]  W/L 121/66  PASS   <= BEST RIVAL
+
+   screening budget (pool = 1657 candidates, random hit-rate = k/pool):
+       k                lite             pprrw            random
+       1     0.236 (391.7x)   0.227 (376.6x)            0.0006
+       5     0.568 (188.3x)   0.482 (159.7x)            0.0030
+      10     0.627 (103.9x)   0.555 ( 91.9x)            0.0060
+      20     0.741 ( 61.4x)   0.632 ( 52.3x)            0.0121
+      50     0.868 ( 28.8x)   0.759 ( 25.2x)            0.0302
+   assays needed to recover 50% of true links: lite 4  vs  pprrw 6  (saving +2)
+   assays needed to recover 80% of true links: lite 27  vs  pprrw 88  (saving +61)
+

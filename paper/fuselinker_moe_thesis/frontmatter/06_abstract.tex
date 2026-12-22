@@ -27,13 +27,13 @@ backbone. On top of it, \emph{Expert~1} (\cs{Sem-ComplEx}) reasons purely
 inductively, independently of entity identifiers; \emph{Expert~2}
 (\cs{RotatE}, Euclidean) models directed relations with a bounded entity
 residual and is fused with Expert~1 through a query-conditioned router clamped
-to $[0{,}30;\,0{,}70]$ with a KL balance regulariser; \emph{Expert~3}
+to $[0.30;\,0.70]$ with a KL balance regulariser; \emph{Expert~3}
 (\cs{Path-4Ch}) is a leakage-free four-channel path-signal engine (2-hop
 Adamic--Adar, personalised PageRank, relation-wise collaborative filtering and
 textual similarity) with homogeneous-graph path imputation for degree-0
 candidates, calibrated out-of-fold in Step~2. In the deployed configuration the
-model uses only $9{,}32$--$34{,}05$ million trainable parameters, a reduction
-of $48{,}7$--$75{,}1\%$ relative to FL++~v2 on the same datasets.
+model uses only $9.32$--$34.05$ million trainable parameters, a reduction
+of $48.7$--$75.1\%$ relative to FL++~v2 on the same datasets.
 
 \smallskip
 \noindent\textbf{Results.}
@@ -42,12 +42,12 @@ PrimeKG) with three text encoders (PubMedBERT, BERT Base, Flan-T5 Base),
 \FLmoe{} outperforms all ten standard KGE/GNN baselines, the original
 FuseLinker, KLaR and the popularity model on \textbf{12/12} combinations
 (dataset $\times$ encoder). With PubMedBERT over three seeds it reaches an MRR
-of $0{,}6009\pm0{,}0009$ on KEGG50k, $0{,}1207\pm0{,}0016$ on Hetionet and
-$0{,}1055\pm0{,}0004$ on SuppKG; on PrimeKG it reaches $0{,}2711$--$0{,}2820$
-under a fair 600-step budget and $0{,}2928$--$0{,}3037$ at 1\,200 steps. On
+of $0.6009\pm0.0009$ on KEGG50k, $0.1207\pm0.0016$ on Hetionet and
+$0.1055\pm0.0004$ on SuppKG; on PrimeKG it reaches $0.2711$--$0.2820$
+under a fair 600-step budget and $0.2928$--$0.3037$ at 1\,200 steps. On
 discriminative evaluation it leads $\mathrm{AUC}_{\mathrm{rank}}$ on all four
-KGs ($0{,}99494$ / $0{,}95140$ / $0{,}96862$ / $0{,}99626$) and attains
-$\mathrm{AURC}_{@10}=0{,}0822$ on KEGG50k, meaning its confidence ordering is
+KGs ($0.99494$ / $0.95140$ / $0.96862$ / $0.99626$) and attains
+$\mathrm{AURC}_{@10}=0.0822$ on KEGG50k, meaning its confidence ordering is
 usable for \emph{selective prediction}. Three applied case studies confirm
 value beyond a random split. The thesis also states the negative results
 plainly: criterion C2 of the first case study is not met in the strict

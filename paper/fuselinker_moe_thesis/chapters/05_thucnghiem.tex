@@ -21,7 +21,7 @@ Mục~\ref{sec:ablation} chứ không bị giấu trong bảng.
 Phần lớn khoảng cách giữa các con số được công bố trong tài liệu dự đoán liên
 kết trên KG y sinh không đến từ mô hình, mà đến từ giao thức. Một mô hình
 xếp hạng trên $50$ ứng viên âm lấy mẫu sẽ luôn \emph{trông} tốt hơn một mô
-hình xếp hạng trên toàn bộ $|\V|$; một mô hình đọc embedding văn bản từ một
+hình xếp hạng trên toàn bộ $|\V|$; một mô hình đọc nhúng văn bản từ một
 PLM mạnh hơn sẽ luôn trông tốt hơn một mô hình đọc từ PLM yếu hơn, dù phần
 đồ thị của nó tệ hơn. Vì vậy đề tài cố định năm nguyên tắc sau cho \emph{mọi}
 con số xuất hiện trong chương này.
@@ -33,7 +33,7 @@ con số xuất hiện trong chương này.
         trên $129\,375$ thực thể, mọi mô hình dùng \emph{chung} một tập con
         $50\,000$ cạnh test được rút cố định một lần.
   \item \textbf{Đồng bộ nguồn văn bản.} Khi so \FLmoe{} với FuseLinker gốc và
-        KLaR, cả ba đọc cùng một bộ embedding văn bản, sinh từ cùng một PLM,
+        KLaR, cả ba đọc cùng một bộ nhúng văn bản, sinh từ cùng một PLM,
         trên cùng một chuỗi mô tả thực thể (Mục~\ref{sec:dualview}). Mỗi lần
         đổi PLM thì cả ba cùng đổi. Nhờ vậy chênh lệch còn lại là chênh lệch
         kiến trúc, không phải chênh lệch bộ mã hóa.
@@ -45,7 +45,7 @@ con số xuất hiện trong chương này.
         ghi rõ là một hạt giống.
   \item \textbf{Xếp hạng toàn bộ có lọc.} Không lấy mẫu ứng viên âm. Mọi truy
         vấn xếp hạng trên toàn bộ $|\V|$, lọc hết các đáp án đúng khác đã biết,
-        tính cả hai chiều đoán đầu và đoán đuôi, ties tính $0{,}5$
+        tính cả hai chiều đoán đầu và đoán đuôi, đồng điểm tính nửa hạng ($0{,}5$)
         (Mục~\ref{sec:fullrank}). Kèm theo đó là bốn lát quy nạp $c_1$--$c_4$
         của Bảng~\ref{tab:slices}.
   \item \textbf{Ngân sách tối ưu khớp từng nhóm đối chuẩn.} PrimeKG là chỗ
@@ -369,7 +369,7 @@ Một chi tiết đáng để ý và đề tài không làm mờ: trên PrimeKG,
 $0{,}0598$; $0{,}0924$ so với $0{,}0832$), dù kém hơn ở tầng hub và kém hơn
 về MRR tổng. Diễn giải hợp lý: huấn luyện lâu hơn kéo mô hình về phía phân
 bố tần suất của đồ thị, tức là về phía các hub. Nếu mục tiêu triển khai là
-phát hiện liên kết ở vùng thưa --- đúng kịch bản của các case study ở
+phát hiện liên kết ở vùng thưa --- đúng kịch bản của các nghiên cứu tình huống ở
 Chương~\ref{ch:cs} --- thì ngân sách ngắn hơn có thể là lựa chọn đúng.
 
 %---------------------------------------------------------------------
@@ -388,8 +388,8 @@ sai.
 \begin{table}[htbp]
 \centering\small
 \caption{Cắt bỏ theo thành phần của \FLmoe{} (PubMedBERT, hạt giống $42$;
-$\Delta$ tính đối chiếu trực tiếp với cấu hình đầy đủ cùng hạt
-giống).}\label{tab:abl}
+$\Delta$ tính đối chiếu trực tiếp với cấu hình đầy đủ cùng hạt giống). In đậm
+giá trị thấp nhất mỗi cột, tức cấu hình chịu tổn thất nặng nhất.}\label{tab:abl}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcrcrcr@{}}
 \toprule
@@ -407,7 +407,7 @@ bỏ R-GCN (\cs{L=0}) & 0,5876 & $-$0,0129 & 0,1202 & $-$0,0021 & 0,1061 & +0,00
 bỏ bảng OOF góc nhìn B & 0,5960 & $-$0,0045 & 0,1220 & $-$0,0002 & 0,0982 & $-$0,0051 \\
 bỏ Sem-ComplEx & 0,5966 & $-$0,0038 & 0,1208 & $-$0,0014 & 0,0996 & $-$0,0037 \\
 bỏ cổng $P_{\mathrm{type}}$ & 0,6002 & $-$0,0003 & 0,1223 & +0,0000 & 0,1033 & $-$0,0000 \\
-router cố định 0,5/0,5 & 0,5991 & $-$0,0014 & 0,1226 & +0,0003 & 0,1052 & +0,0019 \\
+định tuyến cố định 0,5/0,5 & 0,5991 & $-$0,0014 & 0,1226 & +0,0003 & 0,1052 & +0,0019 \\
 bỏ $\mathcal{L}_{\mathrm{cold}}$ ($\lambda{=}0$) & -- & -- & 0,1188 & $-$0,0034 & 0,1027 & $-$0,0006 \\
 bỏ bù bậc 0 ($S_{\mathrm{text}}$)$^\ast$ & -- & -- & 0,1223 & +0,0000 & 0,0997 & $-$0,0037 \\
 \bottomrule
@@ -438,15 +438,15 @@ $P_{\mathrm{type}}$ sẽ cải thiện đáng kể nhờ loại bỏ ứng viên
 liệu không ủng hộ cả hai:
 
 \begin{itemize}[leftmargin=1.4em]
-  \item \textbf{Router cố định $0{,}5/0{,}5$ nhỉnh hơn router học trên
-        Hetionet}: $0{,}1226$ so với $0{,}1222$, tức $+0{,}0003$ \emph{về
+  \item \textbf{Bộ định tuyến cố định $0{,}5/0{,}5$ nhỉnh hơn bộ định tuyến
+        học trên Hetionet}: $0{,}1226$ so với $0{,}1222$, tức $+0{,}0003$ \emph{về
         phía cấu hình cố định}, và trên lát $c_2$ còn cao hơn ($0{,}1052$ so
-        với $0{,}1033$). Router học chỉ thắng trên KEGG50k ($+0{,}0014$).
+        với $0{,}1033$). Bộ định tuyến học chỉ thắng trên KEGG50k ($+0{,}0014$).
         Cách đọc đúng của con số này: trên Hetionet, cơ chế định tuyến
         \emph{không} đem lại lợi ích đo được; đóng góp thực sự của thiết kế
         định tuyến ở đây là \emph{ngăn sập} --- đơn hình bị chặn
         $[0{,}30,\,0{,}70]$ cùng $\mathcal{L}_{\mathrm{bal}}$ giữ cho trọng
-        số không trôi về một chuyên gia, và kết quả là router học bám sát
+        số không trôi về một chuyên gia, và kết quả là bộ định tuyến học bám sát
         cấu hình cố định thay vì tệ hơn nó. Đó là một bảo đảm về độ ổn định,
         không phải một cải thiện về độ chính xác, và đề tài không nên tuyên
         bố quá lên.
@@ -483,5 +483,5 @@ $P_{\mathrm{type}}$).
 Điều chương này chưa trả lời là chất lượng của \emph{thứ hạng} khi dùng để ra
 quyết định: một hệ thống có MRR cao vẫn có thể đưa ra danh sách mà người dùng
 không biết nên tin tới đâu. Chương~\ref{ch:auc} xử lý câu hỏi đó bằng AUC,
-PR-AUC và đường cong Risk--Coverage, đồng thời mổ xẻ bên trong bộ định tuyến
+PR-AUC và đường cong rủi ro--độ phủ, đồng thời mổ xẻ bên trong bộ định tuyến
 để xem ba chuyên gia thực sự chia việc với nhau như thế nào.
