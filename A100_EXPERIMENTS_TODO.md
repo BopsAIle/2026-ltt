@@ -41,8 +41,10 @@ Tài liệu này liệt kê toàn bộ các thí nghiệm cần chạy bổ sung
 | **Ngân sách PrimeKG** | Cắt ngắn `1.200` bước (KLaR chỉ `600` bước); Budget B (`4 epochs`) thiếu FL-MoE, Lite, RGCN, TransR | Chạy đủ **4 epochs** (hội tụ) cho mọi mô hình + khớp ngân sách cho KLaR |
 | **Tập con đánh giá** | PrimeKG chỉ chấm `test_subset=50.000` (12,3% test); 3 bộ lớn chỉ chấm `valid_subset=5.000`; PrimeKG tắt `eval_slot` | Chấm **toàn bộ tập test (`--test_subset 0`)** và **toàn bộ valid (`--valid_subset 0`)** |
 | **Số hạt giống (Seeds)** | PrimeKG hầu hết chỉ có **1 seed (`42`)**; Ablation FL-MoE & Lite (Hetionet) chỉ **1 seed** | Chạy đủ **3 seeds (`42, 43, 44`)** cho mọi cấu hình chính và ablation |
-| **Baseline KGE/GNN** | ConvE bị ép `dim=200`; RGCN (Het/SuppKG) ép `dim=200, batch=8192`; PrimeKG ép `dim=200`; KEGG chỉ thử tới `dim=400` (vs `512`) | Mở rộng `dim` công bằng + chạy bù RGCN/TransR Budget B trên PrimeKG |
-| **Phạm vi Ablation & AUC/AURC** | Ablation bỏ qua SuppKG & PrimeKG; AUC/AURC bỏ qua PrimeKG | Chạy đủ trên **cả 4 KG** với 3 seeds |
+| **Baseline KGE/GNN** | ConvE bị ép `dim=200`; RGCN (Het/SuppKG) ép `dim=200, batch=8192`; ProjE/TransR/RESCAL/TransE (Het/SuppKG) dừng ở `dim=200`; PrimeKG ép `dim=200`; KEGG chỉ thử tới `dim=400` (vs `512`); thiếu baseline đường đi hiện đại (NBFNet/RED-GNN) | Mở rộng `dim` công bằng + chạy bù RGCN/TransR Budget B trên PrimeKG + bổ sung baseline đường đi hiện đại |
+| **Phạm vi Ablation & AUC/AURC** | Ablation bỏ qua SuppKG & PrimeKG; FL-MoE AUC/AURC thiếu RotatE (KGE tốt nhất SuppKG) & chấm TransE/RGCN bằng logit thô (`PR_1:100` trống); Lite chưa có AUC/AURC trên cả 4 KG | Chạy đủ Ablation & AUC/AURC (softmax thống nhất, đủ `PR_1:100`, đủ top KGE) trên **cả 4 KG** với 3 seeds |
+| **Đối chứng `PrismLink − Stage-1B`** | Mới có trên KEGG50k & Hetionet; thiếu trên SuppKG & PrimeKG | Chạy bù `PrismLink − Stage-1B` (3 seeds) trên SuppKG & PrimeKG để kiểm chứng công bằng đóng góp của Lite |
+| **Hiệu năng hệ thống & Đồng bộ 2 paper** | Lite thiếu SuppKG ở C3/C5, chưa benchmark thời gian/VRAM cùng phần cứng với PrismLink & FL-MoE; bảng chính Lite dùng số KLaR cũ & lệch số seed; chưa có kiểm định cặp trên rank | Benchmark Time/VRAM/Params cùng A100 + kiểm định thống kê trên rank + đồng bộ số liệu baseline giữa 2 paper |
 
 ---
 
@@ -89,6 +91,34 @@ for enc in pubmedbert bert flant5; do
 done
 ```
 
+### P0.2b. FuseLinker-MoE trên PrimeKG — Bù đủ 3 seeds cho mốc ngân sách ngắn (600 & 1.200 bước)
+Nếu paper FL-MoE vẫn giữ đối sánh ngân sách ngắn công bằng với KLaR (`600` bước) và KGE (`1.200` bước), hiện tại mốc 600 bước (cả 3 encoder) và mốc 1.200 bước (`bert`, `flant5`) mới có 1 seed (`42`). Chạy bù seed `43, 44`:
+```bash
+# Mốc 600 bước (3 encoders, bù seed 43, 44)
+for enc in pubmedbert bert flant5; do
+  for s in 43 44; do
+    python -m fuselinker_moe.train \
+      --data primekg --encoder "${enc}" --seed "${s}" \
+      --max_steps 600 --batch_size 2048 --chunk_size 256 --eval_batch_size 256 \
+      --path_batch_size 128 --lr_sparse 3e-3 --lr_neural 2e-3 --gnn_refresh 64 \
+      --valid_subset 0 --test_subset 0 --vram_frac 0 \
+      --tag _v4_b600_full
+  done
+done
+
+# Mốc 1.200 bước (bù seed 43, 44 cho bert và flant5)
+for enc in bert flant5; do
+  for s in 43 44; do
+    python -m fuselinker_moe.train \
+      --data primekg --encoder "${enc}" --seed "${s}" \
+      --max_steps 1200 --batch_size 2048 --chunk_size 256 --eval_batch_size 256 \
+      --path_batch_size 128 --lr_sparse 3e-3 --lr_neural 2e-3 --gnn_refresh 64 \
+      --valid_subset 0 --test_subset 0 --vram_frac 0 \
+      --tag _v4_b1200_full
+  done
+done
+```
+
 ### P0.3. PrismLink-Lite (`prismlink_lite`) trên PrimeKG — Full 4 epochs, 2-layer R-GCN, 3 seeds × 3 encoders
 ```bash
 LITE="--stage1b_epochs 0 --lambda_align 0 --use_appnp 0 --use_knn_hom 0 --use_slot 0 --simple_proj 1 --channels 2,5,8,9,10"
@@ -109,8 +139,31 @@ done
 ```
 
 ### P0.4. Chạy bù KLaR & FuseLinker (gốc) trên PrimeKG
-- **KLaR** (`klar/scripts/run_primekg.py`): chạy khớp ngân sách với các mô hình trên (**1.200 bước** và **4 epochs**), đủ **3 seeds × 3 encoders**, chấm trên cùng tập test toàn bộ (`test_subset=0`).
+- **KLaR** (`klar/scripts/run_primekg.py`): chạy khớp ngân sách với các mô hình trên (**600 bước**, **1.200 bước** và **4 epochs**), đủ **3 seeds × 3 encoders**, chấm trên cùng tập test toàn bộ (`test_subset=0`).
 - **FuseLinker (gốc)** (`FuseLinker2026/`): chạy bổ sung trên **PrimeKG** (3 seeds × 3 encoders) vì hiện tại bảng chính hoàn toàn chưa có số liệu FuseLinker gốc trên PrimeKG.
+
+### P0.5. Chạy bù đối chứng `PrismLink − Stage-1B` (`abl_no_1b`) trên SuppKG & PrimeKG
+Chính bản thảo PrismLink-Lite chỉ ra phần lớn mức tăng MRR đến từ việc bỏ Giai đoạn 1B (`PrismLink − Stage-1B` đạt `0,6171` trên KEGG50k và `0,1266` trên Hetionet), nhưng biến thể đối chứng này hiện **thiếu hoàn toàn trên SuppKG và PrimeKG**. Chạy bù đủ 3 seeds để kiểm chứng công bằng đóng góp cắt 6 mô-đun còn lại của Lite:
+```bash
+# SuppKG (3 seeds, PubMedBERT)
+for s in 42 43 44; do
+  python -m fuselinker_v2.train \
+    --data suppkg_v1 --encoder pubmedbert --seed "${s}" \
+    --stage1b_epochs 0 --valid_subset 0 --test_subset 0 \
+    --vram_frac 0 --save_ranks 1 --tag _a100_abl_no1b
+done
+
+# PrimeKG (3 seeds, 2-layer R-GCN, 4 epochs, full test)
+for s in 42 43 44; do
+  python -m fuselinker_v2.train \
+    --data primekg --encoder pubmedbert --seed "${s}" \
+    --stage1b_epochs 0 --rgcn_layers 2 --dim 384 --inter_dim 512 --num_bases 24 \
+    --stage2_epochs 4 --max_steps 0 --gnn_refresh_2 64 \
+    --batch_size 2048 --chunk_size 512 --eval_batch_size 256 \
+    --valid_subset 0 --test_subset 0 --eval_slot 1 \
+    --vram_frac 0 --save_ranks 1 --tag _a100_2l_ep4_abl_no1b
+done
+```
 
 ---
 
@@ -157,7 +210,8 @@ done
     # Chọn lr tốt nhất trên valid rồi chạy thêm seed 43, 44
   done
   ```
-- **ConvE trên KEGG50k, Hetionet, SuppKG:** trước đây luôn bị khóa `dim=200`. Chạy bổ sung `dim=400` (3 seeds).
+- **ConvE, ProjE, TransR, RESCAL, TransE trên KEGG50k, Hetionet, SuppKG:** trước đây ConvE luôn bị khóa `dim=200`, còn trên Hetionet/SuppKG các mô hình `ProjE`, `TransR`, `RESCAL`, `TransE` cũng dừng ở `dim=200`. Chạy bổ sung `dim=400` (3 seeds, `valid_subset=0`).
+- **RGCN trên KEGG50k (đủ 3 seeds):** đảm bảo có đủ 3 seeds (`42, 43, 44`) ở `dim=400` và `dim=512` (bảng chính PrismLink-Lite hiện đang trích 1 seed `cs`).
 - **Top KGE/GNN trên KEGG50k (`RGCN`, `ComplEx`, `DistMult`, `Analogy`, `RotatE`):** trước đây chỉ dò tối đa `dim=400`, thấp hơn `dim=512` của PrismLink/MoE/Lite. Chạy bổ sung `dim=512` (3 seeds):
   ```bash
   for model in RGCN ComplEx DistMult Analogy RotatE; do
@@ -168,6 +222,9 @@ done
     done
   done
   ```
+
+### P1.4. Bổ sung baseline GNN đường đi hiện đại (NBFNet / RED-GNN)
+Cả FL-MoE lẫn PrismLink-Lite đều dựa mạnh vào tín hiệu đường đi nhiều bước nhưng hiện mới so sánh với 10 KGE/GNN kinh điển (2013–2019), FuseLinker gốc và KLaR. Trên A100, chạy bổ sung ít nhất 1 baseline đường đi hiện đại (**NBFNet** hoặc **RED-GNN**) trên cùng tệp chia tách của cả 4 KG (3 seeds, giao thức xếp hạng toàn bộ có lọc) để đảm bảo đối chứng hiện đại công bằng.
 
 ---
 
@@ -196,13 +253,16 @@ for ds in kegg50k hetionet_aligned suppkg_v1 primekg; do
 done
 ```
 
-### P2.2. FuseLinker-MoE — Cấu hình đồng nhất trên 4 KG (`dim=384, rgcn_layers=2, num_bases=24`)
+### P2.2. FuseLinker-MoE — Cấu hình đồng nhất hoàn toàn trên 4 KG
+Ngoài `rgcn_layers=2, dim=384, num_bases=24`, cần cố định luôn các siêu tham số huấn luyện đang thay đổi theo dataset trong preset (`batch_size`, `lr_sparse`, `lr_neural`, `lambda_cold`, `path_steps`, `gnn_refresh`):
 ```bash
 for ds in kegg50k hetionet_aligned suppkg_v1 primekg; do
   for s in 42 43 44; do
     python -m fuselinker_moe.train \
       --data "${ds}" --encoder pubmedbert --seed "${s}" \
       --rgcn_layers 2 --dim 384 --num_bases 24 \
+      --batch_size 2048 --lr_sparse 1.2e-3 --lr_neural 1.2e-3 \
+      --lambda_cold 0.30 --path_steps 140 --gnn_refresh 32 \
       --valid_subset 0 --test_subset 0 --vram_frac 0 \
       --tag _a100_uniform
   done
@@ -304,16 +364,16 @@ for v in "${!MOE_ABL[@]}"; do
 done
 ```
 
-### P3.3. Đánh giá AUC / PR-AUC / AURC trên PrimeKG
-Hiện tại cả `fuselinker_moe/eval_auc_aurc.py` lẫn `prismlink_lite/eval_auc_aurc.py` mới chỉ chấm 3 bộ nhỏ (`kegg50k`, `hetionet_aligned`, `suppkg_v1`). Sau khi có checkpoint từ P0.2 và P0.3:
-
+### P3.3. Đánh giá AUC / PR-AUC / AURC đầy đủ 4 KG & chuẩn hóa thang đo với Baseline KGE
+- **PrismLink-Lite:** hiện trong `prismlink_lite/results/` **chưa có tệp `auc_aurc_lite.json` nào** (mục 4.6 trong paper vẫn đang là `% TODO`). Cần chạy cho **cả 4 KG × 3 seeds**:
 ```bash
-# PrismLink-Lite AUC/AURC (bổ sung primekg, 3 seeds)
+# PrismLink-Lite AUC/AURC (đủ cả 4 KG, 3 seeds; sau khi có checkpoint PrimeKG từ P0.3)
 python -m prismlink_lite.eval_auc_aurc \
-  --datasets primekg --seeds 42,43,44 --encoder pubmedbert \
-  --batch_size 256 --out prismlink_lite/results/auc_aurc_primekg.json
+  --datasets kegg50k,hetionet_aligned,suppkg_v1,primekg \
+  --seeds 42,43,44 --encoder pubmedbert \
+  --batch_size 256 --out prismlink_lite/results/auc_aurc_lite.json
 
-# FuseLinker-MoE AUC/AURC (bổ sung primekg, 3 seeds)
+# FuseLinker-MoE AUC/AURC (bổ sung primekg, 3 seeds; sau khi có checkpoint từ P0.2)
 python -m fuselinker_moe.eval_auc_aurc \
   --ckpts \
     fuselinker_moe/out/ckpts/primekg_pubmedbert_s42_a100_2l_ep4.pt \
@@ -321,24 +381,53 @@ python -m fuselinker_moe.eval_auc_aurc \
     fuselinker_moe/out/ckpts/primekg_pubmedbert_s44_a100_2l_ep4.pt \
   --batch_size 256 --out fuselinker_moe/results/auc_aurc_primekg.json
 ```
+- **Chuẩn hóa bảng AUC/AURC cho FL-MoE & Baseline KGE (khắc phục 2 điểm bất công bằng trong `tab:auc_aurc`):**
+  1. **Bổ sung `RotatE` trên SuppKG** (hiện là KGE mạnh nhất trên SuppKG với MRR `0,0939` nhưng bị bỏ sót hoàn toàn khỏi `tab:auc_aurc`).
+  2. **Đồng nhất thang đo xác suất softmax** cho `TransE` (KEGG50k) và `RGCN` (Hetionet, SuppKG) — hiện hai mô hình này đang chấm `ROC_prob` / `PR_1:1` trên **logit thô (`†`)** và để trống `PR_1:100`. Chấm lại đầy đủ cả `PR_1:100` bằng softmax như FL-MoE/ComplEx/RotatE, đồng thời bổ sung đối chiếu với **KLaR** và **PrismLink**.
 
-### P3.4. Mở rộng Case Studies (đa bộ mã hóa & cập nhật mô hình mới)
+### P3.4. Mở rộng Case Studies (đa bộ mã hóa & đối chứng đầy đủ mô hình học)
 - Chạy bổ sung `BERT Base` và `Flan-T5 Base` cho các case study hiện chỉ mới chạy trên `PubMedBERT` (`case-study/kegg50k/`, `case-study/lite_cs/`, `fuselinker_moe/case_studies/`).
+- **Đối chứng mô hình học cho Case Study của PrismLink-Lite:** Trong Tình huống 1 (`DRUG_TARGET_GENE`) và Tình huống 2 (`DISEASE_GENE`), hiện chỉ so sánh với 7 baseline không học (`PPR`, `nncopy`, `AA`, `Pop`...). Cần chấm bổ sung **RGCN/ComplEx, KLaR, FL-MoE và PrismLink** vào cùng bảng `tab:cs9` và `tab:cs10`.
 - Chạy lại các case study cũ (Hetionet post-2018, PrimeKG disease–gene) trên `PrismLink`, `FL-MoE`, `PrismLink-Lite` thay vì giữ kết quả từ phiên bản tiền nhiệm trước `PrismLink`.
+
+---
+
+## P4. Hoàn thiện Công bằng Hệ thống, Thống kê & Đồng bộ Số liệu giữa 2 Paper
+
+### P4.1. Benchmark hiệu năng hệ thống cùng phần cứng & bổ sung phân tích SuppKG cho PrismLink-Lite
+- Chạy lại `python -m prismlink_lite.analyze` sau khi kiểm tra checkpoint `suppkg_v1` để bổ sung **SuppKG** vào bảng C3 (trọng số 5 kênh) và C5 (tham số, thời gian) — hiện [analysis_lite.md](file:///home/anhlq/Documents/2026-ltt/prismlink_lite/results/analysis_lite.md) đang thiếu hoàn toàn SuppKG.
+- Đo **thời gian huấn luyện, thời gian suy luận, peak VRAM và số tham số khả huấn** trên cùng 1 GPU A100 cho cả 3 mô hình (**PrismLink vs PrismLink-Lite vs FL-MoE**) trên cả 4 KG để chứng minh định lượng tuyên bố *"tối giản / gọn nhẹ"* của PrismLink-Lite.
+
+### P4.2. Chuẩn hóa bảng phụ lục `sampled-100` (FL-MoE & đối chứng)
+- Hiện bảng `tab:sampled` trong phụ lục FL-MoE chỉ chạy **1 seed (`42`)** trên `PubMedBERT` và không có baseline đi kèm. Nếu giữ bảng này, chạy đủ 3 seeds (`--eval_sampled 1`) cho FL-MoE và chấm cùng giao thức `sampled-100` cho **FuseLinker (gốc), KLaR và PrismLink-Lite**.
+
+### P4.3. Kiểm định ý nghĩa thống kê theo cặp (Paired Bootstrap / Wilcoxon trên tệp `ranks`)
+- Trên các chênh lệch hẹp ở bảng chính (ví dụ PrismLink-Lite vs FL-MoE trên Hetionet `+0,0047` và SuppKG `+0,0044`, hoặc FL-MoE vs KGE tốt nhất), chạy kiểm định cặp trên tệp hạng (`ranks`, 3 seeds) để báo cáo $p$-value / khoảng tin cậy 95% cho bảng chính của cả 2 paper.
+
+### P4.4. Đồng bộ & sửa sai lệch số liệu trong bản thảo PrismLink-Lite (không cần train lại)
+- Cập nhật số liệu **KLaR** trong bảng chính PrismLink-Lite từ số cũ (`0,3187 / 0,0490 / 0,0502 / 0,1273`) sang số chuẩn thống nhất với FL-MoE (`0,4417 / 0,0552 / 0,0621 / 0,1759`, và cập nhật lại sau P0.4 cho PrimeKG).
+- Đồng nhất số hạt giống `#s = 3` trong bảng chính KEGG50k (hiện RGCN lấy 1 seed, PrismLink lấy 6 seeds, Lite & FL-MoE lấy 3 seeds).
+- Điền đủ cột $c_{2q} / c_{2a}$ của FL-MoE và PrismLink trong bảng `tab:cold` (số liệu đã có sẵn trong `baselines_reference.md`) và đủ cả 3 bộ mã hóa (`PubMedBERT`, `BERT Base`, `Flan-T5 Base`) cho FL-MoE và PrismLink trong bảng `tab:enc`.
 
 ---
 
 ## Checklist theo dõi tiến độ trên A100
 
 - [ ] **P0.1** PrismLink trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders)
-- [ ] **P0.2** FL-MoE trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders)
+- [ ] **P0.2** FL-MoE trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders) + **P0.2b** bù seed `43, 44` mốc 600 & 1.200 bước
 - [ ] **P0.3** PrismLink-Lite trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders)
-- [ ] **P0.4** KLaR (1.200 bước & 4 epochs) + FuseLinker gốc trên PrimeKG (3 seeds × 3 encoders)
+- [ ] **P0.4** KLaR (600 bước, 1.200 bước & 4 epochs) + FuseLinker gốc trên PrimeKG (3 seeds × 3 encoders)
+- [ ] **P0.5** Đối chứng `PrismLink − Stage-1B` (`abl_no_1b`) trên SuppKG & PrimeKG (3 seeds)
 - [ ] **P1.1** Baseline RGCN & TransR trên PrimeKG Budget B (4 epochs, `dim=384`, full test, 3 seeds)
 - [ ] **P1.2** 8 baseline KGE còn lại trên PrimeKG (`dim=384`, 4 epochs, full test, 3 seeds)
-- [ ] **P1.3** Gỡ giới hạn `dim`/`batch` cho RGCN (Het/SuppKG), ConvE (`dim=400`), và top KGE trên KEGG50k (`dim=512`)
-- [ ] **P2.1 & P2.2** Thí nghiệm kiến trúc đồng nhất (`rgcn_layers=2, dim=384`, cố định `use_cplx_id`, `valid_subset=0`) trên cả 4 KG
+- [ ] **P1.3** Gỡ giới hạn `dim`/`batch` cho RGCN (Het/SuppKG, 3 seeds KEGG), ConvE/ProjE/TransR/RESCAL/TransE (`dim=400`), và top KGE trên KEGG50k (`dim=512`)
+- [ ] **P1.4** Bổ sung baseline GNN đường đi hiện đại (NBFNet / RED-GNN) trên cả 4 KG (3 seeds)
+- [ ] **P2.1 & P2.2** Thí nghiệm kiến trúc & siêu tham số đồng nhất (`rgcn_layers=2, dim=384`, cố định `use_cplx_id` & lịch huấn luyện FL-MoE, `valid_subset=0`) trên cả 4 KG
 - [ ] **P3.1** Ablation PrismLink-Lite đủ 3 seeds trên Hetionet, SuppKG, PrimeKG + Leave-one-channel-out 4 KG
 - [ ] **P3.2** Ablation FL-MoE đủ 3 seeds trên KEGG50k, Hetionet, SuppKG, PrimeKG
-- [ ] **P3.3** Đánh giá AUC / PR-AUC / AURC trên PrimeKG (3 seeds) cho FL-MoE & PrismLink-Lite
-- [ ] **P3.4** Mở rộng Case Studies sang `BERT` & `Flan-T5` và chạy lại các case study cũ
+- [ ] **P3.3** Đánh giá AUC / PR-AUC / AURC đủ 4 KG cho PrismLink-Lite & PrimeKG cho FL-MoE + bổ sung RotatE (SuppKG) & chấm lại softmax (`PR_1:100`) cho TransE/RGCN
+- [ ] **P3.4** Mở rộng Case Studies sang `BERT` & `Flan-T5`, bổ sung đối chứng mô hình học (RGCN/ComplEx, KLaR, FL-MoE, PrismLink) cho Case Study Lite và chạy lại case study cũ
+- [ ] **P4.1** Benchmark Time/VRAM/Params cùng phần cứng A100 (PrismLink vs Lite vs FL-MoE) + bổ sung SuppKG vào C3/C5 (`analyze.py`)
+- [ ] **P4.2** Chạy bù `sampled-100` đủ 3 seeds cho FL-MoE và đối chứng (FuseLinker gốc, KLaR, Lite)
+- [ ] **P4.3** Kiểm định ý nghĩa thống kê theo cặp trên tệp `ranks` (3 seeds) cho bảng chính 2 paper
+- [ ] **P4.4** Đồng bộ số liệu trong bản thảo PrismLink-Lite (KLaR chuẩn, đồng nhất 3 seeds, đủ $c_{2q}/c_{2a}$ ở `tab:cold` và 3 encoder ở `tab:enc`)
