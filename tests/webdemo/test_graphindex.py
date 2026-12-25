@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import unittest
 
+import numpy as np
+
 from tests.webdemo.toy import bundle4
 from webdemo.graphindex import GraphIndex
 
@@ -36,6 +38,18 @@ class TestGraphIndex(unittest.TestCase):
 
     def test_degree_is_zero_for_isolated_node(self):
         self.assertEqual(int(GraphIndex(bundle4()).degree[3]), 0)
+
+    def test_train_relation_is_a_real_relation_of_that_edge(self):
+        """Hai node nối nhau bằng nhiều relation: phải trả một trong số đó."""
+        b = bundle4()
+        b.num_rels = 3
+        b.relation_names = ["R0", "R1", "R2"]
+        b.train = np.array([[0, 0, 1], [0, 1, 1]], dtype=np.int64)
+        gi = GraphIndex(b)
+        self.assertIn(gi.train_relation(0, 1), (0, 1))
+
+    def test_train_relation_is_none_without_edge(self):
+        self.assertIsNone(GraphIndex(bundle4()).train_relation(0, 3))
 
 
 if __name__ == "__main__":

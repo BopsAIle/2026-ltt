@@ -77,3 +77,33 @@ class GraphIndex:
         if self._degree is None:
             self._degree = np.asarray(self.adjacency.sum(axis=1)).ravel()
         return self._degree
+
+    @property
+    def relation_matrix(self) -> sp.csr_matrix:
+        """`[N,N]` chứa `r + 1` cho mỗi cạnh train (đối xứng), 0 nếu không có cạnh.
+
+        Dùng để tra relation của một cạnh trên đường đi. Lưu dạng thưa thay vì
+        dict vì PrimeKG có 3,2 triệu cạnh. Một cặp node nối nhau bằng nhiều
+        relation chỉ giữ lại một — đường đi chỉ cần một nhãn đọc được.
+        """
+        if getattr(self, "_relation_matrix", None) is None:
+            tr = np.asarray(self.bundle.train, dtype=np.int64)
+            if len(tr):
+                rows = np.concatenate([tr[:, 0], tr[:, 2]])
+                cols = np.concatenate([tr[:, 2], tr[:, 0]])
+                vals = np.concatenate([tr[:, 1], tr[:, 1]]) + 1
+                # Khử trùng lặp trước khi dựng ma trận: `sum_duplicates` sẽ cộng
+                # các relation lại và cho ra một chỉ số không tồn tại.
+                _, keep = np.unique(rows * self.N + cols, return_index=True)
+                rows, cols, vals = rows[keep], cols[keep], vals[keep]
+            else:
+                rows = cols = vals = np.zeros(0, dtype=np.int64)
+            self._relation_matrix = sp.coo_matrix(
+                (vals, (rows, cols)), shape=(self.N, self.N)
+            ).tocsr()
+        return self._relation_matrix
+
+    def train_relation(self, u: int, v: int) -> int | None:
+        """Relation của một cạnh train giữa `u` và `v`, `None` nếu không có."""
+        val = int(self.relation_matrix[int(u), int(v)])
+        return None if val == 0 else val - 1
