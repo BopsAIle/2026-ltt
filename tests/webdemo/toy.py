@@ -39,3 +39,42 @@ def chain() -> KGBundle:
         train_degree=np.array([1, 2, 2, 1, 0], dtype=np.int64),
         raw_names={},
     )
+
+
+def star() -> KGBundle:
+    """0-1, 0-2; 1-3; 2-4..2-8. Node 3 chung lân cận bậc thấp (1) với 0,
+    node 8 chung lân cận bậc cao (2) — để kiểm tra Adamic-Adar."""
+    edges = [(0, 1), (0, 2), (1, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8)]
+    train = np.array([[h, 0, t] for h, t in edges], dtype=np.int64)
+    deg = np.zeros(9, dtype=np.int64)
+    for h, t in edges:
+        deg[h] += 1
+        deg[t] += 1
+    return KGBundle(
+        name="star",
+        num_nodes=9,
+        num_rels=2,
+        entity_ids=[f"S{i}" for i in range(9)],
+        relation_names=["LINK", "OTHER"],
+        train=train,
+        valid=np.zeros((0, 3), dtype=np.int64),
+        test=np.zeros((0, 3), dtype=np.int64),
+        train_degree=deg,
+        raw_names={},
+    )
+
+
+def popularity_bundle() -> KGBundle:
+    """Relation 0: node 2 là đáp án 2 lần, node 1 một lần. Relation 1 không xuất hiện."""
+    return KGBundle(
+        name="pop",
+        num_nodes=5,
+        num_rels=2,
+        entity_ids=[f"P{i}" for i in range(5)],
+        relation_names=["R0", "R1"],
+        train=np.array([[0, 0, 2], [3, 0, 2], [0, 0, 1]], dtype=np.int64),
+        valid=np.zeros((0, 3), dtype=np.int64),
+        test=np.zeros((0, 3), dtype=np.int64),
+        train_degree=np.array([2, 1, 2, 1, 0], dtype=np.int64),
+        raw_names={},
+    )
