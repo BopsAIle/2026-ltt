@@ -104,3 +104,6 @@ paper/**/*.out
 case-study/**/bak/
 case-study/**/out/*_cache.json
 fuselinker_moe/case_studies/out_*/strict_cache.json
+
+# ---------- Web demo ----------
+webdemo/cache.sqlite

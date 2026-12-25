@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrismLink-Lite — demo dự đoán liên kết</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>PrismLink-Lite <span class="sub">demo dự đoán liên kết trên knowledge graph</span></h1>
+  <div id="status" class="status">đang nạp…</div>
+</header>
+
+<main>
+  <aside id="controls">
+    <label class="field">
+      <span>Dataset</span>
+      <select id="dataset"></select>
+    </label>
+
+    <label class="field">
+      <span>Node truy vấn</span>
+      <input id="head-search" type="search" placeholder="gõ tên hoặc id, ví dụ Topiramate" autocomplete="off">
+      <ul id="head-results" class="results" hidden></ul>
+      <div id="head-chosen" class="chosen" hidden></div>
+    </label>
+
+    <label class="field">
+      <span>Relation</span>
+      <select id="relation"></select>
+    </label>
+
+    <fieldset class="field">
+      <span>Hỏi cái gì</span>
+      <div class="radios">
+        <label><input type="radio" name="side" value="1" checked> tail <code>(head, r, ?)</code></label>
+        <label><input type="radio" name="side" value="0"> head <code>(?, r, tail)</code></label>
+      </div>
+    </fieldset>
+
+    <div class="row">
+      <label class="field small">
+        <span>Số ứng viên</span>
+        <input id="topk" type="number" value="20" min="1" max="200">
+      </label>
+      <label class="check"><input id="hide-train" type="checkbox" checked> ẩn cạnh đã có trong train</label>
+      <label class="check"><input id="with-baselines" type="checkbox" checked> so sánh baseline</label>
+    </div>
+
+    <button id="run" class="primary">Dự đoán</button>
+
+    <div class="field">
+      <span>Truy vấn mẫu</span>
+      <div id="examples" class="examples"></div>
+    </div>
+
+    <p class="note">
+      Cột baseline có mặt ở đây là cố ý. Popularity, Adamic-Adar và PPR không
+      học gì cả; nếu chúng xếp hạng ngang hoặc tốt hơn model thì bảng sẽ nói ra
+      điều đó.
+    </p>
+  </aside>
+
+  <section id="results-pane">
+    <div id="query-line" class="query-line"></div>
+    <div class="table-wrap">
+      <table id="candidates">
+        <thead>
+          <tr>
+            <th>#</th><th>Ứng viên</th><th>Loại</th><th class="num">Điểm</th>
+            <th>Trạng thái</th><th class="num">Pop</th><th class="num">AA</th><th class="num">PPR</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="path-box" class="path-box" hidden></div>
+  </section>
+
+  <section id="graph-pane">
+    <div class="graph-head">
+      <span>Đồ thị lân cận</span>
+      <span class="legend">
+        <i class="k-train"></i>train
+        <i class="k-valid"></i>valid
+        <i class="k-test"></i>test
+        <i class="k-pred"></i>dự đoán
+      </span>
+    </div>
+    <div id="cy"></div>
+  </section>
+</main>
+
+<script src="vendor/cytoscape.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
