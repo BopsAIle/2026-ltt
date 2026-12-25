@@ -31,13 +31,16 @@ def bundle_from_kg(kg, name: str) -> KGBundle:
     entity_ids = [str(kg.kg.index2entity[i]) for i in range(kg.num_nodes)]
     relation_names = [str(kg.kg.index2relation[i][1]) for i in range(kg.num_rels)]
 
-    names_path = os.path.join(kg.data_dir, "fp_names.json")
+    # PrimeKG chỉ có bản `_rich`, các dataset khác có cả hai.
     raw_names: dict[str, dict] = {}
-    if os.path.isfile(names_path):
-        with open(names_path, encoding="utf-8") as f:
-            loaded = json.load(f)
-        if isinstance(loaded, dict):
-            raw_names = loaded
+    for filename in ("fp_names.json", "fp_names_rich.json"):
+        names_path = os.path.join(kg.data_dir, filename)
+        if os.path.isfile(names_path):
+            with open(names_path, encoding="utf-8") as f:
+                loaded = json.load(f)
+            if isinstance(loaded, dict):
+                raw_names = loaded
+                break
 
     return KGBundle(
         name=name,
