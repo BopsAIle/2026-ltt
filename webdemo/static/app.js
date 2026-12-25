@@ -49,7 +49,7 @@ async function loadDatasets() {
   }
   const first = body.datasets.find((d) => d.available);
   if (!first) {
-    setStatus("không tìm thấy checkpoint nào trong prismlink_lite/runs/", true);
+    setStatus("không tìm thấy checkpoint nào trong fuselinker_moe/out/ckpts/", true);
     return;
   }
   sel.value = body.loaded && body.datasets.some((d) => d.name === body.loaded && d.available)

@@ -1,10 +1,10 @@
-# Web demo PrismLink-Lite — thiết kế
+# Web demo BioTriMoE — thiết kế
 
 **Ngày:** 2026-12-25
 
 ## Ý định và lý do
 
-Một web demo chạy trên chính máy này để trình bày model PrismLink-Lite đang làm
+Một web demo chạy trên chính máy này để trình bày model BioTriMoE đang làm
 gì trên các knowledge graph của dự án: người xem chọn một node **head** và một
 **relation**, model xếp hạng toàn bộ node trong KG và trả về danh sách **tail**
 ứng viên. Mục đích là trình bày (bảo vệ đồ án, demo cho người khác xem), không
@@ -43,9 +43,10 @@ phải sản phẩm triển khai.
   scipy 1.15.3, networkx 3.4.2; vừa thêm fastapi 0.162.5 + uvicorn 0.54.0).
 - Test theo đúng lối dự án đang dùng: `unittest`, chạy bằng
   `FuseLinker2026/.venv/bin/python -m unittest`. Dự án **không** có pytest.
-- Checkpoint có sẵn, không huấn luyện gì thêm:
-  `prismlink_lite/runs/{kegg50k,hetionet_aligned,suppkg_v1,primekg}/pubmedbert_s4{2,3,4}_cs/best.pt`
-  (primekg chỉ có seed 42).
+- Checkpoint BioTriMoE có sẵn, không huấn luyện gì thêm:
+  `fuselinker_moe/out/ckpts/{kegg50k,hetionet,suppkg,primekg}_pubmedbert_s4{2,3,4}.pt`
+  (primekg chỉ có seed 42). Tên file dùng stem rút gọn `hetionet`/`suppkg`, còn
+  API và `load_kg` dùng tên thư mục dataset `hetionet_aligned`/`suppkg_v1`.
 - Frontend **không có bước build**. Thư viện đồ thị phải nhúng kèm trong repo,
   không phụ thuộc CDN, vì không chắc có mạng lúc trình bày.
 
@@ -75,12 +76,13 @@ nên backend giữ model trong bộ nhớ và chỉ nạp lại khi đổi datas
 
 ## Các quyết định về cách làm
 
-- **Nạp model:** dùng lại `prismlink_lite.eval_auc_aurc.load_lite_checkpoint`,
-  đã có sẵn và đúng (dựng lại `CompactRelationGraphV2` +
-  `StructuralPairwiseEngine` từ `args` trong checkpoint). Sau khi nạp phải gọi
-  `set_pairwise_active(True, blend=summary["pairwise_blend"])` — bỏ bước này
-  thì model chạy sai so với số liệu đã công bố.
-- **Chấm điểm:** `ctx = model.prepare()` tính một lần rồi giữ lại;
+- **Nạp model:** dùng lại `fuselinker_moe/case_studies/moe_scorer.py:MoEScorer`,
+  đã có sẵn và đúng đường mà các case study trong bài báo dùng (dựng lại
+  `RelationGraph` + `CompactPathEngine` từ `args` trong checkpoint, gọi
+  `set_path_active(blend > 0, blend=summary["path_blend"])`,
+  `set_graphtext_embeddings` trên bảng văn bản đầy đủ và `prepare(drop_edge=0)`).
+  Thiếu bất kỳ bước nào thì model chạy sai so với số liệu đã công bố.
+- **Chấm điểm:** `ctx` do `MoEScorer` tính một lần rồi giữ lại;
   `model.score_all(q_e, q_r, ctx)` cho mỗi truy vấn.
 - **Quy ước chiều:** dự đoán tail là `(h, r, ?)`; dự đoán head là
   `(t, r + R, ?)` — đúng quy ước reciprocal mà `evaluate.py` dùng.

@@ -1,10 +1,10 @@
-# Web demo PrismLink-Lite Implementation Plan
+# Web demo BioTriMoE Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Một web demo local cho phép chọn head + relation trên 4 KG của dự án và xem model PrismLink-Lite xếp hạng tail, kèm đồ thị lân cận, đường đi giải thích và cột baseline đối chứng.
+**Goal:** Một web demo local cho phép chọn head + relation trên 4 KG của dự án và xem model BioTriMoE xếp hạng tail, kèm đồ thị lân cận, đường đi giải thích và cột baseline đối chứng.
 
-**Architecture:** Backend FastAPI nạp `best.pt` qua `load_lite_checkpoint` đã có sẵn, giữ một dataset trong VRAM, chấm điểm bằng `model.score_all` (đã đo: 2–4 ms/truy vấn). Lõi nghiệp vụ (nhãn, chỉ mục đồ thị, đường đi, baseline, xếp hạng) tách khỏi model và nhận một `KGBundle` dữ liệu thuần, nên test được bằng đồ thị đồ chơi mà không cần GPU. Frontend là file tĩnh, không có bước build.
+**Architecture:** Backend FastAPI nạp checkpoint BioTriMoE qua `MoEScorer` đã có sẵn, giữ một dataset trong VRAM, chấm điểm bằng `model.score_all` (đã đo: 2–4 ms/truy vấn). Lõi nghiệp vụ (nhãn, chỉ mục đồ thị, đường đi, baseline, xếp hạng) tách khỏi model và nhận một `KGBundle` dữ liệu thuần, nên test được bằng đồ thị đồ chơi mà không cần GPU. Frontend là file tĩnh, không có bước build.
 
 **Tech Stack:** Python 3.11 trong `FuseLinker2026/.venv` (torch 2.1.2+cu121, numpy, scipy, networkx), FastAPI 0.162.5 + Uvicorn 0.54.0, SQLite (stdlib), Cytoscape.js nhúng sẵn trong repo, `unittest` cho test.
 
@@ -14,7 +14,7 @@
 
 - Mọi lệnh Python chạy bằng `FuseLinker2026/.venv/bin/python`, cwd là gốc repo `/home/anhlq/Documents/2026-ltt`.
 - Test dùng `unittest` (dự án không có pytest), đặt dưới `tests/webdemo/`, mỗi thư mục test có `__init__.py` theo đúng lối `tests/prismlink_lite/`.
-- Sau khi `load_lite_checkpoint` trả về, **bắt buộc** gọi `model.set_pairwise_active(True, blend=blend)`; bỏ bước này model chạy sai so với số liệu đã công bố.
+- Model phải được dựng qua `fuselinker_moe/case_studies/moe_scorer.py:MoEScorer` (lo `set_path_active(blend > 0, blend=summary["path_blend"])`, `set_graphtext_embeddings` và `prepare(drop_edge=0)`); dựng bằng đường khác thì model chạy sai so với số liệu đã công bố.
 - Dự đoán tail là `(h, r, ?)`; dự đoán head là `(t, r + num_rels, ?)`.
 - Chỉ giữ **một** dataset trong bộ nhớ tại một thời điểm.
 - Frontend không được tải tài nguyên từ CDN; mọi thư viện nằm trong `webdemo/static/vendor/`.
@@ -355,10 +355,10 @@ git commit -m "webdemo: xếp hạng ứng viên và gắn hạng baseline"
 - Test: `tests/webdemo/test_registry.py`
 
 **Interfaces:**
-- Consumes: `prismlink_lite.eval_auc_aurc.load_lite_checkpoint(ckpt_path, device)` → `(model, kg, blend)`; Task 1 và 2.
+- Consumes: `fuselinker_moe.case_studies.moe_scorer.MoEScorer(ckpt_path, kg, device)` → `.model`, `.summary["path_blend"]`, `.ctx`; Task 1 và 2.
 - Produces:
   - `webdemo.registry.DATASETS: tuple[str, ...]` = `("kegg50k", "hetionet_aligned", "suppkg_v1", "primekg")`.
-  - `webdemo.registry.checkpoint_path(dataset: str, seed: int = 42) -> pathlib.Path` — `prismlink_lite/runs/<dataset>/pubmedbert_s<seed>_cs/best.pt`.
+  - `webdemo.registry.checkpoint_path(dataset: str, seed: int = 42) -> pathlib.Path` — `fuselinker_moe/out/ckpts/<stem>_pubmedbert_s<seed>.pt`, stem theo `CKPT_STEM`.
   - `webdemo.registry.available_datasets() -> list[dict]` — mỗi mục `{"name", "available": bool, "checkpoint": str}`; không nạp model.
   - `webdemo.registry.LoadedDataset` — dataclass `name`, `model`, `bundle`, `index`, `labels`, `ctx`, `blend`, `device`, `checkpoint_mtime: float`.
   - `webdemo.registry.Registry(device: str = "cuda:0")` với `.get(dataset: str) -> LoadedDataset` (nạp lười, chỉ giữ một dataset, giải phóng cái cũ rồi `torch.cuda.empty_cache()`), `.loaded_name -> str | None`, và `.score(loaded, q, r, side) -> np.ndarray [N]` gọi `model.score_all` dưới `torch.no_grad()`.
@@ -378,8 +378,8 @@ class TestRegistryLoadsKegg50k(unittest.TestCase):
         reg = Registry(); ld = reg.get("kegg50k")
         self.assertEqual(ld.bundle.num_nodes, 16201)
         self.assertEqual(ld.bundle.num_rels, 9)
-        self.assertTrue(ld.model.pairwise_active)      # Global Constraint
-        self.assertAlmostEqual(ld.blend, 0.4, places=3)
+        self.assertTrue(ld.model.path_active)          # Global Constraint
+        self.assertAlmostEqual(ld.blend, 0.9, places=3)
         s = reg.score(ld, 5, 1, 1)
         self.assertEqual(s.shape, (16201,))
         self.assertTrue(np.isfinite(s).all())
@@ -394,7 +394,7 @@ Expected: FAIL với `ModuleNotFoundError: No module named 'webdemo.registry'`
 
 - [ ] **Step 3: Implement `webdemo/registry.py`**
 
-Trong `.get`: `load_lite_checkpoint` → `model.set_pairwise_active(True, blend=blend)` → `model.eval()` → `ctx = model.prepare()` → dựng `KGBundle`, `GraphIndex`, `NodeLabels`. `score_all` nhận tensor 1 phần tử trên `device`, trả `.cpu().numpy()` chiều `[N]`. Với `side=0` truyền `r + bundle.num_rels`.
+Trong `.get`: `MoEScorer` (đã lo `set_path_active`, `eval()`, `ctx = prepare(drop_edge=0)`) → dựng `KGBundle`, `GraphIndex`, `NodeLabels`. `score_all` nhận tensor 1 phần tử trên `device`, trả `.cpu().numpy()` chiều `[N]`. Với `side=0` truyền `r + bundle.num_rels`.
 
 - [ ] **Step 4: Run test to verify it passes**
 

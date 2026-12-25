@@ -1,1 +1,1 @@
-"""Web demo cho PrismLink-Lite: chọn head + relation, model xếp hạng tail."""
+"""Web demo cho BioTriMoE: chọn head + relation, model xếp hạng tail."""

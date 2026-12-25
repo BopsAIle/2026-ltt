@@ -10,7 +10,7 @@ from webdemo.registry import Registry
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="webdemo", description="Web demo PrismLink-Lite")
+    p = argparse.ArgumentParser(prog="webdemo", description="Web demo BioTriMoE")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--device", default="cuda:0", help="cuda:0 hoặc cpu")

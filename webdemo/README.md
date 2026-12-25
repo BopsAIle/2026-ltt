@@ -1,6 +1,6 @@
-# Web demo PrismLink-Lite
+# Web demo BioTriMoE
 
-Chọn một node và một relation trên knowledge graph của dự án, model xếp hạng
+Chọn một node và một relation trên knowledge graph của dự án, BioTriMoE xếp hạng
 toàn bộ node còn lại và trả về danh sách ứng viên, kèm đồ thị lân cận, đường đi
 giải thích và cột baseline đối chứng.
 
@@ -16,22 +16,23 @@ FuseLinker2026/.venv/bin/python -m webdemo --device cpu # không dùng GPU (ch�
 FuseLinker2026/.venv/bin/python -m webdemo --seed 43    # checkpoint seed khác
 ```
 
-Cần có sẵn `prismlink_lite/runs/<dataset>/pubmedbert_s42_cs/best.pt` và thư mục
-dataset trong `FuseLinker2026/fuselinker/`. Thiếu checkpoint thì dataset đó hiện
-trong danh sách nhưng không chọn được.
+Cần có sẵn checkpoint BioTriMoE `fuselinker_moe/out/ckpts/<stem>_pubmedbert_s42.pt`
+(stem: `kegg50k`, `hetionet`, `suppkg`, `primekg`) và thư mục dataset trong
+`FuseLinker2026/fuselinker/`. Thiếu checkpoint thì dataset đó hiện trong danh sách
+nhưng không chọn được. PrimeKG chỉ có seed 42; ba bộ còn lại có cả 42/43/44.
 
 ## Thời gian đo được trên máy này (RTX 4090, 2026-12-25)
 
-| dataset | N | nạp lần đầu | một truy vấn (có baseline) | VRAM |
-|---|---|---|---|---|
-| kegg50k | 16.201 | 6 s | 13 ms | 1,7 GiB |
-| hetionet_aligned | 19.930 | 3 s | 88 ms | ~2 GiB |
-| suppkg_v1 | 38.915 | 4 s | 62 ms | ~3 GiB |
-| primekg | 129.375 | 26 s | 872 ms | 5,9 GiB |
+| dataset | N | nạp lần đầu | truy vấn (không baseline) | truy vấn (có baseline) | VRAM |
+|---|---|---|---|---|---|
+| kegg50k | 16.201 | 6 s | 6 ms | 13 ms | 0,9 GiB |
+| hetionet_aligned | 19.930 | 4 s | 7 ms | 40 ms | 1,0 GiB |
+| suppkg_v1 | 38.915 | 3 s | 6 ms | 28 ms | 1,4 GiB |
+| primekg | 129.375 | 25 s | 24 ms | 315 ms | 3,7 GiB |
 
 Mỗi lúc chỉ giữ **một** dataset trong VRAM; đổi dataset thì nạp lại. Phần lớn
 thời gian của một truy vấn PrimeKG là baseline PPR trên 3,2 triệu cạnh, không
-phải model (model tốn ~4 ms). Tắt ô "so sánh baseline" thì nhanh hơn nhiều.
+phải model. Tắt ô "so sánh baseline" thì nhanh hơn nhiều.
 
 Kết quả đã tính được lưu vào `webdemo/cache.sqlite`, nên bấm lại một truy vấn cũ
 trả về trong ~0,3 ms. Khoá cache có `mtime` của checkpoint: thay checkpoint thì
@@ -63,10 +64,10 @@ ngang hoặc thắng model trên một số dataset và một số loại truy v
 chỉ khoe cột của model sẽ sụp ngay khi bị hỏi câu đầu tiên; để cả hai cột cạnh
 nhau thì người xem tự thấy chỗ nào model thật sự có đóng góp.
 
-Ví dụ `Topiramate -[DRUG_TARGET_GENE]-> ?` trên kegg50k: ba ứng viên đầu của
-model là tiểu đơn vị thụ thể GABA-A nằm trong tập test/valid (model chưa từng
-được huấn luyện trên các cạnh này), trong khi Popularity xếp chúng hạng 26/35/234
-và PPR hạng 29/32/165.
+Ví dụ `Topiramate -[DRUG_TARGET_GENE]-> ?` trên kegg50k: hai ứng viên đầu của
+model là GABRA2 và GABRA3 — tiểu đơn vị thụ thể GABA-A nằm trong tập test/valid,
+tức model chưa từng được huấn luyện trên hai cạnh này — trong khi Popularity xếp
+chúng hạng 28/35, PPR hạng 29/32 và Adamic-Adar hạng 462 cho cả hai.
 
 ## Nhãn trạng thái
 
@@ -88,7 +89,7 @@ Mỗi ứng viên gắn một nhãn:
 | `paths.py` | BFS hai chiều tìm đường đi ≤ 3 hop |
 | `baselines.py` | Popularity, Adamic-Adar, PPR |
 | `predict.py` | xếp hạng ứng viên, gắn hạng baseline |
-| `registry.py` | nạp `best.pt`, giữ một dataset, gọi `score_all` |
+| `registry.py` | nạp checkpoint BioTriMoE, giữ một dataset, gọi `score_all` |
 | `cache.py` | cache SQLite |
 | `api.py` | endpoint FastAPI |
 | `examples.py` | truy vấn mẫu |
@@ -104,8 +105,9 @@ Phần cần GPU (`test_registry.py`) tự bỏ qua khi không có CUDA.
 
 ## Một chỗ cần biết khi sửa code
 
-Sau khi `load_lite_checkpoint` trả về **bắt buộc** gọi
-`model.set_pairwise_active(True, blend=blend)` với `blend` lấy từ
-`summary["pairwise_blend"]` trong checkpoint (kegg50k 0,4 — primekg 0,9). Bỏ
-bước này model vẫn chạy nhưng cho ra số khác hẳn so với kết quả đã công bố.
-`registry.py` đã làm việc đó; đừng dựng model bằng đường khác.
+`registry.py` dựng model qua `fuselinker_moe/case_studies/moe_scorer.py:MoEScorer`,
+đúng đường mà các case study trong bài báo dùng. `MoEScorer` lo ba việc dễ quên:
+`set_path_active(blend > 0, blend=summary["path_blend"])` (kegg50k 0,9 — ba bộ còn
+lại 2,15), `set_graphtext_embeddings` trên bảng văn bản đầy đủ, và
+`prepare(drop_edge=0)`. Thiếu bất kỳ bước nào model vẫn chạy nhưng cho ra số khác
+hẳn kết quả đã công bố — đừng dựng model bằng đường khác.

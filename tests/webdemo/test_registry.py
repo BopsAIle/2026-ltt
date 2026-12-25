@@ -1,4 +1,4 @@
-"""Registry nạp lười checkpoint PrismLink-Lite, mỗi lúc giữ một dataset."""
+"""Registry nạp lười checkpoint BioTriMoE, mỗi lúc giữ một dataset."""
 from __future__ import annotations
 
 import unittest
@@ -18,11 +18,19 @@ class TestRegistryMetadata(unittest.TestCase):
         for entry in available_datasets():
             with self.subTest(dataset=entry["name"]):
                 self.assertIsInstance(entry["available"], bool)
-                self.assertIn("best.pt", entry["checkpoint"])
+                self.assertIn("fuselinker_moe", entry["checkpoint"])
+                self.assertTrue(entry["checkpoint"].endswith(".pt"))
 
-    def test_checkpoint_path_matches_runs_layout(self):
+    def test_checkpoint_path_matches_the_flmoe_ckpt_layout(self):
         p = checkpoint_path("kegg50k", seed=43)
-        self.assertEqual(p.parts[-3:], ("kegg50k", "pubmedbert_s43_cs", "best.pt"))
+        self.assertEqual(p.parts[-2:], ("ckpts", "kegg50k_pubmedbert_s43.pt"))
+
+    def test_checkpoint_path_maps_dataset_name_to_ckpt_stem(self):
+        """Checkpoint dùng tên ngắn (`hetionet`, `suppkg`), API dùng tên thư mục dataset."""
+        self.assertEqual(
+            checkpoint_path("hetionet_aligned").name, "hetionet_pubmedbert_s42.pt"
+        )
+        self.assertEqual(checkpoint_path("suppkg_v1").name, "suppkg_pubmedbert_s42.pt")
 
     def test_unknown_dataset_raises_key_error(self):
         with self.assertRaises(KeyError):
@@ -41,10 +49,10 @@ class TestRegistryLoadsKegg50k(unittest.TestCase):
         self.assertEqual(self.loaded.bundle.num_rels, 9)
         self.assertIn("DRUG_TARGET_GENE", self.loaded.bundle.relation_names)
 
-    def test_pairwise_scorer_is_enabled_with_the_checkpoint_blend(self):
-        self.assertTrue(self.loaded.model.pairwise_active)
-        self.assertAlmostEqual(self.loaded.blend, 0.4, places=3)
-        self.assertAlmostEqual(float(self.loaded.model.pairwise_blend), 0.4, places=3)
+    def test_path_expert_is_enabled_with_the_checkpoint_blend(self):
+        self.assertTrue(self.loaded.model.path_active)
+        self.assertAlmostEqual(self.loaded.blend, 0.9, places=3)
+        self.assertAlmostEqual(float(self.loaded.model.path_blend), 0.9, places=3)
 
     def test_score_returns_one_finite_score_per_node(self):
         s = self.reg.score(self.loaded, 5, 1, 1)
@@ -91,7 +99,7 @@ class TestRegistryIsThreadSafe(unittest.TestCase):
         peak = [0]
 
         class SlowRegistry(Registry):
-            def _load_checkpoint(self, ckpt, device):
+            def _load_checkpoint(self, ckpt, device, dataset):
                 calls.append(ckpt)
                 live.append(1)
                 peak[0] = max(peak[0], len(live))
@@ -111,18 +119,18 @@ class TestRegistryIsThreadSafe(unittest.TestCase):
 
 
 def _fake_loaded():
-    """(model, kg, blend) giả, đủ cho Registry dựng LoadedDataset."""
+    """(model, kg, blend, ctx) giả, đủ cho Registry dựng LoadedDataset."""
     from tests.webdemo.toy import chain
 
     bundle = chain()
 
     class _Model:
-        pairwise_active = False
-        pairwise_blend = 0.0
+        path_active = False
+        path_blend = 0.0
 
-        def set_pairwise_active(self, active, blend=0.0):
-            self.pairwise_active = active
-            self.pairwise_blend = blend
+        def set_path_active(self, active, blend=0.0):
+            self.path_active = active
+            self.path_blend = blend
 
         def eval(self):
             return self
@@ -144,7 +152,7 @@ def _fake_loaded():
         test_data = bundle.test
         train_degree = bundle.train_degree
 
-    return _Model(), _KG(), 0.4
+    return _Model(), _KG(), 0.9, {}
 
 
 if __name__ == "__main__":

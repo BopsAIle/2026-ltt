@@ -1,4 +1,4 @@
-"""Nạp checkpoint PrismLink-Lite và chấm điểm, mỗi lúc giữ một dataset.
+"""Nạp checkpoint BioTriMoE (FuseLinker-MoE) và chấm điểm, mỗi lúc giữ một dataset.
 
 PrimeKG một mình đã chiếm 7,9 GiB VRAM, nên giữ nhiều dataset cùng lúc là rủi
 ro không cần thiết cho một demo.
@@ -20,13 +20,27 @@ from webdemo.graphindex import GraphIndex
 from webdemo.labels import NodeLabels
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-RUNS_DIR = REPO_ROOT / "prismlink_lite" / "runs"
+CKPT_DIR = REPO_ROOT / "fuselinker_moe" / "out" / "ckpts"
 
 DATASETS: tuple[str, ...] = ("kegg50k", "hetionet_aligned", "suppkg_v1", "primekg")
 
+# Checkpoint BioTriMoE đặt tên theo bộ dữ liệu rút gọn, còn API và
+# `fuselinker_plus.data.load_kg` dùng tên thư mục dataset.
+CKPT_STEM: dict[str, str] = {
+    "kegg50k": "kegg50k",
+    "hetionet_aligned": "hetionet",
+    "suppkg_v1": "suppkg",
+    "primekg": "primekg",
+}
+
 
 def checkpoint_path(dataset: str, seed: int = 42) -> pathlib.Path:
-    return RUNS_DIR / dataset / f"pubmedbert_s{seed}_cs" / "best.pt"
+    """`fuselinker_moe/out/ckpts/<stem>_pubmedbert_s<seed>.pt`.
+
+    PrimeKG chỉ có seed 42; ba bộ còn lại có 42/43/44.
+    """
+    stem = CKPT_STEM.get(dataset, dataset)
+    return CKPT_DIR / f"{stem}_pubmedbert_s{seed}.pt"
 
 
 def available_datasets(seed: int = 42) -> list[dict]:
@@ -67,12 +81,22 @@ class Registry:
     def loaded_name(self) -> str | None:
         return self._loaded.name if self._loaded is not None else None
 
-    def _load_checkpoint(self, ckpt, device):
-        """Nạp `best.pt`. Tách riêng để test thay được mà không cần GPU."""
-        # Nhập ở đây chứ không ở đầu file: nó kéo theo torch/dgl và cả dataset.
-        from prismlink_lite.eval_auc_aurc import load_lite_checkpoint
+    def _load_checkpoint(self, ckpt, device, dataset):
+        """Nạp checkpoint BioTriMoE. Tách riêng để test thay được mà không cần GPU.
 
-        return load_lite_checkpoint(ckpt, device)
+        Dùng thẳng `MoEScorer` của case study để mô hình được dựng đúng y như khi
+        lấy số trong bài báo (gồm cả `set_graphtext_embeddings` trên bảng văn bản
+        đầy đủ và `prepare(drop_edge=0)`).
+        """
+        # Nhập ở đây chứ không ở đầu file: nó kéo theo torch/dgl và cả dataset.
+        from fuselinker_moe.case_studies.moe_scorer import MoEScorer
+        from fuselinker_plus import data as fdata
+
+        # `MoEScorer` tự kiểm tra `args["data"]` của checkpoint trùng `kg.data_dir`,
+        # nên chỗ này không cần mở checkpoint thêm một lần chỉ để đọc tên dataset.
+        kg = fdata.load_kg(dataset)
+        scorer = MoEScorer(ckpt, kg, device)
+        return scorer.model, kg, float(scorer.summary["path_blend"]), scorer.ctx
 
     def get(self, dataset: str) -> LoadedDataset:
         if dataset not in DATASETS:
@@ -89,11 +113,7 @@ class Registry:
             self._release()
 
             device = torch.device(self.device)
-            model, kg, blend = self._load_checkpoint(ckpt, device)
-            model.set_pairwise_active(True, blend=blend)
-            model.eval()
-            with torch.no_grad():
-                ctx = model.prepare()
+            model, kg, blend, ctx = self._load_checkpoint(ckpt, device, dataset)
 
             bundle = bundle_from_kg(kg, dataset)
             self._loaded = LoadedDataset(

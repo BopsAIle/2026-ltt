@@ -40,7 +40,7 @@ def create_app(
     cache = cache if cache is not None else PredictionCache(DEFAULT_CACHE)
     dataset_lister = dataset_lister or available_datasets
 
-    app = FastAPI(title="PrismLink-Lite demo")
+    app = FastAPI(title="BioTriMoE demo")
 
     def load(dataset: str) -> LoadedDataset:
         try:
