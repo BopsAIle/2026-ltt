@@ -18,7 +18,7 @@ class Candidate:
     score: float
     rank: int
     status: str
-    baseline_ranks: dict[str, int] = field(default_factory=dict)
+    baseline_ranks: dict[str, float | None] = field(default_factory=dict)
 
 
 def rank_candidates(
@@ -80,13 +80,29 @@ def rank_candidates(
 def attach_baseline_ranks(
     cands: list[Candidate], baseline_scores: dict[str, np.ndarray]
 ) -> None:
-    """Gắn thứ hạng của từng node theo từng baseline, tính trên toàn bộ N node."""
+    """Gắn thứ hạng của từng node theo từng baseline, tính trên toàn bộ N node.
+
+    Hai điểm quan trọng, vì đây đúng là cột dùng để đối chứng trung thực:
+
+    - Điểm baseline rất thưa nên hầu hết ứng viên nằm trong một khối hoà khổng
+      lồ ở mức 0. Lấy hạng tốt nhất trong khối đó khiến baseline trông giỏi hơn
+      thực tế hàng chục lần, nên dùng **hạng giữa**.
+    - Nếu cả vector bằng 0 thì baseline không có tín hiệu nào (ví dụ node truy
+      vấn bậc 0 trong train): trả `None` thay vì hạng, chứ không phải hạng 1 cho
+      mọi ứng viên — hiện như thế thành "baseline thắng model ở mọi dòng".
+    """
     if not cands or not baseline_scores:
         return
     nodes = np.array([c.node for c in cands], dtype=np.int64)
     for name, scores in baseline_scores.items():
         s = np.asarray(scores, dtype=np.float64)
-        # Hạng 1 = điểm cao nhất; node điểm bằng nhau nhận cùng hạng nhỏ nhất.
-        ranks = 1 + (s[None, :] > s[nodes][:, None]).sum(axis=1)
+        if not np.any(s):
+            for cand in cands:
+                cand.baseline_ranks[name] = None
+            continue
+        own = s[nodes][:, None]
+        greater = (s[None, :] > own).sum(axis=1)
+        equal = (s[None, :] == own).sum(axis=1) - 1  # trừ chính nó
+        ranks = 1.0 + greater + equal / 2.0
         for cand, rank in zip(cands, ranks.tolist()):
-            cand.baseline_ranks[name] = int(rank)
+            cand.baseline_ranks[name] = float(rank)

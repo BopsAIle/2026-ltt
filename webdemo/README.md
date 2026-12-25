@@ -44,6 +44,20 @@ làm đáp án của relation đó, Adamic-Adar và PPR chỉ nhìn cấu trúc 
 Bảng hiện thứ hạng mà mỗi baseline gán cho cùng ứng viên đó, và **tô đỏ khi
 baseline xếp nó cao hơn model**.
 
+Hai chi tiết về cách tính hạng, vì chúng quyết định cột này có trung thực hay
+không:
+
+- Điểm baseline rất thưa, nên hầu hết ứng viên nằm chung một khối hoà ở mức 0.
+  Hạng hiển thị là **hạng giữa** của khối hoà (`1 + số node hơn + số node hoà / 2`),
+  không phải hạng tốt nhất trong khối. Lấy hạng tốt nhất làm baseline trông giỏi
+  hơn thực tế tới hàng chục lần — trên PrimeKG từng ra "hạng 1.280" cho một node
+  mà Popularity thật ra xếp quanh 65.000.
+- Nếu cả vector điểm bằng 0 thì baseline đó **không có tín hiệu nào** (hay gặp
+  nhất: node truy vấn bậc 0 trong train — PrimeKG có 7.268 node như vậy). Cột
+  hiện `n/a` kèm ghi chú, chứ không hiện hạng. Nếu hiện hạng thì mọi ứng viên
+  đều là hạng 1 và màn hình sẽ khẳng định "baseline thắng model ở mọi dòng"
+  trong khi baseline không biết gì cả.
+
 Đây là chủ ý, không phải thiếu sót. Nhiều case study của dự án cho thấy baseline
 ngang hoặc thắng model trên một số dataset và một số loại truy vấn. Một web demo
 chỉ khoe cột của model sẽ sụp ngay khi bị hỏi câu đầu tiên; để cả hai cột cạnh

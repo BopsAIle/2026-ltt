@@ -67,12 +67,12 @@ async function selectDataset(name) {
   $("head-search").value = "";
   renderCandidates([]);
   $("path-box").hidden = true;
-  setStatus(`đang nạp ${name}… (lần đầu mất 6–15 giây)`);
+  setStatus(`đang nạp ${name}… (lần đầu mất 6–30 giây)`);
   try {
-    const [relations, examples] = await Promise.all([
-      api(`/api/${name}/relations`),
-      api(`/api/${name}/examples`),
-    ]);
+    // Tuần tự, không Promise.all: hai request song song vào lúc dataset chưa
+    // nạp sẽ cùng kích hoạt một lần nạp checkpoint.
+    const relations = await api(`/api/${name}/relations`);
+    const examples = await api(`/api/${name}/examples`);
     const sel = $("relation");
     sel.innerHTML = "";
     for (const r of relations) {
@@ -216,6 +216,7 @@ function renderCandidates(cands) {
   tbody.innerHTML = "";
   if (!cands.length) {
     tbody.innerHTML = '<tr><td colspan="8" class="empty">chưa có kết quả. Chọn node và bấm Dự đoán.</td></tr>';
+    renderBaselineNote([]);
     return;
   }
   cands.forEach((c, i) => {
@@ -232,14 +233,35 @@ function renderCandidates(cands) {
     tr.addEventListener("click", () => selectCandidate(i, tr));
     tbody.appendChild(tr);
   });
+  renderBaselineNote(cands);
+}
+
+const BASELINE_LABEL = { popularity: "Popularity", adamic_adar: "Adamic-Adar", ppr: "PPR" };
+
+function renderBaselineNote(cands) {
+  const box = $("baseline-note");
+  const ranks = (cands[0] && cands[0].baseline_ranks) || {};
+  const dead = Object.keys(ranks).filter((key) => ranks[key] === null);
+  if (!dead.length) {
+    box.hidden = true;
+    return;
+  }
+  const names = dead.map((key) => BASELINE_LABEL[key] || key).join(" và ");
+  box.textContent = `${names} không có tín hiệu cho truy vấn này: node truy vấn có bậc 0 trong đồ thị train, nên không xếp hạng được gì. Cột hiện "n/a" thay vì một thứ hạng.`;
+  box.hidden = false;
 }
 
 function baselineCell(c, key) {
   const rank = c.baseline_ranks ? c.baseline_ranks[key] : undefined;
   if (rank === undefined) return '<td class="num">–</td>';
+  if (rank === null) {
+    // Baseline không có tín hiệu nào (node truy vấn bậc 0 trong train).
+    return '<td class="num nosig" title="baseline này không có tín hiệu: node truy vấn bậc 0 trong đồ thị train">n/a</td>';
+  }
   // Baseline xếp ứng viên này cao hơn model: đánh dấu, đừng giấu.
   const beat = rank < c.rank ? " beat" : "";
-  return `<td class="num${beat}">${rank}</td>`;
+  const shown = Number.isInteger(rank) ? rank : rank.toFixed(1);
+  return `<td class="num${beat}">${shown}</td>`;
 }
 
 async function selectCandidate(i, tr) {
@@ -330,10 +352,23 @@ function ensureCy() {
     ],
   });
   cy.on("tap", "node", async (evt) => {
-    const id = Number(evt.target.id());
-    const rows = await api(`/api/${state.dataset}/nodes?q=${encodeURIComponent(evt.target.data("entity_id"))}&limit=1`);
-    if (rows.length) setHead(rows[0]);
-    await drawGraph(id, state.candidates, Number(document.querySelector('input[name="side"]:checked').value));
+    // Lấy thẳng dữ liệu node đã gắn sẵn, không tra lại bằng tìm kiếm chuỗi:
+    // tìm theo entity id là so khớp chứa, nên `"4959"` có thể ra `"14959"`.
+    const payload = evt.target.data("payload");
+    if (payload) setHead(payload);
+    // Ứng viên cũ thuộc về truy vấn cũ. Vẽ lại chúng quanh node vừa bấm sẽ
+    // dựng ra những cạnh "model dự đoán" mà model chưa hề được hỏi.
+    state.candidates = [];
+    state.selected = null;
+    renderCandidates([]);
+    $("query-line").textContent = "";
+    $("path-box").hidden = true;
+    setStatus(`đã chọn ${payload ? payload.name : "node"} — bấm Dự đoán để chạy model`);
+    try {
+      await drawGraph(Number(evt.target.id()), [], Number(document.querySelector('input[name="side"]:checked').value));
+    } catch (err) {
+      setStatus(`vẽ đồ thị hỏng: ${err.message}`, true);
+    }
   });
   return cy;
 }
@@ -350,14 +385,19 @@ async function drawGraph(headNode, candidates, side) {
 
   const elements = [];
   const added = new Set();
-  const addNode = (node, label, entityId, cls) => {
+  // `payload` giữ nguyên bản ghi node của API, để lúc bấm vào node không phải
+  // tra ngược bằng tìm kiếm chuỗi.
+  const addNode = (node, payload, cls) => {
     if (added.has(node)) return;
     added.add(node);
-    elements.push({ data: { id: String(node), label, entity_id: entityId }, classes: cls });
+    elements.push({
+      data: { id: String(node), label: payload.name, entity_id: payload.entity_id, payload },
+      classes: cls,
+    });
   };
 
   for (const n of hood.nodes) {
-    addNode(n.node, n.name, n.entity_id, n.node === headNode ? "head" : "");
+    addNode(n.node, n, n.node === headNode ? "head" : "");
   }
   for (const e of hood.edges) {
     elements.push({
@@ -373,7 +413,11 @@ async function drawGraph(headNode, candidates, side) {
 
   // Ứng viên model đề xuất: nét đứt, màu riêng.
   for (const c of (candidates || []).slice(0, 12)) {
-    addNode(c.node, c.name, c.entity_id, "pred");
+    addNode(
+      c.node,
+      { name: c.name, entity_id: c.entity_id, node: c.node, type: c.node_type, degree: null },
+      "pred"
+    );
     const source = side === 1 ? headNode : c.node;
     const target = side === 1 ? c.node : headNode;
     elements.push({

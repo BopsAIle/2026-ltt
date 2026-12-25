@@ -43,6 +43,24 @@ class TestNodeLabels(unittest.TestCase):
     def test_search_matches_raw_id(self):
         self.assertEqual(NodeLabels(_bundle()).search("X999"), [2])
 
+    def test_search_puts_exact_entity_id_first(self):
+        """Gõ đúng một entity id mà node khác chỉ *chứa* id đó: node đúng phải
+        đứng đầu, nếu không click vào đồ thị sẽ chọn nhầm node."""
+        b = _bundle()
+        b.entity_ids = ["14959", "4959", "X999"]
+        b.raw_names = {"14959": {"name": "Nicardipine"}, "4959": {"name": "SOD2"}}
+        self.assertEqual(NodeLabels(b).search("4959")[0], 1)
+
+    def test_search_puts_exact_name_before_substring_match(self):
+        b = _bundle()
+        b.entity_ids = ["A", "B", "C"]
+        b.raw_names = {
+            "A": {"name": "Vitamin D receptor"},
+            "B": {"name": "Vitamin D"},
+            "C": {"name": "Pro-vitamin D analogue"},
+        }
+        self.assertEqual(NodeLabels(b).search("Vitamin D")[0], 1)
+
     def test_search_respects_limit(self):
         self.assertEqual(len(NodeLabels(_bundle()).search("", limit=2)), 2)
 

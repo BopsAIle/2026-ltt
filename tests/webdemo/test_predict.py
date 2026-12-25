@@ -70,6 +70,24 @@ class TestAttachBaselineRanks(unittest.TestCase):
         self.assertEqual(by_node[2], 2)
         self.assertEqual(by_node[1], 3)
 
+    def test_tied_baseline_scores_get_mid_rank_not_best_rank(self):
+        """Điểm bằng nhau phải ra hạng giữa. Hạng tốt nhất trong khối hoà
+        khiến baseline trông giỏi hơn thực tế ở đúng cột dùng để đối chứng."""
+        s, gi, lb = _fixture()
+        cands = rank_candidates(s, gi, lb, 0, 0, 1, k=1, hide_train=False)
+        # Node 1 (ứng viên) hoà 0 điểm với node 2 và 3; chỉ node 0 cao hơn.
+        attach_baseline_ranks(cands, {"popularity": np.array([5.0, 0.0, 0.0, 0.0])})
+        self.assertEqual(cands[0].baseline_ranks["popularity"], 3.0)
+
+    def test_baseline_without_any_signal_reports_none_not_rank_one(self):
+        """Vector toàn 0: baseline không có tín hiệu gì. Báo hạng 1 cho mọi ứng
+        viên sẽ hiện thành 'baseline thắng model' ở mọi dòng."""
+        s, gi, lb = _fixture()
+        cands = rank_candidates(s, gi, lb, 0, 0, 1, k=3, hide_train=False)
+        attach_baseline_ranks(cands, {"ppr": np.zeros(4)})
+        for c in cands:
+            self.assertIsNone(c.baseline_ranks["ppr"])
+
     def test_attach_baseline_ranks_leaves_dict_empty_when_nothing_given(self):
         s, gi, lb = _fixture()
         cands = rank_candidates(s, gi, lb, 0, 0, 1, k=1, hide_train=False)

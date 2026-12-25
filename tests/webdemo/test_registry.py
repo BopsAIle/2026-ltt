@@ -77,5 +77,75 @@ class TestRegistrySwitchesDataset(unittest.TestCase):
         self.assertLess(torch.cuda.memory_allocated(), after_first * 3)
 
 
+class TestRegistryIsThreadSafe(unittest.TestCase):
+    def test_concurrent_get_loads_the_checkpoint_only_once(self):
+        """Frontend gọi /relations và /examples cùng lúc; FastAPI chạy handler
+        đồng bộ trong threadpool, nên hai request cùng vào `get`. Không khoá thì
+        nạp hai bản checkpoint lên GPU — phá đúng quyết định 'một dataset mỗi
+        lúc' mà spec chọn vì PrimeKG đã chiếm 7,9 GiB."""
+        import threading
+        import time
+
+        calls = []
+        live = []
+        peak = [0]
+
+        class SlowRegistry(Registry):
+            def _load_checkpoint(self, ckpt, device):
+                calls.append(ckpt)
+                live.append(1)
+                peak[0] = max(peak[0], len(live))
+                time.sleep(0.4)
+                live.pop()
+                return _fake_loaded()
+
+        reg = SlowRegistry(device="cpu")
+        threads = [threading.Thread(target=lambda: reg.get("kegg50k")) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(peak[0], 1)
+
+
+def _fake_loaded():
+    """(model, kg, blend) giả, đủ cho Registry dựng LoadedDataset."""
+    from tests.webdemo.toy import chain
+
+    bundle = chain()
+
+    class _Model:
+        pairwise_active = False
+        pairwise_blend = 0.0
+
+        def set_pairwise_active(self, active, blend=0.0):
+            self.pairwise_active = active
+            self.pairwise_blend = blend
+
+        def eval(self):
+            return self
+
+        def prepare(self):
+            return {}
+
+    class _Inner:
+        index2entity = dict(enumerate(bundle.entity_ids))
+        index2relation = {0: ("head", "LINK", "tail")}
+
+    class _KG:
+        kg = _Inner()
+        data_dir = "/nonexistent"
+        num_nodes = bundle.num_nodes
+        num_rels = bundle.num_rels
+        train_data = bundle.train
+        valid_data = bundle.valid
+        test_data = bundle.test
+        train_degree = bundle.train_degree
+
+    return _Model(), _KG(), 0.4
+
+
 if __name__ == "__main__":
     unittest.main()

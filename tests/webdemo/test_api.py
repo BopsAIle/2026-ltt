@@ -169,6 +169,28 @@ class TestExamplesData(unittest.TestCase):
                         set(ex), {"label", "head_id", "relation", "side"}
                     )
 
+    def test_every_example_resolves_against_the_real_dataset(self):
+        """Gõ sai một `head_id` thì API lặng lẽ bỏ nút mẫu đó (`continue`), nên
+        phải đối chiếu thẳng với entity2index/index2relation trên đĩa.
+        Không cần GPU: chỉ đọc hai file pickle."""
+        import pickle
+
+        from webdemo.examples import EXAMPLES
+        from webdemo.registry import DATASETS, REPO_ROOT
+
+        for name in DATASETS:
+            d = REPO_ROOT / "FuseLinker2026" / "fuselinker" / name
+            if not (d / "entity2index.pkl").is_file():
+                self.skipTest(f"thiếu dataset {name}")
+            with open(d / "entity2index.pkl", "rb") as f:
+                entities = set(map(str, pickle.load(f).keys()))
+            with open(d / "index2relation.pkl", "rb") as f:
+                relations = {str(v[1]) for v in pickle.load(f).values()}
+            for ex in EXAMPLES[name]:
+                with self.subTest(dataset=name, label=ex["label"]):
+                    self.assertIn(ex["head_id"], entities)
+                    self.assertIn(ex["relation"], relations)
+
 
 if __name__ == "__main__":
     unittest.main()
