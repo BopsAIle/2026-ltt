@@ -1,0 +1,14 @@
+{
+  "dataset": "suppkg_v1",
+  "num_nodes": 38915,
+  "num_rels": 15,
+  "total_test_size": 33612,
+  "eval_queries": 3000,
+  "is_full_test": false,
+  "n_cand": 100,
+  "seed": 42,
+  "direction": "tail (h, r, ?)",
+  "gt_pos_mean": 50.242,
+  "gt_pos_min": 0,
+  "gt_pos_max": 99
+}

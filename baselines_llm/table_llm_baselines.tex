@@ -1,0 +1,21 @@
+\begin{table*}[tb]
+\centering\scriptsize
+\caption{Đối chiếu các baseline text-only / LLM (giao thức giới hạn ứng viên $N_{\text{cand}}=100$ theo KLaR, 3\,000 truy vấn/bộ) với các mô hình đề xuất trên cùng tập ứng viên chung.}
+\label{tab:llm_baselines}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccccccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{KEGG50k} & \multicolumn{4}{c}{Hetionet} & \multicolumn{4}{c}{SuppKG} & \multicolumn{4}{c}{PrimeKG} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}\cmidrule(lr){14-17}
+Mô hình & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 \\
+\midrule
+BioWordVec (PubMed+MIMIC-III) & 0.1574 & 0.0607 & 0.1447 & 0.3577 & 0.1017 & 0.0487 & 0.0820 & 0.1827 & 0.1217 & 0.0547 & 0.1133 & 0.2337 & 0.2345 & 0.1587 & 0.2590 & 0.3620 \\
+LLaMA2-7B (zero-shot, no-CoT) & 0.1610 & 0.0670 & 0.1473 & 0.3303 & 0.0818 & 0.0227 & 0.0603 & 0.1663 & 0.0937 & 0.0327 & 0.0713 & 0.1837 & 0.0628 & 0.0120 & 0.0397 & 0.1077 \\
+DeepSeek-7B (zero-shot, no-CoT) & 0.2433 & 0.1280 & 0.2487 & 0.4530 & 0.0885 & 0.0267 & 0.0687 & 0.1740 & 0.1158 & 0.0457 & 0.0993 & 0.2300 & 0.1059 & 0.0410 & 0.0883 & 0.1940 \\
+Qwen3-8B (zero-shot, no-CoT) & 0.5262 & 0.4157 & 0.5650 & 0.7233 & 0.1356 & 0.0690 & 0.1227 & 0.2350 & 0.2738 & 0.1620 & 0.2937 & 0.4910 & 0.5364 & 0.3823 & 0.6143 & 0.8183 \\
+\midrule
+FuseLinker-MoE (PubMedBERT) & 0.9083 & 0.8600 & 0.9503 & 0.9830 & 0.6043 & 0.4743 & 0.6873 & 0.8557 & 0.7500 & 0.6380 & 0.8357 & 0.9447 & 0.9475 & 0.9173 & 0.9740 & 0.9943 \\
+PrismLink-Lite (PubMedBERT) & 0.9204 & 0.8780 & 0.9567 & 0.9850 & 0.6013 & 0.4760 & 0.6763 & 0.8487 & 0.7488 & 0.6373 & 0.8353 & 0.9410 & 0.9510 & 0.9260 & 0.9723 & 0.9947 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

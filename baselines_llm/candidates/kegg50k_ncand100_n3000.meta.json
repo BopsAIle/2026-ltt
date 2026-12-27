@@ -1,0 +1,14 @@
+{
+  "dataset": "kegg50k",
+  "num_nodes": 16201,
+  "num_rels": 9,
+  "total_test_size": 3000,
+  "eval_queries": 3000,
+  "is_full_test": true,
+  "n_cand": 100,
+  "seed": 42,
+  "direction": "tail (h, r, ?)",
+  "gt_pos_mean": 50.27433333333333,
+  "gt_pos_min": 0,
+  "gt_pos_max": 99
+}

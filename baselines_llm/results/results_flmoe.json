@@ -1,0 +1,54 @@
+{
+  "kegg50k": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.9083099405822335,
+    "Hits@1": 0.86,
+    "Hits@3": 0.9503333333333334,
+    "Hits@10": 0.983,
+    "MR": 1.809,
+    "dataset": "kegg50k",
+    "model": "FuseLinker-MoE (PubMedBERT, s42)",
+    "checkpoint": "fuselinker_moe/out/ckpts_v4/kegg50k_pubmedbert_s42.pt",
+    "elapsed_sec": 5.93
+  },
+  "hetionet_aligned": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.6042546710913339,
+    "Hits@1": 0.47433333333333333,
+    "Hits@3": 0.6873333333333334,
+    "Hits@10": 0.8556666666666667,
+    "MR": 6.619666666666666,
+    "dataset": "hetionet_aligned",
+    "model": "FuseLinker-MoE (PubMedBERT, s42)",
+    "checkpoint": "fuselinker_moe/out/ckpts_v4/hetionet_pubmedbert_s42.pt",
+    "elapsed_sec": 1.26
+  },
+  "suppkg_v1": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.7500067812507639,
+    "Hits@1": 0.638,
+    "Hits@3": 0.8356666666666667,
+    "Hits@10": 0.9446666666666667,
+    "MR": 3.0256666666666665,
+    "dataset": "suppkg_v1",
+    "model": "FuseLinker-MoE (PubMedBERT, s42)",
+    "checkpoint": "fuselinker_moe/out/ckpts_v4/suppkg_pubmedbert_s42.pt",
+    "elapsed_sec": 1.78
+  },
+  "primekg": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.947513129000629,
+    "Hits@1": 0.9173333333333333,
+    "Hits@3": 0.974,
+    "Hits@10": 0.9943333333333333,
+    "MR": 1.2426666666666666,
+    "dataset": "primekg",
+    "model": "FuseLinker-MoE (PubMedBERT, s42)",
+    "checkpoint": "fuselinker_moe/out/ckpts_v4/primekg_pubmedbert_s42.pt",
+    "elapsed_sec": 16.49
+  }
+}

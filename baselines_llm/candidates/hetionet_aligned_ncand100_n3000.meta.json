@@ -1,0 +1,14 @@
+{
+  "dataset": "hetionet_aligned",
+  "num_nodes": 19930,
+  "num_rels": 13,
+  "total_test_size": 56378,
+  "eval_queries": 3000,
+  "is_full_test": false,
+  "n_cand": 100,
+  "seed": 42,
+  "direction": "tail (h, r, ?)",
+  "gt_pos_mean": 50.24366666666667,
+  "gt_pos_min": 0,
+  "gt_pos_max": 99
+}

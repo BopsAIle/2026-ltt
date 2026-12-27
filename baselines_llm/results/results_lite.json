@@ -1,0 +1,54 @@
+{
+  "kegg50k": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.9204368578845354,
+    "Hits@1": 0.878,
+    "Hits@3": 0.9566666666666667,
+    "Hits@10": 0.985,
+    "MR": 1.7126666666666666,
+    "dataset": "kegg50k",
+    "model": "PrismLink-Lite (PubMedBERT, s42)",
+    "checkpoint": "prismlink_lite/runs/kegg50k/pubmedbert_s42_cs/best.pt",
+    "elapsed_sec": 0.88
+  },
+  "hetionet_aligned": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.6013187476937819,
+    "Hits@1": 0.476,
+    "Hits@3": 0.6763333333333333,
+    "Hits@10": 0.8486666666666667,
+    "MR": 6.814666666666667,
+    "dataset": "hetionet_aligned",
+    "model": "PrismLink-Lite (PubMedBERT, s42)",
+    "checkpoint": "prismlink_lite/runs/hetionet_aligned/pubmedbert_s42_cs/best.pt",
+    "elapsed_sec": 1.18
+  },
+  "suppkg_v1": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.7487800778819083,
+    "Hits@1": 0.6373333333333333,
+    "Hits@3": 0.8353333333333334,
+    "Hits@10": 0.941,
+    "MR": 3.124,
+    "dataset": "suppkg_v1",
+    "model": "PrismLink-Lite (PubMedBERT, s42)",
+    "checkpoint": "prismlink_lite/runs/suppkg_v1/pubmedbert_s42_cs/best.pt",
+    "elapsed_sec": 1.85
+  },
+  "primekg": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.9510446674713315,
+    "Hits@1": 0.926,
+    "Hits@3": 0.9723333333333334,
+    "Hits@10": 0.9946666666666667,
+    "MR": 1.2446666666666666,
+    "dataset": "primekg",
+    "model": "PrismLink-Lite (PubMedBERT, s42)",
+    "checkpoint": "prismlink_lite/runs/primekg/pubmedbert_s42_cs/best.pt",
+    "elapsed_sec": 12.47
+  }
+}

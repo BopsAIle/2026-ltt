@@ -1,0 +1,62 @@
+{
+  "kegg50k": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.3647683940785745,
+    "Hits@1": 0.2806666666666667,
+    "Hits@3": 0.391,
+    "Hits@10": 0.5093333333333333,
+    "MR": 25.817,
+    "dataset": "kegg50k",
+    "avg_prompt_tokens": 1807.5,
+    "elapsed_sec": 562.64,
+    "model": "Qwen3-8B",
+    "repo": "Qwen/Qwen3-8B",
+    "protocol": "KLaR JSON multiple-choice (N_cand=100, zero-shot, no-CoT, exact 2-digit logprob)"
+  },
+  "hetionet_aligned": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.09957477428203765,
+    "Hits@1": 0.04933333333333333,
+    "Hits@3": 0.08333333333333333,
+    "Hits@10": 0.16866666666666666,
+    "MR": 46.47533333333333,
+    "dataset": "hetionet_aligned",
+    "avg_prompt_tokens": 2052.9,
+    "elapsed_sec": 639.29,
+    "model": "Qwen3-8B",
+    "repo": "Qwen/Qwen3-8B",
+    "protocol": "KLaR JSON multiple-choice (N_cand=100, zero-shot, no-CoT, exact 2-digit logprob)"
+  },
+  "suppkg_v1": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.15100081988343816,
+    "Hits@1": 0.087,
+    "Hits@3": 0.14666666666666667,
+    "Hits@10": 0.25133333333333335,
+    "MR": 40.61416666666667,
+    "dataset": "suppkg_v1",
+    "avg_prompt_tokens": 1285.4,
+    "elapsed_sec": 407.1,
+    "model": "Qwen3-8B",
+    "repo": "Qwen/Qwen3-8B",
+    "protocol": "KLaR JSON multiple-choice (N_cand=100, zero-shot, no-CoT, exact 2-digit logprob)"
+  },
+  "primekg": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.39250711811809136,
+    "Hits@1": 0.294,
+    "Hits@3": 0.435,
+    "Hits@10": 0.5716666666666667,
+    "MR": 22.384333333333334,
+    "dataset": "primekg",
+    "avg_prompt_tokens": 1745.2,
+    "elapsed_sec": 546.71,
+    "model": "Qwen3-8B",
+    "repo": "Qwen/Qwen3-8B",
+    "protocol": "KLaR JSON multiple-choice (N_cand=100, zero-shot, no-CoT, exact 2-digit logprob)"
+  }
+}

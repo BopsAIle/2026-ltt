@@ -1,0 +1,14 @@
+{
+  "dataset": "primekg",
+  "num_nodes": 129375,
+  "num_rels": 30,
+  "total_test_size": 405018,
+  "eval_queries": 3000,
+  "is_full_test": false,
+  "n_cand": 100,
+  "seed": 42,
+  "direction": "tail (h, r, ?)",
+  "gt_pos_mean": 50.220333333333336,
+  "gt_pos_min": 0,
+  "gt_pos_max": 99
+}

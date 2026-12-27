@@ -1,0 +1,17 @@
+{
+  "kegg50k": {
+    "num_queries": 3000,
+    "n_cand": 100,
+    "MRR": 0.047835000481911756,
+    "Hits@1": 0.006333333333333333,
+    "Hits@3": 0.023666666666666666,
+    "Hits@10": 0.09366666666666666,
+    "MR": 50.7315,
+    "dataset": "kegg50k",
+    "avg_prompt_tokens": 1994.4,
+    "elapsed_sec": 595.29,
+    "model": "LLaMA2-7B",
+    "repo": "NousResearch/Llama-2-7b-chat-hf",
+    "protocol": "KLaR JSON multiple-choice (N_cand=100, zero-shot, no-CoT, exact 2-digit logprob)"
+  }
+}

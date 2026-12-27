@@ -1,0 +1,98 @@
+{
+  "kegg50k": {
+    "global": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.3606164546207612,
+      "Hits@1": 0.21566666666666667,
+      "Hits@3": 0.4216666666666667,
+      "Hits@10": 0.6496666666666666,
+      "MR": 15.237,
+      "dataset": "kegg50k",
+      "model": "Pop (global degree)"
+    },
+    "per_rel": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.5867961605525565,
+      "Hits@1": 0.462,
+      "Hits@3": 0.66,
+      "Hits@10": 0.82,
+      "MR": 8.055333333333333,
+      "dataset": "kegg50k",
+      "model": "Pop (per-rel tail freq)"
+    }
+  },
+  "hetionet_aligned": {
+    "global": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.28339411261634806,
+      "Hits@1": 0.15766666666666668,
+      "Hits@3": 0.31433333333333335,
+      "Hits@10": 0.5466666666666666,
+      "MR": 17.722166666666666,
+      "dataset": "hetionet_aligned",
+      "model": "Pop (global degree)"
+    },
+    "per_rel": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.43926154824814845,
+      "Hits@1": 0.2856666666666667,
+      "Hits@3": 0.5126666666666667,
+      "Hits@10": 0.7613333333333333,
+      "MR": 9.662666666666667,
+      "dataset": "hetionet_aligned",
+      "model": "Pop (per-rel tail freq)"
+    }
+  },
+  "suppkg_v1": {
+    "global": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.46905680838165914,
+      "Hits@1": 0.32466666666666666,
+      "Hits@3": 0.5336666666666666,
+      "Hits@10": 0.7776666666666666,
+      "MR": 9.9885,
+      "dataset": "suppkg_v1",
+      "model": "Pop (global degree)"
+    },
+    "per_rel": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.6502492607634076,
+      "Hits@1": 0.5196666666666667,
+      "Hits@3": 0.739,
+      "Hits@10": 0.8966666666666666,
+      "MR": 6.412166666666667,
+      "dataset": "suppkg_v1",
+      "model": "Pop (per-rel tail freq)"
+    }
+  },
+  "primekg": {
+    "global": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.6506986625767288,
+      "Hits@1": 0.547,
+      "Hits@3": 0.7183333333333334,
+      "Hits@10": 0.831,
+      "MR": 6.9675,
+      "dataset": "primekg",
+      "model": "Pop (global degree)"
+    },
+    "per_rel": {
+      "num_queries": 3000,
+      "n_cand": 100,
+      "MRR": 0.8304969110700464,
+      "Hits@1": 0.7503333333333333,
+      "Hits@3": 0.896,
+      "Hits@10": 0.9646666666666667,
+      "MR": 3.133,
+      "dataset": "primekg",
+      "model": "Pop (per-rel tail freq)"
+    }
+  }
+}
