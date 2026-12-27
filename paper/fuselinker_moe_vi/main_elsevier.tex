@@ -1,0 +1,259 @@
+% !TEX program = xelatex
+% BioTriMoE -- ban theo template Elsevier CAS hai cot (cas-dc).
+% Noi dung cac muc dung chung thu muc sections/ voi main.tex.
+% Template lay tu goi els-cas-templates (cas-dc.cls, cas-common.sty) dat cung thu muc.
+% Font: TeX Gyre Termes (Times) cho than bai, header/footer va toan hoc; hinh giu chu khong chan.
+% Ban nop bai mot cot gian dong: doi lop thanh cas-sc va them tuy chon [review] neu can.
+% xr-hyper phai nap truoc hyperref (cas-dc tu nap hyperref)
+\RequirePackage{xr-hyper}
+\documentclass[a4paper]{cas-dc}
+
+%---------------------------------------------------------------------
+% Phong chu dong nhat (XeLaTeX -- 1 font TeX Gyre Termes cho toan bai)
+%---------------------------------------------------------------------
+\usepackage{fontspec}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Termes}
+\setmonofont{TeX Gyre Termes}
+\setmathfont{TeX Gyre Termes Math}
+
+%---------------------------------------------------------------------
+% Goi bo sung (cas-dc da nap graphicx, amsmath, booktabs, makecell,
+% multirow, array, colortbl, xcolor, hyperref, natbib)
+%---------------------------------------------------------------------
+\usepackage{amsthm}
+\usepackage{tabularx}
+% xcolor + colortbl: cas-dc da nap san
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.65}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{dbltopnumber}{2}
+\setcounter{totalnumber}{4}
+% Gian cach float/cong thuc/muc gon gang, tranh tao khoang trong lon giua cot
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\raggedbottom
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black}
+
+% Noi long ngat dong de tranh tran le cot hep
+\tolerance=2000
+\emergencystretch=2em
+% Bang trong float: neu rong hon cot/trang thi tu thu nho
+% cho vua; bang vua san giu nguyen. Chi boc tabular cap ngoai cung (khong boc makecell).
+\usepackage{adjustbox}
+\newif\ifelsInFloat
+\newcount\elsTabDepth
+\newif\ifelsWrapped
+\AtBeginEnvironment{table}{\elsInFloattrue}
+\AtBeginEnvironment{table*}{\elsInFloattrue}
+\BeforeBeginEnvironment{tabular}{%
+  \global\advance\elsTabDepth by 1
+  \ifelsInFloat\ifnum\elsTabDepth=1
+    \global\elsWrappedtrue\begin{adjustbox}{max width=\linewidth}%
+  \fi\fi}
+% tabular* (dan bang \extracolsep{\fill}): giam khoang cach cot toi thieu; phan du van duoc dan deu
+\AtBeginEnvironment{tabular*}{\ifdim\tabcolsep>1.4pt\setlength{\tabcolsep}{1.4pt}\fi}
+\AfterEndEnvironment{tabular}{%
+  \global\advance\elsTabDepth by -1
+  \ifnum\elsTabDepth=0 \ifelsWrapped
+    \global\elsWrappedfalse\end{adjustbox}%
+  \fi\fi}
+
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.3em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+
+%---------------------------------------------------------------------
+% Mau sac
+%---------------------------------------------------------------------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{E8EFF7}
+\definecolor{flpp}{HTML}{C0392B}
+\definecolor{klar}{HTML}{5D6D7E}
+\definecolor{pop}{HTML}{B7950B}
+\definecolor{ppr}{HTML}{2E86C1}
+\definecolor{okgreen}{HTML}{1E8449}
+\definecolor{boxgray}{HTML}{F4F6F7}
+\definecolor{rowgray}{HTML}{F2F4F6}
+
+%---------------------------------------------------------------------
+% Nhan tieng Viet (ke ca cac nhan co dinh cua trang tieu de CAS)
+%---------------------------------------------------------------------
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+\newtheorem{definition}{Định nghĩa}
+\gdef\abstractname{T\,Ó\,M\ \ T\,Ắ\,T}
+\makeatletter
+\ExplSyntaxOn
+\RenewDocumentEnvironment { keywords } { O{ Từ~khóa } }
+   {
+     \tex_global:D \tex_setbox:D \g_stm_key_box = \vtop \bgroup
+     \hsize=.25 \textwidth
+     \cs_new:Nn \sep: { \par }
+     \cs_set_eq:NN \sep \sep:
+     \parindent \z@
+     T\,H\,Ô\,N\,G\ \ T\,I\,N\ \ B\,À\,I\ \ B\,Á\,O \par \skip_vertical:n { -3pt }
+     \rule{.25 \textwidth}{.2pt}\par\small
+     \noindent \textit { #1 }:  \par
+   }
+   { \egroup }
+\ExplSyntaxOff
+\makeatother
+
+%---------------------------------------------------------------------
+% Hop nhan manh
+%---------------------------------------------------------------------
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=klar!15,title={#1},fontupper=\small}
+
+%---------------------------------------------------------------------
+% Lenh viet tat
+%---------------------------------------------------------------------
+\newcommand{\FLmoe}{BioTriMoE}
+\newcommand{\Etr}{\mathcal{E}_{\mathrm{tr}}}
+\newcommand{\Eva}{\mathcal{E}_{\mathrm{va}}}
+\newcommand{\Ete}{\mathcal{E}_{\mathrm{te}}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\degtr}{\mathrm{deg}_{\mathrm{tr}}}
+\newcommand{\best}[1]{\textbf{#1}}
+\def\elsus{\textunderscore\allowbreak}% ten tep/ma nguon: cho ngat dong sau dau gach duoi
+\newcommand{\cs}[1]{{\let\_\elsus #1}}
+
+% Dong bo co chu tai lieu tham khao (9pt) va tieu de muc
+\AtBeginDocument{\gdef\bibfont{\fontsize{9pt}{11pt}\selectfont}}
+
+% Chan trang tieng Viet (thay "Preprint submitted to Elsevier", "Page x of y")
+\makeatletter
+\ExplSyntaxOn
+\cs_set:Npn \__cas_head: {}
+\cs_set:Npn \__first_footerline:
+{
+  \group_begin:
+  \small
+  \rmfamily
+  \ifnum\theblind>0\relax
+  \else
+    \__short_authors: :~
+  \fi
+  { \rmfamily \itshape Bản~thảo~gửi~Elsevier }
+  \group_end:
+}
+\cs_set:Npn \__first_foot:
+{
+  \parbox[t]{\textwidth}
+  {
+     \rule{\textwidth}{.2pt}\\
+     \__first_footerline: \hfill Trang~ \thepage {} / \lastpage }
+}
+\cs_set:Npn \__cas_foot:
+{
+  \parbox[t]{\textwidth}
+  {
+   \rule{\textwidth}{.2pt}\\
+   \rmfamily\small
+   \__first_footerline:
+   \hfill Trang~\thepage {} / \lastpage
+  }
+}
+% Chi in dong ORCID khi co it nhat mot ORCID
+\RenewDocumentCommand \printorcid { }
+{
+  \seq_if_empty:NF \g_stm_orcid_seq
+  {
+    \group_begin:
+      \tex_let:D \thefootnote \relax \footnotetext
+      {
+        \raggedright
+        \textsc{orcid}(s):\c_space_token
+        \seq_use:Nn \g_stm_orcid_seq { ;~ }
+      }
+    \group_end:
+  }
+}
+\ExplSyntaxOff
+\pagestyle{cas}% nap lai kieu trang de dung chan trang tieng Viet
+\makeatother
+
+\AtBeginDocument{\renewcommand{\setminus}{\mathbin{\backslash}}}
+
+% Tham chieu sang Tai lieu bo sung (Bang S.., Hinh S..)
+\externaldocument[S-]{supplementary}[supplementary.pdf]
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{BioTriMoE: hỗn hợp ba chuyên gia phân cấp cho dự đoán liên kết KG y sinh}
+\shortauthors{[Tác giả] et~al.}
+
+\title[mode=title]{\FLmoe{}: Kiến trúc hỗn hợp ba chuyên gia phân cấp cho dự đoán liên kết trên đồ thị tri thức y sinh}
+
+\author[1]{[Họ và tên tác giả]}
+\cormark[1]
+\ead{letienthuc250904@gmail.com}
+
+\affiliation[1]{organization={[Đơn vị công tác]},
+                addressline={[Địa chỉ]},
+                city={[Thành phố]},
+                country={Việt Nam}}
+
+\cortext[cor1]{Tác giả liên hệ.}
+
+\begin{abstract}
+\noindent\textbf{Mục tiêu:} Dự đoán liên kết trên đồ thị tri thức (KG) y sinh gặp ba thách thức chính: phân bố bậc lệch mạnh, mất cân đối giữa các loại quan hệ và thực thể khởi đầu lạnh. Các kiến trúc lai đa mô-đun hiện hành thường làm gia tăng số tham số và nguy cơ quá khớp trên các đồ thị thưa.
+
+\smallskip\noindent\textbf{Phương pháp:} Nghiên cứu đề xuất \FLmoe{}, một kiến trúc hỗn hợp chuyên gia phân cấp hai tầng được thiết kế tinh gọn cho bài toán dự đoán liên kết trên KG y sinh. Mô hình xây dựng một bộ mã hóa dùng chung kết hợp biểu diễn văn bản hai góc nhìn (mô tả nội tại và ngữ cảnh láng giềng được tách biệt nhằm tránh rò rỉ thông tin) với mạng nơ-ron đồ thị đa quan hệ có cân bằng giữa các loại quan hệ. Trên nền tảng biểu diễn thống nhất này, quá trình suy luận được phân tách thành ba chuyên gia bổ trợ: chuyên gia ngữ nghĩa phục vụ suy luận quy nạp, chuyên gia hình học mô hình hóa các quan hệ đã biết (được kết hợp linh hoạt theo từng truy vấn qua bộ định tuyến có điều chuẩn) và chuyên gia đường đi khai thác tín hiệu kết nối đa bước đồng thời ước lượng liên kết theo tương đồng ngữ nghĩa cho các thực thể mới chưa có cạnh quan sát.
+
+\smallskip\noindent\textbf{Kết quả:} Trên bốn KG y sinh tiêu chuẩn (KEGG50k, Hetionet, SuppKG và PrimeKG), \FLmoe{} đạt hiệu năng xếp hạng vượt trội với MRR lần lượt là $0{,}6009$, $0{,}1207$, $0{,}1055$ và $0{,}3037$; Hits@10 tương ứng đạt $0{,}7504$, $0{,}2085$, $0{,}1944$ và $0{,}4683$; cùng diện tích dưới đường cong ROC xếp hạng ($\mathrm{AUC}_{\mathrm{rank}}$) đạt từ $0{,}9514$ đến $0{,}9963$. Mô hình thể hiện khả năng khái quát hóa tốt trong bối cảnh khởi đầu lạnh (đạt MRR lên tới $0{,}2134$ với truy vấn chứa thực thể mới và $0{,}1701$ khi cả hai thực thể đều chưa từng xuất hiện trên PrimeKG), duy trì độ chính xác cao trên các quan hệ y sinh hiếm như điều trị thuốc--bệnh (MRR $0{,}3671$, $\mathrm{AUC}_{\mathrm{rank}} = 0{,}9970$ trên Hetionet) và đạt độ tin cậy cao trong dự đoán chọn lọc (Hits@10 đạt $99{,}4\%$ ở nhóm $20\%$ dự đoán tin cậy nhất trên KEGG50k). Trong các nghiên cứu tình huống thực tế, mô hình tái phát hiện hiệu quả các liên kết thuốc--bệnh và bệnh--gen mới bổ sung vào KEGG kể cả khi thiếu đường đi ngắn, đồng thời ưu tiên chính xác nhiều ứng viên tái định vị thuốc đã có bằng chứng thử nghiệm lâm sàng như toàn bộ 10 chỉ định hàng đầu của Sorafenib và Imatinib, cùng các thuốc tiềm năng cho bệnh Alzheimer như Riluzole, Simvastatin và Dexamethasone.
+
+\end{abstract}
+
+\begin{keywords}
+Đồ thị tri thức y sinh \sep
+Dự đoán liên kết \sep
+Hỗn hợp chuyên gia \sep
+Khởi đầu lạnh \sep
+Biểu diễn văn bản \sep
+Tái định vị thuốc
+\end{keywords}
+
+\maketitle
+
+\input{sections/01_intro}
+\input{sections/02_related}
+\section{Phương pháp}\label{sec:methods}\label{sec:method}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/04b_casestudies}
+\input{sections/05_discussion}
+\input{sections/07_supplementary}
+\balance
+\input{sections/06_references}
+
+\end{document}

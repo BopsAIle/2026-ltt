@@ -34,7 +34,7 @@
 \addplot[pop,thick] coordinates {
   (0.05,0.0222) (0.10,0.0367) (0.15,0.0389) (0.20,0.0531) (0.25,0.0731) (0.30,0.0950) (0.35,0.1135) (0.40,0.1346) (0.45,0.1550) (0.50,0.1716)
   (0.55,0.1909) (0.60,0.2071) (0.65,0.2212) (0.70,0.2351) (0.75,0.2509) (0.80,0.2666) (0.85,0.2824) (0.90,0.2949) (0.95,0.3071) (1.00,0.3178)};
-\addlegendentry{Path-4Ch (0,1653)}
+\addlegendentry{SPE (0,1653)}
 
 % (b) Risk-Coverage Hetionet
 \nextgroupplot[title={(b) Đường cong Risk--Coverage trên Hetionet ($\mathrm{AURC}_{@10}$)},
@@ -56,11 +56,11 @@
 \addplot[pop,thick] coordinates {
   (0.05,0.7030) (0.10,0.7186) (0.15,0.7265) (0.20,0.7272) (0.25,0.7277) (0.30,0.7313) (0.35,0.7389) (0.40,0.7484) (0.45,0.7570) (0.50,0.7644)
   (0.55,0.7704) (0.60,0.7764) (0.65,0.7810) (0.70,0.7862) (0.75,0.7935) (0.80,0.8023) (0.85,0.8113) (0.90,0.8197) (0.95,0.8264) (1.00,0.8253)};
-\addlegendentry{Path-4Ch (0,7614)}
+\addlegendentry{SPE (0,7614)}
 \addplot[klar,thick,dashdotted] coordinates {
   (0.05,0.5770) (0.10,0.6527) (0.15,0.6881) (0.20,0.7174) (0.25,0.7441) (0.30,0.7649) (0.35,0.7827) (0.40,0.7971) (0.45,0.8109) (0.50,0.8226)
   (0.55,0.8333) (0.60,0.8429) (0.65,0.8515) (0.70,0.8593) (0.75,0.8665) (0.80,0.8729) (0.85,0.8792) (0.90,0.8847) (0.95,0.8900) (1.00,0.8947)};
-\addlegendentry{Ch.gia RotatE (0,7865)}
+\addlegendentry{TGE (0,7865)}
 
 % (c) Prob ROC curves (KEGG50k & Hetionet)
 \nextgroupplot[title={(c) Đường cong ROC xác suất (1 dương vs 100 âm lọc)},
@@ -78,14 +78,14 @@
 \addlegendentry{Het \FLmoe{} (0,9481)}
 \addplot[ppr,thick,densely dotted] coordinates {
   (0.00,0.0004) (0.04,0.5701) (0.08,0.7000) (0.12,0.7751) (0.17,0.8259) (0.21,0.8619) (0.25,0.8890) (0.29,0.9093) (0.33,0.9254) (0.38,0.9386) (0.42,0.9497) (0.46,0.9586) (0.50,0.9660) (0.58,0.9779) (0.67,0.9869) (0.79,0.9954) (0.88,0.9991) (1.00,1.0000)};
-\addlegendentry{Het Ch.gia RotatE (0,9091)}
+\addlegendentry{Het TGE (0,9091)}
 \addplot[klar!70,thin,dashed] coordinates {(0,0) (1,1)};
 
 % (d) Expert Synergy: MRR & Selective 1 - AURC_MRR
 \nextgroupplot[title={(d) Cộng hưởng chuyên gia: MRR và Chất lượng chọn lọc ($1{-}\mathrm{AURC}_{\mathrm{MRR}}$)},
   ybar,/pgf/bar width=5.2pt,ymin=0,ymax=1.12,
   symbolic x coords={Sem,Rot,Path,Neu,MoE},xtick=data,
-  xticklabels={Sem-Cplx,RotatE,Path-4Ch,Neural MoE,\FLmoe{}},
+  xticklabels={ISE,TGE,SPE,Neural MoE,\FLmoe{}},
   enlarge x limits=0.16,ylabel={Giá trị (cao hơn là tốt)},
   legend style={font=\tiny,at={(0.02,0.98)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.92,legend columns=2},
   nodes near coords,every node near coord/.append style={font=\tiny,rotate=90,anchor=west,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma}]

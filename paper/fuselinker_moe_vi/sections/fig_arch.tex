@@ -1,104 +1,524 @@
-% Hinh 2 -- kien truc FuseLinker-MoE tinh gon
+% Hinh 1 -- Kien truc BioTriMoE truc quan: nhat quan hinh khoi theo nhom chuc nang & bieu tuong Y sinh
 \begin{figure*}[t]
 \centering
-\def\ttl{\footnotesize\bfseries}%
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[x=1cm,y=1cm,
   every node/.style={font=\sffamily\scriptsize,text=black},
-  base/.style={rounded corners=2.5pt,align=center,inner sep=3pt,line width=0.6pt},
-  tab/.style={base,draw=klar,fill=white,text width=3.45cm,minimum height=0.95cm,
-    double copy shadow={shadow xshift=2pt,shadow yshift=-2pt,fill=boxgray,draw=klar!60}},
-  blk/.style={base,draw=accent,fill=white,text width=3.35cm},
-  key/.style={base,draw=accent,fill=accentlight,text width=7.3cm},
-  cblk/.style={base,draw=flpp!75,fill=white,text width=3.35cm},
-  ckey/.style={base,draw=flpp!75,fill=flpp!7,text width=4.2cm},
-  sblk/.style={base,draw=okgreen!80!black,fill=okgreen!7,text width=4.2cm},
-  lossb/.style={base,draw=pop!85!black,fill=pop!9,minimum height=0.9cm},
-  arr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,accent},
-  carr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,flpp!80},
-  sarr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,okgreen!80!black},
-  larr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.7pt,pop!85!black},
-  garr/.style={-{Stealth[length=3.5pt,width=3pt]},line width=0.5pt,klar},
-  share/.style={densely dashed,line width=0.75pt,okgreen},
-  lbl/.style={font=\sffamily\tiny,fill=white,inner sep=1pt},
-  stepc/.style={circle,fill=accentlight,draw=accent,line width=0.6pt,text=black,font=\sffamily\scriptsize\bfseries,inner sep=1.2pt,minimum size=11pt},
-  steplbl/.style={font=\sffamily\tiny\bfseries,align=center,text width=1.25cm}]
-%---------------- toa do
-\def\xL{3.65}\def\xR{8.05}\def\xM{5.85}
-\def\xc{13.45}
-\def\rA{0}\def\rB{-1.65}\def\rC{-3.3}\def\rD{-5.15}\def\rE{-7.2}\def\rF{-9.1}\def\rG{-10.9}
-%---------------- thanh buoc (trai)
-\foreach \y/\n/\t in {\rA/1/Đầu vào\\(đóng băng),\rB/2/Chiếu tuyến\\tính (z-score),\rC/3/Cổng nhận\\thức bậc,\rD/4/R-GCN dư\\duy nhất,
-                      \rE/5/Ba chuyên\\gia \& Router,\rF/6/Dung hợp\\MoE,\rG/7/Hàm\\mất mát}{
-  \node[stepc] (s\n) at (0.7,\y+0.12) {\n};
-  \node[steplbl,anchor=north] at (s\n.south) {\t};}
-%================ 1. Dau vao
-\node[font=\sffamily\tiny] (encnote) at (\xM,1.22) {bộ mã hoá văn bản đóng băng: \textbf{PubMedBERT} / BERT / Flan-T5, 768 chiều};
-\node[tab] (xb) at (\xL,\rA) {{\ttl Bảng nhúng góc nhìn B}\\láng giềng 1-hop theo quan hệ\\[1pt]{\tiny\itshape sinh 3-fold OOF khi train,\\bảng full khi đánh giá}};
-\node[tab] (xa) at (\xR,\rA) {{\ttl Bảng nhúng góc nhìn A}\\hồ sơ y sinh, không dùng cạnh\\[1pt]{\tiny\itshape tên, đồng nghĩa, mô tả\\có cho mọi thực thể (kể cả bậc 0)}};
-%================ 2. Chieu tuyen tinh
-\node[blk,minimum height=1.0cm] (pb) at (\xL,\rB) {{\ttl Chiếu góc nhìn B}\\{\tiny Linear + LayerNorm + Dropout $\to g^{u}$}};
-\node[blk,minimum height=1.0cm] (pa) at (\xR,\rB) {{\ttl Chiếu góc nhìn A}\\{\tiny Linear + LayerNorm + Dropout $\to t^{u}$}};
-%================ 3. Cong theo bac
-\node[key,minimum height=1.15cm] (gate) at (\xM,\rC) {{\ttl Cổng nhận thức bậc} $\gamma_v=\sigma(\text{gate}([g^u_v;t^u_v]))\cdot\mathbb{I}[\deg_{\mathrm{tr}}(v)>0]$\\[2pt]
-  $z_v=\sqrt{d}\,(\gamma_v\odot g^u_v+(1-\gamma_v)\odot t^u_v)$ \quad (bậc 0 chỉ dùng góc nhìn A)};
-%================ 4. Mot xuong song R-GCN duy nhat
-\node[key,minimum height=1.25cm] (rgcn) at (\xM,\rD) {{\ttl Xương sống Residual R-GCN duy nhất} ($L=2$ tầng; $1$ tầng trên PrimeKG)\\[2pt]
-  chuẩn hoá cân bằng quan hệ dày--thưa trên $\mathcal{G}_{\mathrm{tr}}$ + kết nối tắt $\to H_{\mathrm{sem}}$};
-%================ 5. Chuyen gia 1 & 2 + Router
-\node[blk,minimum height=1.45cm] (exp1) at (\xL,\rE) {{\ttl Chuyên gia 1: Sem-ComplEx}\\quy nạp thuần trên $H_{\mathrm{sem}}$\\{\tiny không dùng ID thực thể ($E_{\mathrm{id}}=0$)}};
-\node[blk,minimum height=1.45cm] (exp2) at (\xR,\rE) {{\ttl Chuyên gia 2: RotatE Euclid}\\$H_{\mathrm{rot}}=W_{\mathrm{rot}}H_{\mathrm{sem}}+\mathbb{I}[\deg>0]\odot E_{\mathrm{rot}}$\\{\tiny quay pha $\theta_r$, khoảng cách $-\tau_r\|q-h_o\|_2$}};
-%================ 6. Router & MoE Mix
-\node[key,minimum height=1.35cm] (mix) at (\xM,\rF) {{\ttl Bộ định tuyến MoE bị chặn} ($\pi\in[0{,}30,\,0{,}70]$)\\[1pt]
-  $\pi = \pi_{\min} + (1{-}2\pi_{\min})\,\mathrm{softmax}(\mathrm{MLP}_{\mathrm{rt}}([e_r,\log(1{+}\deg), \mathbb{I}_{\mathrm{cold}}]))$\\[1pt]
-  Tầng 1: $s_{\mathrm{neural}} = 2(\pi_0 s_{\mathrm{ind}} + \pi_1 s_{\mathrm{rot}})$;\enspace Tầng 2 (B2b): $s = s_{\mathrm{neural}} + \beta s_{\mathrm{path}}$};
-%================ Nhanh lanh + Chuyen gia 3
-\node[ckey,minimum height=1.1cm] (zc) at (\xc,\rC) {{\ttl Đầu vào bậc 0}\\chỉ dùng $z^c_v = \sqrt{d}\,t^u_v$\\{\tiny bất biến tuyệt đối với $\mathcal{G}_{\mathrm{tr}}$}};
-\node[ckey,minimum height=1.2cm] (rgcnc) at (\xc,\rD) {{\ttl R-GCN bậc 0 (dùng chung)}\\chỉ biến đổi tự thân $\to H_{\mathrm{cold}}$\\{\tiny $H^{\mathrm{rot}}_{\mathrm{cold}}=W_{\mathrm{rot}}H_{\mathrm{cold}}$}};
-\node[sblk,minimum height=1.65cm] (path4) at (\xc,\rE) {{\ttl Chuyên gia 3: Path-4Ch}\\4 kênh Leave-Target-Out từ $\mathcal{G}_{\mathrm{tr}}, S_{\mathrm{text}}$:\\
-  {\tiny \textbullet\ aa\_2hop \textbullet\ ppr\_sym (qua cổng $P_{\mathrm{type}}$)\\\textbullet\ rel\_collab \textbullet\ text\_hom + bù $S_{\mathrm{text}}$ bậc 0}\\
-  {\tiny hiệu chỉnh trên logit OOF (tắt $E_{\mathrm{rot}}$) ở Bước 2a}};
-%================ 7. Ham mat mat
-\node[lossb,text width=4.0cm] (lmain) at (\xL+0.3,\rG) {{\ttl Mất mát chính + KL \& L2}\\1-vs-All CE ($\epsilon=0{,}05$) + $\mathcal{L}_{\mathrm{bal}}$ + $10^{-4}\|E_{\mathrm{rot}}\|_2^2$};
-\node[lossb,text width=3.5cm] (lcold) at (\xR+0.55,\rG) {{\ttl Mất mát lạnh song phương}\\$\lambda_{\mathrm{cold}}\cdot\frac{1}{2}(\mathcal{L}_{\mathrm{cold},q}+\mathcal{L}_{\mathrm{cold},a})$};
-\node[lossb,text width=3.9cm,fill=pop!18] (ltot) at (\xc,\rG) {{\ttl Tổng Bước 1}\\$\mathcal{L}_{\mathrm{main}}+\mathcal{L}_{\mathrm{bal}}+\mathcal{L}_{\mathrm{reg}}+\lambda_{\mathrm{cold}}\mathcal{L}_{\mathrm{cold}}$};
-%================ Mui ten luong chinh
-\draw[arr] (xb)--(pb); \draw[arr] (xa)--(pa);
-\draw[arr] (pb)--(gate.north-|pb); \draw[arr] (pa)--(gate.north-|pa);
-\draw[arr] (gate)--(rgcn);
-\draw[arr] (rgcn.south-|exp1)--(exp1); \draw[arr] (rgcn.south-|exp2)--(exp2);
-\draw[arr] (exp1)--(mix.north-|exp1); \draw[arr] (exp2)--(mix.north-|exp2);
-\draw[arr] (mix.south-|lmain)--(lmain);
-%================ Mui ten nhanh lanh & Path
-\coordinate (tap) at (\xR,{(\rB-0.5+\rC+0.57)/2});
-\fill[flpp!80] (tap) circle (1.4pt);
-\draw[carr,rounded corners=3pt] (tap)-|(zc.north) node[pos=0.32,above,lbl,fill=none]{chỉ góc nhìn A};
-\draw[carr] (zc)--(rgcnc);
-\draw[share] (rgcn.east)--(rgcnc.west) node[midway,above,lbl,fill=none]{dùng chung};
-\draw[carr,rounded corners=3pt] (rgcnc.east)--++(0.35,0)|-($(path4.south)+(0,-0.18)$)-|(lcold.north);
-\draw[sarr,rounded corners=3pt] (path4.south)--++(0,-0.45)-|(mix.east) node[pos=0.22,below,lbl,fill=none]{Bước 2b: $+\beta\,s_{\mathrm{path}}$};
-\draw[larr] (lmain)--(lcold); \draw[larr] (lcold)--(ltot);
-%================ Khung nen & Lich huan luyen 2 buoc
-\begin{scope}[on background layer]
-\node[fit=(encnote)(xb)(xa)(gate)(rgcn)(exp1)(exp2)(mix),fill=accent!4,draw=accent!35,rounded corners=5pt,inner xsep=10pt,inner ysep=8pt,
-  label={[font=\sffamily\scriptsize\bfseries,anchor=south west,inner sep=2pt]north west:Luồng MoE neural chính (hai chuyên gia neural + bộ định tuyến)}] {};
-\node[fit=(zc)(rgcnc),fill=flpp!4,draw=flpp!35,rounded corners=5pt,inner xsep=8pt,inner ysep=6pt] {};
-\node[fit=(path4),fill=okgreen!4,draw=okgreen!35,rounded corners=5pt,inner xsep=8pt,inner ysep=6pt] {};
-\node[fit=(lmain)(lcold)(ltot),fill=pop!4,draw=pop!45,rounded corners=5pt,inner xsep=8pt,inner ysep=5pt] {};
+  stage/.style={font=\sffamily\scriptsize\bfseries,text=accent!90!black},
+  pill/.style={rounded corners=3.2pt,inner xsep=4pt,inner ysep=1.5pt,font=\sffamily\tiny\bfseries},
+  arr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.85pt,accent},
+  carr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.85pt,flpp!85},
+  sarr/.style={-{Stealth[length=4.5pt,width=3.5pt]},line width=0.85pt,okgreen!85!black},
+  garr/.style={-{Stealth[length=3.5pt,width=2.8pt]},line width=0.65pt,klar!80},
+  sum/.style={circle,draw=accent,fill=white,line width=0.8pt,inner sep=0.6pt,minimum size=12pt,font=\sffamily\scriptsize\bfseries},
+  % ---------------- Bieu tuong y sinh vector ----------------
+  bio-drug/.pic={
+    \begin{scope}[rotate=32]
+      \fill[flpp!85] (-0.17,-0.085) arc[start angle=270,end angle=90,radius=0.085] -- (0,0.085) -- (0,-0.085) -- cycle;
+      \fill[white] (0,-0.085) -- (0.17,-0.085) arc[start angle=-90,end angle=90,radius=0.085] -- (0,0.085) -- cycle;
+      \draw[accent!90!black,line width=0.5pt] (-0.17,-0.085) arc[start angle=270,end angle=90,radius=0.085] -- (0.17,0.085) arc[start angle=90,end angle=-90,radius=0.085] -- cycle;
+      \draw[accent!85,line width=0.4pt] (0,-0.085)--(0,0.085);
+    \end{scope}
+  },
+  bio-dna/.pic={
+    \fill[white,draw=ppr!85,line width=0.55pt] (0,0) circle (0.19);
+    \draw[ppr!90!black,line width=0.65pt] (-0.07,-0.13) .. controls (0.09,-0.05) and (-0.09,0.05) .. (0.07,0.13);
+    \draw[accent!90,line width=0.65pt] (0.07,-0.13) .. controls (-0.09,-0.05) and (0.09,0.05) .. (-0.07,0.13);
+    \draw[klar!75,line width=0.4pt] (-0.04,-0.08)--(0.04,-0.08) (-0.03,0)--(0.03,0) (-0.04,0.08)--(0.04,0.08);
+  },
+  bio-prot/.pic={
+    \fill[okgreen!12,draw=okgreen!85!black,line width=0.55pt] (0,0) circle (0.19);
+    \draw[okgreen!85!black,line width=0.8pt,line cap=round]
+      (-0.11,-0.06) .. controls (-0.12,0.10) and (-0.01,0.12) .. (0.00,0.00)
+      .. controls (0.01,-0.11) and (0.11,-0.09) .. (0.11,0.06);
+    \fill[okgreen!80!black] (-0.11,-0.06) circle (0.032) (0.00,0.00) circle (0.032) (0.11,0.06) circle (0.032);
+  },
+  bio-dis/.pic={
+    \fill[flpp!14,draw=flpp!85,line width=0.55pt] (0,0) circle (0.19);
+    \fill[flpp!85] (-0.035,-0.105) rectangle (0.035,0.105);
+    \fill[flpp!85] (-0.105,-0.035) rectangle (0.105,0.035);
+  },
+  bio-path/.pic={
+    \fill[pop!18,draw=pop!85!black,line width=0.55pt] (0,0) circle (0.19);
+    \draw[pop!85!black,line width=0.55pt] (-0.08,-0.06)--(0.00,0.09)--(0.09,-0.06)--cycle;
+    \fill[pop!90!black] (-0.08,-0.06) circle (0.032) (0.00,0.09) circle (0.032) (0.09,-0.06) circle (0.032);
+  }
+]
+
+% ====================================================================
+% THANH CHU GIAI Y SINH + 5 TIEU DE GIAI DOAN
+% ====================================================================
+\draw[rounded corners=7.5pt,draw=klar!45,fill=boxgray!85,line width=0.45pt] (3.15, 9.96) rectangle (16.30, 10.50);
+\node[font=\sffamily\tiny\bfseries,text=accent!90!black,anchor=west] at (3.42, 10.23) {Thực thể KG y sinh:};
+\pic[scale=0.82] at (5.92, 10.23) {bio-drug};
+\node[font=\sffamily\tiny,anchor=west] at (6.16, 10.23) {Thuốc};
+\pic[scale=0.82] at (7.48, 10.23) {bio-prot};
+\node[font=\sffamily\tiny,anchor=west] at (7.72, 10.23) {Protein};
+\pic[scale=0.82] at (9.18, 10.23) {bio-dna};
+\node[font=\sffamily\tiny,anchor=west] at (9.42, 10.23) {Gen};
+\pic[scale=0.82] at (10.56, 10.23) {bio-dis};
+\node[font=\sffamily\tiny,anchor=west] at (10.80, 10.23) {Bệnh};
+\pic[scale=0.82] at (12.06, 10.23) {bio-path};
+\node[font=\sffamily\tiny,anchor=west] at (12.30, 10.23) {Con đường sinh học};
+\draw[flpp!80,densely dashed,line width=0.7pt] (14.28, 10.23)--(14.68, 10.23);
+\draw[flpp,line width=0.75pt] (14.43,10.17)--(14.53,10.29) (14.43,10.29)--(14.53,10.17);
+\node[font=\sffamily\tiny,anchor=west,text=flpp!85] at (14.74, 10.23) {Ẩn OOF/LOO};
+
+\node[stage] at (1.55, 9.60) {1. Đầu vào hai góc nhìn};
+\node[stage] at (5.05, 9.60) {2. Chiếu \& Cổng bậc};
+\node[stage] at (8.70, 9.60) {3. Bộ mã hóa R-GCN dư};
+\node[stage] at (13.00, 9.60) {4. Ba chuyên gia bổ trợ};
+\node[stage] at (17.35, 9.60) {5. Dung hợp MoE};
+
+% ====================================================================
+% STAGE 1: HAI GOC NHIN A & B -- CUNG MOT DANG HINH TRON DONG NHAT
+% ====================================================================
+% --- Goc nhin B (Circle, blue) ---
+\begin{scope}[shift={(1.55, 7.62)}]
+  \fill[accentlight!65] (0,0) circle (1.35);
+  \draw[accent!75,line width=0.8pt] (0,0) circle (1.35);
+  \node[pill,fill=white,draw=accent!75,text=accent] at (0, 1.35) {Góc nhìn B (1-hop OOF)};
+
+  \coordinate (c) at (0, -0.04);
+  \coordinate (n1) at (-0.84, 0.40);
+  \coordinate (n2) at (0.00, 0.78);
+  \coordinate (n3) at (0.86, 0.38);
+  \coordinate (n4) at (-0.74, -0.60);
+  \coordinate (n5) at (0.76, -0.58);
+  \draw[line width=0.85pt,ppr] (c)--(n1);
+  \draw[line width=0.85pt,okgreen!85!black] (c)--(n2);
+  \draw[line width=0.85pt,pop!90!black] (c)--(n4);
+  \draw[line width=0.85pt,flpp!80] (c)--(n5);
+  \draw[line width=0.75pt,flpp!80,densely dashed] (c)--(n3);
+  \draw[line width=0.85pt,flpp] (0.38,0.10)--(0.54,0.26) (0.38,0.26)--(0.54,0.10);
+  \pic[scale=0.90] at (n1) {bio-dna};
+  \pic[scale=0.90] at (n2) {bio-prot};
+  \pic[scale=0.90] at (n4) {bio-path};
+  \pic[scale=0.90] at (n5) {bio-dis};
+  \begin{scope}[opacity=0.45]
+    \pic[scale=0.90] at (n3) {bio-dis};
+  \end{scope}
+  \fill[white,draw=accent,line width=0.8pt] (c) circle (0.27);
+  \pic[scale=1.00] at (c) {bio-drug};
+  \node[font=\sffamily\tiny,text=flpp!90!black] at (0.76, 0.76) {ẩn 1/3};
 \end{scope}
-\node[base,draw=klar!60,fill=white,align=left,text width=5.25cm,anchor=north west,inner sep=4pt] (sched) at (10.75,1.45)
-  {{\ttl Huấn luyện hai bước gọn nhẹ}\\[2pt]
-  \begin{tabular}{@{}l@{\enspace}l@{}}
-  \textbf{Bước 1} & Huấn luyện End-to-End Neural MoE\\
-                  & (Chuyên gia 1 + 2 + Router + lạnh)\\
-  \textbf{Bước 2a}& Hiệu chỉnh Path-4Ch trên logit OOF\\
-                  & (tắt $E_{\mathrm{rot}}$ để chống học thuộc)\\
-  \textbf{Bước 2b}& Chọn hệ số $\beta$ trên tập valid\\
-                  & (0 bước gradient trên valid/test)
-  \end{tabular}};
-\draw[arr] ([shift={(0.05,-0.25)}]sched.south west)--++(0.4,0) node[right,font=\sffamily\tiny]{luồng chính};
-\draw[carr] ([shift={(1.55,-0.25)}]sched.south west)--++(0.4,0) node[right,font=\sffamily\tiny]{nhánh lạnh};
-\draw[sarr] ([shift={(2.95,-0.25)}]sched.south west)--++(0.4,0) node[right,font=\sffamily\tiny]{Path-4Ch};
+
+% Capsule 768d bar for View B
+\begin{scope}[shift={(1.55, 5.82)}]
+  \draw[rounded corners=5pt,draw=accent!75,fill=white,line width=0.6pt] (-1.32,-0.21) rectangle (1.32,0.21);
+  \foreach \i/\sh in {0/85,1/35,2/70,3/25,4/90,5/50,6/65}{
+    \fill[accent!\sh] (-1.16+\i*0.23, -0.095) rectangle ++(0.19, 0.19);
+  }
+  \node[font=\sffamily\tiny\bfseries,text=accent,anchor=west] at (0.50, 0.0) {768d};
+\end{scope}
+\node[font=\sffamily\tiny,text=klar!90!black] at (1.55, 5.42) {PubMedBERT đóng băng};
+
+% --- Goc nhin A (EXACT SAME Circle shape as View B, soft red!) ---
+\begin{scope}[shift={(1.55, 3.45)}]
+  \fill[flpp!8] (0,0) circle (1.35);
+  \draw[flpp!80,line width=0.8pt] (0,0) circle (1.35);
+  \node[pill,fill=white,draw=flpp!80,text=flpp!90!black] at (0, 1.35) {Góc nhìn A (Hồ sơ)};
+
+  % Bio icons row inside circle
+  \pic[scale=0.76] at (-0.54, 0.62) {bio-drug};
+  \pic[scale=0.76] at (0.00, 0.62) {bio-prot};
+  \pic[scale=0.76] at (0.54, 0.62) {bio-dna};
+
+  % Chemical benzene ring + bio description lines centered cleanly inside circle
+  \begin{scope}[shift={(-0.62, -0.10)}]
+    \draw[accent!85,line width=0.65pt]
+      (0:0.26)--(60:0.26)--(120:0.26)--(180:0.26)--(240:0.26)--(300:0.26)--cycle;
+    \draw[accent!65,line width=0.45pt] (20:0.18)--(100:0.18) (140:0.18)--(220:0.18) (260:0.18)--(340:0.18);
+    \draw[flpp!85,line width=0.65pt] (0:0.26)--(0.40,0.08);
+  \end{scope}
+  \foreach \yy/\ww in {0.12/0.92, -0.08/0.82, -0.28/0.74}{
+    \draw[line width=1.15pt,klar!60,line cap=round] (-0.08,\yy)--++(\ww,0);
+  }
+  \node[pill,fill=white,draw=flpp!65,text=flpp!90!black] at (0.00, -0.78) {0 cạnh $\cdot$ cả $\deg{=}0$};
+\end{scope}
+
+% Capsule 768d bar for View A
+\begin{scope}[shift={(1.55, 1.65)}]
+  \draw[rounded corners=5pt,draw=flpp!75,fill=white,line width=0.6pt] (-1.32,-0.21) rectangle (1.32,0.21);
+  \foreach \i/\sh in {0/40,1/85,2/25,3/75,4/55,5/90,6/30}{
+    \fill[flpp!\sh] (-1.16+\i*0.23, -0.095) rectangle ++(0.19, 0.19);
+  }
+  \node[font=\sffamily\tiny\bfseries,text=flpp!90!black,anchor=west] at (0.50, 0.0) {768d};
+\end{scope}
+\node[font=\sffamily\tiny,text=klar!90!black] at (1.55, 1.25) {PubMedBERT đóng băng};
+
+% ====================================================================
+% STAGE 2: HAI HINH THANG CHIEU + LUC GIAC CONG NHAN THUC BAC
+% ====================================================================
+% Top Funnel Trapezoid (View B -> g^u)
+\begin{scope}[shift={(4.62, 7.62)}]
+  \fill[accentlight!70,draw=accent!85,line width=0.75pt]
+    (-0.68,-0.60) -- (0.46,-0.30) -- (0.46,0.30) -- (-0.68,0.60) -- cycle;
+  \draw[accent!35,line width=0.5pt] (-0.28,-0.46)--(-0.28,0.46) (0.10,-0.37)--(0.10,0.37);
+  \node[font=\sffamily\tiny\bfseries,text=accent] at (-0.12, 0.10) {Chiếu};
+  \node[font=\sffamily\tiny,text=klar!90!black] at (-0.12, -0.14) {$768{\to}d$};
+  \fill[accent!80,draw=accent,rounded corners=2.5pt] (0.72,-0.30) rectangle (0.92,0.30);
+  \node[font=\sffamily\tiny\bfseries,anchor=south] at (0.82, 0.32) {$g^u$};
+  \draw[arr] (0.46,0)--(0.72,0);
+\end{scope}
+
+% Bottom Funnel Trapezoid (EXACT SAME Trapezoid as View B -> t^u)
+\begin{scope}[shift={(4.62, 3.45)}]
+  \fill[flpp!10,draw=flpp!85,line width=0.75pt]
+    (-0.68,-0.60) -- (0.46,-0.30) -- (0.46,0.30) -- (-0.68,0.60) -- cycle;
+  \draw[flpp!35,line width=0.5pt] (-0.28,-0.46)--(-0.28,0.46) (0.10,-0.37)--(0.10,0.37);
+  \node[font=\sffamily\tiny\bfseries,text=flpp!90!black] at (-0.12, 0.10) {Chiếu};
+  \node[font=\sffamily\tiny,text=klar!90!black] at (-0.12, -0.14) {$768{\to}d$};
+  \fill[flpp!80,draw=flpp,rounded corners=2.5pt] (0.72,-0.30) rectangle (0.92,0.30);
+  \node[font=\sffamily\tiny\bfseries,anchor=north] at (0.82, -0.32) {$t^u$};
+  \draw[carr] (0.46,0)--(0.72,0);
+\end{scope}
+
+% Degree-Aware Gate (Compact Horizontal Hexagon matching the Transform family)
+\begin{scope}[shift={(5.08, 5.55)}]
+  \fill[accentlight!40,draw=accent!80,line width=0.75pt]
+    (-1.38, 0.00) -- (-0.98, 0.90) -- (0.98, 0.90) -- (1.38, 0.00) -- (0.98, -0.90) -- (-0.98, -0.90) -- cycle;
+  \node[pill,fill=white,draw=accent!65,text=accent] at (0.00, 0.90) {Cổng nhận thức bậc};
+
+  \node[pill,fill=white,draw=accent!75,text=accent] (dg) at (-0.62, 0.24) {$\deg{>}0$?};
+  \fill[accent!16,draw=accent,line width=0.7pt] (0.28, 0.24) circle (0.23);
+  \draw[accent,line width=0.8pt] (0.15, 0.15) .. controls (0.26,0.15) and (0.30,0.33) .. (0.41,0.33);
+  \node[font=\sffamily\tiny\bfseries,text=accent,anchor=south] at (0.28, 0.48) {$\gamma_v$};
+  \draw[arr] (dg.east)--(0.05, 0.24);
+
+  \node[sum,minimum size=12pt] (gplus) at (0.94, -0.06) {$+$};
+  \draw[arr] (0.51, 0.24)-|(gplus.north);
+
+  \node[pill,draw=flpp!75,fill=white,text=flpp!90!black] (om) at (0.02, -0.44) {$1{-}\gamma_v$};
+  \draw[carr] (om.east)-|(gplus.south);
+\end{scope}
+\node[font=\sffamily\tiny,text=klar!90!black] at (4.55, 4.34) {$z_v = \sqrt{d}(\gamma_v g^u + (1{-}\gamma_v)t^u)$};
+
+% Clean curved arrows Stage 1 -> Stage 2 -> Gate (zero crossings with labels!)
+\draw[arr] (2.90, 7.62)--(3.94, 7.62);
+\draw[carr] (2.90, 3.45)--(3.94, 3.45);
+\draw[arr] (5.54, 7.62) .. controls (6.15, 7.62) and (6.30, 6.75) .. (6.22, 6.12);
+\draw[carr] (5.54, 3.45) .. controls (6.15, 3.62) and (6.30, 4.38) .. (6.22, 4.98);
+\coordinate (ctap) at (5.54, 3.45);
+\fill[flpp!85] (ctap) circle (1.9pt);
+
+% ====================================================================
+% STAGE 3: XUONG SONG R-GCN & NHANH LANH -- CUNG HO LUC GIAC (HEXAGON)
+% ====================================================================
+% --- Main Residual R-GCN (Layered Hexagon) ---
+\begin{scope}[shift={(8.70, 7.08)}]
+  \fill[accent!14,draw=accent!50,line width=0.65pt]
+    (0.16, 1.98) -- (1.80, 1.04) -- (1.80, -0.84) -- (0.16, -1.78) -- (-1.48, -0.84) -- (-1.48, 1.04) -- cycle;
+  \fill[accentlight!70,draw=accent!90,line width=0.85pt]
+    (0.00, 1.90) -- (1.66, 0.96) -- (1.66, -0.92) -- (0.00, -1.86) -- (-1.66, -0.92) -- (-1.66, 0.96) -- cycle;
+
+  \node[font=\sffamily\scriptsize\bfseries,text=accent] at (0.00, 1.24) {R-GCN kết nối dư};
+  \node[font=\sffamily\tiny,text=klar!90!black] at (0.00, 0.96) {$L$ tầng $\cdot$ $2|\mathcal{R}|$ quan hệ};
+
+  \draw[line width=0.95pt,accent!90,-{Stealth[length=4pt,width=3pt]}]
+    (-1.36, -0.02) .. controls (-1.04, 0.90) and (0.96, 0.90) .. (1.26, 0.02);
+  \node[pill,fill=white,draw=accent!65,text=accent] at (-0.02, 0.62) {$+z_v$};
+
+  \coordinate (tgt) at (-0.02, -0.26);
+  \coordinate (u1) at (-1.00, 0.12);
+  \coordinate (u2) at (-0.90, -0.76);
+  \coordinate (u3) at (0.06, -1.04);
+  \coordinate (u4) at (0.84, 0.18);
+
+  \draw[-{Stealth[length=3.5pt]},line width=0.9pt,ppr] (u1)--(tgt);
+  \draw[-{Stealth[length=3.5pt]},line width=0.9pt,okgreen!85!black] (u2)--(tgt);
+  \draw[-{Stealth[length=3.5pt]},line width=0.9pt,pop!90!black] (u3)--(tgt);
+  \draw[-{Stealth[length=3.5pt]},line width=0.9pt,flpp!80] (u4)--(tgt);
+
+  \pic[scale=0.86] at (u1) {bio-dna};
+  \pic[scale=0.86] at (u2) {bio-prot};
+  \pic[scale=0.86] at (u3) {bio-path};
+  \pic[scale=0.86] at (u4) {bio-dis};
+
+  \fill[accent,draw=white,line width=0.75pt] (tgt) circle (0.25);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (tgt) {$h_v$};
+
+  \node[sum] (rplus) at (1.26, -0.26) {$+$};
+  \draw[arr] (0.24, -0.26)--(rplus.west);
+
+  \node[pill,draw=accent,fill=white,text=accent] at (0.00, -1.52) {$H_{\mathrm{sem}}$ (khối $W_r$)};
+\end{scope}
+
+% --- Cold-Start Branch (Matching Dashed Hexagon -- same R-GCN family!) ---
+\begin{scope}[shift={(8.70, 2.58)}]
+  \fill[flpp!8,draw=flpp!80,densely dashed,line width=0.85pt]
+    (0.00, 1.46) -- (1.46, 0.72) -- (1.46, -0.74) -- (0.00, -1.48) -- (-1.46, -0.74) -- (-1.46, 0.72) -- cycle;
+  \node[pill,fill=white,draw=flpp!80,text=flpp!90!black] at (0, 1.38) {Nhánh lạnh ($\deg{=}0$)};
+
+  \draw[-{Stealth[length=4pt]},line width=0.95pt,flpp!85]
+    (-0.42, 0.24) .. controls (-0.78, 0.78) and (0.28, 0.78) .. (-0.08, 0.24);
+  \node[font=\sffamily\tiny\bfseries,text=flpp!90!black] at (-0.25, 0.78) {$W_0$ (tự thân)};
+
+  \fill[white,draw=flpp!85,line width=0.85pt] (-0.25, -0.02) circle (0.27);
+  \pic[scale=0.98] at (-0.25, -0.02) {bio-drug};
+
+  \node[sum,draw=flpp!85] (cplus) at (0.86, -0.02) {$+$};
+  \draw[carr] (0.03, -0.02)--(cplus.west);
+
+  \node[font=\sffamily\tiny,text=klar!90!black] at (-0.12, -0.60) {thuốc/gen mới, 0 cạnh};
+  \node[pill,draw=flpp!80,fill=white,text=flpp!90!black] at (0, -1.10) {$H_{\mathrm{cold}}$ (bất biến)};
+\end{scope}
+
+% Shared weights dashed connector
+\draw[densely dashed,line width=0.95pt,okgreen!85!black,{Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}]
+  (8.70, 5.20)--(8.70, 4.04)
+  node[midway,pill,fill=white,draw=okgreen!75,text=okgreen!80!black]{dùng chung $W_0$, LN};
+
+% Arrows Stage 2 -> Stage 3
+\draw[arr] (6.46, 5.55) .. controls (6.84, 5.55) and (6.72, 7.08) .. (7.04, 7.08);
+\draw[carr] (ctap) .. controls (6.30, 3.45) and (6.50, 2.58) .. (7.24, 2.58);
+\node[pill,fill=white,draw=flpp!60,text=flpp!90!black] at (6.46, 2.40) {$\deg{=}0$};
+
+% ====================================================================
+% STAGE 4: BA CHUYEN GIA -- CUNG MOT DANG VIEN NANG BO TRON (STADIUM)
+% (Chuyen gia 1 & 2 cung kich thuoc/hinh dang; Chuyen gia 3 cung ho!)
+% ====================================================================
+% --- Expert 1: ISE (Stadium Capsule, Blue) ---
+\begin{scope}[shift={(13.00, 8.15)}]
+  \fill[accentlight!48,draw=accent!85,line width=0.8pt,rounded corners=28pt]
+    (-2.12,-1.05) rectangle (2.12,1.05);
+  \node[font=\sffamily\scriptsize\bfseries,text=accent] at (-0.50, 0.78) {1. ISE (Ngữ nghĩa)};
+  \node[pill,draw=accent!65,fill=white,text=accent] at (1.20, 0.78) {Quy nạp};
+
+  \pic[scale=0.65] at (-1.52, 0.30) {bio-drug};
+  \fill[accent!80,draw=accent,rounded corners=2pt] (-1.62,-0.16) rectangle (-1.08,0.10);
+  \fill[ppr!65,draw=ppr,rounded corners=2pt] (-1.06,-0.16) rectangle (-0.52,0.10);
+  \node[font=\sffamily\tiny,text=white] at (-1.35,-0.03) {Re};
+  \node[font=\sffamily\tiny,text=white] at (-0.79,-0.03) {Im};
+  \node[font=\sffamily\tiny] at (-0.95, 0.30) {$h_q$};
+
+  \node[circle,draw=accent,fill=white,line width=0.7pt,inner sep=1pt,font=\sffamily\tiny\bfseries] (op) at (-0.05,-0.03) {$\otimes$};
+  \node[font=\sffamily\tiny] at (-0.05, 0.30) {$W_r$};
+
+  \pic[scale=0.65] at (1.36, 0.30) {bio-dis};
+  \fill[accent!80,draw=accent,rounded corners=2pt] (0.42,-0.16) rectangle (0.96,0.10);
+  \fill[ppr!65,draw=ppr,rounded corners=2pt] (0.98,-0.16) rectangle (1.52,0.10);
+  \node[font=\sffamily\tiny,text=white] at (0.69,-0.03) {Re};
+  \node[font=\sffamily\tiny,text=white] at (1.25,-0.03) {Im};
+  \node[font=\sffamily\tiny] at (0.82, 0.30) {$h_v$};
+
+  \draw[garr] (-0.52,-0.03)--(op.west);
+  \draw[garr] (op.east)--(0.42,-0.03);
+  \node[font=\sffamily\tiny,text=klar!90!black] at (0.00,-0.64) {Tích phức trên $H_{\mathrm{sem}}$ ($E_{\mathrm{id}}{=}0$) $\to s_{\mathrm{ind}}$};
+\end{scope}
+
+% --- Expert 2: TGE (EXACT SAME Stadium Capsule as Expert 1!) ---
+\begin{scope}[shift={(13.00, 5.45)}]
+  \fill[ppr!10,draw=ppr!90!black,line width=0.8pt,rounded corners=28pt]
+    (-2.12,-1.10) rectangle (2.12,1.10);
+  \node[font=\sffamily\scriptsize\bfseries,text=ppr!85!black] at (-0.52, 0.84) {2. TGE (Hình học)};
+  \node[pill,draw=ppr!70,fill=white,text=ppr!85!black] at (1.16, 0.84) {Truyền dẫn};
+
+  % Left inside capsule: 2D Complex Rotation visual
+  \begin{scope}[shift={(-0.76, -0.14)}]
+    \draw[klar!40,line width=0.4pt] (-0.82,0)--(0.82,0) (0,-0.68)--(0,0.68);
+    \draw[ppr!55,line width=0.6pt,densely dotted] (0,0) circle (0.60);
+    \draw[-{Stealth[length=3.3pt]},line width=0.9pt,accent] (0,0)--(0.56,0.18);
+    \node[font=\sffamily\tiny\bfseries,text=accent] at (0.70,0.18) {$h$};
+    \draw[-{Stealth[length=3.3pt]},line width=0.9pt,ppr!90!black] (0,0)--(-0.22,0.56);
+    \draw[-{Stealth[length=2.8pt]},line width=0.75pt,pop!90!black] (0.32,0.10) arc[start angle=18,end angle=111,radius=0.34];
+    \node[font=\sffamily\tiny\bfseries,text=pop!85!black] at (0.24,0.38) {$\theta_r$};
+    \fill[flpp] (-0.54,0.34) circle (0.068);
+    \node[font=\sffamily\tiny\bfseries,text=flpp] at (-0.70,0.38) {$v$};
+    \draw[flpp,line width=0.8pt,densely dashed] (-0.22,0.56)--(-0.54,0.34);
+    \node[font=\sffamily\tiny\bfseries,text=flpp] at (-0.44,0.66) {$-\tau\|\cdot\|_2$};
+  \end{scope}
+
+  % Right inside capsule: clean pill tag for + E_rot (no separate extra shape!)
+  \begin{scope}[shift={(0.98, -0.12)}]
+    \node[pill,fill=ppr!75,draw=ppr!90!black,text=white] at (0, 0.34) {$+ E_{\mathrm{rot}}$ (ID)};
+    \node[font=\sffamily\tiny,text=klar!90!black] at (0, -0.02) {chỉ khi $\deg{>}0$};
+    \node[font=\sffamily\tiny\bfseries,text=ppr!85!black] at (0, -0.34) {khoảng cách $\to s_{\mathrm{rot}}$};
+  \end{scope}
+\end{scope}
+
+% --- Expert 3: SPE (EXACT SAME Stadium Capsule family, Green!) ---
+\begin{scope}[shift={(13.00, 2.55)}]
+  \fill[okgreen!8,draw=okgreen!85!black,line width=0.8pt,rounded corners=28pt]
+    (-2.12,-1.18) rectangle (2.12,1.18);
+  \node[font=\sffamily\scriptsize\bfseries,text=okgreen!80!black] at (-0.56, 0.90) {3. SPE (Đường đi)};
+  \node[pill,draw=okgreen!75,fill=white,text=okgreen!80!black] at (1.12, 0.90) {4 kênh LOO};
+
+  % Subtle cross divider inside capsule (clean 2x2 grid, NO extra nested boxes!)
+  \draw[okgreen!30,line width=0.5pt] (0,-0.92)--(0,0.62) (-1.75,-0.15)--(1.75,-0.15);
+
+  % Top-left: aa_2hop
+  \begin{scope}[shift={(-0.92, 0.24)}]
+    \draw[okgreen!80!black,line width=0.65pt] (-0.64,0)--(-0.34,0.18)--(-0.04,0)--(-0.34,-0.18)--cycle;
+    \fill[accent] (-0.64,0) circle (0.055);
+    \fill[okgreen!75] (-0.34,0.18) circle (0.048) (-0.34,-0.18) circle (0.048);
+    \fill[flpp] (-0.04,0) circle (0.055);
+    \node[font=\sffamily\tiny\bfseries,anchor=west] at (0.06, 0.11) {aa};
+    \node[font=\sffamily\tiny,text=klar!90!black,anchor=west] at (0.06, -0.12) {2-hop};
+  \end{scope}
+
+  % Top-right: ppr_sym (LOO)
+  \begin{scope}[shift={(0.88, 0.24)}]
+    \draw[ppr,line width=0.65pt] (-0.66,0.02) .. controls (-0.46,0.26) and (-0.22,0.26) .. (-0.04,0.02);
+    \draw[ppr!70,line width=0.55pt] (-0.66,-0.02) .. controls (-0.46,-0.24) and (-0.22,-0.24) .. (-0.04,-0.02);
+    \draw[flpp!80,densely dashed,line width=0.55pt] (-0.66,0)--(-0.04,0);
+    \draw[flpp,line width=0.8pt] (-0.42,-0.06)--(-0.30,0.06) (-0.42,0.06)--(-0.30,-0.06);
+    \fill[accent] (-0.66,0) circle (0.055);
+    \fill[flpp] (-0.04,0) circle (0.055);
+    \node[font=\sffamily\tiny\bfseries,anchor=west] at (0.06, 0.11) {ppr};
+    \node[font=\sffamily\tiny,text=flpp!85,anchor=west] at (0.06, -0.12) {LOO};
+  \end{scope}
+
+  % Bottom-left: rel_collab
+  \begin{scope}[shift={(-0.92, -0.56)}]
+    \draw[accent,line width=0.65pt] (-0.66,-0.10)--(-0.46,0.14);
+    \draw[pop!90!black,line width=0.65pt] (-0.46,0.14)--(-0.24,-0.10);
+    \draw[okgreen!85!black,line width=0.65pt] (-0.24,-0.10)--(-0.04,0.12);
+    \fill[accent] (-0.66,-0.10) circle (0.052);
+    \fill[klar!65] (-0.46,0.14) circle (0.045) (-0.24,-0.10) circle (0.045);
+    \fill[flpp] (-0.04,0.12) circle (0.052);
+    \node[font=\sffamily\tiny\bfseries,anchor=west] at (0.06, 0.11) {rel};
+    \node[font=\sffamily\tiny,text=klar!90!black,anchor=west] at (0.06, -0.12) {3-hop};
+  \end{scope}
+
+  % Bottom-right: S_text homolog
+  \begin{scope}[shift={(0.88, -0.56)}]
+    \draw[accent,line width=0.65pt] (-0.66,0.12)--(-0.36,0.12);
+    \draw[flpp!85,densely dashed,line width=0.7pt,-{Stealth[length=2.8pt]}] (-0.36,0.12)--(-0.06,-0.10);
+    \fill[accent] (-0.66,0.12) circle (0.052);
+    \fill[okgreen!75] (-0.36,0.12) circle (0.048);
+    \fill[white,draw=flpp,line width=0.75pt] (-0.06,-0.10) circle (0.06);
+    \node[font=\sffamily\tiny\bfseries,anchor=west] at (0.06, 0.11) {$S_{\mathrm{text}}$};
+    \node[font=\sffamily\tiny,text=flpp!85,anchor=west] at (0.06, -0.12) {$\deg{=}0$};
+  \end{scope}
+\end{scope}
+
+% Curved Bezier arrows Stage 3 -> Stage 4
+\draw[arr] (10.36, 7.38) .. controls (10.68, 7.68) and (10.64, 8.15) .. (10.88, 8.15);
+\draw[arr] (10.36, 6.48) .. controls (10.68, 6.12) and (10.64, 5.65) .. (10.88, 5.65);
+\draw[carr,densely dashed] (10.16, 2.58) .. controls (10.62, 2.75) and (10.56, 5.10) .. (10.88, 5.15);
+
+% ====================================================================
+% STAGE 5: DONG HO DINH TUYEN + VONG TRON DUNG HOP + XEP HANG Y SINH
+% ====================================================================
+% --- Level 1: Semicircular Bounded Gauge [0.30, 0.70] ---
+\begin{scope}[shift={(17.35, 7.38)}]
+  \node[pill,draw=klar!70,fill=white,text=black] (qctx) at (0, 1.72) {Truy vấn $(r,\deg,\mathbb{I}_{\mathrm{cold}})$};
+  \draw[garr] (qctx.south)--(0, 1.46);
+
+  \fill[accentlight!60,draw=accent!85,line width=0.8pt]
+    (-1.45,0) arc[start angle=180,end angle=0,radius=1.45] -- cycle;
+  \draw[accent!85,line width=8.5pt] (170:1.10) arc[start angle=170,end angle=96,radius=1.10];
+  \draw[ppr!75,line width=8.5pt] (94:1.10) arc[start angle=94,end angle=10,radius=1.10];
+  \draw[flpp,line width=1.0pt,densely dashed] (126:0.74)--(126:1.42);
+  \draw[flpp,line width=1.0pt,densely dashed] (54:0.74)--(54:1.42);
+  \node[font=\sffamily\tiny\bfseries,text=flpp] at (133:0.56) {$0{,}3$};
+  \node[font=\sffamily\tiny\bfseries,text=flpp] at (47:0.56) {$0{,}7$};
+  \draw[accent!90!black,line width=1.1pt,-{Stealth[length=3.5pt]}] (0,0)--(78:0.94);
+  \fill[accent!90!black] (0,0) circle (0.10);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (142:1.10) {$\pi_0$};
+  \node[font=\sffamily\tiny\bfseries,text=white] at (38:1.10) {$\pi_1$};
+  \node[font=\sffamily\scriptsize\bfseries,text=accent] at (0, -0.28) {Tầng 1: Định tuyến bị chặn};
+\end{scope}
+
+% Circular Fusion Hubs (same circle family)
+\node[sum,fill=accentlight!70,minimum size=17pt] (sneu) at (17.35, 5.95) {$\oplus$};
+\draw[arr] (17.35, 6.86)--(sneu.north);
+\node[font=\sffamily\tiny\bfseries,text=accent,anchor=west] at (17.70, 5.95) {$s_{\mathrm{neural}}$};
+
+\node[sum,draw=okgreen!85!black,fill=okgreen!14,minimum size=19pt] (sfin) at (17.35, 4.42) {$\oplus$};
+\draw[arr] (sneu.south)--(sfin.north);
+\node[font=\sffamily\tiny\bfseries,text=okgreen!80!black,anchor=west] at (17.72, 4.54) {Tầng 2};
+\node[font=\sffamily\tiny,text=klar!90!black,anchor=west] at (17.72, 4.26) {$s_{\mathrm{neural}}{+}\beta s_{\mathrm{path}}$};
+
+% Borderless Open Biomedical Candidate Ranking Bars
+\begin{scope}[shift={(17.35, 2.25)}]
+  \node[pill,fill=accentlight!75,draw=accent!65,text=accent] at (0.04, 1.06) {\quad\ \ $\to$ Đích / Bệnh ứng viên};
+  \pic[scale=0.68] at (-1.00, 1.06) {bio-drug};
+
+  \draw[klar!55,line width=0.7pt] (-0.76,0.72)--(-0.76,-0.92);
+  \node[font=\sffamily\tiny\bfseries,text=flpp] at (-1.32, 0.44) {\#1};
+  \pic[scale=0.58] at (-0.98, 0.44) {bio-dis};
+  \fill[flpp!85,rounded corners=3pt] (-0.74, 0.32) rectangle (1.38, 0.56);
+  \node[font=\sffamily\tiny\bfseries,text=white,anchor=east] at (1.30, 0.44) {cao nhất};
+
+  \node[font=\sffamily\tiny,text=klar!90!black] at (-1.32, 0.04) {\#2};
+  \pic[scale=0.58] at (-0.98, 0.04) {bio-prot};
+  \fill[accent!75,rounded corners=3pt] (-0.74, -0.08) rectangle (0.82, 0.16);
+
+  \node[font=\sffamily\tiny,text=klar!90!black] at (-1.32, -0.36) {\#3};
+  \pic[scale=0.58] at (-0.98, -0.36) {bio-dna};
+  \fill[ppr!65,rounded corners=3pt] (-0.74, -0.48) rectangle (0.34, -0.24);
+
+  \node[font=\sffamily\tiny,text=klar!90!black] at (-1.32, -0.76) {\#4};
+  \pic[scale=0.58] at (-0.98, -0.76) {bio-dis};
+  \fill[klar!40,rounded corners=3pt] (-0.74, -0.88) rectangle (-0.06, -0.64);
+\end{scope}
+
+% Curved Bezier arrows Stage 4 -> Stage 5
+\draw[arr] (15.12, 8.15) .. controls (15.55, 8.15) and (15.55, 6.10) .. (sneu.west);
+\draw[arr] (15.12, 5.45) .. controls (15.80, 5.45) and (16.10, 5.88) .. (sneu.west);
+\draw[sarr] (15.12, 2.55) .. controls (15.95, 2.55) and (15.75, 4.42) .. (sfin.west);
+\node[pill,fill=white,draw=okgreen!70,text=okgreen!80!black] at (16.08, 4.02) {$+\beta s_{\mathrm{path}}$};
+\draw[sarr] (sfin.south)--(17.35, 3.55);
+
+% ====================================================================
+% BOTTOM RIBBON: 3 MUI TEN CHEVRON SONG SONG (DONG NHAT 1 DANG)
+% ====================================================================
+\node[font=\sffamily\scriptsize\bfseries,text=accent!90!black,anchor=west] at (0.15, 0.56) {Quy trình huấn luyện hai bước gọn nhẹ};
+
+% --- Chevron 1: Step 1 ---
+\fill[pop!12,draw=pop!85!black,line width=0.8pt]
+  (0.15, 0.24) -- (7.10, 0.24) -- (7.58, -0.62) -- (7.10, -1.48) -- (0.15, -1.48) -- cycle;
+\node[pill,fill=pop!30,draw=pop!85!black,text=black,anchor=west] at (0.35, -0.08) {Bước 1: Huấn luyện Neural MoE};
+\begin{scope}[shift={(0.36, -1.18)}]
+  \fill[accent!85,rounded corners=4.5pt] (0.00,0) rectangle (1.36,0.52);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (0.68,0.26) {$\mathcal{L}_{\mathrm{main}}$ (CE)};
+  \node[font=\sffamily\scriptsize\bfseries] at (1.51,0.26) {$+$};
+  \fill[flpp!85,rounded corners=4.5pt] (1.66,0) rectangle (3.20,0.52);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (2.43,0.26) {$\mathcal{L}_{\mathrm{cold}}$ ($c_{2q},c_{2a}$)};
+  \node[font=\sffamily\scriptsize\bfseries] at (3.35,0.26) {$+$};
+  \fill[ppr!80,rounded corners=4.5pt] (3.50,0) rectangle (4.74,0.52);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (4.12,0.26) {$\mathcal{L}_{\mathrm{bal}}$ (KL)};
+  \node[font=\sffamily\scriptsize\bfseries] at (4.89,0.26) {$+$};
+  \fill[klar!75,rounded corners=4.5pt] (5.04,0) rectangle (6.54,0.52);
+  \node[font=\sffamily\tiny\bfseries,text=white] at (5.79,0.26) {$\mathcal{L}_{\mathrm{reg}}$ (L2 $E_{\mathrm{rot}}$)};
+\end{scope}
+
+% --- Chevron 2: Step 2a ---
+\fill[okgreen!10,draw=okgreen!85!black,line width=0.8pt]
+  (7.34, 0.24) -- (13.15, 0.24) -- (13.63, -0.62) -- (13.15, -1.48) -- (7.34, -1.48) -- (7.82, -0.62) -- cycle;
+\node[pill,fill=white,draw=okgreen!80!black,text=okgreen!80!black,anchor=west] at (7.96, -0.08) {Bước 2a: Hiệu chỉnh SPE (OOF)};
+\begin{scope}[shift={(8.56, -0.88)}]
+  \draw[klar!85,line width=0.95pt] (-0.14,0.12) arc[start angle=180,end angle=0,radius=0.14];
+  \fill[white,draw=klar!85,line width=0.75pt,rounded corners=2pt] (-0.22,-0.20) rectangle (0.22,0.12);
+  \fill[klar!90] (0,-0.04) circle (0.045);
+  \node[font=\sffamily\tiny,anchor=west,text=klar!90!black] at (0.30, 0.06) {Khóa MoE};
+  \node[font=\sffamily\tiny\bfseries,anchor=west,text=flpp!85] at (0.30, -0.16) {tắt $E_{\mathrm{rot}}$};
+\end{scope}
+\begin{scope}[shift={(10.98, -0.82)}]
+  \foreach \i/\yv/\col in {0/0.14/accent,1/-0.02/ppr,2/0.20/okgreen!85!black,3/0.07/flpp}{
+    \draw[klar!55,line width=1.0pt,line cap=round] (\i*0.42,-0.22)--(\i*0.42,0.26);
+    \fill[\col,draw=white,line width=0.45pt] (\i*0.42,\yv) circle (0.095);
+  }
+  \node[font=\sffamily\tiny,text=okgreen!80!black] at (0.63, -0.46) {học $4(2|\mathcal{R}|{+}1)$ trọng số};
+\end{scope}
+
+% --- Chevron 3: Step 2b ---
+\fill[accentlight!65,draw=accent!85,line width=0.8pt]
+  (13.39, 0.24) -- (18.60, 0.24) -- (19.05, -0.62) -- (18.60, -1.48) -- (13.39, -1.48) -- (13.87, -0.62) -- cycle;
+\node[pill,fill=white,draw=accent!80,text=accent,anchor=west] at (14.04, -0.08) {Bước 2b: Chọn $\beta^*$ trên valid};
+\begin{scope}[shift={(15.48, -1.18)}]
+  \draw[-{Stealth[length=3pt]},klar!70,line width=0.6pt] (-1.02,0)--(1.02,0) node[right,font=\sffamily\tiny]{$\beta$};
+  \draw[-{Stealth[length=3pt]},klar!70,line width=0.6pt] (-1.02,0)--(-1.02,0.66);
+  \draw[accent,line width=1.1pt] (-0.95,0.06) .. controls (-0.62,0.58) and (-0.14,0.60) .. (0.20,0.44) .. controls (0.55,0.28) and (0.80,0.16) .. (0.96,0.12);
+  \draw[flpp,densely dashed,line width=0.7pt] (-0.28,0)--(-0.28,0.50);
+  \fill[flpp] (-0.28,0.50) circle (0.085);
+  \node[font=\sffamily\tiny\bfseries,text=flpp,anchor=south] at (-0.28, 0.52) {$\beta^*$};
+  \node[font=\sffamily\tiny,text=klar!90!black,anchor=west] at (1.35, 0.36) {0 bước};
+  \node[font=\sffamily\tiny,text=klar!90!black,anchor=west] at (1.35, 0.14) {gradient};
+\end{scope}
+
 \end{tikzpicture}}%
-\caption{Kiến trúc \FLmoe{}: một xương sống R-GCN dư duy nhất, ba chuyên gia bổ trợ phân cấp hai tầng và quy trình huấn luyện hai bước.}\label{fig:arch}
+\caption{Kiến trúc trực quan của \FLmoe{} trên đồ thị tri thức y sinh (thuốc, protein, gen, bệnh, con đường sinh học): hai góc nhìn đầu vào out-of-fold, cổng nhận thức bậc, bộ mã hóa R-GCN kết nối dư duy nhất dùng chung cho nhánh khởi đầu lạnh, ba chuyên gia bổ trợ (Chuyên gia Ngữ nghĩa Quy nạp \cs{ISE}, Chuyên gia Hình học Truyền dẫn \cs{TGE} và Chuyên gia Cấu trúc Đường đi \cs{SPE} bốn kênh LOO), dung hợp MoE hai tầng và quy trình huấn luyện hai bước.}\label{fig:arch}
 \end{figure*}

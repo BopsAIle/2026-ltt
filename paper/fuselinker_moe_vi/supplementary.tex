@@ -1,0 +1,590 @@
+% !TEX program = xelatex
+% BioTriMoE -- Tai lieu bo sung (Bang S1--S13, Hinh S1--S2).
+% Bien dich: xelatex supplementary -> xelatex main_elsevier (hoac main) -> xelatex supplementary.
+% Tham chieu tu bai chinh: \ref{S-...} (xr-hyper); tu tai lieu nay ve bai chinh: \ref{M-...}.
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage[math-style=TeX,bold-style=TeX]{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}[Scale=0.95,AutoFakeBold=1.15]
+\setmathfont{TeX Gyre Termes Math}
+\usepackage[a4paper,top=2.2cm,bottom=2.4cm,left=2.3cm,right=2.3cm,headsep=0.5cm]{geometry}
+
+\usepackage{booktabs,multirow,array,tabularx,makecell,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=5pt}
+\captionsetup[table]{position=top}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+\usepackage[section]{placeins}
+\usepackage{float}% [H]: giu bang/hinh dung thu tu voi van ban
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black,runcolor=black]{hyperref}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.3em}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{E8EFF7}
+\definecolor{flpp}{HTML}{C0392B}
+\definecolor{klar}{HTML}{5D6D7E}
+\definecolor{pop}{HTML}{B7950B}
+\definecolor{ppr}{HTML}{2E86C1}
+\definecolor{okgreen}{HTML}{1E8449}
+\definecolor{boxgray}{HTML}{F4F6F7}
+\definecolor{rowgray}{HTML}{F2F4F6}
+
+\titleformat{\section}{\sffamily\bfseries\large}{\thesection.}{0.5em}{}
+\titleformat{\paragraph}[runin]{\bfseries}{}{0pt}{}[.]
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small BioTriMoE --- Tài liệu bổ sung}
+\fancyfoot[C]{\small S\thepage\,/\,S\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small S\thepage\,/\,S\pageref{LastPage}}}
+
+\newtcolorbox{notebox}[1][]{enhanced,breakable,colback=boxgray,colframe=klar!60,boxrule=0.4pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,
+  colbacktitle=klar!15,title={#1},fontupper=\small}
+
+\newcommand{\FLmoe}{BioTriMoE}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\best}[1]{\textbf{#1}}
+\def\elsus{\textunderscore\allowbreak}
+\newcommand{\cs}[1]{{\small\ttfamily\let\_\elsus #1}}
+
+% Tham chieu ve bai chinh (nap sau khi da dinh nghia \FLmoe, \cs)
+\externaldocument[M-]{main_elsevier}[main_elsevier.pdf]
+
+\begin{document}
+
+\begin{center}
+{\sffamily\bfseries\Large Tài liệu bổ sung}\\[6pt]
+{\large \FLmoe{}: Kiến trúc hỗn hợp ba chuyên gia phân cấp cho dự đoán liên kết trên đồ thị tri thức y sinh}\\[8pt]
+{[Họ và tên tác giả]}
+\end{center}
+\vspace{4pt}
+
+\noindent Tài liệu này chứa các bảng và hình chi tiết được dẫn trong bài chính. Bảng, hình và mục được đánh số với tiền tố S; các tham chiếu không có tiền tố S (ví dụ Bảng~\ref{M-tab:main}, Mục~\ref{M-sec:exp}) chỉ tới bài chính. Số trong ngoặc vuông chỉ danh mục tài liệu tham khảo của bài chính.
+
+% Danh muc tai lieu tham khao cua bai chinh: nap an de \cite cho cung so thu tu, khong in ra.
+\setbox0=\vbox{\hsize=\textwidth\input{sections/06_references}}
+
+%=====================================================================
+\section{Bộ dữ liệu}\label{sec:supp_data}
+%=====================================================================
+Bảng~\ref{tab:data} thống kê bốn KG y sinh dùng trong bài chính (Mục~\ref{M-sec:data}), kèm số tham số khả huấn của \FLmoe{} trên từng bộ dữ liệu.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Thống kê bốn bộ dữ liệu KG y sinh.}\label{tab:data}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}*{4}{>{\raggedright\arraybackslash}X}}
+\toprule
+& \textbf{KEGG50k} & \textbf{Hetionet} & \textbf{SuppKG} & \textbf{PrimeKG} \\
+\midrule
+Nguồn & KEGG, biên soạn thủ công~\cite{kegg50k} & 29 CSDL, lọc 3 loại~\cite{hetionet} & SemRep + iDISK~\cite{suppkg,semrep,idisk} & 20 nguồn~\cite{primekg} \\
+\rowcolor{rowgray} $|\V|$ (số kiểu) & 16\,201 (5) & 19\,930 (3) & 38\,915 (126 tổ hợp) & 129\,375 (10) \\
+$|\R|$ & 9 (lược đồ chặt) & 13 (chặt) & 15 (lỏng) & 30 (khử chiều ngược) \\
+\rowcolor{rowgray} Train / valid / test & 57\,080 / 3\,000 / 3\,000 & 449\,520 / 56\,208 / 56\,378 & 268\,692 / 33\,579 / 33\,612 & 3\,240\,037 / 405\,009 / 405\,018 \\
+Truy vấn test ($c_1/c_2/c_3$) & 6\,000 (6\,000 / 0 / 0) & 112\,756 (112\,384 / 370 / 2) & 67\,224 (64\,116 / 3\,040 / 68) & 100\,000$^\ast$ (99\,008 / 970 / 22) \\
+\rowcolor{rowgray} Tham số khả huấn \FLmoe{}$^\dagger$ & 10,71 triệu ($d{=}512$) & 9,32 triệu ($d{=}384$; 12,76 triệu ở $d{=}512$) & 16,66 triệu ($d{=}384$; 22,55 triệu ở $d{=}512$) & 34,05 triệu ($d{=}256$; 69,38 triệu ở $d{=}512$) \\
+\bottomrule
+\multicolumn{5}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^\ast$ Tập con 50\,000 cạnh test dùng chung cho mọi mô hình. $^\dagger$ Ở cấu hình triển khai; trong ngoặc là chiều ẩn tương ứng và số tham số khi dùng chung $d=512$.}
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Kết quả xếp hạng chi tiết}\label{sec:supp_rank}
+%=====================================================================
+Hình~\ref{fig:main} biểu diễn các giá trị MRR $c_4$ của KLaR và \FLmoe{} trong Bảng~\ref{M-tab:main}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=1.0cm},
+  width=4.6cm,height=4.5cm,ybar,/pgf/bar width=7pt,ymin=0,
+  symbolic x coords={PB,BERT,T5},xtick=data,xticklabels={PubMedBERT,BERT,Flan-T5},
+  tick label style={font=\tiny},title style={font=\scriptsize\bfseries\sffamily,yshift=-2pt},
+  ylabel style={font=\scriptsize},axis lines*=left,enlarge x limits=0.25,
+  scaled y ticks=false,/pgf/number format/use comma,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  legend style={font=\tiny,draw=none,fill=none,legend columns=5},
+  nodes near coords,every node near coord/.append style={font=\tiny,rotate=90,anchor=west,/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=3,/pgf/number format/use comma}]
+\nextgroupplot[title={KEGG50k},ymax=0.75,ylabel={MRR ($c_4$)},legend to name=mainleg]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.4417) (BERT,0.4328) (T5,0.4330)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.6009) (BERT,0.6000) (T5,0.5979)};
+\addlegendentry{KLaR}\addlegendentry{\FLmoe{}}
+\addlegendimage{ybar,ybar legend,fill=ppr!65,draw=ppr}\addlegendentry{\FLmoe{} (600 b. PrimeKG)}
+\addlegendimage{pop,dashed,thick,line legend}\addlegendentry{Pop (không học)}
+\addlegendimage{okgreen,densely dotted,thick,line legend}\addlegendentry{KGE/GNN tốt nhất}
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0711})--({rel axis cs:1,0}|-{axis cs:PB,0.0711});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.5804})--({rel axis cs:1,0}|-{axis cs:PB,0.5804});
+\nextgroupplot[title={Hetionet},ymax=0.155]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.0552) (BERT,0.0551) (T5,0.0556)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.1207) (BERT,0.1204) (T5,0.1207)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0368})--({rel axis cs:1,0}|-{axis cs:PB,0.0368});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.1021})--({rel axis cs:1,0}|-{axis cs:PB,0.1021});
+\nextgroupplot[title={SuppKG},ymax=0.135]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.0621) (BERT,0.0622) (T5,0.0617)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.1055) (BERT,0.1021) (T5,0.1033)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0610})--({rel axis cs:1,0}|-{axis cs:PB,0.0610});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.0939})--({rel axis cs:1,0}|-{axis cs:PB,0.0939});
+\nextgroupplot[title={PrimeKG (600 \& 1\,200 b.)},ymax=0.40,/pgf/bar width=4.6pt]
+\addplot[fill=klar!55,draw=klar] coordinates {(PB,0.1759) (BERT,0.1970) (T5,0.1791)};
+\addplot[fill=ppr!65,draw=ppr] coordinates {(PB,0.2788) (BERT,0.2711) (T5,0.2820)};
+\addplot[fill=flpp!85,draw=flpp] coordinates {(PB,0.2928) (BERT,0.2984) (T5,0.3037)};
+\draw[pop,dashed,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.2123})--({rel axis cs:1,0}|-{axis cs:PB,0.2123});
+\draw[okgreen,densely dotted,thick] ({rel axis cs:0,0}|-{axis cs:PB,0.2784})--({rel axis cs:1,0}|-{axis cs:PB,0.2784});
+\end{groupplot}
+\end{tikzpicture}\\[-1pt]
+\pgfplotslegendfromname{mainleg}
+\caption{MRR $c_4$ của KLaR và \FLmoe{} theo bộ dữ liệu và bộ mã hóa (trên PrimeKG hiển thị cả mốc công bằng 600 bước và 1\,200 bước).}\label{fig:main}
+\end{figure}
+
+\paragraph{Khởi đầu lạnh}
+Bảng~\ref{tab:cold} tách MRR trên lát $c_2$ theo chiều truy vấn mới ($c_{2q}$) và đáp án mới ($c_{2a}$) (Mục~\ref{M-sec:kge_cold} của bài chính).
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{MRR trên lát $c_2$ tách theo chiều ($c_{2q}$ và $c_{2a}$).}\label{tab:cold}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{Hetionet} & \multicolumn{2}{c}{SuppKG} & \multicolumn{2}{c}{PrimeKG} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Mô hình & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ & $c_{2q}$ & $c_{2a}$ \\
+\midrule
+Pop & 0,154 & 0,000 & 0,092 & 0,000 & 0,072 & 0,000 \\
+KGE tốt nhất (1\,200 b.) & 0,139 & 0,000 & 0,052 & 0,000 & 0,073 & 0,000 \\
+\midrule
+\FLmoe{} (PB, 600 b.) & -- & -- & -- & -- & 0,2721 & 0,1069 \\
+\FLmoe{} (Flan-T5, 600 b.) & -- & -- & -- & -- & \textbf{0,3031} & \textbf{0,1236} \\
+\midrule
+\FLmoe{} (PB, chuẩn) & \textbf{0,1941} & \textbf{0,0093} & \textbf{0,1185} & \textbf{0,0026} & 0,2465 & 0,0657 \\
+\FLmoe{} (BERT, chuẩn) & 0,1773 & 0,0084 & 0,1123 & 0,0006 & 0,2396 & 0,0650 \\
+\FLmoe{} (Flan-T5, chuẩn) & 0,1908 & 0,0074 & 0,1044 & 0,0007 & 0,2834 & 0,1078 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Đánh giá theo giao thức 100 mẫu âm ngẫu nhiên trên cả bốn KG}
+Để cung cấp tham chiếu quy đổi trực tiếp với các nghiên cứu chỉ báo cáo giao thức mẫu âm cục bộ (giống FuseLinker), Bảng~\ref{tab:sampled} liệt kê kết quả của \FLmoe{} (PubMedBERT, hạt giống 42) dưới giao thức 100 mẫu âm có lọc (\cs{sampled-100}) trên cả bốn bộ dữ liệu ở đầy đủ các lát $c_1$--$c_4$. Dưới giao thức nới lỏng này, \FLmoe{} đạt MRR $0{,}8928$ (H@10 $0{,}9802$) trên KEGG50k, $0{,}5050$ (H@10 $0{,}8059$) trên Hetionet, $0{,}5532$ (H@10 $0{,}8329$) trên SuppKG và $0{,}5952$ (H@10 $0{,}8278$, $c_2=0{,}8445$, $c_3=0{,}9148$) trên PrimeKG; tuy nhiên, như đã phân tích, giao thức xếp hạng toàn bộ có lọc vẫn là thước đo phân biệt chuẩn xác hơn.
+
+\begin{table}[H]
+\centering\scriptsize\renewcommand{\arraystretch}{1.10}
+\caption{\FLmoe{} dưới giao thức 100 mẫu âm có lọc trên bốn KG (PubMedBERT, hạt giống 42).}\label{tab:sampled}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+Bộ dữ liệu & $c_4$ MRR & H@1 & H@10 & $c_1$ & $c_2$ & $c_{2q}/c_{2a}$ & $c_3$ \\
+\midrule
+KEGG50k & 0,8928 & 0,8410 & 0,9802 & 0,8928 & -- & -- / -- & -- \\
+Hetionet & 0,5050 & 0,3555 & 0,8059 & 0,5054 & 0,3731 & 0,5945 / 0,1517 & 0,0170 \\
+SuppKG & 0,5532 & 0,4105 & 0,8329 & 0,5635 & 0,3442 & 0,5729 / 0,1156 & 0,1905 \\
+PrimeKG (1\,200 b.) & 0,5952 & 0,4615 & 0,8278 & 0,5927 & 0,8445 & 0,8982 / 0,7908 & 0,9148 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+%=====================================================================
+\section{Nghiên cứu cắt bỏ}\label{sec:supp_abl}
+%=====================================================================
+Bảng~\ref{tab:abl} liệt kê kết quả cắt bỏ từng thành phần của \FLmoe{} (Mục~\ref{M-sec:ablation} của bài chính).
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Cắt bỏ theo thành phần của \FLmoe{} (PubMedBERT, hạt giống 42; $\Delta$ tính đối chiếu trực tiếp với cấu hình đầy đủ s42).}\label{tab:abl}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lcrcrcr}
+\toprule
+Cấu hình & \multicolumn{2}{c}{KEGG50k $c_4$} & \multicolumn{2}{c}{Het $c_4$} & \multicolumn{2}{c}{Het $c_2$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+& MRR & \multicolumn{1}{c}{$\Delta_{\mathrm{s42}}$} & MRR & \multicolumn{1}{c}{$\Delta_{\mathrm{s42}}$} & MRR & \multicolumn{1}{c}{$\Delta_{\mathrm{s42}}$} \\
+\midrule
+\FLmoe{} đầy đủ (3s) & 0,6009 & -- & 0,1207 & -- & 0,1017 & -- \\
+\FLmoe{} đầy đủ (s42) & 0,6005 & 0,0000 & 0,1222 & 0,0000 & 0,1033 & 0,0000 \\
+\midrule
+bỏ SPE & 0,5493 & $-$0,0512 & \textbf{0,0818} & $-$0,0405 & 0,1011 & $-$0,0022 \\
+bỏ hiệu chỉnh B2a & 0,5842 & $-$0,0163 & 0,1019 & $-$0,0204 & 0,1045 & +0,0012 \\
+bỏ TGE & \textbf{0,5318} & $-$0,0687 & 0,0974 & $-$0,0248 & 0,1012 & $-$0,0022 \\
+bỏ R-GCN (\cs{L=0}) & 0,5876 & $-$0,0129 & 0,1202 & $-$0,0021 & 0,1061 & +0,0028 \\
+bỏ bảng OOF góc B & 0,5960 & $-$0,0045 & 0,1220 & $-$0,0002 & 0,0982 & $-$0,0051 \\
+bỏ ISE & 0,5966 & $-$0,0038 & 0,1208 & $-$0,0014 & 0,0996 & $-$0,0037 \\
+bỏ cổng $P_{\mathrm{type}}$ & 0,6002 & $-$0,0003 & 0,1223 & +0,0000 & 0,1033 & $-$0,0000 \\
+router cố định 0,5/0,5 & 0,5991 & $-$0,0014 & 0,1226 & +0,0003 & 0,1052 & +0,0019 \\
+bỏ $\mathcal{L}_{\mathrm{cold}}$ ($\lambda{=}0$) & -- & -- & 0,1188 & $-$0,0034 & 0,1027 & $-$0,0006 \\
+bỏ bù bậc 0 ($S_{\mathrm{text}}$)$^\ast$ & -- & -- & 0,1223 & +0,0000 & 0,0997 & $-$0,0037 \\
+\bottomrule
+\multicolumn{7}{l}{\scriptsize $^\ast$ Bảo toàn tuyệt đối $c_1$, nhưng làm sụt $c_{2a}$ gần $4\times$ (từ $0{,}0099$ xuống $0{,}0025$).}
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+%=====================================================================
+\section{AUC, PR-AUC và dự đoán chọn lọc theo từng chuyên gia}\label{sec:supp_auc}
+%=====================================================================
+Bảng~\ref{tab:auc_aurc} liệt kê đầy đủ số liệu của Mục~\ref{M-sec:auc_aurc} và Hình~\ref{M-fig:aurc_roc} trong bài chính, gồm điểm của từng chuyên gia khi tách riêng.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Đánh giá AUC xếp hạng ($\mathrm{AUC}_{\mathrm{rank}}$), ROC-AUC / PR-AUC xác suất và AURC dự đoán chọn lọc (càng nhỏ càng tốt cho AURC/E-AURC; trung bình 3 hạt giống PubMedBERT trên cả ba KG).}\label{tab:auc_aurc}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\toprule
+Bộ DL & Mô hình / Biến thể & $\mathrm{AUC}_{\mathrm{rank}}$ & $\mathrm{ROC}_{\mathrm{prob}}$ & $\mathrm{PR}_{1:1}$ & $\mathrm{PR}_{1:100}$ & $\mathrm{AURC}_{@10}${\tiny(MSP)} & $\mathrm{E\text{-}AURC}_{@10}$ & $\mathrm{AURC}_{\mathrm{MRR}}${\tiny(MSP)} & $\mathrm{AURC}_{@10}${\tiny(Margin)} \\
+\midrule
+\multirow{8}{*}{KEGG50k}
+ & ComplEx (KGE) & 0,98959 & 0,9842 & 0,9871 & 0,7779 & 0,0998 & 0,0549 & 0,1922 & 0,1226 \\
+ & RotatE (KGE) & 0,99131 & 0,9866 & 0,9889 & 0,7860 & 0,1048 & 0,0580 & 0,2108 & 0,1272 \\
+ & TransE (KGE) & 0,99221 & 0,9707$^\dagger$ & 0,9722$^\dagger$ & -- & 0,1022 & 0,0554 & 0,2022 & 0,1291 \\
+\cmidrule(lr){2-10}
+ & ISE (Ch.gia 1)$^\ddagger$ & 0,82678 & 0,7737 & 0,8000 & 0,1081 & 0,8513 & 0,2740 & 0,9210 & 0,8493 \\
+ & TGE (Ch.gia 2)$^\ddagger$ & 0,96494 & 0,9589 & 0,9665 & 0,6901 & 0,1574 & 0,0788 & 0,2755 & 0,1744 \\
+ & SPE (Ch.gia 3)$^\ddagger$ & 0,99366 & 0,9827 & 0,9861 & 0,7818 & 0,1653 & 0,1083 & 0,2752 & 0,1542 \\
+ & Neural MoE (Ch.gia 1+2)$^\ddagger$ & 0,99277 & 0,9887 & 0,9890 & 0,7784 & 0,1086 & 0,0587 & 0,2143 & 0,1324 \\
+ & \cellcolor{accentlight}\textbf{\FLmoe{} (Đầy đủ, 3s)} & \cellcolor{accentlight}\textbf{0,99494} & \cellcolor{accentlight}\textbf{0,9936} & \cellcolor{accentlight}\textbf{0,9939} & \cellcolor{accentlight}\textbf{0,8524} & \cellcolor{accentlight}\textbf{0,0822} & \cellcolor{accentlight}\textbf{0,0481} & \cellcolor{accentlight}\textbf{0,1619} & \cellcolor{accentlight}\textbf{0,1005} \\
+\midrule
+\multirow{8}{*}{Hetionet}
+ & RGCN (KGE) & 0,94318 & 0,8488$^\dagger$ & 0,8443$^\dagger$ & -- & 0,7086 & 0,1675 & 0,8418 & 0,7951 \\
+ & ComplEx (KGE) & 0,94209 & 0,9411 & 0,9432 & 0,3856 & 0,6635 & 0,1458 & 0,8064 & 0,7641 \\
+ & RotatE (KGE) & 0,94079 & 0,9392 & 0,9415 & 0,3858 & \textbf{0,6495} & 0,1430 & 0,7973 & 0,7851 \\
+\cmidrule(lr){2-10}
+ & ISE (Ch.gia 1)$^\ddagger$ & 0,79899 & 0,7363 & 0,6785 & 0,0457 & 0,9447 & \textbf{0,0262} & 0,9758 & 0,9704 \\
+ & TGE (Ch.gia 2)$^\ddagger$ & 0,91413 & 0,9091 & 0,9126 & 0,2585 & 0,7865 & 0,1289 & 0,8882 & 0,8632 \\
+ & SPE (Ch.gia 3)$^\ddagger$ & 0,94419 & 0,9294 & 0,9338 & 0,3200 & 0,7614 & 0,2409 & 0,8548 & 0,7913 \\
+ & Neural MoE (Ch.gia 1+2)$^\ddagger$ & 0,94398 & 0,9438 & 0,9450 & 0,3752 & 0,6790 & 0,1360 & 0,8311 & 0,7842 \\
+ & \cellcolor{accentlight}\textbf{\FLmoe{} (Đầy đủ, 3s)} & \cellcolor{accentlight}\textbf{0,95140} & \cellcolor{accentlight}\textbf{0,9481} & \cellcolor{accentlight}\textbf{0,9504} & \cellcolor{accentlight}\textbf{0,4198} & \cellcolor{accentlight}0,6572 & \cellcolor{accentlight}0,1925 & \cellcolor{accentlight}\textbf{0,7759} & \cellcolor{accentlight}\textbf{0,7263} \\
+\midrule
+\multirow{7}{*}{SuppKG}
+ & RGCN (KGE) & 0,94671 & 0,8783$^\dagger$ & 0,8747$^\dagger$ & -- & 0,7830 & 0,2376 & 0,8651 & 0,8155 \\
+ & ComplEx (KGE) & 0,90967 & 0,8900 & 0,9059 & 0,2981 & 0,7772 & 0,2291 & 0,8560 & 0,8112 \\
+\cmidrule(lr){2-10}
+ & ISE (Ch.gia 1)$^\ddagger$ & 0,88924 & 0,8630 & 0,8635 & 0,1261 & 0,9683 & \textbf{0,0793} & 0,9847 & 0,9753 \\
+ & TGE (Ch.gia 2)$^\ddagger$ & 0,95035 & 0,9210 & 0,9253 & 0,2925 & 0,8123 & 0,1939 & 0,8884 & 0,8356 \\
+ & SPE (Ch.gia 3)$^\ddagger$ & 0,94297 & 0,8895 & 0,9009 & 0,2246 & 0,8478 & 0,2427 & 0,9133 & 0,8502 \\
+ & Neural MoE (Ch.gia 1+2)$^\ddagger$ & 0,96711 & \textbf{0,9443} & 0,9478 & 0,3880 & 0,7592 & 0,2199 & 0,8626 & 0,8024 \\
+ & \cellcolor{accentlight}\textbf{\FLmoe{} (Đầy đủ, 3s)} & \cellcolor{accentlight}\textbf{0,96862} & \cellcolor{accentlight}0,9434 & \cellcolor{accentlight}\textbf{0,9479} & \textbf{\cellcolor{accentlight}0,4126} & \cellcolor{accentlight}\textbf{0,7247} & \cellcolor{accentlight}0,2375 & \cellcolor{accentlight}\textbf{0,8302} & \cellcolor{accentlight}\textbf{0,7546} \\
+\bottomrule
+\multicolumn{10}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\scriptsize $^\dagger$ Tính trên logit thô (cùng quy ước với KGE chuẩn hóa trực tiếp). $^\ddagger$ Điểm của từng chuyên gia/nhánh được tách hậu nghiệm trực tiếp từ checkpoint huấn luyện đồng thời (khác với Bảng~\ref{tab:abl} nơi mô hình được huấn luyện lại từ đầu sau khi cắt bỏ chuyên gia).}
+\end{tabular*}
+\end{table}
+
+\FloatBarrier
+%=====================================================================
+\section{Nghiên cứu tình huống}\label{sec:supp_cs}
+%=====================================================================
+\paragraph{Kiểm soát độ phổ biến trong nghiên cứu tình huống 1}
+Bảng~\ref{tab:cs_kegg_cmp} trình bày AUROC trên các cặp dương--âm ghép cùng thập phân vị bậc cho tám ô KEGG hậu-2020 (Mục~\ref{M-sec:cs_kegg} của bài chính).
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{AUROC ghép cùng thập phân vị bậc trên 8 ô KEGG hậu-2020.}\label{tab:cs_kegg_cmp}
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{llcccc}
+\toprule
+Tập cạnh & Chiều truy vấn & PPR-rw & \FLmoe{} (3s) & \cs{S1} & \cs{S2} (\FLmoe{}) \\
+\midrule
+\cs{ded\_clean} & thuốc$\to$?bệnh & 0,855 & 0,883--0,908 & 0,870 & \textbf{0,899--0,915} \\
+\cs{ded\_clean} & bệnh$\to$?thuốc & 0,859 & 0,880--0,896 & 0,872 & \textbf{0,895--0,901} \\
+\cs{dg\_strict} & bệnh$\to$?gen & 0,767 & \textbf{0,812--0,828} & 0,769 & 0,813--0,821 \\
+\cs{dg\_strict} & gen$\to$?bệnh & 0,779 & \textbf{0,841--0,849} & 0,781 & 0,832--0,835 \\
+\midrule
+\cs{ded\_strict} & thuốc$\to$?bệnh & 0,897 & 0,924--0,937 & 0,920 & \textbf{0,937--0,947} \\
+\cs{ded\_strict} & bệnh$\to$?thuốc & 0,882 & 0,908--0,911 & 0,896 & \textbf{0,914--0,920} \\
+\cs{dg$\ge$2019} & bệnh$\to$?gen & 0,653 & 0,684--0,742 & 0,635 & \textbf{0,687--0,745} \\
+\cs{dg$\ge$2019} & gen$\to$?bệnh & 0,649 & 0,807--0,833 & 0,742 & \textbf{0,833--0,840} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ảnh hưởng của chế độ ràng buộc kiểu trong nghiên cứu tình huống 1}
+Bảng~\ref{tab:typed} đối chiếu ba chế độ lọc ứng viên trên \cs{ded\_clean} (thuốc$\to$?bệnh) và \cs{dg\_strict} (bệnh$\to$?gen): \cs{typed=0} (toàn đồ thị), \cs{typed=1} (cùng loại với đáp án) và \cs{typed=2} (đúng tập láng giềng khớp ô quan hệ--chiều trong tập huấn luyện). Đáng chú ý, ở chế độ không ràng buộc kiểu (\cs{typed=0}), \FLmoe{} đạt $0{,}1617$ và $0{,}0784$, vượt xa PPR ($0{,}0104$ và $0{,}0139$), cho thấy mô hình MoE tự học ranh giới kiểu thực thể rất sắc nét. Khi thu hẹp về \cs{typed=2}, trên \cs{dg\_strict} bệnh$\to$?gen \FLmoe{} ($0{,}0907$) vẫn dẫn trên PPR ($0{,}0862$).
+
+\begin{table}[H]
+\centering\scriptsize\renewcommand{\arraystretch}{1.10}
+\caption{Ảnh hưởng của chế độ ràng buộc kiểu trên KEGG 2026 (MRR 3 hạt giống, mô hình đơn).}\label{tab:typed}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{cccccc}
+\toprule
+\cs{typed} & \FLmoe{} & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] \\
+\midrule
+\multicolumn{6}{l}{\textit{\cs{ded\_clean} thuốc$\to$?bệnh ($n=1\,103$)}} \\
+0 & \textbf{0,1617} & 0,0104 & 0,0122 & 0,0758 & +0,0859 [+0,0644, +0,1097] \\
+1 & \textbf{0,1626} & 0,1154 & 0,1472 & 0,0759 & +0,0154 [$-$0,0011, +0,0323] \\
+2 & 0,1647 & 0,1574 & \textbf{0,1674} & 0,0763 & $-$0,0027 [$-$0,0189, +0,0134] \\
+\midrule
+\multicolumn{6}{l}{\textit{\cs{dg\_strict} bệnh$\to$?gen ($n=1\,016$)}} \\
+0 & \textbf{0,0784} & 0,0139 & 0,0089 & 0,0426 & +0,0359 [+0,0233, +0,0492] \\
+1 & \textbf{0,0788} & 0,0526 & 0,0461 & 0,0426 & +0,0262 [+0,0147, +0,0383] \\
+2 & \textbf{0,0907} & 0,0862 & 0,0570 & 0,0427 & +0,0045 [$-$0,0134, +0,0216] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Mười bệnh xếp đầu cho Sorafenib}
+Bảng~\ref{tab:cs_moe_sora} bổ sung cho Bảng~\ref{M-tab:cs_moe_top10} của bài chính (Mục~\ref{M-sec:cs_het}).
+
+\begin{table}[H]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.10}
+\caption{Mười bệnh xếp đầu cho Sorafenib bởi \FLmoe{} (10/10, 3 hạt giống 10/10/10), đối chiếu FuseLinker (6/10).}\label{tab:cs_moe_sora}
+\begin{tabular}{rllcc}
+\toprule
+ & Bệnh dự đoán & NCT tiêu biểu & Pha & Hạng 3 hạt giống\\
+\midrule
+1 & Hematologic cancer (AML) & NCT01371981 & 3 & 1 / 2 / 1\\
+2 & Lung cancer (NSCLC) & NCT00300885 & 3 & 4 / 1 / 2\\
+3 & Breast cancer & NCT01234337 & 3 & 2 / 3 / 3\\
+4 & Pancreatic cancer & NCT00541021 & 3 & 3 / 4 / 4\\
+5 & Ovarian cancer & NCT00096200 & 2 & 5 / 6 / 5\\
+6 & Prostate cancer & NCT00093457 & 2 & 7 / 7 / 6\\
+7 & Colon cancer & NCT00326495 & 2 & 6 / 8 / 10\\
+8 & Melanoma & NCT00111007 & 3 & 9 / 5 / 11\\
+9 & PNS neoplasm (Neuroblastoma) & NCT02559778 & 2 & 10 / 10 / 9\\
+10 & Liver cancer (HCC, held-out) & NCT01098760 & 4 & 8 / 17 / 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dự đoán cặp thực thể không có đường đi ngắn trong nghiên cứu tình huống 3}
+Bảng~\ref{tab:cs7} và Hình~\ref{fig:cs7} trình bày kết quả chi tiết trên các cặp không có đường đi ngắn ($\mathrm{path}>2$) và nhóm đối chứng ($\mathrm{path}\le 2$) thuộc Nghiên cứu tình huống 3 (Mục~\ref{M-sec:cs7} của bài chính).
+
+\begin{table}[H]
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}\renewcommand{\arraystretch}{1.10}
+\caption{Nghiên cứu tình huống 3: Hiệu năng trên các cặp không có đường đi ngắn ($\mathrm{path}>2$, giao thức \cs{typed=2}).}\label{tab:cs7}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
+\toprule
+Phép thử & Số truy vấn & \FLmoe{} & KLaR & PPR & PPR-rw & nncopy & \FLmoe{}$-$tốt nhất [CI95] & Kết quả \\
+\midrule
+\textbf{P1}: valid sạch, $\mathrm{path}>2$ & 3\,076 (1\,800) & \textbf{0,5004} & 0,3706 & 0,3621 & 0,3094 & 0,3550 & +0,1298 [+0,1174, +0,1423] & \textbf{ĐẠT} \\
+\textit{Đối chứng}: valid, $\mathrm{path}\le 2$ & 2\,914 (1\,871) & \textbf{0,6915} & 0,5036 & 0,6706 & 0,5644 & 0,3882 & +0,0209 [+0,0006, +0,0401] & \textbf{ĐẠT} \\
+\midrule
+\textbf{P2}: 2026 sạch, $\mathrm{path}>2$ & 2\,954 (1\,217) & \textbf{0,0961} & 0,0606 & 0,0773 & 0,0853 & 0,0611 & +0,0108 [+0,0041, +0,0175] & \textbf{ĐẠT} \\
+\textit{Đối chứng}: 2026, $\mathrm{path}\le 2$ & 378 (276) & 0,3527 & 0,2230 & \textbf{0,4221} & 0,3988 & 0,1491 & $-$0,0694 [$-$0,1196, $-$0,0186] & -- \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.72\textwidth,height=5.0cm,
+  ybar,/pgf/bar width=9pt,ymin=0,ymax=0.80,enlarge x limits=0.18,
+  tick label style={font=\scriptsize},label style={font=\footnotesize},
+  axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  symbolic x coords={P1gt,P1le,P2gt,P2le},xtick=data,
+  xticklabels={P1 ($>2$),P1 ($\le 2$),P2 ($>2$),P2 ($\le 2$)},
+  ylabel={MRR (\cs{typed=2})},
+  legend style={font=\scriptsize,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.92,legend columns=3}]
+\addplot[fill=klar!50,draw=klar] coordinates {(P1gt,0.3706) (P1le,0.5036) (P2gt,0.0606) (P2le,0.2230)};
+\addlegendentry{KLaR}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(P1gt,0.3094) (P1le,0.5644) (P2gt,0.0853) (P2le,0.3988)};
+\addlegendentry{PPR-rw}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(P1gt,0.5004) (P1le,0.6915) (P2gt,0.0961) (P2le,0.3527)};
+\addlegendentry{\FLmoe{}}
+\end{axis}
+\end{tikzpicture}
+\caption{Nghiên cứu tình huống 3: So sánh MRR (\cs{typed=2}) của KLaR, PPR-rw và \FLmoe{} trên các cặp không có đường đi ngắn ($\mathrm{path}>2$) và nhóm đối chứng ($\mathrm{path}\le 2$) thuộc hai phép thử P1 và P2.}\label{fig:cs7}
+\end{figure}
+
+\clearpage
+%=====================================================================
+\section{Siêu tham số và lệnh tái lập}\label{sec:supp_hp}
+%=====================================================================
+Bảng~\ref{tab:hp} liệt kê siêu tham số mặc định của \FLmoe{} cho từng bộ dữ liệu; các lệnh tái lập chính được liệt kê ngay sau.
+
+\begin{table}[H]
+\centering\scriptsize\renewcommand{\arraystretch}{1.12}
+\caption{Siêu tham số mặc định của \FLmoe{} theo từng bộ dữ liệu (thứ tự 4 giá trị: KEGG50k / Hetionet / SuppKG / PrimeKG).}\label{tab:hp}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X}
+\toprule
+Thành phần & Giá trị \\
+\midrule
+Chiếu đầu vào & Z-score từng chiều $\to$ \cs{Linear(768, d)} $\to$ \cs{LayerNorm} $\to$ \cs{Dropout(0,2)} $\to$ L2 cho cả góc nhìn A và B; bảng nhúng gốc đóng băng; xoay vòng 3-fold OOF theo epoch ở Bước 1 và mặt nạ $\deg_{G_k}(v)>0$ theo đúng fold ở Bước 2a \\
+\rowcolor{rowgray} Chiều ẩn $d$ & $512$ / $384$ / $384$ / $256$ \\
+Bộ mã hóa R-GCN & $L=2$ tầng dư ($L=1$ trên PrimeKG); số cơ sở khối $B=32 / 24 / 24 / 16$ (kích thước khối đồng nhất $16\times 16$); $\alpha_{\mathrm{rel}}=0{,}5$; \cs{drop\_edge} $=0{,}15$ \\
+\rowcolor{rowgray} Bộ định tuyến MoE & MLP $(34\to32\to2$, GELU$)$, đơn hình bị chặn $\pi\in[0{,}30,\,0{,}70]$, điều chuẩn cân bằng KL $\lambda_{\mathrm{bal}}=0{,}25$ \\
+Path Expert & 4 kênh LOO (\cs{aa\_2hop}, \cs{ppr\_sym} $K=2\dots6$, \cs{rel\_collab}, \cs{text\_hom} $k=15$) + cổng $P_{\mathrm{type}}$ + bù đường đi đồng đẳng $S_{\mathrm{text}}$ cho nút bậc 0; tổng $4(2|\R|+1)$ tham số \\
+\rowcolor{rowgray} Tối ưu Bước 1 & Adam (\cs{lr\_sparse}: $3{\times}10^{-3}$ / $1{,}2{\times}10^{-3}$ / $1{,}2{\times}10^{-3}$ / $3{\times}10^{-3}$) và AdamW (\cs{lr\_neural}: $1{,}2{\times}10^{-3}$ trên 3 bộ đầu, $2{\times}10^{-3}$ trên PrimeKG; \cs{wd} $=10^{-4}$); làm mịn nhãn $\epsilon=0{,}05$; điều chuẩn $10^{-4}\|E_{\mathrm{rot}}\|_2^2$ \\
+Lịch Bước 1 & Cỡ lô: $1\,024$ / $2\,048$ / $1\,024$ / $2\,048$; số epoch tối đa (patience): $120(5)$ / $52(4)$ / $60(4)$ / $4(2)$; \cs{gnn\_refresh}: $8 / 32 / 32 / 64$ (\cs{cold\_refresh} $=\min(\text{\cs{gnn\_refresh}},8)$); $\lambda_{\mathrm{cold}}$: $0{,}10 / 0{,}40 / 0{,}30 / 0{,}30$; tập con valid nhanh: toàn bộ / $5\,000$ / $5\,000$ / $5\,000$ \\
+\rowcolor{rowgray} Bước 2a (Path-OOF) & AdamW \cs{lr=0,05}, \cs{wd} $=10^{-3}$; $160 / 140 / 140 / 80$ bước (PrimeKG ở cả hai ngân sách ngắn $1\,200$ và $600$ bước đều dùng $60$ bước hiệu chỉnh); cỡ lô $256 / 128 / 64 / 64$; đặt $E_{\mathrm{rot}}=0$ trên OOF \\
+Bước 2b (Blend) & Quét lưới $\beta\in\{0{,}20,\allowbreak 0{,}40,\allowbreak 0{,}65,\allowbreak 0{,}90,\allowbreak 1{,}25,\allowbreak 1{,}65,\allowbreak 2{,}15,\allowbreak 2{,}75,\allowbreak 3{,}50,\allowbreak 4{,}50\}$ trên valid (0 bước gradient) \\
+\rowcolor{rowgray} Phần cứng & 1 GPU NVIDIA RTX 4090 (24~GB) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{6pt}
+\begin{notebox}[Lệnh tái lập chính]
+\ttfamily\scriptsize
+python3 -m unittest discover -s tests/fuselinker\_moe -v\\
+bash fuselinker\_moe/run\_experiments.sh bench\\
+bash fuselinker\_moe/run\_experiments.sh ablation\\
+python3 fuselinker\_moe/case\_studies/run\_kegg2026.py --cpu\\
+python3 fuselinker\_moe/case\_studies/run\_hetionet\_cs8.py\\
+python3 fuselinker\_moe/case\_studies/run\_kegg\_extra.py\\
+python3 baselines\_llm/build\_candidates.py \&\& python3 baselines\_llm/eval\_our\_models.py\\
+python3 baselines\_llm/eval\_pop\_and\_kge.py \&\& python3 baselines\_llm/eval\_klar\_and\_fl\_orig.py --device cpu\\
+VLLM\_USE\_FLASHINFER\_SAMPLER=0 python3 baselines\_llm/eval\_llm\_pairwise.py --preset \{llama2,deepseek,qwen3\}
+\end{notebox}
+
+\clearpage
+%=====================================================================
+\section{Đối chiếu với các mô hình ngôn ngữ lớn và mô hình truyền thống theo giao thức giới hạn 100 ứng viên}\label{sec:supp_llm_ncand100}
+%=====================================================================
+Trong bài chính (Bảng~\ref{M-tab:main} và Bảng~\ref{M-tab:kge_full}), mọi mô hình học đồ thị được đánh giá theo giao thức xếp hạng có lọc trên \emph{toàn bộ} tập thực thể $\V$. Tuy nhiên, như đã chỉ ra trong KLaR (Bioinformatics, 2026), các mô hình ngôn ngữ lớn (LLM) tự hồi quy không khả thi về mặt tính toán để chấm điểm toàn bộ $|\V|$ thực thể ($16\,201$--$129\,375$ nút). Để bổ sung đối sánh trực tiếp và công bằng 1--1 giữa bốn đối chuẩn thuần văn bản/LLM của KLaR (\cs{BioWordVec}, \cs{LLaMA2-7B}, \cs{DeepSeek-7B}, \cs{Qwen3-8B}) với toàn bộ các mô hình trong Bảng~\ref{M-tab:main} và Bảng~\ref{M-tab:kge_full} (\cs{Pop}, 10 mô hình KGE/GNN, \cs{FuseLinker} gốc, \cs{KLaR} và \FLmoe{}), chúng tôi thực hiện thí nghiệm đối chuẩn thống nhất trên giao thức giới hạn $N_{\mathrm{cand}}=100$ ứng viên (1 đáp án dương thật + 99 mẫu âm lọc).
+
+\paragraph{Xây dựng tập ứng viên chung và phương pháp chấm điểm}
+\begin{itemize}
+  \item \textbf{Tập truy vấn và ứng viên chung ($N_{\mathrm{cand}}=100$):} Trên mỗi bộ dữ liệu, chúng tôi sử dụng $3\,000$ truy vấn dự đoán đuôi $(h, r, ?)$: toàn bộ $3\,000$ cạnh kiểm thử trên KEGG50k, và $3\,000$ cạnh lấy mẫu cố định (\cs{seed=42}) trên Hetionet, SuppKG và PrimeKG (rút từ đúng tập con $50\,000$ cạnh test dùng chung của bài chính). Mỗi truy vấn gồm $1$ thực thể đuôi thật và $99$ ứng viên âm lọc được lấy mẫu ngẫu nhiên từ $\V$ sau khi loại bỏ mọi bộ ba đúng thuộc $\mathrm{train}\cup\mathrm{valid}\cup\mathrm{test}$, rồi xáo trộn thứ tự vị trí ngẫu nhiên và lưu cố định để mọi mô hình chấm trên cùng một tập ứng viên.
+  \item \textbf{BioWordVec (PubMed + MIMIC-III, $d=200$):} Trích xuất nhúng từ y sinh tĩnh cho toàn bộ từ vựng của bốn KG (độ phủ thực thể đạt $99{,}2\%$--$99{,}8\%$), lấy trung bình chuẩn hóa $L_2$ trên tên chuẩn thực thể và xếp hạng theo hai biến thể độ tương đồng cosine không học: $\cos(\mathbf{v}_h, \mathbf{v}_{t_k})$ và $\cos(\mathbf{v}_h + 0{,}5\mathbf{v}_r, \mathbf{v}_{t_k})$.
+  \item \textbf{Chấm điểm LLM zero-shot không suy luận chuỗi (no-CoT) và khử thiên lệch vị trí:} Ba mô hình \cs{LLaMA2-7B} (\cs{Llama-2-7b-chat-hf}), \cs{DeepSeek-7B} (\cs{deepseek-llm-7b-chat}) và \cs{Qwen3-8B} (\cs{Qwen/Qwen3-8B}, tắt hoàn toàn khối suy luận bằng \cs{enable\_thinking=False}) được chạy ở độ chính xác \cs{bfloat16} qua vLLM trên 1 GPU RTX 4090. Tên thực thể được chuẩn hóa từ hồ sơ y sinh và quan hệ được diễn đạt bằng cụm từ tự nhiên đúng chiều.
+  \item \textbf{Lý do chọn Biến thể~2 (Per-candidate Yes/No Logit):} Khi thử nghiệm nhồi cả 100 ứng viên đánh mã \cs{"00"}--\cs{"99"} vào một prompt trắc nghiệm JSON dài $\sim 2\,000$ token (Biến thể~1), chúng tôi phát hiện hiện tượng \emph{thiên lệch vị trí (position bias)} nghiêm trọng: trên KEGG50k, hệ số tương quan Pearson giữa vị trí đáp án trong danh sách và hạng dự đoán lên tới $r_{\mathrm{pos}}=+0{,}750$ ở \cs{LLaMA2-7B} (kéo MRR sụp về $0{,}0478$, ngang mức ngẫu nhiên) và $r_{\mathrm{pos}}=+0{,}454$ ở \cs{Qwen3-8B} (MRR $0{,}3648$). Do đó, trong bảng chính chúng tôi áp dụng \textbf{Biến thể~2 (Per-candidate Yes/No Logit)}: mỗi ứng viên $t_k$ được đánh giá độc lập bằng prompt JSON chuẩn hóa dùng chung tiền tố $(h, r)$ (tận dụng Automatic Prefix Caching) với tiền tố trả lời \cs{\{"plausible": "} và tính điểm liên tục tại đúng token tiếp theo (\cs{max\_tokens=1}):
+  \begin{equation}\label{eq:llm_yesno}
+    s(h, r, t_k) = \log P(\text{``Yes''} \mid h, r, t_k) - \log P(\text{``No''} \mid h, r, t_k).
+  \end{equation}
+  Tỷ lệ thiếu token \cs{"Yes"}/\cs{"No"} trong top-64 logprobs bằng $0\%$ trên toàn bộ $1{,}2$ triệu lượt chấm của mỗi mô hình. Cách chấm này triệt tiêu hoàn toàn thiên lệch vị trí ($\max |r_{\mathrm{pos}}| \le 0{,}027$), nâng MRR của \cs{LLaMA2-7B} từ $0{,}0478$ lên $0{,}1610$ và \cs{Qwen3-8B} từ $0{,}3648$ lên $0{,}5262$ trên KEGG50k, mang lại nhóm đối chuẩn LLM công bằng và chặt chẽ hơn.
+  \item \textbf{Mô hình truyền thống và KG--LM:} Toàn bộ 10 mô hình KGE/GNN dùng đúng cấu hình tối ưu của Bảng~\ref{M-tab:kge_full} (PrimeKG ở ngân sách $1\,200$ bước); \cs{FuseLinker} gốc, \cs{KLaR} và \FLmoe{} được nạp trực tiếp từ checkpoint \cs{PubMedBERT} (\cs{seed=42}, chỉ huấn luyện trên tập \cs{train}).
+\end{itemize}
+
+\paragraph{Đặc tả tham số suy luận và mẫu prompt của các mô hình LLM}
+Bảng~\ref{tab:llm_params} tổng hợp đầy đủ mã kho trọng số, tham số bộ suy luận vLLM, cách định dạng khung hội thoại (chat template), độ dài prompt trung bình và thời gian thực thi của các đối chuẩn \cs{LLaMA2-7B}, \cs{DeepSeek-7B}, \cs{Qwen3-8B} và \cs{BioWordVec}. Hai hộp phía dưới trình bày nguyên văn mẫu prompt JSON được sử dụng trong Biến thể~2 (chế độ chính không thiên lệch vị trí) và Biến thể~1 (chế độ trắc nghiệm 100 lựa chọn dùng để chẩn đoán thiên lệch vị trí).
+
+\begin{table}[H]
+\centering\scriptsize\renewcommand{\arraystretch}{1.12}
+\caption{Cấu hình trọng số, tham số suy luận vLLM và thống kê thực thi của các đối chuẩn LLM và BioWordVec trên giao thức $N_{\mathrm{cand}}=100$ ($3\,000$ truy vấn $\times$ $100$ ứng viên $=300\,000$ lượt chấm/bộ dữ liệu; 1 GPU RTX 4090). Thứ tự 4 giá trị là KEGG50k / Hetionet / SuppKG / PrimeKG.}\label{tab:llm_params}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X}
+\toprule
+Hạng mục & Thông số cụ thể \\
+\midrule
+Kho trọng số LLM & \cs{LLaMA2-7B}: \cs{NousResearch/Llama-2-7b-chat-hf} ($\sim$7B); \cs{DeepSeek-7B}: \cs{deepseek-ai/deepseek-llm-7b-chat} ($\sim$7B); \cs{Qwen3-8B}: \cs{Qwen/Qwen3-8B} ($\sim$8B) \\
+\rowcolor{rowgray} Độ chính xác \& vLLM & \cs{dtype=bfloat16} (không lượng tử hóa), \cs{gpu\_memory\_utilization=0,90}, \cs{enable\_prefix\_caching=True} (Automatic Prefix Caching trên tiền tố chung), \cs{enforce\_eager=False}, \cs{VLLM\_USE\_FLASHINFER\_SAMPLER=0} \\
+Tham số giải mã & Zero-shot tuyệt đối (0 ví dụ in-context, không tinh chỉnh), tắt CoT; \cs{SamplingParams(max\_tokens=1, temperature=0,0, logprobs=64)}, \cs{max\_logprobs=64} \\
+\rowcolor{rowgray} Khung chat \& tiền tố & Nạp qua \cs{apply\_chat\_template(add\_generation\_prompt=True)} rồi nối thẳng tiền tố JSON trợ lý (\cs{\{"plausible": "} ở Biến thể~2; \cs{\{"answer": "} ở Biến thể~1). Riêng \cs{Qwen3-8B} truyền \cs{enable\_thinking=False} (chèn cặp thẻ rỗng \cs{<think>\textbackslash n\textbackslash n</think>\textbackslash n\textbackslash n}); \cs{LLaMA2-7B} dùng định dạng \cs{<s>[INST] <<SYS>>\dots<</SYS>>\dots[/INST]} khi không có template tích hợp \\
+Độ dài ngữ cảnh \& lô & Biến thể~2: \cs{max\_model\_len=512}, \cs{chunk\_queries=32} (làm ấm prefix cache bằng ứng viên~0 rồi chấm 99 ứng viên còn lại). Biến thể~1: \cs{max\_model\_len=4096}, \cs{chunk\_queries=16} (1 lượt lấy $\log P(d_1)$ + 10 lượt mở rộng 1 token lấy $\log P(d_2\mid d_1)$). Tên thực thể cắt tối đa 96 ký tự (rút xuống 48 ký tự nếu vượt \cs{max\_model\_len$-$8}) \\
+\rowcolor{rowgray} Kiểm tra token \& dự phòng & Xác minh trước mọi token mục tiêu (\cs{"Yes"}, \cs{"No"} và \cs{"0"}--\cs{"9"}) đều ánh xạ thành đúng 1 token sau tiền tố trợ lý; dự phòng $\min(\text{logprobs})-1{,}0$ nếu vắng trong top-64 (tỷ lệ thiếu thực tế $=0\%$ ở Biến thể~2 trên cả 3 LLM) \\
+Số token TB / prompt & \cs{LLaMA2-7B} (V2): $173{,}4 / 180{,}9 / 163{,}7 / 177{,}5$ (V1 KEGG50k: $1\,994{,}4$); \cs{DeepSeek-7B} (V2): $130{,}0 / 138{,}0 / 121{,}7 / 135{,}6$; \cs{Qwen3-8B} (V2): $138{,}6 / 147{,}0 / 131{,}4 / 143{,}4$ (V1: $1\,807{,}5 / 2\,052{,}9 / 1\,285{,}4 / 1\,745{,}2$) \\
+\rowcolor{rowgray} Thời gian chạy (giây) & \cs{LLaMA2-7B} (V2): $756 / 882 / 579 / 794$ (V1 KEGG50k: $595$); \cs{DeepSeek-7B} (V2): $696 / 701 / 594 / 614$; \cs{Qwen3-8B} (V2): $921 / 1\,001 / 836 / 867$ (V1: $563 / 639 / 407 / 547$) \\
+BioWordVec & \cs{BioWordVec\_PubMed\_MIMICIII\_d200.vec.bin} ($d=200$), tách từ chữ thường (kèm tách gạch nối), loại từ dừng tiếng Anh, trung bình hóa chuẩn $L_2$; hai hàm điểm $\cos(\mathbf{v}_h,\mathbf{v}_{t_k})$ và $\cos(\mathbf{v}_h+0{,}5\mathbf{v}_r,\mathbf{v}_{t_k})$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{notebox}[Mẫu prompt Biến thể~2 --- Per-candidate Yes/No Logit (LLaMA2-7B, DeepSeek-7B, Qwen3-8B)]
+\textbf{System message:}\\
+{\ttfamily\scriptsize You are a biomedical knowledge graph link prediction engine. Evaluate whether the candidate biomedical triple in JSON is biologically plausible. Do not explain or reason step by step. Output ONLY valid JSON: \{"plausible": "Yes"\} or \{"plausible": "No"\}.}\\[4pt]
+\textbf{User message (JSON):}\\
+{\ttfamily\scriptsize \{"task": "biomedical\_link\_prediction", "question": "Is (head, relation, candidate\_tail) a biologically plausible association?", "head": "<head\_name>", "relation": "<relation\_phrase>", "candidate\_tail": "<candidate\_tail\_name>"\}}\\[4pt]
+\textbf{Assistant forced prefix:} {\ttfamily\scriptsize \{"plausible": "} \quad $\longrightarrow$ \quad lấy log-xác suất tại đúng 1 token kế tiếp (\cs{"Yes"} và \cs{"No"}) để tính $s(h,r,t_k)=\log P(\text{``Yes''}\mid h,r,t_k)-\log P(\text{``No''}\mid h,r,t_k)$.\\[2pt]
+\textit{Ví dụ điền giá trị (KEGG50k):} \cs{head} = \cs{"Sorafenib"}, \cs{relation} = \cs{"is effective against"}, \cs{candidate\_tail} = \cs{"Hepatocellular carcinoma"}. Tiền tố từ đầu prompt đến khóa \cs{"candidate\_tail": "} dùng chung cho cả 100 ứng viên của cùng truy vấn $(h,r)$ nhằm tái sử dụng KV cache qua vLLM Automatic Prefix Caching.
+\end{notebox}
+
+\begin{notebox}[Mẫu prompt Biến thể~1 --- 100-choice Multiple-Choice JSON (chẩn đoán thiên lệch vị trí, theo KLaR)]
+\textbf{System message:}\\
+{\ttfamily\scriptsize You are a biomedical knowledge graph link prediction engine. Given a head biomedical entity, a relation, and numbered candidate tail entities in JSON, select the single most biologically plausible tail entity ID. Do not explain or reason step by step. Output ONLY valid JSON: \{"answer": "XX"\}.}\\[4pt]
+\textbf{User message (JSON):}\\
+{\ttfamily\scriptsize \{"task": "biomedical\_link\_prediction", "query": \{"head": "<head\_name>", "relation": "<relation\_phrase>", "tail": "?"\}, "candidates": \{"00": "<cand\_00>", "01": "<cand\_01>", ..., "99": "<cand\_99>"\}, "instruction": "Return JSON with key 'answer' set to the 2-digit candidate ID ('00' to '99')."\}}\\[4pt]
+\textbf{Assistant forced prefix:} {\ttfamily\scriptsize \{"answer": "} \quad $\longrightarrow$ \quad tính xác suất log đồng thời chính xác cho mọi mã 2 chữ số $d_1 d_2 \in \{\text{``00''},\ldots,\text{``99''}\}$ qua 2 bước: $\log P(d_1 d_2 \mid \text{prompt}) = \log P(d_1 \mid \text{prompt}) + \log P(d_2 \mid \text{prompt}, d_1)$.
+\end{notebox}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Đối chiếu toàn diện trên giao thức giới hạn 100 ứng viên ($N_{\mathrm{cand}}=100$: 1 đáp án thật + 99 mẫu âm lọc, $3\,000$ truy vấn/bộ) giữa nhóm thuần văn bản/LLM (Biến thể~2: Yes/No logit không thiên lệch vị trí), 10 mô hình KGE/GNN (Bảng~\ref{M-tab:kge_full}), các mô hình KG--LM hybrid và \FLmoe{} (in đậm giá trị cao nhất mỗi cột).}\label{tab:all_ncand100}
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccccccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{KEGG50k} & \multicolumn{4}{c}{Hetionet} & \multicolumn{4}{c}{SuppKG} & \multicolumn{4}{c}{PrimeKG (1\,200 b.)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}\cmidrule(lr){14-17}
+Mô hình & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 & MRR & H@1 & H@3 & H@10 \\
+\midrule
+\multicolumn{17}{l}{\textit{(I) Không học \& Thuần văn bản / LLM (giao thức KLaR — Biến thể 2: Per-candidate Yes/No Logit)}} \\
+Pop (bậc toàn cục) & 0,3606 & 0,2157 & 0,4217 & 0,6497 & 0,2834 & 0,1577 & 0,3143 & 0,5467 & 0,4691 & 0,3247 & 0,5337 & 0,7777 & 0,6507 & 0,5470 & 0,7183 & 0,8310 \\
+BioWordVec ($\cos(h,t)$) & 0,1574 & 0,0607 & 0,1447 & 0,3577 & 0,1017 & 0,0487 & 0,0820 & 0,1827 & 0,1217 & 0,0547 & 0,1133 & 0,2337 & 0,2345 & 0,1587 & 0,2590 & 0,3620 \\
+BioWordVec ($\cos(h{+}r,t)$) & 0,1858 & 0,0803 & 0,1847 & 0,4037 & 0,0999 & 0,0437 & 0,0860 & 0,1787 & 0,1227 & 0,0510 & 0,1103 & 0,2523 & 0,1817 & 0,1183 & 0,1883 & 0,2900 \\
+LLaMA2-7B (Yes/No) & 0,1610 & 0,0670 & 0,1473 & 0,3303 & 0,0818 & 0,0227 & 0,0603 & 0,1663 & 0,0937 & 0,0327 & 0,0713 & 0,1837 & 0,0628 & 0,0120 & 0,0397 & 0,1077 \\
+DeepSeek-7B (Yes/No) & 0,2433 & 0,1280 & 0,2487 & 0,4530 & 0,0885 & 0,0267 & 0,0687 & 0,1740 & 0,1158 & 0,0457 & 0,0993 & 0,2300 & 0,1059 & 0,0410 & 0,0883 & 0,1940 \\
+Qwen3-8B (Yes/No) & 0,5262 & 0,4157 & 0,5650 & 0,7233 & 0,1356 & 0,0690 & 0,1227 & 0,2350 & 0,2738 & 0,1620 & 0,2937 & 0,4910 & 0,5364 & 0,3823 & 0,6143 & 0,8183 \\
+\midrule
+\multicolumn{17}{l}{\textit{(II) 10 mô hình KGE / GNN truyền thống (cấu hình tối ưu của Bảng~\ref{M-tab:kge_full})}} \\
+RGCN~\cite{rgcn} & 0,8804 & 0,8327 & 0,9197 & 0,9583 & 0,5504 & 0,4087 & 0,6373 & 0,8250 & 0,6972 & 0,5740 & 0,7910 & 0,9100 & 0,9215 & 0,8847 & 0,9480 & 0,9807 \\
+ComplEx~\cite{complex} & 0,8821 & 0,8337 & 0,9180 & 0,9640 & 0,5569 & 0,4203 & 0,6407 & 0,8177 & 0,6498 & 0,5343 & 0,7300 & 0,8557 & 0,8884 & 0,8473 & 0,9147 & 0,9633 \\
+DistMult~\cite{distmult} & 0,8747 & 0,8263 & 0,9123 & 0,9530 & 0,5489 & 0,4127 & 0,6283 & 0,8090 & 0,6610 & 0,5407 & 0,7450 & 0,8797 & 0,8874 & 0,8470 & 0,9137 & 0,9593 \\
+Analogy~\cite{analogy} & 0,8776 & 0,8293 & 0,9180 & 0,9563 & 0,5533 & 0,4183 & 0,6350 & 0,8107 & 0,6671 & 0,5513 & 0,7460 & 0,8780 & 0,8893 & 0,8480 & 0,9197 & 0,9620 \\
+TransE~\cite{transe} & 0,8823 & 0,8320 & 0,9207 & 0,9680 & 0,5107 & 0,3713 & 0,5857 & 0,7833 & 0,6972 & 0,5800 & 0,7803 & 0,9117 & 0,8692 & 0,8170 & 0,9077 & 0,9597 \\
+RotatE~\cite{rotate} & 0,8778 & 0,8253 & 0,9187 & 0,9677 & 0,5607 & 0,4303 & 0,6370 & 0,8167 & 0,7061 & 0,5930 & 0,7863 & 0,9073 & 0,8163 & 0,7640 & 0,8513 & 0,9047 \\
+RESCAL~\cite{rescal} & 0,8577 & 0,8010 & 0,9013 & 0,9520 & 0,5603 & 0,4267 & 0,6377 & 0,8170 & 0,6994 & 0,5760 & 0,7913 & 0,9197 & 0,8853 & 0,8367 & 0,9217 & 0,9663 \\
+ConvE~\cite{conve} & 0,8479 & 0,7917 & 0,8903 & 0,9470 & 0,5649 & 0,4300 & 0,6440 & 0,8233 & 0,7064 & 0,5830 & 0,7993 & 0,9277 & 0,8665 & 0,8200 & 0,9003 & 0,9463 \\
+TransR~\cite{transr} & 0,8329 & 0,7743 & 0,8767 & 0,9370 & 0,5392 & 0,3993 & 0,6173 & 0,8170 & 0,6861 & 0,5597 & 0,7857 & 0,9080 & 0,8821 & 0,8330 & 0,9177 & 0,9640 \\
+ProjE~\cite{proje} & 0,8656 & 0,8087 & 0,9093 & 0,9593 & 0,5322 & 0,3930 & 0,6123 & 0,8020 & 0,7137 & 0,5953 & 0,7993 & 0,9227 & 0,8682 & 0,8173 & 0,9060 & 0,9487 \\
+\midrule
+\multicolumn{17}{l}{\textit{(III) Các mô hình KG--LM Hybrid và \FLmoe{} (PubMedBERT, hạt giống 42)}} \\
+FuseLinker (gốc) & 0,7655 & 0,6670 & 0,8350 & 0,9447 & 0,2460 & 0,1243 & 0,2600 & 0,5247 & 0,2220 & 0,1063 & 0,2190 & 0,4760 & -- & -- & -- & -- \\
+KLaR & 0,8601 & 0,7973 & 0,9067 & 0,9653 & 0,5314 & 0,3837 & 0,6173 & 0,8160 & 0,6916 & 0,5703 & 0,7817 & 0,9060 & 0,9103 & 0,8623 & 0,9490 & 0,9887 \\
+\rowcolor{accentlight}
+\textcolor{flpp}{\textbf{\FLmoe{} (đề xuất)}} & \textbf{0,9083} & \textbf{0,8600} & \textbf{0,9503} & \textbf{0,9830} & \textbf{0,6043} & \textbf{0,4743} & \textbf{0,6873} & \textbf{0,8557} & \textbf{0,7500} & \textbf{0,6380} & \textbf{0,8357} & \textbf{0,9447} & \textbf{0,9475} & \textbf{0,9173} & \textbf{0,9740} & \textbf{0,9943} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Hạng trung bình (MR, thang $1\text{--}100$, nhỏ hơn là tốt hơn) trên giao thức $N_{\mathrm{cand}}=100$ và kiểm chứng chẩn đoán thiên lệch vị trí ($r_{\mathrm{pos}}$) giữa Biến thể~1 (100-choice MC) với Biến thể~2 (Per-candidate Yes/No Logit).}\label{tab:llm_mr_pos}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+Mô hình / Biến thể chấm & KEGG50k MR & Hetionet MR & SuppKG MR & PrimeKG MR & $\max |r_{\mathrm{pos}}|$ & Ghi chú chẩn đoán \\
+\midrule
+BioWordVec ($\cos(h,t)$) & 23,55 & 41,22 & 38,39 & 43,95 & -- & Không phụ thuộc vị trí \\
+Pop (bậc toàn cục) & 15,24 & 17,72 & 9,99 & 6,97 & -- & Không học, chỉ dùng bậc \\
+\midrule
+LLaMA2-7B (Biến thể~1: 100-choice MC) & 50,73 & -- & -- & -- & 0,7500 & Sụp về ngẫu nhiên (MRR 0,0478) \\
+Qwen3-8B (Biến thể~1: 100-choice MC) & 25,82 & 46,48 & 40,61 & 22,38 & 0,4540 & Bị lệch vị trí (MRR KEGG 0,3648) \\
+LLaMA2-7B (Biến thể~2: Yes/No logit) & 26,38 & 41,14 & 39,08 & 39,29 & 0,0236 & Khử lệch vị trí hoàn toàn \\
+DeepSeek-7B (Biến thể~2: Yes/No logit) & 21,61 & 39,89 & 37,45 & 35,89 & 0,0267 & Khử lệch vị trí hoàn toàn \\
+Qwen3-8B (Biến thể~2: Yes/No logit) & 9,79 & 36,99 & 22,12 & 6,88 & 0,0187 & Khử lệch vị trí; LLM mạnh nhất \\
+\midrule
+KGE tốt nhất theo từng bộ (MR thấp nhất) & 2,28 & 7,61 & 4,39 & 1,74 & -- & TransE / ConvE / ProjE / RGCN \\
+KLaR (PubMedBERT, s42) & 2,36 & 7,73 & 5,04 & 1,52 & -- & KG--LM hybrid mạnh nhất nền \\
+\rowcolor{accentlight}
+\textcolor{flpp}{\textbf{\FLmoe{} (PubMedBERT, s42)}} & \textbf{1,81} & \textbf{6,62} & \textbf{3,03} & \textbf{1,24} & -- & \textbf{Hạng trung bình tốt nhất 4/4 bộ} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Phân tích định lượng kết quả ở Bảng~\ref{tab:all_ncand100} và Bảng~\ref{tab:llm_mr_pos}}
+Ba kết luận chính được rút ra khi đưa toàn bộ 19 mô hình lên cùng giao thức $N_{\mathrm{cand}}=100$:
+\begin{enumerate}
+  \item \textbf{\FLmoe{} dẫn đầu tuyệt đối trên toàn bộ 16/16 cột đánh giá và 4/4 cột MR:} Trên cả bốn KG, \FLmoe{} vượt đồng thời cả đối chuẩn LLM mạnh nhất (\cs{Qwen3-8B}, 8 tỷ tham số) lẫn toàn bộ 10 KGE/GNN và \cs{KLaR}: đạt MRR $0{,}9083$ trên KEGG50k ($+0{,}0260$ so với KGE tốt nhất \cs{TransE}, $+0{,}0482$ so với \cs{KLaR}, $+0{,}3821$ so với \cs{Qwen3-8B}), $0{,}6043$ trên Hetionet ($+0{,}0394$ so với \cs{ConvE}, $+0{,}0729$ so với \cs{KLaR}, gấp $4{,}46\times$ \cs{Qwen3-8B}), $0{,}7500$ trên SuppKG ($+0{,}0363$ so với \cs{ProjE}, $+0{,}0584$ so với \cs{KLaR}, gấp $2{,}74\times$ \cs{Qwen3-8B}) và $0{,}9475$ trên PrimeKG ($+0{,}0260$ so với \cs{RGCN}, $+0{,}0372$ so với \cs{KLaR}, $+0{,}4111$ so với \cs{Qwen3-8B}), đồng thời hạ hạng trung bình xuống còn $1{,}81$ / $6{,}62$ / $3{,}03$ / $1{,}24$.
+  \item \textbf{Giới hạn cốt lõi của LLM thuần văn bản trên KG y sinh giàu tương tác cấu trúc:} Ngay cả khi đã khử thiên lệch vị trí bằng Biến thể~2, các LLM zero-shot $7\text{B}\text{--}8\text{B}$ chỉ đạt hiệu năng khá trên các KG có phân tách kiểu thực thể rõ như KEGG50k và PrimeKG (\cs{Qwen3-8B} đạt $0{,}5262$ và $0{,}5364$), nhưng suy giảm mạnh trên Hetionet ($0{,}0818$--$0{,}1356$, nơi $84{,}4\%$ cạnh là quan hệ gen--gen đòi hỏi tín hiệu topo láng giềng) và thậm chí xếp dưới cả đối chuẩn không học \cs{Pop} trên Hetionet, SuppKG và PrimeKG.
+  \item \textbf{Tầm quan trọng của việc đối sánh cùng giao thức:} Chênh lệch thang đo giữa xếp hạng toàn bộ $|\V|$ (Bảng~\ref{M-tab:main}) và xếp hạng 100 ứng viên (Bảng~\ref{tab:all_ncand100}) là rất lớn (ví dụ \FLmoe{} tăng từ $0{,}1207$ lên $0{,}6043$ trên Hetionet và từ $0{,}2928$ lên $0{,}9475$ trên PrimeKG), xác nhận cảnh báo của KLaR rằng kết quả LLM giới hạn ứng viên chỉ nên được so sánh trực tiếp khi các mô hình KG cũng được chấm trên chính tập ứng viên $N_{\mathrm{cand}}=100$ đó.
+\end{enumerate}
+
+\end{document}

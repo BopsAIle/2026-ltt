@@ -1,0 +1,25 @@
+% Hinh -- Truc quan hoa Nghien cuu tinh huong 3: Khong duong di ngan (path > 2 vs <= 2)
+\begin{figure}[b]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth,height=4.0cm,
+  ybar,/pgf/bar width=6.2pt,ymin=0,ymax=0.80,enlarge x limits=0.18,
+  tick label style={font=\tiny},label style={font=\scriptsize},
+  axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  symbolic x coords={P1gt,P1le,P2gt,P2le},xtick=data,
+  xticklabels={P1 ($>2$),P1 ($\le 2$),P2 ($>2$),P2 ($\le 2$)},
+  ylabel={MRR (\cs{typed=2})},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.92,legend columns=3}]
+\addplot[fill=klar!50,draw=klar] coordinates {(P1gt,0.3706) (P1le,0.5036) (P2gt,0.0606) (P2le,0.2230)};
+\addlegendentry{KLaR}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(P1gt,0.3094) (P1le,0.5644) (P2gt,0.0853) (P2le,0.3988)};
+\addlegendentry{PPR-rw}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(P1gt,0.5004) (P1le,0.6915) (P2gt,0.0961) (P2le,0.3527)};
+\addlegendentry{\FLmoe{}}
+\end{axis}
+\end{tikzpicture}
+\caption{Nghiên cứu tình huống 3: So sánh MRR (\cs{typed=2}) của KLaR, PPR-rw và \FLmoe{} trên các cặp không có đường đi ngắn ($\mathrm{path}>2$) và nhóm đối chứng ($\mathrm{path}\le 2$) thuộc hai phép thử P1 và P2.}\label{fig:cs7}
+\end{figure}

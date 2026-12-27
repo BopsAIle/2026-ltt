@@ -1,4 +1,4 @@
-% Hinh -- Phan tich noi tai MoE: Router, Path-4Ch va phan tang theo quan he
+% Hinh -- Phan tich noi tai MoE: Router, SPE va phan tang theo quan he
 \begin{figure*}[tb]
 \centering
 \begin{tikzpicture}
@@ -36,8 +36,8 @@
 \addplot[fill=flpp!75,draw=flpp] coordinates {(PG,0.4731) (DTG,0.5290) (NG,0.5115) (DG,0.4737) (DED,0.5024) (DP,0.4950) (DTP,0.5151) (NP,0.4814) (DN,0.4415)};
 \addlegendentry{Chiều nghịch}
 
-% (c) Learned Path-4Ch weights across 4 datasets
-\nextgroupplot[title={(c) Trọng số 4 kênh \cs{Path-4Ch} học được ở Bước 2a},
+% (c) Learned SPE weights across 4 datasets
+\nextgroupplot[title={(c) Trọng số 4 kênh \cs{SPE} học được ở Bước 2a},
   ybar,/pgf/bar width=4.2pt,ymin=0,ymax=0.80,enlarge x limits=0.18,
   symbolic x coords={KEGG,Het,Supp,Prime},xtick=data,
   xticklabels={KEGG50k,Hetionet,SuppKG,PrimeKG},
@@ -66,8 +66,8 @@
 \addplot[fill=accent!70,draw=accent] coordinates {(CrC,0.3478) (CbG,0.2825) (CtD,0.2832) (DrD,0.2507) (CpD,0.2133) (CuG,0.1503) (GiG,0.1340) (CdG,0.1435) (DaG,0.1421) (DuG,0.1004) (DdG,0.0912) (GcG,0.0540) (GrG,0.0288)};
 \addlegendentry{Neural MoE}
 \addplot[fill=klar!50,draw=klar] coordinates {(CrC,0.3179) (CbG,0.1370) (CtD,0.0182) (DrD,0.0032) (CpD,0.0177) (CuG,0.0628) (GiG,0.1052) (CdG,0.0567) (DaG,0.0323) (DuG,0.0064) (DdG,0.0110) (GcG,0.0473) (GrG,0.0193)};
-\addlegendentry{Ch.gia RotatE}
+\addlegendentry{Ch.gia TGE}
 \end{groupplot}
 \end{tikzpicture}
-\caption{Phân tích cơ chế thích ứng nội tại của \FLmoe{}: (a--b) định tuyến có điều kiện theo bậc nút và quan hệ; (c) trọng số 4 kênh \cs{Path-4Ch} tự thích ứng theo cấu trúc từng KG; (d) ưu thế vượt trội trên các quan hệ thuốc--bệnh--gen (\cs{CrC}, \cs{CbG}, \cs{CtD}) so với quan hệ dày đặc \cs{Gr>G} trên Hetionet.}\label{fig:moe_internals}
+\caption{Phân tích cơ chế thích ứng nội tại của \FLmoe{}: (a--b) định tuyến có điều kiện theo bậc nút và quan hệ; (c) trọng số 4 kênh \cs{SPE} tự thích ứng theo cấu trúc từng KG; (d) ưu thế vượt trội trên các quan hệ thuốc--bệnh--gen (\cs{CrC}, \cs{CbG}, \cs{CtD}) so với quan hệ dày đặc \cs{Gr>G} trên Hetionet.}\label{fig:moe_internals}
 \end{figure*}

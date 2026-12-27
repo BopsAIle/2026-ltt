@@ -1,0 +1,26 @@
+% Hinh -- Truc quan hoa Nghien cuu tinh huong 2: Tai dinh vi thuoc Hetionet (10 truy van)
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth,height=4.7cm,
+  ybar,/pgf/bar width=2.8pt,ymin=0,ymax=13.0,enlarge x limits=0.07,
+  tick label style={font=\tiny},label style={font=\scriptsize},
+  axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  symbolic x coords={Sor,Ima,Sir,Met,Sil,Ato,Tha,Val,AD,MS},xtick=data,
+  xticklabels={Sora,Imat,Siro,Metf,Sild,Ator,Thal,Valp,Alzh,MS},
+  x tick label style={rotate=32,anchor=east,font=\tiny},
+  ylabel={Số trúng lâm sàng / 10},ytick={0,2,4,6,8,10},
+  yticklabel style={/pgf/number format/precision=0},
+  legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.92,legend columns=3}]
+\addplot[fill=pop!65,draw=pop] coordinates {(Sor,4) (Ima,4) (Sir,6) (Met,10) (Sil,6) (Ato,8) (Tha,7) (Val,4) (AD,1) (MS,1)};
+\addlegendentry{Pop}
+\addplot[fill=ppr!65,draw=ppr] coordinates {(Sor,6) (Ima,5) (Sir,8) (Met,7) (Sil,5) (Ato,8) (Tha,8) (Val,7) (AD,2) (MS,5)};
+\addlegendentry{PPR-rw}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(Sor,10) (Ima,10) (Sir,9) (Met,9) (Sil,8) (Ato,8) (Tha,7) (Val,6) (AD,6) (MS,1)};
+\addlegendentry{\FLmoe{}}
+\end{axis}
+\end{tikzpicture}
+\caption{Nghiên cứu tình huống 2: Số ứng viên trong top-10 có bằng chứng thử nghiệm lâm sàng trên ClinicalTrials.gov của Pop, PPR-rw và \FLmoe{} qua 10 truy vấn tái định vị trên Hetionet.}\label{fig:cs_het}
+\end{figure}

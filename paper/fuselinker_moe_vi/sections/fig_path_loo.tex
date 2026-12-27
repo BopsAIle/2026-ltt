@@ -1,4 +1,4 @@
-% Hinh -- Co che Path-4Ch Leave-Target-Out, hieu chinh OOF va du doan chon loc
+% Hinh -- Co che SPE Leave-Target-Out, hieu chinh OOF va du doan chon loc
 \begin{figure}[t]
 \centering
 \resizebox{\columnwidth}{!}{%
@@ -17,7 +17,7 @@
 \node[loo,text width=4.4cm] (loo) at (4.5,0) {\textbf{Khử cạnh mục tiêu (LOO) trên CSR}\\trừ hạng-2 $e_{\mathrm{sym}}, e_{\mathrm{bin}}$ \& đếm $c_{\mathrm{LOO}}(q_r,a)$};
 \draw[larr] (q)--(loo);
 
-% Hang giua: 4 kenh Path-4Ch
+% Hang giua: 4 kenh SPE
 \node[ch] (c1) at (-0.6,-1.65) {\textbf{1. \cs{aa\_2hop}}\\láng giềng chung 2 bước\\nhân cổng $P_{\mathrm{type}}(q_r,v)$};
 \node[ch] (c2) at (2.8,-1.65) {\textbf{2. \cs{ppr\_sym}}\\PPR $k=2\dots6$, $\alpha=0{,}15$\\nhân cổng $P_{\mathrm{type}}(q_r,v)$};
 \node[ch] (c3) at (-0.6,-3.15) {\textbf{3. \cs{rel\_collab}}\\lọc cộng tác 3 bước\\$+0{,}5\,\mathrm{any\_to\_qr}$};
@@ -29,7 +29,7 @@
 \draw[sarr] ([xshift=-0.35cm]c2.east)--([xshift=-0.35cm]c2.east|-c4.north)--(c4.north);
 
 % Ben phai: PathExpertScorer + Step 2a/2b + Selective Risk
-\node[mix,text width=2.9cm] (ps) at (6.3,-1.95) {\textbf{PathExpertScorer}\\$4(2|\R|+1)$ tham số\\$\sum_c \mathrm{sp}(w_{q_r,c})\log(1+\hat{\alpha}_c f_c)$\\[2pt]{\tiny Bước 2a: tắt $E_{\mathrm{rot}}$, OOF 3-fold}};
+\node[mix,text width=2.9cm] (ps) at (6.3,-1.95) {\textbf{Bộ chấm điểm SPE}\\$4(2|\R|+1)$ tham số\\$\sum_c \mathrm{sp}(w_{q_r,c})\log(1+\hat{\alpha}_c f_c)$\\[2pt]{\tiny Bước 2a: tắt $E_{\mathrm{rot}}$, OOF 3-fold}};
 \node[mix,text width=2.9cm] (blend) at (6.3,-3.55) {\textbf{Dung hợp Bước 2b}\\$s = s_{\mathrm{neural}} + \beta\,s_{\mathrm{path}}$\\{\tiny chọn $\beta$ trên tập valid}};
 \node[sel,text width=5.9cm] (risk) at (2.8,-4.85) {\textbf{Đánh giá xếp hạng \& Dự đoán chọn lọc (AUC / AURC)}\\xếp hạng toàn bộ ($c_1$--$c_4$, $\mathrm{AUC}_{\mathrm{rank}}$) \quad$\cdot$\quad độ tin cậy $\kappa(q)$ (MSP / Margin) $\to$ đường cong Risk--Coverage};
 
@@ -38,5 +38,5 @@
 \draw[arr] (ps)--(blend);
 \draw[arr] (blend.south)|-(risk.east);
 \end{tikzpicture}}
-\caption{Cơ chế rút trích 4 kênh \cs{Path-4Ch} không rò rỉ (Leave-Target-Out), hiệu chỉnh OOF ở Bước 2a--2b và đánh giá dự đoán chọn lọc.}\label{fig:path_loo}
+\caption{Cơ chế rút trích 4 kênh của Chuyên gia Cấu trúc Đường đi (\cs{SPE}) không rò rỉ (Leave-Target-Out), hiệu chỉnh OOF ở Bước 2a--2b và đánh giá dự đoán chọn lọc.}\label{fig:path_loo}
 \end{figure}

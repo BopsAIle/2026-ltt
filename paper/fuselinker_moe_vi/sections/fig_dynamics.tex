@@ -11,7 +11,7 @@
 
 % (a) Step 1 training convergence on KEGG50k
 \nextgroupplot[title={(a) Hội tụ Bước 1 (KEGG50k, s42)},
-  xlabel={Epoch},ylabel={Valid MRR (trước Path-4Ch)},
+  xlabel={Epoch},ylabel={Valid MRR (trước SPE)},
   xmin=4,xmax=120,ymin=0.34,ymax=0.56,
   legend style={font=\tiny,at={(0.97,0.04)},anchor=south east,draw=klar!40,fill=white,fill opacity=0.9}]
 \addplot[flpp,very thick] coordinates {
@@ -25,7 +25,7 @@
 \addlegendentry{bỏ R-GCN}
 \addplot[klar,thick,dashdotted] coordinates {
   (4,0.3567) (8,0.3942) (12,0.4058) (16,0.4205) (20,0.4289) (24,0.4285) (28,0.4350) (32,0.4500) (36,0.4549) (40,0.4525) (48,0.4511) (56,0.4569) (64,0.4597) (72,0.4630) (80,0.4633) (88,0.4727) (96,0.4685) (104,0.4739) (112,0.4810) (120,0.4812)};
-\addlegendentry{bỏ RotatE}
+\addlegendentry{bỏ TGE}
 
 % (b) Step 2b Blend beta sensitivity curve (normalized / dual)
 \nextgroupplot[title={(b) Độ nhạy hệ số $\beta$ (Bước 2b, 3s)},

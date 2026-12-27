@@ -96,6 +96,7 @@ drkgc_repro/env/wheels/
 *.bak_*
 *.pre4344
 *.aux
+*.abs
 *.spl
 *.fls
 *.fdb_latexmk

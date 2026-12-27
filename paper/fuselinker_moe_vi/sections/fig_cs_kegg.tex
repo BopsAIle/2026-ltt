@@ -1,0 +1,26 @@
+% Hinh -- Truc quan hoa Nghien cuu tinh huong 1: KEGG hau-2020 (8 o)
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth,height=4.7cm,
+  ybar,/pgf/bar width=3.1pt,ymin=0,ymax=0.38,enlarge x limits=0.08,
+  tick label style={font=\tiny},label style={font=\scriptsize},
+  axis lines*=left,grid=major,grid style={dashed,gray!25},
+  scaled y ticks=false,/pgf/number format/use comma,
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  symbolic x coords={c1,c2,g1,g2,s1,s2,n1,n2},xtick=data,
+  xticklabels={ded-c T>B,ded-c B>T,dg-s B>G,dg-s G>B,ded-s T>B,ded-s B>T,dg19 B>G,dg19 G>B},
+  x tick label style={rotate=32,anchor=east,font=\tiny},
+  ylabel={MRR (\cs{typed=1})},
+  legend style={font=\tiny,at={(0.03,0.97)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.92,legend columns=3}]
+\addplot[fill=klar!45,draw=klar] coordinates {(c1,0.1036) (c2,0.0419) (g1,0.0418) (g2,0.1059) (s1,0.1956) (s2,0.0566) (n1,0.0134) (n2,0.0556)};
+\addlegendentry{KLaR}
+\addplot[fill=accent!80,draw=accent] coordinates {(c1,0.1626) (c2,0.0697) (g1,0.0788) (g2,0.2281) (s1,0.2793) (s2,0.0820) (n1,0.0365) (n2,0.1419)};
+\addlegendentry{\FLmoe{}}
+\addplot[fill=flpp!85,draw=flpp] coordinates {(c1,0.1692) (c2,0.0650) (g1,0.0845) (g2,0.2327) (s1,0.2954) (s2,0.0830) (n1,0.0419) (n2,0.1474)};
+\addlegendentry{\cs{S2} (\FLmoe{})}
+\end{axis}
+\end{tikzpicture}
+\caption{Nghiên cứu tình huống 1: So sánh MRR (\cs{typed=1}) của KLaR, \FLmoe{} và mô hình lai \cs{S2} trên 8 ô tái phát hiện cạnh KEGG hậu-2020 (đặc biệt vượt trội ở \cs{dg$\ge$2019} và \cs{dg\_strict}).}\label{fig:cs_kegg}
+\end{figure}
