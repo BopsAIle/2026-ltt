@@ -13,15 +13,17 @@
 \nextgroupplot[title={(a) Trọng số quy nạp $\pi_{\mathrm{ind}}$ theo bậc thực thể truy vấn},
   symbolic x coords={d0,d1,d3,d11,d50},xtick={d0,d1,d3,d11,d50},enlarge x limits=0.14,
   xticklabels={$\deg{=}0$,$1\text{--}2$,$3\text{--}10$,$11\text{--}50$,${>}50$},
-  ylabel={$\pi_{\mathrm{ind}}$ (trung bình 3 hạt giống)},ymin=0.27,ymax=0.55,
-  legend style={font=\tiny,at={(0.03,0.97)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.9}]
+  ylabel={$\pi_{\mathrm{ind}}$ (trung bình 3 hạt giống)},ymin=0.255,ymax=0.56,
+  legend style={font=\tiny,at={(0.03,0.97)},anchor=north west,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2}]
 \addplot[flpp,very thick,mark=*,mark size=1.6pt] coordinates {(d1,0.4661) (d3,0.4804) (d11,0.4947) (d50,0.4985)};
-\addlegendentry{KEGG50k ($\deg>0$)}
+\addlegendentry{KEGG50k}
+\addplot[ppr,very thick,mark=diamond*,mark size=1.8pt] coordinates {(d0,0.4139) (d1,0.3777) (d3,0.3717) (d11,0.3768) (d50,0.4655)};
+\addlegendentry{PrimeKG (4ep)}
 \addplot[accent,very thick,mark=square*,mark size=1.6pt] coordinates {(d0,0.3260) (d1,0.3101) (d3,0.3058) (d11,0.3034) (d50,0.3012)};
 \addlegendentry{Hetionet}
 \addplot[okgreen,thick,densely dashed,mark=triangle*,mark size=1.6pt] coordinates {(d0,0.3087) (d1,0.3092) (d3,0.3068) (d11,0.3046) (d50,0.3025)};
 \addlegendentry{SuppKG}
-\draw[klar,dashed,thin] ({rel axis cs:0,0}|-{axis cs:d0,0.30})--({rel axis cs:1,0}|-{axis cs:d0,0.30}) node[pos=0.82,below,font=\tiny,klar]{biên dưới $\pi_{\min}=0{,}30$};
+\draw[klar,dashed,thin] ({rel axis cs:0,0}|-{axis cs:d0,0.30})--({rel axis cs:1,0}|-{axis cs:d0,0.30}) node[pos=0.78,below,yshift=-2pt,font=\tiny,klar]{biên dưới $\pi_{\min}=0{,}30$};
 
 % (b) Router pi_ind across KEGG50k relations (fwd vs inv)
 \nextgroupplot[title={(b) Trọng số bộ định tuyến $\pi_{\mathrm{ind}}$ theo từng quan hệ (KEGG50k)},
@@ -38,19 +40,19 @@
 
 % (c) Learned SPE weights across 4 datasets
 \nextgroupplot[title={(c) Trọng số 4 kênh \cs{SPE} học được ở Bước 2a},
-  ybar,/pgf/bar width=4.2pt,ymin=0,ymax=0.80,enlarge x limits=0.18,
+  ybar,/pgf/bar width=4.2pt,ymin=0,ymax=0.96,ytick={0,0.2,0.4,0.6,0.8},enlarge x limits=0.18,
   symbolic x coords={KEGG,Het,Supp,Prime},xtick=data,
   xticklabels={KEGG50k,Hetionet,SuppKG,PrimeKG},
   ylabel={Trọng số kênh trung bình},
   legend style={font=\tiny,at={(0.98,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9,legend columns=2},
   nodes near coords,every node near coord/.append style={font=\tiny,rotate=90,anchor=west,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma}]
-\addplot[fill=accent!75,draw=accent] coordinates {(KEGG,0.414) (Het,0.175) (Supp,0.137) (Prime,0.203)};
+\addplot[fill=accent!75,draw=accent] coordinates {(KEGG,0.414) (Het,0.175) (Supp,0.137) (Prime,0.162)};
 \addlegendentry{\cs{aa\_2hop}}
-\addplot[fill=ppr!75,draw=ppr] coordinates {(KEGG,0.342) (Het,0.169) (Supp,0.121) (Prime,0.230)};
+\addplot[fill=ppr!75,draw=ppr] coordinates {(KEGG,0.342) (Het,0.169) (Supp,0.121) (Prime,0.209)};
 \addlegendentry{\cs{ppr\_sym}}
-\addplot[fill=okgreen!75,draw=okgreen] coordinates {(KEGG,0.324) (Het,0.551) (Supp,0.249) (Prime,0.310)};
+\addplot[fill=okgreen!75,draw=okgreen] coordinates {(KEGG,0.324) (Het,0.551) (Supp,0.249) (Prime,0.487)};
 \addlegendentry{\cs{rel\_collab}}
-\addplot[fill=flpp!80,draw=flpp] coordinates {(KEGG,0.578) (Het,0.272) (Supp,0.242) (Prime,0.287)};
+\addplot[fill=flpp!80,draw=flpp] coordinates {(KEGG,0.578) (Het,0.272) (Supp,0.242) (Prime,0.413)};
 \addlegendentry{\cs{text\_hom}}
 
 % (d) Per-relation MRR on Hetionet (13 biomedical relations)

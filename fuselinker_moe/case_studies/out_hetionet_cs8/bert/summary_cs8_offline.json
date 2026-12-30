@@ -1,0 +1,9 @@
+{
+  "encoder": "bert",
+  "n_queries": 10,
+  "n_held_test_ctd": 3,
+  "held_test_mrr": 0.005432443280392624,
+  "held_test_h10": 0.0,
+  "n_held_valid_ctd": 3,
+  "top10_count": 100
+}

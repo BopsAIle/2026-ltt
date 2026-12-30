@@ -1,0 +1,9 @@
+{
+  "encoder": "pubmedbert",
+  "n_queries": 10,
+  "n_held_test_ctd": 3,
+  "held_test_mrr": 0.015526592943654554,
+  "held_test_h10": 0.0,
+  "n_held_valid_ctd": 3,
+  "top10_count": 100
+}

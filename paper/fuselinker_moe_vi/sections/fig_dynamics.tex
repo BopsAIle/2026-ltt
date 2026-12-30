@@ -30,8 +30,14 @@
 % (b) Step 2b Blend beta sensitivity curve (normalized / dual)
 \nextgroupplot[title={(b) Độ nhạy hệ số $\beta$ (Bước 2b, 3s)},
   xlabel={Hệ số $\beta$ ($\beta=0$: chỉ Neural MoE)},ylabel={$\Delta\mathrm{MRR}$ so với $\beta{=}0$},
-  xmin=0,xmax=4.5,ymin=-0.003,ymax=0.062,
-  legend style={font=\tiny,at={(0.97,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9}]
+  xmin=0,xmax=4.5,ymin=-0.003,ymax=0.118,
+  legend style={font=\tiny,at={(0.98,0.98)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.92,legend columns=2}]
+\addplot[ppr,very thick,mark=diamond*,mark size=1.4pt] coordinates {
+  (0.00,0.0000) (0.20,0.0536) (0.40,0.0746) (0.65,0.0809) (0.90,0.0806) (1.25,0.0765) (1.65,0.0700) (2.15,0.0620) (2.75,0.0535) (3.50,0.0449) (4.50,0.0364)};
+\addlegendentry{Prime test}
+\addplot[ppr,thick,densely dashed] coordinates {
+  (0.00,0.0000) (0.20,0.0535) (0.40,0.0744) (0.65,0.0807) (0.90,0.0804) (1.25,0.0761) (1.65,0.0695) (2.15,0.0614) (2.75,0.0529) (3.50,0.0443) (4.50,0.0357)};
+\addlegendentry{Prime valid}
 \addplot[flpp,very thick,mark=*,mark size=1.3pt] coordinates {
   (0.00,0.0000) (0.20,0.0322) (0.40,0.0453) (0.65,0.0510) (0.90,0.0518) (1.25,0.0495) (1.65,0.0436) (2.15,0.0372) (2.75,0.0296) (3.50,0.0222) (4.50,0.0149)};
 \addlegendentry{KEGG test}
@@ -48,16 +54,19 @@
 % (c) Parameter Efficiency (Params vs MRR)
 \nextgroupplot[title={(c) Tham số -- MRR của \FLmoe{}},
   xmode=log,xlabel={Số tham số khả huấn (triệu)},ylabel={MRR ($c_4$)},
-  xmin=6,xmax=55,ymin=0.02,ymax=0.69,
-  xtick={8,10,16,24,36},xticklabels={8,10,16,24,36},
-  legend style={font=\tiny,at={(0.97,0.97)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.9}]
-\addplot[flpp,only marks,mark=*,mark size=2.6pt] coordinates {(10.71,0.6009) (9.32,0.1207) (16.66,0.1055) (34.05,0.2928)};
-\addlegendentry{\FLmoe{}}
-\node[font=\tiny\sffamily,anchor=west] at (axis cs:11.3,0.6009) {KEGG50k ($10{,}71$M)};
-\node[font=\tiny\sffamily,anchor=west] at (axis cs:9.9,0.138) {Hetionet ($9{,}32$M)};
-\node[font=\tiny\sffamily,anchor=west] at (axis cs:17.5,0.1055) {SuppKG ($16{,}66$M)};
-\node[font=\tiny\sffamily,anchor=south] at (axis cs:34.05,0.312) {PrimeKG ($34{,}05$M)};
+  xmin=6,xmax=80,ymin=0.02,ymax=0.72,
+  xtick={8,10,16,32,52},xticklabels={8,10,16,32,52},
+  legend style={font=\tiny,at={(0.98,0.98)},anchor=north east,draw=klar!40,fill=white,fill opacity=0.92}]
+\addplot[flpp,only marks,mark=*,mark size=2.6pt] coordinates {(10.71,0.6009) (9.32,0.1207) (16.66,0.1055) (34.05,0.2928) (51.79,0.3989)};
+\addlegendentry{\FLmoe{} (preset)}
+\addplot[ppr,only marks,mark=triangle*,mark size=2.5pt] coordinates {(7.79,0.5892) (9.32,0.1209) (16.66,0.1039) (51.79,0.3772)};
+\addlegendentry{\FLmoe{} (đồng nhất)}
+\node[font=\tiny\sffamily,anchor=north] at (axis cs:11.0,0.565) {KEGG50k ($10{,}71$M)};
+\node[font=\tiny\sffamily,anchor=south west] at (axis cs:8.8,0.145) {Hetionet ($9{,}32$M)};
+\node[font=\tiny\sffamily,anchor=west] at (axis cs:18.0,0.095) {SuppKG ($16{,}66$M)};
+\node[font=\tiny\sffamily,anchor=east] at (axis cs:31.5,0.2928) {Prime 1,2k ($34{,}05$M)};
+\node[font=\tiny\sffamily,anchor=east] at (axis cs:47.5,0.415) {Prime 4ep ($51{,}79$M)};
 \end{groupplot}
 \end{tikzpicture}
-\caption{(a) Đường cong hội tụ Bước 1; (b) Độ nhạy hệ số trộn $\beta$ ở Bước 2b cho thấy cực đại valid và test trùng khít ($0{,}65$ trên KEGG50k; $2{,}15$ trên Hetionet); (c) Tương quan giữa số tham số khả huấn và MRR ($c_4$) của \FLmoe{} trên bốn KG.}\label{fig:dynamics}
+\caption{(a) Đường cong hội tụ Bước 1; (b) Độ nhạy hệ số trộn $\beta$ ở Bước 2b cho thấy cực đại valid và test trùng khít ($0{,}65$ trên KEGG50k và PrimeKG 4ep; $2{,}15$ trên Hetionet); (c) Tương quan giữa số tham số khả huấn và MRR ($c_4$) của \FLmoe{} (cấu hình preset và đồng nhất) trên bốn KG.}\label{fig:dynamics}
 \end{figure*}

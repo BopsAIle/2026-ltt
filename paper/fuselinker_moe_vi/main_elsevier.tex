@@ -108,6 +108,15 @@
 \gdef\abstractname{T\,Ó\,M\ \ T\,Ắ\,T}
 \makeatletter
 \ExplSyntaxOn
+% Khac phuc tuong thich expl3 (TeX Live 2023+): mo rong \l_keys_key_str ngay trong unknown key cua cas/fig va cas/tbl
+\cs_if_exist:NT \l_keys_key_str {
+  \keys_define:nn { cas / fig } {
+    unknown .code:n = { \ifstrempty { #1 } { \tl_set:Nx \l_fig_pos_tl { \l_keys_key_str } } { \l_keys_key_str=#1, } }
+  }
+  \keys_define:nn { cas / tbl } {
+    unknown .code:n = { \ifstrempty { #1 } { \tl_set:Nx \l_tbl_pos_tl { \l_keys_key_str } } { \l_keys_key_str=#1, } }
+  }
+}
 \RenewDocumentEnvironment { keywords } { O{ Từ~khóa } }
    {
      \tex_global:D \tex_setbox:D \g_stm_key_box = \vtop \bgroup
@@ -230,7 +239,7 @@
 
 \smallskip\noindent\textbf{Phương pháp:} Nghiên cứu đề xuất \FLmoe{}, một kiến trúc hỗn hợp chuyên gia phân cấp hai tầng được thiết kế tinh gọn cho bài toán dự đoán liên kết trên KG y sinh. Mô hình xây dựng một bộ mã hóa dùng chung kết hợp biểu diễn văn bản hai góc nhìn (mô tả nội tại và ngữ cảnh láng giềng được tách biệt nhằm tránh rò rỉ thông tin) với mạng nơ-ron đồ thị đa quan hệ có cân bằng giữa các loại quan hệ. Trên nền tảng biểu diễn thống nhất này, quá trình suy luận được phân tách thành ba chuyên gia bổ trợ: chuyên gia ngữ nghĩa phục vụ suy luận quy nạp, chuyên gia hình học mô hình hóa các quan hệ đã biết (được kết hợp linh hoạt theo từng truy vấn qua bộ định tuyến có điều chuẩn) và chuyên gia đường đi khai thác tín hiệu kết nối đa bước đồng thời ước lượng liên kết theo tương đồng ngữ nghĩa cho các thực thể mới chưa có cạnh quan sát.
 
-\smallskip\noindent\textbf{Kết quả:} Trên bốn KG y sinh tiêu chuẩn (KEGG50k, Hetionet, SuppKG và PrimeKG), \FLmoe{} đạt hiệu năng xếp hạng vượt trội với MRR lần lượt là $0{,}6009$, $0{,}1207$, $0{,}1055$ và $0{,}3037$; Hits@10 tương ứng đạt $0{,}7504$, $0{,}2085$, $0{,}1944$ và $0{,}4683$; cùng diện tích dưới đường cong ROC xếp hạng ($\mathrm{AUC}_{\mathrm{rank}}$) đạt từ $0{,}9514$ đến $0{,}9963$. Mô hình thể hiện khả năng khái quát hóa tốt trong bối cảnh khởi đầu lạnh (đạt MRR lên tới $0{,}2134$ với truy vấn chứa thực thể mới và $0{,}1701$ khi cả hai thực thể đều chưa từng xuất hiện trên PrimeKG), duy trì độ chính xác cao trên các quan hệ y sinh hiếm như điều trị thuốc--bệnh (MRR $0{,}3671$, $\mathrm{AUC}_{\mathrm{rank}} = 0{,}9970$ trên Hetionet) và đạt độ tin cậy cao trong dự đoán chọn lọc (Hits@10 đạt $99{,}4\%$ ở nhóm $20\%$ dự đoán tin cậy nhất trên KEGG50k). Trong các nghiên cứu tình huống thực tế, mô hình tái phát hiện hiệu quả các liên kết thuốc--bệnh và bệnh--gen mới bổ sung vào KEGG kể cả khi thiếu đường đi ngắn, đồng thời ưu tiên chính xác nhiều ứng viên tái định vị thuốc đã có bằng chứng thử nghiệm lâm sàng như toàn bộ 10 chỉ định hàng đầu của Sorafenib và Imatinib, cùng các thuốc tiềm năng cho bệnh Alzheimer như Riluzole, Simvastatin và Dexamethasone.
+\smallskip\noindent\textbf{Kết quả:} Trên bốn KG y sinh tiêu chuẩn (KEGG50k, Hetionet, SuppKG và PrimeKG), \FLmoe{} đạt hiệu năng xếp hạng vượt trội với MRR lần lượt là $0{,}6009$, $0{,}1207$, $0{,}1055$ và $0{,}3037$ ở ngân sách ngắn ($1\,200$ bước trên PrimeKG), đồng thời đạt tới MRR $0{,}4021$ ($0{,}3989$--$0{,}4021$ qua ba bộ mã hóa, 3 hạt giống) khi huấn luyện hội tụ đầy đủ 4 epoch trên toàn bộ $405\,018$ cạnh kiểm thử PrimeKG; Hits@10 tương ứng đạt $0{,}7504$, $0{,}2085$, $0{,}1944$ và $0{,}5651$ ($0{,}4683$ ở ngân sách ngắn); cùng diện tích dưới đường cong ROC xếp hạng ($\mathrm{AUC}_{\mathrm{rank}}$) đạt từ $0{,}9514$ đến $0{,}9971$. Ngay cả khi cố định hoàn toàn một kiến trúc và bộ siêu tham số duy nhất xuyên suốt cả bốn đồ thị, mô hình vẫn duy trì ưu thế trước toàn bộ các mô hình đối chuẩn ($0{,}5892 / 0{,}1209 / 0{,}1039 / 0{,}3772$). Mô hình thể hiện khả năng khái quát hóa tốt trong bối cảnh khởi đầu lạnh (đạt MRR lên tới $0{,}2446$ với truy vấn chứa một thực thể mới và $0{,}1013$--$0{,}1701$ khi cả hai thực thể đều chưa từng xuất hiện trên PrimeKG), duy trì độ chính xác cao trên các quan hệ y sinh hiếm như điều trị thuốc--bệnh (MRR $0{,}3671$, $\mathrm{AUC}_{\mathrm{rank}} = 0{,}9970$ trên Hetionet) và đạt độ tin cậy cao trong dự đoán chọn lọc (Hits@10 đạt $99{,}4\%$ trên KEGG50k và $86{,}6\%$ trên PrimeKG ở nhóm $20\%$ dự đoán tin cậy nhất). Trong các nghiên cứu tình huống thực tế trên cả ba bộ mã hóa văn bản, mô hình tái phát hiện hiệu quả các liên kết thuốc--bệnh và bệnh--gen mới bổ sung vào KEGG kể cả khi thiếu đường đi ngắn, đồng thời ưu tiên chính xác nhiều ứng viên tái định vị thuốc đã có bằng chứng thử nghiệm lâm sàng như toàn bộ 10 chỉ định hàng đầu của Sorafenib và Imatinib, cùng các thuốc tiềm năng cho bệnh Alzheimer như Riluzole, Simvastatin và Dexamethasone.
 
 \end{abstract}
 
