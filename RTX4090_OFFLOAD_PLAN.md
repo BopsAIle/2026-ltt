@@ -1,6 +1,9 @@
 # Kế hoạch & Hướng dẫn AI: Chuyển tải (Offload) Job Paper FL-MoE từ A100 sang Server RTX 4090 (24 GB VRAM)
 
 > **Tài liệu dành cho AI Agent & Người vận hành**
+> - **Phân vai tự động cho AI khi đọc file này:**
+>   - Nếu bạn đang chạy trên **Server RTX 4090 (24 GB)**: **BỎ QUA Mục 2** (chỉ dành cho cụm SLURM A100), hãy thực hiện tuần tự **Mục 3 → Mục 4 → Mục 5 → Mục 6.1**.
+>   - Nếu bạn đang chạy trên **Server A100 (SLURM)**: thực hiện **Mục 2** trước, sau khi RTX 4090 chạy xong mới làm **Mục 6.2 → 6.3 → 7**.
 > - **Mục tiêu:** Chuyển các task nhẹ/trung bình (≤ 13 GB VRAM) trong chuỗi thí nghiệm đối chứng của paper **FL-MoE (BioTriMoE)** từ cụm SLURM A100 (đang bị giới hạn `vip1` 1 GPU/user và chia sẻ hàng đợi với nhiều dự án khác) sang **server RTX 4090 24 GB** để chạy song song, rút tổng khối lượng chờ trên A100 từ **127 tasks xuống chỉ còn 18 GPU tasks**.
 > - **Thời điểm chốt trạng thái:** `2026-12-30` (repo `/data2/cmdir/home/anhnv01/ltt/2026-ltt`, branch `webdemo-kg-demo`, commit `eda06f2` + các sửa đổi cục bộ chưa commit).
 > - **Nguyên tắc tuyệt đối:**
@@ -139,46 +142,94 @@ nvidia-smi
          slurm_a100/run_klar_smallkg.py slurm_a100/eval_softmax_auc_all.py
    ```
 
-### 3.3. Kiểm tra dữ liệu & `FuseLinker2026` (KHÔNG cần `klar/data/`)
-Các task offload trên RTX 4090 **chỉ cần**:
-- Mã nguồn `FuseLinker2026/fuselinker/common/myutils.py` và `FuseLinker2026/fuselinker/task_node_mask/model.py`.
-- 4 bộ dữ liệu + embeddings trong `FuseLinker2026/fuselinker/{kegg50k,hetionet_aligned,suppkg_v1,primekg}/` (~9,7 GB tổng cộng).
-- **Không cần tải `klar/data/`** (vì `run_klar_smallkg.py` đọc trực tiếp từ `FuseLinker2026/fuselinker/`).
+### 3.3. Kiểm tra 2 repo con (`FuseLinker2026/`, `klar/`) & dữ liệu (KHÔNG cần `klar/data/`)
+Cả `FuseLinker2026/` và `klar/` đều nằm trong `.gitignore` (repo con độc lập nên `git pull` repo chính sẽ không kéo theo). Các task offload trên RTX 4090 cần:
+- Mã nguồn `FuseLinker2026/` (`common/myutils.py`, `task_node_mask/model.py`) và 4 bộ dữ liệu + embeddings trong `FuseLinker2026/fuselinker/{kegg50k,hetionet_aligned,suppkg_v1,primekg}/` (~9,7 GB).
+- Mã nguồn `klar/` (`klar/klar/model/klar_net.py`, `klar/train_klar.py`, `klar/scripts/run_primekg.py`) cho 9 task `w3a_klar_*`. **Không cần tải `klar/data/`** (vì `run_klar_smallkg.py` đọc trực tiếp từ `FuseLinker2026/fuselinker/`).
+- **Vá bắt buộc đường dẫn cứng trong `klar/scripts/run_primekg.py`:** bản gốc `klar` hardcode `ROOT = "/home/anhlq/Documents/2026-ltt"`. Chạy đoạn dưới đây để tự động kiểm tra, clone nếu thiếu, và gỡ hardcode:
 
-Chạy kiểm tra nhanh môi trường Python + DGL + PyTorch CUDA + ConvE `d384/400` + 4 dataset (thay `PYTHON_BIN` bằng Python trong venv/conda có PyTorch CUDA + DGL):
+```bash
+cd "${REPO_DIR}"
+# 1) Clone repo con nếu chưa có
+[[ -f FuseLinker2026/fuselinker/common/myutils.py ]] || git clone --depth 1 https://github.com/BopsAIle/FuseLinker2026.git FuseLinker2026
+[[ -f klar/klar/model/klar_net.py ]] || git clone --depth 1 https://github.com/BopsAIle/klar.git klar
+
+# 2) Gỡ hardcode /home/anhlq/Documents/2026-ltt trong klar/scripts/run_primekg.py (nếu còn)
+python3 - << 'PY'
+from pathlib import Path
+p = Path("klar/scripts/run_primekg.py")
+txt = p.read_text()
+old = 'ROOT = "/home/anhlq/Documents/2026-ltt"'
+new = 'from pathlib import Path\nROOT = str(Path(__file__).resolve().parents[2])'
+if old in txt:
+    p.write_text(txt.replace(old, new, 1))
+    print("[PATCHED] Removed hardcoded ROOT in klar/scripts/run_primekg.py")
+else:
+    print("[OK] klar/scripts/run_primekg.py already portable")
+PY
+```
+
+Chạy kiểm tra toàn diện môi trường Python + DGL + PyTorch CUDA + toàn bộ 6 module offload + 4 dataset (thay `PYTHON_BIN` bằng Python trong venv/conda có PyTorch CUDA + DGL):
 ```bash
 cd "${REPO_DIR}"
 PYTHON_BIN="$(which python3)"   # ĐỔI thành đường dẫn conda/venv đúng trên máy 4090!
 PYTHONPATH="${REPO_DIR}" "${PYTHON_BIN}" - << 'PY'
+import sys
 from pathlib import Path
 import torch, dgl, numpy, pandas, scipy, sklearn
 assert torch.cuda.is_available(), "CUDA not available!"
 print("GPU:", torch.cuda.get_device_name(0), "| VRAM GB:", round(torch.cuda.get_device_properties(0).total_memory / 1e9, 1))
+
+# 1) Kiểm tra import toàn bộ các module/script offload
+sys.path.insert(0, str(Path("slurm_a100").resolve()))
+import baselines_kge.kge_models
+import baselines_kge.run_kge
+import baselines_kge.run_redgnn
+import fuselinker_plus.train
+import eval_softmax_auc_all
+import run_klar_smallkg
+import run_primekg_bilinear_sweep
+import run_rgcn_sweep
+print("[OK] All 6 offload module families imported cleanly")
+
+# 2) Kiểm tra ConvE dim=200/384/400 trên GPU
 from baselines_kge.kge_models import ConvE
 for dim in (200, 384, 400):
     m = ConvE(100, 10, dim).cuda()
     y = m.score_all(torch.zeros(4, dtype=torch.long, device="cuda"), torch.zeros(4, dtype=torch.long, device="cuda"))
     assert y.shape == (4, 100)
 print("[OK] ConvE dim=200/384/400 passed on GPU")
+
+# 3) Kiểm tra 4 dataset + embeddings cần thiết cho B0 và KLaR
 from fuselinker_plus import data as fdata
 for ds in ("kegg50k", "hetionet_aligned", "suppkg_v1", "primekg"):
     kg = fdata.load_kg(ds)
     print(f"[OK] {ds}: N={kg.num_nodes}, R={kg.num_rels}, train={len(kg.train_data)}")
-    # Kiểm tra embedding cho B0 / KLaR
     for enc in (("pubmedbert", "bert", "flant5") if ds == "primekg" else ("pubmedbert",)):
         for fn in (f"fp_name_rich_{enc}_768.npy", f"fp_graphtext_rich_{enc}_768_full.npy"):
             p = Path(kg.data_dir) / fn
             assert p.is_file(), f"Missing {p}"
-print("[ALL CHECKS PASSED]")
+print("[ALL PREFLIGHT CHECKS PASSED]")
 PY
+
+# 4) Selftest nhanh RED-GNN trên CPU (~1 giây)
+PYTHONPATH="${REPO_DIR}" "${PYTHON_BIN}" -m baselines_kge.run_redgnn --data kegg50k --selftest
 ```
 
-Nếu thiếu dữ liệu `FuseLinker2026/fuselinker/<ds>/`, tải từ Google Drive folder ID `1d0OS95uGplf34aMMl4jqAek37Ps0swJs` (theo `CLAUDE.md`):
+Nếu thiếu dữ liệu `FuseLinker2026/fuselinker/<ds>/`, tải từ Google Drive (chọn 1 trong 2 cách):
 ```bash
+# Cách 1: rclone (nếu đã cấu hình remote gdrive theo CLAUDE.md)
 ID=1d0OS95uGplf34aMMl4jqAek37Ps0swJs
 for ds in kegg50k hetionet_aligned suppkg_v1 primekg; do
   rclone copy "gdrive:FuseLinker2026/fuselinker/${ds}" "FuseLinker2026/fuselinker/${ds}" --drive-root-folder-id "$ID" -P
 done
+
+# Cách 2: gdown (không cần cấu hình rclone — dùng public folder ID từ slurm_a100/00_setup_env_and_data.sh)
+# pip install -U gdown
+gdown --folder https://drive.google.com/drive/folders/1kcq6er5aqu1V3R-MMClYaTdozjjxS6RY -O FuseLinker2026/fuselinker/kegg50k --remaining-ok --continue
+gdown --folder https://drive.google.com/drive/folders/1NhyNF81i9N8dWfr-cPhf6fJ_8bLXjIDd -O FuseLinker2026/fuselinker/hetionet_aligned --remaining-ok --continue
+gdown --folder https://drive.google.com/drive/folders/1Jvi2khUwYNXrLo57_ludZIVM75Cttyu1 -O FuseLinker2026/fuselinker/suppkg_v1 --remaining-ok --continue
+gdown --folder https://drive.google.com/drive/folders/1DEJcxA2RnENvV8nvdzMrdT9EbCzY5ctV -O FuseLinker2026/fuselinker/primekg --remaining-ok --continue
 ```
 
 ---
