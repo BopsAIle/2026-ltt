@@ -413,21 +413,24 @@ python -m fuselinker_moe.eval_auc_aurc \
 
 ## Checklist theo dõi tiến độ trên A100
 
-- [ ] **P0.1** PrismLink trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders)
-- [ ] **P0.2** FL-MoE trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders) + **P0.2b** bù seed `43, 44` mốc 600 & 1.200 bước
-- [ ] **P0.3** PrismLink-Lite trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders)
-- [ ] **P0.4** KLaR (600 bước, 1.200 bước & 4 epochs) + FuseLinker gốc trên PrimeKG (3 seeds × 3 encoders)
-- [ ] **P0.5** Đối chứng `PrismLink − Stage-1B` (`abl_no_1b`) trên SuppKG & PrimeKG (3 seeds)
-- [ ] **P1.1** Baseline RGCN & TransR trên PrimeKG Budget B (4 epochs, `dim=384`, full test, 3 seeds)
-- [ ] **P1.2** 8 baseline KGE còn lại trên PrimeKG (`dim=384`, 4 epochs, full test, 3 seeds)
-- [ ] **P1.3** Gỡ giới hạn `dim`/`batch` cho RGCN (Het/SuppKG, 3 seeds KEGG), ConvE/ProjE/TransR/RESCAL/TransE (`dim=400`), và top KGE trên KEGG50k (`dim=512`)
-- [ ] **P1.4** Bổ sung baseline GNN đường đi hiện đại (NBFNet / RED-GNN) trên cả 4 KG (3 seeds)
-- [ ] **P2.1 & P2.2** Thí nghiệm kiến trúc & siêu tham số đồng nhất (`rgcn_layers=2, dim=384`, cố định `use_cplx_id` & lịch huấn luyện FL-MoE, `valid_subset=0`) trên cả 4 KG
-- [ ] **P3.1** Ablation PrismLink-Lite đủ 3 seeds trên Hetionet, SuppKG, PrimeKG + Leave-one-channel-out 4 KG
-- [ ] **P3.2** Ablation FL-MoE đủ 3 seeds trên KEGG50k, Hetionet, SuppKG, PrimeKG
-- [ ] **P3.3** Đánh giá AUC / PR-AUC / AURC đủ 4 KG cho PrismLink-Lite & PrimeKG cho FL-MoE + bổ sung RotatE (SuppKG) & chấm lại softmax (`PR_1:100`) cho TransE/RGCN
-- [ ] **P3.4** Mở rộng Case Studies sang `BERT` & `Flan-T5`, bổ sung đối chứng mô hình học (RGCN/ComplEx, KLaR, FL-MoE, PrismLink) cho Case Study Lite và chạy lại case study cũ
-- [ ] **P4.1** Benchmark Time/VRAM/Params cùng phần cứng A100 (PrismLink vs Lite vs FL-MoE) + bổ sung SuppKG vào C3/C5 (`analyze.py`)
-- [ ] **P4.2** Chạy bù `sampled-100` đủ 3 seeds cho FL-MoE và đối chứng (FuseLinker gốc, KLaR, Lite)
-- [ ] **P4.3** Kiểm định ý nghĩa thống kê theo cặp trên tệp `ranks` (3 seeds) cho bảng chính 2 paper
-- [ ] **P4.4** Đồng bộ số liệu trong bản thảo PrismLink-Lite (KLaR chuẩn, đồng nhất 3 seeds, đủ $c_{2q}/c_{2a}$ ở `tab:cold` và 3 encoder ở `tab:enc`)
+> *Cập nhật trạng thái cụm A100 ngày `2026-12-23` (sau khi rà soát chi tiết toàn bộ hạng mục `b042897`, sửa các lỗi crash đường dẫn/thiếu file gitignore, bổ sung KLaR small-KG, B0 `sampled-100`, bilinear sweep P1.2, legacy CS4/CS5 & đa encoder CS8, và đồng bộ chuỗi SLURM `107120 → 107121 → 107823 → 107824 → 107833..107840` gồm **541 tasks** trên 11 wave).*
+
+- [x] **Bước 0** Chuẩn bị môi trường (`/data2/cmdir/home/anhnv01/nmt/envs/dgl/bin/python`) & tải đủ dữ liệu/embeddings (`FuseLinker2026` + `klar/data`) — *Hoàn tất (`DATA_READY.done`, `KLAR_DATA_READY.done`); Smoke test `107120`*
+- [ ] **P0.1** PrismLink trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders) — *SLURM `ltt-w0-p0` (`107121`, 9 tasks)*
+- [ ] **P0.2** FL-MoE trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders) + **P0.2b** bù seed `43, 44` mốc 600 & 1.200 bước — *SLURM `ltt-w0-p0` (`107121`, 9 tasks, bật `--save_ranks 1`) + `ltt-w0b-p0ext` (`107823`, 10 tasks)*
+- [ ] **P0.3** PrismLink-Lite trên PrimeKG (`rgcn_layers=2, dim=384`, 4 epochs, full test, 3 seeds × 3 encoders) — *SLURM `ltt-w0-p0` (`107121`, 9 tasks)*
+- [ ] **P0.4** KLaR (600 bước, 1.200 bước & 4 epochs) + FuseLinker gốc trên PrimeKG (3 seeds × 3 encoders) — *SLURM `ltt-w04-p04` (`107824`, 36 tasks: KLaR `b600/b1200/ep4`×27 + B0×9)*
+- [ ] **P0.5** Đối chứng `PrismLink − Stage-1B` (`abl_no_1b`) trên SuppKG & PrimeKG (3 seeds) — *SLURM `ltt-w0b-p0ext` (`107823`, 6 tasks)*
+- [ ] **P1.1** Baseline RGCN & TransR trên PrimeKG Budget B (4 epochs, `dim=384`, full test, 3 seeds) — *SLURM `ltt-w1-p1` (`107835`, 6 tasks)*
+- [ ] **P1.2** 8 baseline KGE còn lại trên PrimeKG (`dim=384`, 4 epochs, full test, 3 seeds) + dò `reg=1e-2, lr=1e-3` cho 4 mô hình bilinear — *SLURM `ltt-w1-p1` (`107835`, 24 tasks + 4 compound bilinear sweep tasks)*
+- [ ] **P1.3** Gỡ giới hạn `dim`/`batch` cho RGCN (Het/SuppKG, 3 seeds KEGG), ConvE/ProjE/TransR/RESCAL/TransE (`dim=400`), và top KGE trên KEGG50k (`dim=512`) — *SLURM `ltt-w1-p1` (`107835`, 50 tasks: sweep RGCN, ConvE `d400`, top-5 KEGG `d512`, + 24 tasks bù `d400`)*
+- [ ] **P1.4** Bổ sung baseline GNN đường đi hiện đại (RED-GNN) trên cả 4 KG (3 seeds) — *SLURM `ltt-w14-redgnn` (`107836`, 12 tasks `baselines_kge.run_redgnn` + 1 final paired stat test)*
+- [ ] **P2.1 & P2.2** Thí nghiệm kiến trúc & siêu tham số đồng nhất (`rgcn_layers=2, dim=384`, cố định `use_cplx_id` & 6 siêu tham số huấn luyện FL-MoE, `valid_subset=0`) trên cả 4 KG — *SLURM `ltt-w2-p2` (`107837`, 36 tasks)*
+- [ ] **P3.1** Ablation PrismLink-Lite đủ 3 seeds trên Hetionet, SuppKG (`valid_subset=0`), PrimeKG + Leave-one-channel-out 4 KG — *SLURM `ltt-w4-lite-abl` (`107839`, 148 tasks)*
+- [ ] **P3.2** Ablation FL-MoE đủ 3 seeds trên KEGG50k, Hetionet, SuppKG (`valid_subset=0`), PrimeKG — *SLURM `ltt-w5-moe-abl` (`107840`, 102 tasks)*
+- [ ] **P3.3** Đánh giá AUC / PR-AUC / AURC đủ 4 KG cho PrismLink-Lite & PrimeKG cho FL-MoE + bổ sung RotatE (SuppKG) & chấm lại softmax (`PR_1:100`) cho TransE/RGCN, PrismLink & KLaR — *SLURM `ltt-w3a-smallkg` (`107833`, 40 tasks gồm 9 task KLaR softmax AUC) → `ltt-w3b-auc` (`107834`, 6 tasks AUC)*
+- [ ] **P3.4** Mở rộng Case Studies sang `BERT` & `Flan-T5`, bổ sung đối chứng mô hình học (`RGCN`, `ComplEx`, `KLaR`, `FL-MoE`, `PrismLink`) cho Case Study Lite và chạy lại case study cũ (`hetionet_cs4`, `primekg_cs5`) — *SLURM `ltt-w34-cs` (`107838`, 30 tasks)*
+- [ ] **P4.1** Benchmark Time/VRAM/Params cùng phần cứng A100 (PrismLink vs Lite vs FL-MoE) + bổ sung SuppKG & PrimeKG vào C3/C5 (`analyze.py`) — *SLURM `ltt-w3a-smallkg` (`107833`) + `ltt-w3b-auc` (`107834`)*
+- [ ] **P4.2** Chạy bù `sampled-100` đủ 3 seeds cho FL-MoE và đối chứng (`FuseLinker` gốc B0, `KLaR`, `PrismLink-Lite`, `PrismLink`) — *Đủ 3 seeds × 4 KG trong `107121`, `107824`, `107833` (đã bù B0 s43–44 trên Het/SuppKG & KLaR 3 seeds)*
+- [ ] **P4.3** Kiểm định ý nghĩa thống kê theo cặp trên tệp `ranks` (3 seeds) cho bảng chính 2 paper — *SLURM `ltt-w3b-auc` (`107834`, sơ bộ) & `ltt-w14-redgnn` (`107836`, đầy đủ sau P1/P1.4)*
+- [ ] **P4.4** Đồng bộ số liệu trong bản thảo PrismLink-Lite (KLaR chuẩn, đồng nhất 3 seeds, đủ $c_{2q}/c_{2a}$ ở `tab:cold` và 3 encoder ở `tab:enc`) — *Không cần GPU (chỉnh sửa trực tiếp LaTeX trong `paper/prismlink_lite_vi/`)*

@@ -14,11 +14,12 @@ Usage:
   python train_b0_primekg.py <fuselinker_plus.train args...>
 """
 import sys
+from pathlib import Path
 
 import numpy as np
 import torch
 
-sys.path.insert(0, "/home/anhlq/Documents/2026-ltt")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from fuselinker_plus import data as fdata
 from fuselinker_plus import train as ftrain
 from fuselinker_plus.fl_common import myutils

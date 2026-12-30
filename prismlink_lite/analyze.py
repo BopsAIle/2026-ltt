@@ -36,6 +36,10 @@ BLEND_GRID = (0.20, 0.40, 0.65, 0.90, 1.25, 1.65, 2.15, 2.75)
 
 
 def _ckpt(ds: str, seed: int = 42, encoder: str = "pubmedbert") -> Path:
+    for tag in ("_cs", "_a100_2l_ep4_full", "_a100_full", ""):
+        p = RUNS_DIR / ds / f"{encoder}_s{seed}{tag}" / "best.pt"
+        if p.exists():
+            return p
     return RUNS_DIR / ds / f"{encoder}_s{seed}_cs" / "best.pt"
 
 

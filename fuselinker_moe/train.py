@@ -32,6 +32,7 @@ from fuselinker_moe.path_expert import CompactPathEngine  # noqa: E402
 
 MOE_DIR = ROOT / "fuselinker_moe"
 RESULTS_DIR = MOE_DIR / "results"
+RANKS_DIR = MOE_DIR / "out" / "ranks"
 
 DATASET_PRESETS = {
     "kegg50k": dict(
@@ -490,10 +491,13 @@ def train_and_evaluate(args):
         )
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    peak_vram_mb = round(torch.cuda.max_memory_allocated(device) / 1e6, 1) if device.type == "cuda" else 0.0
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     rec = {
         "data": kg.name, "model": "FuseLinkerMoE", "encoder": args.encoder, "seed": args.seed, "tag": args.tag,
         "best_epoch": best["epoch"], "best_valid_mrr": best["mrr"], "path_blend": best["blend"],
         "train_time_s": round(train_time, 1), "total_time_s": round(time.time() - t0_total, 1),
+        "peak_vram_mb": peak_vram_mb, "trainable_params": trainable_params,
         "test": rows, "directional_c2": dir_c2,
     }
     if test_sampled_rep is not None:
@@ -501,6 +505,15 @@ def train_and_evaluate(args):
         rec["directional_c2_sampled"] = test_sampled_rep["directional_c2"]
     with open(RESULTS_DIR / f"results_{kg.name}.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")
+    if getattr(args, "save_ranks", 1):
+        RANKS_DIR.mkdir(parents=True, exist_ok=True)
+        rank_payload = {"ranks": test_ranks}
+        if test_sampled_rep is not None:
+            rank_payload["sampled_ranks"] = s_ranks
+        np.savez_compressed(
+            RANKS_DIR / f"{kg.name}__FLMoE_{args.encoder}__s{args.seed}{args.tag}.npz",
+            **rank_payload,
+        )
     if args.save_ckpt:
         ckpt_p = Path(args.save_ckpt)
         ckpt_p.parent.mkdir(parents=True, exist_ok=True)
@@ -561,6 +574,7 @@ def build_parser():
     p.add_argument("--valid_subset", type=int, default=None)
     p.add_argument("--test_subset", type=int, default=None)
     p.add_argument("--save_ckpt", default="")
+    p.add_argument("--save_ranks", type=int, default=1)
     p.add_argument("--eval_sampled", type=int, default=0)
     return p
 

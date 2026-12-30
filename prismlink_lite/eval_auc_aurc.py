@@ -217,6 +217,7 @@ def main():
     ap.add_argument("--datasets", default="kegg50k,hetionet_aligned,suppkg_v1")
     ap.add_argument("--seeds", default="42,43,44")
     ap.add_argument("--encoder", default="pubmedbert")
+    ap.add_argument("--tag", default="_cs")
     ap.add_argument("--batch_size", type=int, default=256)
     ap.add_argument("--out", default=str(RESULTS / "auc_aurc_lite.json"))
     args = ap.parse_args()
@@ -226,7 +227,13 @@ def main():
     for ds in args.datasets.split(","):
         per_seed = {}
         for seed in args.seeds.split(","):
-            ckpt = RUNS_DIR / ds / f"{args.encoder}_s{seed}_cs" / "best.pt"
+            ckpt = RUNS_DIR / ds / f"{args.encoder}_s{seed}{args.tag}" / "best.pt"
+            if not ckpt.exists():
+                for fb_tag in ("_a100_2l_ep4_full", "_cs", "_a100_full", ""):
+                    cand = RUNS_DIR / ds / f"{args.encoder}_s{seed}{fb_tag}" / "best.pt"
+                    if cand.exists():
+                        ckpt = cand
+                        break
             if not ckpt.exists():
                 print(f"[SKIP] {ckpt} missing")
                 continue

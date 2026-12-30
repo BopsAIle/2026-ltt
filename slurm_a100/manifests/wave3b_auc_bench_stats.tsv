@@ -1,0 +1,9 @@
+p33_lite_auc_all4	{PYTHON} -m prismlink_lite.eval_auc_aurc --datasets kegg50k,hetionet_aligned,suppkg_v1,primekg --seeds 42,43,44 --encoder pubmedbert --tag _cs --batch_size 256 --out prismlink_lite/results/auc_aurc_lite.json
+p33_moe_auc_primekg	{PYTHON} -m fuselinker_moe.eval_auc_aurc --ckpts fuselinker_moe/out/ckpts/primekg_pubmedbert_s42_a100_2l_ep4.pt fuselinker_moe/out/ckpts/primekg_pubmedbert_s43_a100_2l_ep4.pt fuselinker_moe/out/ckpts/primekg_pubmedbert_s44_a100_2l_ep4.pt --batch_size 256 --out fuselinker_moe/results/auc_aurc_primekg.json
+p33_std_softmax_kegg	{PYTHON} slurm_a100/eval_softmax_auc_all.py --part kge_kegg --seeds 42,43,44
+p33_std_softmax_het	{PYTHON} slurm_a100/eval_softmax_auc_all.py --part kge_het --seeds 42,43,44
+p33_std_softmax_supp	{PYTHON} slurm_a100/eval_softmax_auc_all.py --part kge_supp --seeds 42,43,44
+p33_std_softmax_prismlink	{PYTHON} slurm_a100/eval_softmax_auc_all.py --part prismlink --seeds 42,43,44
+p41_lite_analyze_all	{PYTHON} -m prismlink_lite.analyze
+p41_a100_efficiency_summary	{PYTHON} slurm_a100/summarize_a100_efficiency.py
+p43_paired_stat_prelim	{PYTHON} slurm_a100/paired_stat_test.py

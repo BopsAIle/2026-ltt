@@ -1,0 +1,13 @@
+p14_redgnn_kegg50k_s42	{PYTHON} -m baselines_kge.run_redgnn --data kegg50k --seed 42 --save_ranks --tag _a100_p14
+p14_redgnn_kegg50k_s43	{PYTHON} -m baselines_kge.run_redgnn --data kegg50k --seed 43 --save_ranks --tag _a100_p14
+p14_redgnn_kegg50k_s44	{PYTHON} -m baselines_kge.run_redgnn --data kegg50k --seed 44 --save_ranks --tag _a100_p14
+p14_redgnn_hetionet_aligned_s42	{PYTHON} -m baselines_kge.run_redgnn --data hetionet_aligned --seed 42 --save_ranks --tag _a100_p14
+p14_redgnn_hetionet_aligned_s43	{PYTHON} -m baselines_kge.run_redgnn --data hetionet_aligned --seed 43 --save_ranks --tag _a100_p14
+p14_redgnn_hetionet_aligned_s44	{PYTHON} -m baselines_kge.run_redgnn --data hetionet_aligned --seed 44 --save_ranks --tag _a100_p14
+p14_redgnn_suppkg_v1_s42	{PYTHON} -m baselines_kge.run_redgnn --data suppkg_v1 --seed 42 --save_ranks --tag _a100_p14
+p14_redgnn_suppkg_v1_s43	{PYTHON} -m baselines_kge.run_redgnn --data suppkg_v1 --seed 43 --save_ranks --tag _a100_p14
+p14_redgnn_suppkg_v1_s44	{PYTHON} -m baselines_kge.run_redgnn --data suppkg_v1 --seed 44 --save_ranks --tag _a100_p14
+p14_redgnn_primekg_s42	{PYTHON} -m baselines_kge.run_redgnn --data primekg --seed 42 --save_ranks --tag _a100_p14
+p14_redgnn_primekg_s43	{PYTHON} -m baselines_kge.run_redgnn --data primekg --seed 43 --save_ranks --tag _a100_p14
+p14_redgnn_primekg_s44	{PYTHON} -m baselines_kge.run_redgnn --data primekg --seed 44 --save_ranks --tag _a100_p14
+p43_paired_stat_final	{PYTHON} slurm_a100/paired_stat_test.py

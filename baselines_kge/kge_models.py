@@ -189,21 +189,28 @@ class ProjE(KGEBase):
 
 
 class ConvE(KGEBase):
-    """Dettmers et al. 2018, original settings: 10x20 reshape, 32 3x3 filters,
-    dropout 0.2 / 0.3 / 0.2, batch norm, bias per entity."""
+    """Dettmers et al. 2018: 2D reshape (10x20 for dim=200; generalized factor pair for other dims),
+    32 3x3 filters, dropout 0.2 / 0.3 / 0.2, batch norm, bias per entity."""
 
     def __init__(self, N, R2, dim=200, **kw):
-        assert dim == 200, "ConvE uses the 10x20 reshape of a 200-d embedding"
         super().__init__(N, R2, dim)
+        h = max(d for d in range(1, math.isqrt(dim) + 1) if dim % d == 0)
+        w = dim // h
+        assert h >= 2 and w >= 3, f"ConvE cannot reshape dim={dim} into 2D grid ({h}x{w})"
+        self.h, self.w = h, w
+        conv_h, conv_w = 2 * h - 2, w - 2
         self.E, self.Rel = _xavier(N, dim), _xavier(R2, dim)
         self.inp_drop, self.hid_drop, self.feat_drop = nn.Dropout(0.2), nn.Dropout(0.3), nn.Dropout2d(0.2)
         self.conv = nn.Conv2d(1, 32, 3)
         self.bn0, self.bn1, self.bn2 = nn.BatchNorm2d(1), nn.BatchNorm2d(32), nn.BatchNorm1d(dim)
-        self.fc = nn.Linear(32 * 18 * 18, dim)
+        self.fc = nn.Linear(32 * conv_h * conv_w, dim)
         self.b = nn.Parameter(torch.zeros(N))
 
     def score_all(self, h, r, ctx=None):
-        x = torch.cat([self.E[h].view(-1, 1, 10, 20), self.Rel[r].view(-1, 1, 10, 20)], 2)
+        x = torch.cat(
+            [self.E[h].view(-1, 1, self.h, self.w), self.Rel[r].view(-1, 1, self.h, self.w)],
+            2,
+        )
         x = self.inp_drop(self.bn0(x))
         x = self.feat_drop(F.relu(self.bn1(self.conv(x))))
         x = self.hid_drop(self.fc(x.flatten(1)))

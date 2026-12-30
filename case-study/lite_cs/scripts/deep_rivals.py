@@ -23,7 +23,7 @@ from collections import defaultdict
 
 import numpy as np
 
-ROOT = "/home/anhlq/Documents/2026-ltt"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("DGLBACKEND", "pytorch")

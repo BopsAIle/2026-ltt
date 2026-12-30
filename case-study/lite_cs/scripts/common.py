@@ -21,7 +21,7 @@ import numpy as np
 import scipy.sparse as sp
 import torch
 
-ROOT = "/home/anhlq/Documents/2026-ltt"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 os.environ.setdefault("DGLBACKEND", "pytorch")

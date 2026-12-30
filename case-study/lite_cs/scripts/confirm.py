@@ -50,7 +50,7 @@ def get(name, fn, slot=True, tiebreak=True):
 
 
 for s in seeds:
-    ck = f"/home/anhlq/Documents/2026-ltt/prismlink_lite/runs/{ds}/pubmedbert_s{s}_cs/best.pt"
+    ck = os.path.join(C.ROOT, "prismlink_lite", "runs", ds, f"pubmedbert_s{s}_cs", "best.pt")
     holder: dict = {}
 
     def mk(ck=ck, holder=holder):

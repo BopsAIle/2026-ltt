@@ -23,7 +23,7 @@ import numpy as np
 import torch
 from scipy.stats import binom, hypergeom
 
-ROOT = Path("/home/anhlq/Documents/2026-ltt")
+ROOT = Path(__file__).resolve().parents[2]
 CS8_REF = ROOT / "case-study/repurpose_cs8/out"
 OUT = ROOT / "fuselinker_moe/case_studies/out_hetionet_cs8"
 CKPT_DIR = ROOT / "fuselinker_moe/out/ckpts"
@@ -52,11 +52,18 @@ QUERIES = [
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--encoder", default="pubmedbert", choices=["pubmedbert", "bert", "flant5"])
+    ap.add_argument("--vram_frac", type=float, default=0.0)
+    ap.add_argument("--cpu", action="store_true")
+    args = ap.parse_args()
     t0 = time.time()
-    OUT.mkdir(parents=True, exist_ok=True)
-    dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    if dev.type == "cuda":
-        torch.cuda.set_per_process_memory_fraction(0.085, device=dev)
+    out_dir = OUT if args.encoder == "pubmedbert" else (OUT / args.encoder)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dev = torch.device("cpu" if (args.cpu or not torch.cuda.is_available()) else "cuda:0")
+    if dev.type == "cuda" and 0.0 < args.vram_frac < 1.0:
+        torch.cuda.set_per_process_memory_fraction(args.vram_frac, device=dev)
 
     kg = fdata.load_kg("hetionet_aligned")
     d = kg.data_dir
@@ -88,7 +95,7 @@ def main():
 
     seed_rows = {}
     for sd in SEEDS:
-        scorer = MoEScorer(CKPT_DIR / f"hetionet_pubmedbert_s{sd}.pt", kg, device=dev)
+        scorer = MoEScorer(CKPT_DIR / f"hetionet_{args.encoder}_s{sd}.pt", kg, device=dev)
         print(f"[CS8 FL-MoE s{sd}] summary={scorer.summary}", flush=True)
         rows = []
         for mode, ent in QUERIES:
@@ -118,7 +125,7 @@ def main():
                     }
                 )
         seed_rows[sd] = rows
-        with open(OUT / f"pred_s{sd}.jsonl", "w") as f:
+        with open(out_dir / f"pred_s{sd}.jsonl", "w") as f:
             for r in rows:
                 f.write(json.dumps(r) + "\n")
         del scorer
@@ -148,16 +155,32 @@ def main():
             if i <= 10:
                 ens_top10.append(r)
 
-    with open(OUT / "pred_ens.jsonl", "w") as f:
+    with open(out_dir / "pred_ens.jsonl", "w") as f:
         for r in ens_rows:
             f.write(json.dumps(r) + "\n")
-    with open(OUT / "pred_ens_top10.jsonl", "w") as f:
+    with open(out_dir / "pred_ens_top10.jsonl", "w") as f:
         for r in ens_top10:
             f.write(json.dumps(r) + "\n")
 
-    # Strict CT.gov verification (using existing cache + fetching missing top-10 pairs)
-    cache_path = OUT / "strict_cache.json"
-    local_cache = json.load(open(CS8_REF / "strict_cache.json"))
+    # Strict CT.gov verification (offline-safe fallback when cache/reference files are absent)
+    cache_path = out_dir / "strict_cache.json"
+    ref_cache_p = CS8_REF / "strict_cache.json"
+    if not ref_cache_p.exists() or not (CS8_REF / "pred_drugs_all.jsonl").exists():
+        held_test = [r for r in ens_rows if r["status"] == "held-out test CtD"]
+        held_val = [r for r in ens_rows if r["status"] == "held-out valid CtD"]
+        summary_offline = {
+            "encoder": args.encoder,
+            "n_queries": len(QUERIES),
+            "n_held_test_ctd": len(held_test),
+            "held_test_mrr": float(np.mean([1.0 / r["rank"] for r in held_test])) if held_test else None,
+            "held_test_h10": float(np.mean([r["rank"] <= 10 for r in held_test])) if held_test else None,
+            "n_held_valid_ctd": len(held_val),
+            "top10_count": len(ens_top10),
+        }
+        (out_dir / "summary_cs8_offline.json").write_text(json.dumps(summary_offline, indent=2))
+        print(f"[CS8 {args.encoder} offline summary] {summary_offline}", flush=True)
+        return
+    local_cache = json.load(open(ref_cache_p))
     strict_ct.cache = local_cache
 
     to_check = set()

@@ -102,6 +102,7 @@ drkgc_repro/env/wheels/
 *.fdb_latexmk
 *.synctex.gz
 paper/**/*.out
+slurm_a100/slurm_out/
 case-study/**/bak/
 case-study/**/out/*_cache.json
 fuselinker_moe/case_studies/out_*/strict_cache.json
